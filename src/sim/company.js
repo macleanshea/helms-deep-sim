@@ -47,7 +47,7 @@ export const companyMethods = {
     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
     this.aimDirty = false;
-    this.swU = new Float32Array(this.alive.length); this.swV = new Float32Array(this.alive.length); this.gCol = new Uint8Array(MAXG); this.gTrail = new Array(MAXG).fill(null); this.gTrN = new Int16Array(MAXG); this.gTrH = new Int16Array(MAXG); this.gTrS = f();
+    this.gVol = new Uint8Array(MAXG); this.gVolT = f(); this.swU = new Float32Array(this.alive.length); this.swV = new Float32Array(this.alive.length); this.gCol = new Uint8Array(MAXG); this.gTrail = new Array(MAXG).fill(null); this.gTrN = new Int16Array(MAXG); this.gTrH = new Int16Array(MAXG); this.gTrS = f();
   },
 
   /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
@@ -134,6 +134,7 @@ export const companyMethods = {
     this.gForm[g] = F_MARCH; this.gFree[g] = 0; this.gHold[g] = 0;
     this.gAx[g] = cx + hx * f1; this.gAy[g] = cy + hy * f1; this.gHx[g] = this.gDx[g] = hx; this.gHy[g] = this.gDy[g] = hy;
     this.gHalfW[g] = this.gHalfW0[g] = hw; this.gDepth[g] = this.gDepth0[g] = dp; this.gWLim[g] = 1e9; this.gShift[g] = 0; this.gTrN[g] = 0; this.gTrS[g] = 0;
+    this.gVol[g] = 0;
     // (a company drawn up a long way short of its forming-up line marches up to it in column; one close to it stays in line)
     this.gCol[g] = this.wl && this.wl.formX - this.gAx[g] > 250 ? 1 : 0;
     this.gAimX[g] = -1; this.gAimU[g] = -1; this.gStand[g] = 0; this.gSpd[g] = 0; this.gPace[g] = 1; this.gDress[g] = 1; this.gLag[g] = 0; this.gSeenT[g] = -100; this.gSeenD[g] = 1e9;
@@ -301,6 +302,22 @@ export const companyMethods = {
       if (!this._forming(g)) { this.gHold[g] = 0; this.gForm[g] = F_MARCH; this.gFormT[g] = this.time; }
       return;
     }
+    if (fm === F_STAND && this.gVol[g] === 1) {
+      // crossbows at volley range hold their shot for their own ladders: the first volley goes in as a ladder of their
+      // force goes up within 150 m of them (at the men at its head). They shoot at will once they have waited 30 s,
+      // or are losing men, or the last effort is on.
+      this.gFireT[g] = this.time;
+      let go = wl.allIn || this.time - this.gVolT[g] > 30 || this.gRecent[g] > 1.5;
+      if (!go) {
+        const fo = this.gForce[g];
+        for (const e of this.engines) {
+          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== 2 && this.state[e] !== 3)) continue;
+          if ((this.x[e] - x) ** 2 + (this.y[e] - y) ** 2 < 22500) { go = true; break; }
+        }
+      }
+      if (go) { this.gVol[g] = 2; this.gVolT[g] = this.time; }
+      return;
+    }
     if (fm === F_STAND) {
       // crossbows halted with nothing in reach for a while close in a little; with the wall won or the last effort on, they go in
       if (wl.allIn || dist > stand + 30) { this.gForm[g] = F_MARCH; this.gFormT[g] = this.time; }
@@ -309,7 +326,7 @@ export const companyMethods = {
     }
     // --- on the march
     if (x >= wl.formX && x < wl.formX + 50 && this._forming(g)) { this.gForm[g] = F_STAND; this.gHold[g] = 1; this.gFormT[g] = this.time; this.gSpd[g] = 0; return; }
-    if (stand > 0 && dist < stand + 4 && !wl.allIn) { this.gForm[g] = F_STAND; this.gFormT[g] = this.time; this.gFireT[g] = this.time; this.gSpd[g] = 0; return; }
+    if (stand > 0 && dist < stand + 4 && !wl.allIn) { this.gForm[g] = F_STAND; this.gFormT[g] = this.time; this.gFireT[g] = this.time; this.gSpd[g] = 0; if (!this.gVol[g]) { this.gVol[g] = 1; this.gVolT[g] = this.time; } return; }
     if ((stand === 0 || wl.allIn) && (dist < LOOSE_AT || this._groundDefNear(x, y, 34) < 1e11)) { this.gForm[g] = F_LOOSE; this.gFormT[g] = this.time; return; }
     if (this.elev[c] || x > this.map.wallJoin.x + 30 || this.gAlive[g] < 6) { this.gForm[g] = F_LOOSE; this.gFormT[g] = this.time; return; } // inside the works, or too few to keep ranks
     // heading: straight at the aim where the way is clear, else by the path

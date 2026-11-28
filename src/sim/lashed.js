@@ -262,19 +262,23 @@ export const lashedMethods = {
    */
   _headTarget(g, x, y, range) {
     const fo = this.gForce[g];
-    if (fo < 0 || !this.wl.abandoned) return -1;
+    if (fo < 0) return -1;
     let best = -1, bd = range * range;
     for (const e of this.engines) {
       if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo) continue;
       const k = this.aux2[e];
-      if (k < 0 || this.segs[k].group !== 1 || (this.state[e] !== S_ACT && this.state[e] !== S_DONE)) continue;
-      const f = this.ringFoot[k]; if (!f) continue;
-      const cx = (f.hx / 8) | 0, cy = (f.hy / 8) | 0, DW = WORLD_W / 8; // (the defender grid: 8 m cells)
+      if (k < 0 || (this.state[e] !== S_ACT && this.state[e] !== S_DONE)) continue;
+      // the head: on the Hornburg's ring for a lashed ladder, else on the Deeping Wall's walk
+      const s = this.segs[k], ring = s.group === 1, f = ring ? this.ringFoot[k] : null;
+      if (ring && !f) continue;
+      const hx = ring ? f.hx : s.x + s.nx * (s.half - 1.6), hy = ring ? f.hy : s.y + s.ny * (s.half - 1.6);
+      if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
+      const cx = (hx / 8) | 0, cy = (hy / 8) | 0, DW = WORLD_W / 8; // (the defender grid: 8 m cells)
       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
         if (xx < 0 || yy < 0 || xx >= DW) continue;
         for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) {
           if (!this.alive[j] || !this.el[j]) continue;
-          if ((this.x[j] - f.hx) ** 2 + (this.y[j] - f.hy) ** 2 > 100) continue;
+          if ((this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2 > 100) continue;
           const d2 = (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2;
           if (d2 < bd) { bd = d2; best = j; }
         }
