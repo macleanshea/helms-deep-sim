@@ -451,12 +451,13 @@ export const PRESETS = [
     blurb: 'Build the garrison: 9,000 attackers with siege towers, rams, trolls and catapults',
     build: (map, sb) => ({
       groups: horde(9000, { waves: sb ? 1 : 3, kinds: ['siege', 'siege', 'final'], towers: 4, rams: 2, trolls: 14, catapults: 8, sappers: 8, ladders: 20, chiefs: 8 }),
-      // (grenadiers and rocket teams for the engines and trolls, mortars and howitzers for the catapults: docs/lab/search1.md)
+      // (grenadiers and rocket teams for the engines and trolls, mortars and howitzers for the catapults, machine guns for
+      // the rest; obstacles do not pay here: docs/lab/search1.md, search4.md)
       ref: () => [
-        ...alongWall(map, 'rifle', 70, 0.1, 0.9), ...alongWall(map, 'grenadier', 20, 0.15, 0.85), ...alongWall(map, 'mg', 8, 0.15, 0.85), ...alongWall(map, 'at', 10, 0.15, 0.85), ...alongWall(map, 'marksman', 6, 0.3, 0.7),
+        ...alongWall(map, 'rifle', 70, 0.1, 0.9), ...alongWall(map, 'grenadier', 20, 0.15, 0.85), ...alongWall(map, 'mg', 20, 0.15, 0.85), ...alongWall(map, 'at', 10, 0.15, 0.85), ...alongWall(map, 'marksman', 6, 0.3, 0.7),
         makeGroup('mortar', 8, PO.mortarsHard[0], PO.mortarsHard[1], Math.PI / 2, 40), makeGroup('howitzer', 2, PO.deepHowitzers[0], PO.deepHowitzers[1], Math.PI / 2, 30),
         makeGroup('cmd', 1, map.wallAt(0.5).x, map.wallAt(0.5).y), makeGroup('cache', 1, map.wallAt(0.3).x + 26, map.wallAt(0.3).y), makeGroup('cache', 1, map.wallAt(0.7).x + 26, map.wallAt(0.7).y),
-        makeGroup('rifle', 20, PO.reserve[0], PO.reserve[1], Math.PI / 2, 30), ...alongWall(map, 'hedgehog', 30, 0.15, 0.85, 40), ...alongWall(map, 'claymore', 6, 0.35, 0.65, 26),
+        makeGroup('rifle', 20, PO.reserve[0], PO.reserve[1], Math.PI / 2, 30), ...alongWall(map, 'claymore', 6, 0.35, 0.65, 26),
       ],
       options: { dawn: 900, cpStart: 8, cpRate: 2 / 60 },
     }),
