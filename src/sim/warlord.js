@@ -87,6 +87,8 @@ export const warlordMethods = {
   _wlAim(f) {
     const plan = this.wl.plans[f.wave];
     f.sector = f.reserve ? -1 : plan.sec[f.lane];
+    // a wave planned against the Deeping Wall that comes on after the wall has been given up goes for the Hornburg
+    if (f.sector >= 0 && f.sector < 3 && this.wl.abandoned) f.sector = this._keepSecs()[f.lane];
     for (const gid of f.groups) this._wlField(gid, f);
   },
 
@@ -454,6 +456,7 @@ export const warlordMethods = {
     }
     if (gone !== wl.abandoned) {
       wl.abandoned = gone;
+      if (gone && this.stats.wallGivenT < 0) this.stats.wallGivenT = this.time; // (for the score: how long the wall was held)
       if (gone) {
         // ladder crews still a long way from the Deeping Wall turn for the Hornburg: they will lash their ladders in pairs
         for (const e of this.engines) {

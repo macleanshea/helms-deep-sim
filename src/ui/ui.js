@@ -525,7 +525,7 @@ export function buildUI(app, portraits) {
       <h4>Challenges</h4>${rows([
         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
         ['Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.'],
-        ['Score', 'Points for winning, surviving defenders, an intact gate and wall, and unspent requisition.'],
+        ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
