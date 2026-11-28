@@ -30,7 +30,7 @@ const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
 const SIGHT = 420;          // how far off a company makes out troops standing in the open
 const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
-const TR = 128, TS = 1.5;   // the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
+const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
 const COLUMN = 4;           // on the approach march a company is this many files either side of its middle (eight abreast)
 const DEPLOY = 120;         // it deploys from column into line over the last this many meters before its forming-up line
 
@@ -47,7 +47,7 @@ export const companyMethods = {
     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
     this.aimDirty = false;
-    this.gCol = new Uint8Array(MAXG); this.gTrail = new Array(MAXG).fill(null); this.gTrN = new Int16Array(MAXG); this.gTrH = new Int16Array(MAXG); this.gTrS = f();
+    this.swU = new Float32Array(this.alive.length); this.swV = new Float32Array(this.alive.length); this.gCol = new Uint8Array(MAXG); this.gTrail = new Array(MAXG).fill(null); this.gTrN = new Int16Array(MAXG); this.gTrH = new Int16Array(MAXG); this.gTrS = f();
   },
 
   /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
@@ -68,10 +68,10 @@ export const companyMethods = {
       const q = (b - s0) / TS, j = q | 0;
       if (j >= n - 1) {
         // behind the oldest point: straight back from it
-        const k = ((H - n + 1 + TR) % TR) * 4, e = b - s0 - (n - 1) * TS;
+        const k = ((H - n + 1) & (TR - 1)) * 4, e = b - s0 - (n - 1) * TS;
         hx = T[k + 2]; hy = T[k + 3]; px = T[k] - hx * e; py = T[k + 1] - hy * e;
       } else {
-        const k0 = ((H - j + TR) % TR) * 4, k1 = ((H - j - 1 + TR) % TR) * 4, f = q - j;
+        const k0 = ((H - j) & (TR - 1)) * 4, k1 = ((H - j - 1) & (TR - 1)) * 4, f = q - j;
         px = T[k0] + (T[k1] - T[k0]) * f; py = T[k0 + 1] + (T[k1 + 1] - T[k0 + 1]) * f;
         hx = T[k0 + 2] + (T[k1 + 2] - T[k0 + 2]) * f; hy = T[k0 + 3] + (T[k1 + 3] - T[k0 + 3]) * f;
       }
@@ -86,7 +86,7 @@ export const companyMethods = {
     if (this.gTrS[g] < TS && this.gTrN[g]) return;
     let T = this.gTrail[g];
     if (!T) T = this.gTrail[g] = new Float32Array(TR * 4);
-    const H = this.gTrH[g] = (this.gTrH[g] + 1) % TR, k = H * 4;
+    const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4;
     T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
     if (this.gTrN[g] < TR) this.gTrN[g]++;
     this.gTrS[g] = 0;
@@ -465,8 +465,8 @@ export const companyMethods = {
   _formDir(i, g, x, y, vmax) {
     // his place: as far back along the front rank's trail as his rank is behind it, and across from it by his file;
     // each man is a little ahead, behind or aside of it, and drifts about it (ranks are not drawn with a ruler)
-    const ph = (i * 0.6180339) % 1 * 6.2832, sw = Math.sin(this.time * 0.35 + ph);
-    const u = this.fu[i] * this.gHalfW[g] + sw * 0.45, v = this.fv[i] * this.gDepth[g] + Math.cos(this.time * 0.27 + ph * 1.7) * 0.6;
+    if (((this.tick + i) & 7) === 0) { const ph = (i * 0.6180339) % 1 * 6.2832; this.swU[i] = Math.sin(this.time * 0.35 + ph) * 0.45; this.swV[i] = Math.cos(this.time * 0.27 + ph * 1.7) * 0.6; }
+    const u = this.fu[i] * this.gHalfW[g] + this.swU[i], v = this.fv[i] * this.gDepth[g] + this.swV[i];
     this._trailAt(g, v);
     const hx = this._thx, hy = this._thy;
     const ex = this._tpx - hy * u - x, ey = this._tpy + hx * u - y;
