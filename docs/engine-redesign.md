@@ -422,6 +422,11 @@ Night 3/3, 80% left (2/3, 88%); Hornburg Garrison 2/3, 29% (2/3, 41%); Three Hun
 mainly from the station-keeping tie-break (companies reach the wall together instead of crawling). Golden
 re-recorded for it.
 
+**Unit lab after part 4** (`docs/lab/after2.md`, 1,320 experiments, against `after1.md`): most kinds within
+noise. On the wall, marksmen fell from 1.31 to 0.97 threat stopped per point (and were not wiped out 69% of the
+time, from 88%) and anti-armor teams from 1.30 to 0.95; tanks rose from 1.33 to 1.61. In the marginal table
+400 pts of marksmen add little to a balanced garrison. Leads for the next rebalance, not acted on.
+
 ## 10. Still open
 
 - Crossbows halt at volley range but do not yet time their volleys to the ladders going up.

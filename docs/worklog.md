@@ -16,8 +16,9 @@ from **Next**.
    (`tools/autopilot.js`); that changes the yardstick, so rerun the matrix after.
 3. **Alerts on screen**: "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" not yet seen in
    the browser (the ladder itself was: `docs/lab/lashed-near.jpg`).
-4. **Re-run the unit lab** on the final code (`node tools/lab.js --tag after2 --md docs/lab/after2.md`, about
-   12 minutes) and compare with `docs/lab/after1.md`.
+4. **Balance leads from the unit lab** (`docs/lab/after2.md`): on the wall marksmen fell to 0.97 threat stopped
+   per point (from 1.31) and anti-armor teams to 0.95 (from 1.30); tanks rose to 1.61. Look at marksmen first
+   (`src/config.js`), then rerun the lab and the matrix.
 5. Crossbows: time their volleys to the ladders going up.
 
 ## Entries
@@ -80,3 +81,4 @@ from **Next**.
   30-45% left (was 1 of 3). Decision: keep the better answer key and report the keep check open on the Siege
   Train (falling back 69% left against 39%), not keep a weaker garrison that hides it. The Flood's is unchanged
   (better than any found). Golden unchanged by this (no golden battle uses that garrison).
+- Unit lab rerun (`docs/lab/after2.md`): marksmen and anti-armor down on the wall, tanks up; logged as leads.
