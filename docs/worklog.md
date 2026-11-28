@@ -6,17 +6,20 @@ from **Next**.
 
 ## Next
 
-1. **Checks after part 4**: `npm run checks` (full), then `npm run matrix` (about 25 minutes). Golden was moved by
-   the station-keeping tie-break (`src/sim/company.js`); re-record with `node tools/golden.js --write` only once the
-   checks and the matrix are sound, and log why. The keep check should now report no FREE row.
-2. **Alerts on screen**: the lashed ladder itself was looked at in the browser (`docs/lab/lashed-near.jpg`); the
-   alerts "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" have not been seen wrapping or not.
-3. **A search for the Flood**: `node tools/lab.js --search flood --n 30 --seeds 2 --tag search3 --md docs/lab/search3.md`
+1. **The Build challenges' suggested garrisons** after part 4: the Siege Train's now holds 1/3 (it held 2/3), the
+   Three Hundred's riflemen 2/3 with 9% left. Rerun the garrison search for the Siege Train
+   (`node tools/lab.js --search siege-train --n 30 --seeds 2 --tag search4 --md docs/lab/search4.md`) and see
+   whether the answer key is still near the best found; adjust the garrison or the horde if not.
+2. **A search for the Flood**: `node tools/lab.js --search flood --n 30 --seeds 2 --tag search3 --md docs/lab/search3.md`
    (about 25 minutes on four cores), then set its suggested garrison and size as was done for the other two.
-4. **Re-run the unit lab** on the final code (`node tools/lab.js --tag after2 --md docs/lab/after2.md`, about
+3. **The catapults check** fails on one seed of the Three Hundred (58%; seeds 2-4 give 22-30%). If it should
+   pass on its own, the stand-in commander could send an air strike at catapults that keep firing
+   (`tools/autopilot.js`); that changes the yardstick, so rerun the matrix after.
+4. **Alerts on screen**: "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" not yet seen in
+   the browser (the ladder itself was: `docs/lab/lashed-near.jpg`).
+5. **Re-run the unit lab** on the final code (`node tools/lab.js --tag after2 --md docs/lab/after2.md`, about
    12 minutes) and compare with `docs/lab/after1.md`.
-5. Crossbows: time their volleys to the ladders going up (they halt at volley range, and those at a lashed ladder
-   already shoot at the men at its head: `_headTarget` in `src/sim/lashed.js`).
+6. Crossbows: time their volleys to the ladders going up.
 
 ## Entries
 
@@ -63,5 +66,13 @@ from **Next**.
   (0/3), the Three Hundred (0/3), the Flood (1/3) and the Siege Train (1/3); First Night is still better in the
   Hornburg (95-98% against 60-85%), under the check's 25-point margin. Table in section 9 of
   `docs/engine-redesign.md`.
-- Golden moved (7 of 13 battles): the tie-break touches every battle. Not yet re-recorded: waiting on the checks.
+- Golden moved (7 of 13 battles): the tie-break touches every battle. Re-recorded after the checks and the matrix;
+  it reproduces.
+- Found the checks' battles were not the game's: `tools/checks.js` wrapped `orderMove` without its facing and auto
+  arguments, so platoons' own moves counted as orders. Throw-down and room for everyone were failing at part 3 as
+  well (the part 3 entry's 24 of 25 was wrong). Fixed the wrapper; added ladder parties (section 9a); throw-down
+  now 3-5 of about 140.
+- Late waves go for the Hornburg once the wall is given up; the score's "Wall intact" is now "Wall held".
+- Checks: 24 of 25 (keep passes; catapults fails on one seed, explained in section 9a). Matrix in
+  `docs/lab/matrix-part4.txt`: the horde a little stronger, Siege Train 1/3.
 - Wire against the Siege Train explained (a generator artifact; section 8).

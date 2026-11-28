@@ -380,18 +380,32 @@ its post. The check battles were not the game's battles. The wrapper now passes 
 
 Throw-down was a real gap: ladders go up where nobody stands (the horde's main effort finds the empty stretch),
 and the nearest defender to a raised ladder's head was a median 157 m away, so none was ever heaved off.
-*Ladder parties* (`_ladderParties` in `src/sim/platoon.js`): a ladder brought up (standing, being raised, or
-carried the last 50 m) against a stretch nobody is standing on draws the three nearest men of an auto platoon on
-that wall within 70 m, who go back to their post once it is down or after 40 s. A head its climbers already hold
-is left alone, and a party turns back if the head is taken before it gets there (at first, parties walked into
-held heads and died there). Result: 5 of 143 ladders thrown down across the check battles; the rest are still
-the horde's.
+*Ladder parties* (`_ladderParties` in `src/sim/platoon.js`): a ladder being raised or standing against a stretch
+nobody is standing on draws the three nearest men of an auto platoon on that wall, within 35 m and not itself
+firing, who go back to their post once it is down or after 40 s. A head its climbers already hold is left
+alone, and a party turns back if the head is taken before it gets there. The first version (70 m, any platoon,
+ladders still being carried) cost the Escalade a battle: men were pulled off lines that were busy firing, and
+parties shuttled to ladders that never went up; seed 2 lost the whole garrison, against 89% left without
+parties. With the rule as it is, that battle sends 3 parties, throws down 3 ladders and keeps 89%.
 
-All checks pass but keep, which reports First Night alone: with the late waves sent for the Hornburg too
-(`_wlAim`), its horde of 4,200 still cannot take the Hornburg (92-99% left falling back, 60-85% holding the
-wall). A small horde cannot storm a fortress; the cost of falling back there is the score. *Score*:
-"Wall intact" paid in full for a wall given up in the first second (the horde had no need to breach it). It is
-now "Wall held": 100 points for the share of the night before the wall was given up, nothing if breached.
+**Checks after part 4** (`npm run checks`): 24 of 25 pass, keep included (no row is free; First Night falls back
+with 95% left against 80% holding the wall, under the 25-point margin: its 4,200 cannot storm the Hornburg). The
+one failure is *catapults*: on the Three Hundred, seed 1, rocks did 58% of the garrison's losses (limit 50%).
+That battle lost fewer men than the others (154), so the same rocks make a bigger share; seeds 2-4 give
+22-30%, below part 3's 36-45%. The Three Hundred's riflemen cannot reach its catapults (0 of 11 killed), so the
+answer there is the player's air strikes. The check is left as it is.
+
+*Late waves*: a wave planned against the Deeping Wall that arrives after the wall was given up now goes for the
+Hornburg (`_wlAim`); on First Night the second wave had spent the night on the empty wall.
+
+*Score*: "Wall intact" paid in full for a wall given up in the first second (the horde had no need to breach it).
+It is now "Wall held": 100 points for the share of the night before the wall was given up, nothing if breached.
+
+**Matrix after part 4** (`docs/lab/matrix-part4.txt`, stand-in commander, 3 seeds; part 3 in brackets): First
+Night 3/3, 80% left (2/3, 88%); Hornburg Garrison 2/3, 29% (2/3, 41%); Three Hundred 2/3, 9% (3/3, 38%); Escalade
+3/3, 89% (3/3, 100%); Siege Train 1/3, 0% (2/3, 10%); Flood 2/3, 31% (2/3, 33%). The horde is a little stronger,
+mainly from the station-keeping tie-break (companies reach the wall together instead of crawling). Golden
+re-recorded for it.
 
 ## 10. Still open
 
