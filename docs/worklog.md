@@ -6,20 +6,19 @@ from **Next**.
 
 ## Next
 
-1. **The Build challenges' suggested garrisons** after part 4: the Siege Train's now holds 1/3 (it held 2/3), the
-   Three Hundred's riflemen 2/3 with 9% left. Rerun the garrison search for the Siege Train
-   (`node tools/lab.js --search siege-train --n 30 --seeds 2 --tag search4 --md docs/lab/search4.md`) and see
-   whether the answer key is still near the best found; adjust the garrison or the horde if not.
-2. **A search for the Flood**: `node tools/lab.js --search flood --n 30 --seeds 2 --tag search3 --md docs/lab/search3.md`
-   (about 25 minutes on four cores), then set its suggested garrison and size as was done for the other two.
-3. **The catapults check** fails on one seed of the Three Hundred (58%; seeds 2-4 give 22-30%). If it should
+1. **The Siege Train fall-back** is free again with its new suggested garrison (falling back 3/3, 69% left;
+   holding 3/3, 39%; `npm run checks keep`). Its towers and trolls cannot touch the Hornburg. Ideas not yet tried:
+   towers against the keep end of the Deeping Wall to reach the wall door (a critique found this worse for the
+   horde when tried alone: section 9 of `docs/engine-redesign.md`); catapults that close on the Hornburg under
+   cover of the empty wall. Or accept it and let the score ("Wall held") carry the cost.
+2. **The catapults check** fails on one seed of the Three Hundred (58%; seeds 2-4 give 22-30%). If it should
    pass on its own, the stand-in commander could send an air strike at catapults that keep firing
    (`tools/autopilot.js`); that changes the yardstick, so rerun the matrix after.
-4. **Alerts on screen**: "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" not yet seen in
+3. **Alerts on screen**: "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" not yet seen in
    the browser (the ladder itself was: `docs/lab/lashed-near.jpg`).
-5. **Re-run the unit lab** on the final code (`node tools/lab.js --tag after2 --md docs/lab/after2.md`, about
+4. **Re-run the unit lab** on the final code (`node tools/lab.js --tag after2 --md docs/lab/after2.md`, about
    12 minutes) and compare with `docs/lab/after1.md`.
-6. Crossbows: time their volleys to the ladders going up.
+5. Crossbows: time their volleys to the ladders going up.
 
 ## Entries
 
@@ -76,3 +75,8 @@ from **Next**.
 - Checks: 24 of 25 (keep passes; catapults fails on one seed, explained in section 9a). Matrix in
   `docs/lab/matrix-part4.txt`: the horde a little stronger, Siege Train 1/3.
 - Wire against the Siege Train explained (a generator artifact; section 8).
+- Garrison searches: Siege Train (`docs/lab/search4.md`, 9 of 30 hold) and Flood (`docs/lab/search3.md`, 2 of 30).
+  The Siege Train's suggested garrison now has 12 more machine gunners and no hedgehogs: it holds 4 of 4 with
+  30-45% left (was 1 of 3). Decision: keep the better answer key and report the keep check open on the Siege
+  Train (falling back 69% left against 39%), not keep a weaker garrison that hides it. The Flood's is unchanged
+  (better than any found). Golden unchanged by this (no golden battle uses that garrison).

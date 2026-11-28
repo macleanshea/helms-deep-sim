@@ -388,12 +388,27 @@ ladders still being carried) cost the Escalade a battle: men were pulled off lin
 parties shuttled to ladders that never went up; seed 2 lost the whole garrison, against 89% left without
 parties. With the rule as it is, that battle sends 3 parties, throws down 3 ladders and keeps 89%.
 
-**Checks after part 4** (`npm run checks`): 24 of 25 pass, keep included (no row is free; First Night falls back
-with 95% left against 80% holding the wall, under the 25-point margin: its 4,200 cannot storm the Hornburg). The
-one failure is *catapults*: on the Three Hundred, seed 1, rocks did 58% of the garrison's losses (limit 50%).
-That battle lost fewer men than the others (154), so the same rocks make a bigger share; seeds 2-4 give
-22-30%, below part 3's 36-45%. The Three Hundred's riflemen cannot reach its catapults (0 of 11 killed), so the
-answer there is the player's air strikes. The check is left as it is.
+**Checks after part 4** (`npm run checks`): 24 of 25 pass. The failure is *catapults*: on the Three Hundred,
+seed 1, rocks did 58% of the garrison's losses (limit 50%). That battle lost fewer men than the others (154), so
+the same rocks make a bigger share; seeds 2-4 give 22-30%, below part 3's 36-45%. The Three Hundred's riflemen
+cannot reach its catapults (0 of 11 killed), so the answer there is the player's air strikes. The check is left
+as it is.
+
+**Keep, after the Siege Train's new suggested garrison** (below): open again on the Siege Train alone (falling
+back 3/3 with 69% left, holding the wall 3/3 with 39%). The Siege Train's strength is its siege towers and
+trolls, and neither can touch the Hornburg; its infantry alone cannot storm a ring full of machine guns. With the
+old suggested garrison (8 machine gunners, 30 hedgehogs) falling back won 1/3, but that result was one side of
+a bimodal outcome, and that garrison held the wall only 1/3. Every machine-gun-heavy garrison tried (12-19 more
+machine gunners) falls back with 53-91% left. The cost of falling back there is the score: "Wall held" is lost
+(see below), and the two choices score about alike. First Night falls back with 95% against 80% (under the
+check's margin: its 4,200 cannot storm the Hornburg either).
+
+**Garrison searches after part 4.** Siege Train (`docs/lab/search4.md`): 9 of 30 random garrisons hold (12 at
+part 3); machine guns +0.46, hedgehogs -0.34. Its suggested garrison now trades its 30 hedgehogs (and spare
+points) for 12 more machine gunners: it holds 4 of 4 with 30-45% left (the old one 1 of 3 with nothing left;
+the best random one 28%). Flood (`docs/lab/search3.md`): 2 of 30 hold, and those only half the time (the best
+with 30% left); its suggested garrison (2/3, 31%) is already better than any found and is unchanged. Machine
+guns again correlate best (+0.44).
 
 *Late waves*: a wave planned against the Deeping Wall that arrives after the wall was given up now goes for the
 Hornburg (`_wlAim`); on First Night the second wave had spent the night on the empty wall.
