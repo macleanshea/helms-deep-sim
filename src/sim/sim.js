@@ -902,8 +902,11 @@ export class Sim {
     // the warlord's orders to this company: 1 hold in reserve, 2 fall back and regroup
     const ord = this.gOrder[g];
     if (ord && !el && st !== S_DONE && st !== S_ACT && !crewed) {
-      const hx = this.gHoldX[g];
-      if (x > hx + 3) this._move(i, -1, ((i % 9) - 4) * 0.04, ord === 2 ? d.speed : speed, d.sz, 0, 1);
+      // each man makes for his own place in the rally: up to nine deep behind the line, closing in on his company's
+      // middle (a company rallies as a body round its standard, not strung out along a line)
+      const hx = this.gHoldX[g] - ((i * 7) % 9) * 1.8, dy = this.gCy[g] - y, side = dy > 6 ? 0.35 : dy < -6 ? -0.35 : 0;
+      if (x > hx + 3) this._move(i, -1, side + ((i % 9) - 4) * 0.02, ord === 2 ? d.speed : speed, d.sz, 0, 1);
+      else if (side) this._move(i, 0, side > 0 ? 1 : -1, speed * 0.5, d.sz, 0, 1);
       else { this.vx[i] *= 0.6; this.vy[i] *= 0.6; }
       return;
     }

@@ -1,13 +1,17 @@
 // Companies in formation. Mixed into Sim.prototype.
 //
 // The horde's foot and cavalry are drawn up in companies of about a hundred. A company on the march
-// is a box, not a stream of individuals: it has an anchor at the middle of its front rank, a heading,
-// a frontage and a depth, and every soldier keeps his own place in the box (how far across it, how
+// is a body of men, not a stream of individuals: it has an anchor at the middle of its front rank, a
+// heading, a frontage and a depth, and every soldier keeps his own place in it (how far across it, how
 // far back). The anchor walks toward the company's aim, a stretch of the objective's frontage that
-// is its own, and the soldiers keep their places; the box turns no faster than a line of men can
-// wheel, waits for men who are held up (at wire, in a defile), narrows and deepens where the ground
-// is narrow, closes up when shields are locked and opens out under shellfire, and shrinks as men
-// fall. Close to its objective, or with an enemy at hand, the company breaks ranks and each man
+// is its own. The ranks do not wheel as one rigid block: each rank turns where the front rank turned,
+// following the ground the front has walked (a trail the anchor leaves), so a company bends round a
+// corner as a column of men does, several abreast, neither a parade-ground wheel nor a single file.
+// Men keep their places loosely, each a little ahead, behind or aside of his place. A company marches
+// up in column (eight abreast) and deploys into its battle line as it nears its wave's forming-up line;
+// the front rank turns no faster than a line of men can wheel; it waits for men who are held up (at
+// wire, in a defile), narrows and deepens where the ground is narrow, closes up when shields are locked
+// and opens out under shellfire, and shrinks as men fall. Close to its objective, or with an enemy at hand, the company breaks ranks and each man
 // fights for himself (the press at a ladder's foot is a crowd, as it should be).
 //
 // Modes: 0 no formation (singles, engines, trolls, captains), 1 marching, 2 loose (every man for
@@ -26,6 +30,9 @@ const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
 const SIGHT = 420;          // how far off a company makes out troops standing in the open
 const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
+const TR = 128, TS = 1.5;   // the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
+const COLUMN = 4;           // on the approach march a company is this many files either side of its middle (eight abreast)
+const DEPLOY = 120;         // it deploys from column into line over the last this many meters before its forming-up line
 
 export const companyMethods = {
   _initCompanies() {
@@ -40,6 +47,49 @@ export const companyMethods = {
     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
     this.aimDirty = false;
+    this.gCol = new Uint8Array(MAXG); this.gTrail = new Array(MAXG).fill(null); this.gTrN = new Int16Array(MAXG); this.gTrH = new Int16Array(MAXG); this.gTrS = f();
+  },
+
+  /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
+  _trailAt(g, b) {
+    const T = this.gTrail[g], n = this.gTrN[g];
+    let px, py, hx, hy;
+    if (!T || !n || b <= 0) {
+      hx = this.gHx[g]; hy = this.gHy[g];
+      if (!T || !n) { this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
+    }
+    const H = this.gTrH[g], s0 = this.gTrS[g];
+    if (b <= s0) {
+      // between the front rank now and the last point it left
+      const k = H * 4, f = s0 > 0 ? b / s0 : 0;
+      px = this.gAx[g] + (T[k] - this.gAx[g]) * f; py = this.gAy[g] + (T[k + 1] - this.gAy[g]) * f;
+      hx = this.gHx[g] + (T[k + 2] - this.gHx[g]) * f; hy = this.gHy[g] + (T[k + 3] - this.gHy[g]) * f;
+    } else {
+      const q = (b - s0) / TS, j = q | 0;
+      if (j >= n - 1) {
+        // behind the oldest point: straight back from it
+        const k = ((H - n + 1 + TR) % TR) * 4, e = b - s0 - (n - 1) * TS;
+        hx = T[k + 2]; hy = T[k + 3]; px = T[k] - hx * e; py = T[k + 1] - hy * e;
+      } else {
+        const k0 = ((H - j + TR) % TR) * 4, k1 = ((H - j - 1 + TR) % TR) * 4, f = q - j;
+        px = T[k0] + (T[k1] - T[k0]) * f; py = T[k0 + 1] + (T[k1 + 1] - T[k0 + 1]) * f;
+        hx = T[k0 + 2] + (T[k1 + 2] - T[k0 + 2]) * f; hy = T[k0 + 3] + (T[k1 + 3] - T[k0 + 3]) * f;
+      }
+    }
+    const l = Math.sqrt(hx * hx + hy * hy) || 1;
+    this._tpx = px; this._tpy = py; this._thx = hx / l; this._thy = hy / l;
+  },
+
+  /** The front rank of company g has walked `step` meters: drop a point on its trail every TS meters. */
+  _trailPush(g, step) {
+    this.gTrS[g] += step;
+    if (this.gTrS[g] < TS && this.gTrN[g]) return;
+    let T = this.gTrail[g];
+    if (!T) T = this.gTrail[g] = new Float32Array(TR * 4);
+    const H = this.gTrH[g] = (this.gTrH[g] + 1) % TR, k = H * 4;
+    T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
+    if (this.gTrN[g] < TR) this.gTrN[g]++;
+    this.gTrS[g] = 0;
   },
 
   /** Is a unit of this kind drawn up in a company? */
@@ -83,7 +133,9 @@ export const companyMethods = {
     for (const i of list) { const dx = this.x[i] - cx, dy = this.y[i] - cy; this.fu[i] = (dx * rx + dy * ry) / hw; this.fv[i] = (f1 - (dx * hx + dy * hy)) / dp; this.gapT[i] = 0; }
     this.gForm[g] = F_MARCH; this.gFree[g] = 0; this.gHold[g] = 0;
     this.gAx[g] = cx + hx * f1; this.gAy[g] = cy + hy * f1; this.gHx[g] = this.gDx[g] = hx; this.gHy[g] = this.gDy[g] = hy;
-    this.gHalfW[g] = this.gHalfW0[g] = hw; this.gDepth[g] = this.gDepth0[g] = dp; this.gWLim[g] = 1e9; this.gShift[g] = 0;
+    this.gHalfW[g] = this.gHalfW0[g] = hw; this.gDepth[g] = this.gDepth0[g] = dp; this.gWLim[g] = 1e9; this.gShift[g] = 0; this.gTrN[g] = 0; this.gTrS[g] = 0;
+    // (a company drawn up a long way short of its forming-up line marches up to it in column; one close to it stays in line)
+    this.gCol[g] = this.wl && this.wl.formX - this.gAx[g] > 250 ? 1 : 0;
     this.gAimX[g] = -1; this.gAimU[g] = -1; this.gStand[g] = 0; this.gSpd[g] = 0; this.gPace[g] = 1; this.gDress[g] = 1; this.gLag[g] = 0; this.gSeenT[g] = -100; this.gSeenD[g] = 1e9;
     this.gCx[g] = cx; this.gCy[g] = cy;
     this.gFormT[g] = this.time; this.gFireT[g] = this.time;
@@ -98,7 +150,7 @@ export const companyMethods = {
     const s = this._boxScale(g);
     this.gHalfW[g] = this.gHalfW0[g] * s; this.gDepth[g] = this.gDepth0[g] * s;
     this.gAx[g] = this.gCx[g] + hx * this.gDepth[g] * 0.5; this.gAy[g] = this.gCy[g] + hy * this.gDepth[g] * 0.5;
-    this.gSpd[g] = 0; this.gLag[g] = 0; this.gFormT[g] = this.time;
+    this.gSpd[g] = 0; this.gLag[g] = 0; this.gFormT[g] = this.time; this.gTrN[g] = 0; this.gTrS[g] = 0;
   },
 
   /** A company that has lost men closes up: its box shrinks with its strength. */
@@ -356,22 +408,35 @@ export const companyMethods = {
         const want = Math.atan2(cr, dt), lim = Math.max(0.1, Math.min(0.7, 3.2 / Math.max(2, this.gHalfW[g]))) * DT;
         const a = want > lim ? lim : want < -lim ? -lim : want, ca = Math.cos(a), sa = Math.sin(a);
         const nx = hx * ca - hy * sa, ny = hx * sa + hy * ca;
-        // the box turns about the middle of its front
+        // the front rank turns about its middle; the ranks behind turn when they reach the same ground (the trail)
         hx = this.gHx[g] = nx; hy = this.gHy[g] = ny;
         if (want > 0.5 || want < -0.5) turn = 0.45;
+        // an about-face: the ranks behind would have to march through the front, so the company simply re-forms
+        const T = this.gTrail[g];
+        if (T && this.gTrN[g]) { const k = this.gTrH[g] * 4; if (T[k + 2] * hx + T[k + 3] * hy < -0.3) { this.gTrN[g] = 0; this.gTrS[g] = 0; } }
       }
       // --- shape: close order behind locked shields, open order under shellfire, a column in a defile
       const s = this._boxScale(g);
       let hw = this.gHalfW0[g] * s, dp = this.gDepth0[g] * s;
       if (this.gShield[g]) hw *= 0.8; else if (this.gOpen[g]) { hw *= 1.2; dp *= 2.3; }
-      if (hw > this.gWLim[g]) { dp *= hw / this.gWLim[g]; hw = this.gWLim[g]; }
-      this.gHalfW[g] += (hw - this.gHalfW[g]) * 0.04; this.gDepth[g] += (dp - this.gDepth[g]) * 0.04;
+      // on the approach march, in column; it deploys into line over the last stretch before its forming-up line
+      let lim = this.gWLim[g];
+      const toLine = wl.formX - this.gAx[g];
+      if (toLine > 0 && this.gCol[g]) { const col = COLUMN * d.spacing, cw = toLine >= DEPLOY ? col : col + (hw - col) * (1 - toLine / DEPLOY); if (cw < lim) lim = cw; }
+      if (hw > lim) { dp *= hw / lim; hw = lim; }
+      // (the frontage opens no faster than a flank man can edge sideways and keep his pace, 1 m/s, and closes at 2 m/s;
+      // the depth likewise: the rear ranks close up at 0.6 m/s)
+      const dw = (hw - this.gHalfW[g]) * 0.04, dd = (dp - this.gDepth[g]) * 0.04;
+      this.gHalfW[g] += dw > 0.1 ? 0.1 : dw < -0.2 ? -0.2 : dw;
+      this.gDepth[g] += dd > 0.3 ? 0.3 : dd < -0.06 ? -0.06 : dd;
       // --- pace
       let v = d.speed;
       const pin = this.gPin[g];
       if (pin) v *= d.cav ? (pin === 2 ? 0.6 : 0.85) : this.gShield[g] ? (pin === 2 ? 0.75 : 0.9) : pin === 2 ? 0.3 : 0.65;
       if (this.gConf[g] > this.time) v *= 0.3;
       if (this.gShield[g]) v *= 0.7; else if (this.gAx[g] > this.gCapX[g] && v > 3.3) v = 3.3;
+      if (toLine > 0 && this.gCol[g]) v *= 0.85; // (the approach march: a pace the rear of a column can keep up with)
+      if (toLine < 0) this.gCol[g] = 0; // (deployed: it stays in line)
       v *= this.gPace[g] * this.gDress[g] * turn;
       const lag = gLag[g];
       if (lag > 1.5) v *= lag > 6 ? 0 : 1 - (lag - 1.5) / 4.5;
@@ -387,7 +452,9 @@ export const companyMethods = {
       if (nx < 3 || ny < 3 || nx > WORLD_W - 3 || ny > WORLD_H - 3) continue;
       const c1 = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
       if (this.mtype[c1] === T.CLIFF) { this.gSpd[g] = 0; continue; }
+      const stp = Math.hypot(nx - this.gAx[g], ny - this.gAy[g]);
       this.gAx[g] = nx; this.gAy[g] = ny;
+      this._trailPush(g, stp);
     }
   },
 
@@ -396,8 +463,13 @@ export const companyMethods = {
    * `vmax` is the fastest he can go as things stand (pinned, shields locked).
    */
   _formDir(i, g, x, y, vmax) {
-    const hx = this.gHx[g], hy = this.gHy[g], u = this.fu[i] * this.gHalfW[g], v = this.fv[i] * this.gDepth[g];
-    const ex = this.gAx[g] - hy * u - hx * v - x, ey = this.gAy[g] + hx * u - hy * v - y;
+    // his place: as far back along the front rank's trail as his rank is behind it, and across from it by his file;
+    // each man is a little ahead, behind or aside of it, and drifts about it (ranks are not drawn with a ruler)
+    const ph = (i * 0.6180339) % 1 * 6.2832, sw = Math.sin(this.time * 0.35 + ph);
+    const u = this.fu[i] * this.gHalfW[g] + sw * 0.45, v = this.fv[i] * this.gDepth[g] + Math.cos(this.time * 0.27 + ph * 1.7) * 0.6;
+    this._trailAt(g, v);
+    const hx = this._thx, hy = this._thy;
+    const ex = this._tpx - hy * u - x, ey = this._tpy + hx * u - y;
     const along = ex * hx + ey * hy;
     this.fAcc[g] += along; this.fN[g]++;
     if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }
