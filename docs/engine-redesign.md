@@ -286,13 +286,8 @@ arriving in mass, a fresh climber always reached the top, and none was ever thro
 claim their ground, so neighboring platoons no longer stand in each other's places (up to 9 men had stood
 in one 2 m cell).
 
-Still open:
-
-- **keep** (open before this work, and worse now): ordering everyone into the Hornburg in the first second
-  wins every challenge for the stand-in commander, with 30–96% left. Without support calls the horde does
-  break in (the Escalade: postern down at 377 s, garrison wiped out at 467 s), but air strikes and gunships
-  on the crowd at the postern hold it. The horde needs an answer: catapults on the crowded court, sappers
-  for the postern first, an assault on the gate and both back doors at once.
+(The "keep" check, open at the time, is taken up in section 9; the throw-down and room checks are taken up in
+section 9a.)
 
 ## 9. The Hornburg shut: lashed ladders and three ways in
 
@@ -375,6 +370,28 @@ that loses against the large hordes (where lashed ladders go up: 5-14 a night on
 men up them) and is no longer free anywhere; First Night (a short night against a small horde) is still better in
 the Hornburg, by less than the check's margin. Against the stand-in's support calls the ladder crews of the smaller
 hordes are still cut down in the open: there the Hornburg falls through the postern and the door from the wall.
+
+## 9a. Ladder parties, and the checks' own battles
+
+Two checks reported at part 3 as passing (throw-down, room for everyone) were found failing on that same code.
+The cause of the second was in `tools/checks.js` itself: its wrapper round `orderMove` dropped the facing and the
+`auto` flag, so in every check battle a platoon's own move counted as a player's order and the platoon forgot
+its post. The check battles were not the game's battles. The wrapper now passes every argument on.
+
+Throw-down was a real gap: ladders go up where nobody stands (the horde's main effort finds the empty stretch),
+and the nearest defender to a raised ladder's head was a median 157 m away, so none was ever heaved off.
+*Ladder parties* (`_ladderParties` in `src/sim/platoon.js`): a ladder brought up (standing, being raised, or
+carried the last 50 m) against a stretch nobody is standing on draws the three nearest men of an auto platoon on
+that wall within 70 m, who go back to their post once it is down or after 40 s. A head its climbers already hold
+is left alone, and a party turns back if the head is taken before it gets there (at first, parties walked into
+held heads and died there). Result: 5 of 143 ladders thrown down across the check battles; the rest are still
+the horde's.
+
+All checks pass but keep, which reports First Night alone: with the late waves sent for the Hornburg too
+(`_wlAim`), its horde of 4,200 still cannot take the Hornburg (92-99% left falling back, 60-85% holding the
+wall). A small horde cannot storm a fortress; the cost of falling back there is the score. *Score*:
+"Wall intact" paid in full for a wall given up in the first second (the horde had no need to breach it). It is
+now "Wall held": 100 points for the share of the night before the wall was given up, nothing if breached.
 
 ## 10. Still open
 

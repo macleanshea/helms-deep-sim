@@ -17,15 +17,15 @@
 //                 idle, walks back to the nearest ammo when its pouches are nearly empty and returns to
 //                 its post after. The remnant of a platoon that has lost three men in four joins the
 //                 nearest platoon beside it.
-//                 A ladder brought up against a stretch of wall nobody is standing on, close by along the walk,
-//                 draws three men from the nearest auto platoon to heave it off; they go back to their post
+//                 A ladder going up against a stretch of wall nobody is standing on, within 35 m along the walk,
+//                 draws three men from the nearest auto platoon not itself firing to heave it off; they go back to their post
 //                 once it is down (or after 40 s).
 //   Manual        Holds the ground it was given and fires at what it can see; moves only when ordered.
 //
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
 import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
-import { S_MOVE, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
+import { S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
 import { SUPPLY_R } from './support.js';
 
 const MAXG = 4096;
@@ -36,7 +36,7 @@ const PLATOON_MAX = 80;    // ... unless that would make a platoon bigger than t
 const THINK = 20;          // ticks between a platoon's looks round (2 s)
 const IDLE = 10;           // seconds without a shot before a platoon counts as idle
 const MOVE_GAP = 15;       // seconds between one platoon's moves on its own account
-const PARTY_R = 70;        // a ladder standing unwatched this close along the wall draws a party from an auto platoon (m)
+const PARTY_R = 35;        // a ladder going up unwatched this close along the wall draws a party from an auto platoon (m)
 const PARTY_N = 3;         // men in it: enough to heave a ladder off
 const PARTY_T = 40;        // seconds before a party gives it up and goes back to its post
 
@@ -269,8 +269,8 @@ export const platoonMethods = {
   },
 
   /**
-   * Ladders up, or being brought up, against a stretch of wall that nobody is standing on: the nearest auto platoon on that wall, within
-   * 70 m along it, sends its three nearest men to heave each off, and has them back once it is down (or after 40 s).
+   * Ladders up, or going up, against a stretch of wall that nobody is standing on: the nearest auto platoon on that wall not
+   * itself firing, within 35 m along it, sends its three nearest men to heave each off, and has them back once it is down (or after 40 s).
    */
   _ladderParties(mem) {
     const P = this.parties;
@@ -290,9 +290,10 @@ export const platoonMethods = {
       if (this._autoSolves >= 2) return;
       if (!this.alive[L] || this.type[L] !== U.ladder || P.has(L)) continue;
       const k = this.aux2[L]; if (k < 0) continue;
-      // one standing, being raised, or carried the last 50 m to the foot of the wall: the men on the walk see it coming
+      // one being raised or standing (a ladder still being carried may yet go elsewhere)
+      if (this.state[L] !== S_DONE && this.state[L] !== S_ACT) continue;
       const sg = this.segs[k], ring = sg.group === 1, f = ring ? this.ringFoot[k] : null;
-      if (this.state[L] !== S_DONE && (ring ? !f || Math.hypot(this.x[L] - f.x, this.y[L] - f.y) > 50 : Math.hypot(this.x[L] - sg.ox, this.y[L] - sg.oy) > 50)) continue;
+      if (ring && !f) continue;
       const hx = ring ? f.hx : sg.x + sg.nx * (sg.half - 1.6), hy = ring ? f.hy : sg.y + sg.ny * (sg.half - 1.6), wg = sg.group;
       if (this._defNear(hx, hy, 6, 1) || this._attAt(hx, hy) >= 2) continue; // (someone is at its head already: his own men, or its climbers)
       // the nearest man of an auto platoon on that wall, standing at his post
@@ -301,6 +302,7 @@ export const platoonMethods = {
         if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE) continue;
         const g = this.grp[j];
         if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gState[g] >= 2 || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
+        if (this.time - this.gFireT[g] < IDLE) continue; // (men busy holding their own stretch are not sent away from it)
         const d2 = (this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2;
         if (d2 >= bd) continue;
         const sj = this.mseg[this.map.cellOf(this.x[j], this.y[j])];
