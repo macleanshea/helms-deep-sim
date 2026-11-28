@@ -2,7 +2,7 @@
 // and read its attacker density grid (ocCount) and danger-close map to choose targets.
 //
 //   auto    a reasonably careful commander: keeps the line in ammunition, spends on siege engines
-//           before they reach the wall, shells the thickest of the press, holds a reserve for resupply
+//           before they reach the wall and on catapults that keep firing, shells the thickest of the press, holds a reserve for resupply
 //   dump    the old crude one: whatever is available goes on the densest cell
 import { UNITS, U, DEF, SUPPORT } from '../src/config.js';
 import { LAYOUT } from '../src/layout.js';
@@ -53,7 +53,7 @@ export function autopilot(sim, policy = 'auto') {
   /** A siege engine or knot of trolls close enough to be worth a strike. */
   function siegeTarget() {
     const gate = sim.segs[sim.map.GATE], wallX = sim.defBox[0];
-    let trolls = [];
+    let trolls = [], cat = -1;
     for (const i of sim.hvt) {
       if (!sim.alive[i]) continue;
       const t = sim.type[i], x = sim.x[i], y = sim.y[i];
@@ -61,7 +61,10 @@ export function autopilot(sim, policy = 'auto') {
       if (t === U.ram && !gate.breached && Math.hypot(gate.ox - x, gate.oy - y) < 170) return { x: x + sim.vx[i] * 5, y: y + sim.vy[i] * 5 };
       if (t === U.tower && sim.state[i] !== 3 && x > wallX - 190) return { x: x + sim.vx[i] * 5, y: y + sim.vy[i] * 5 };
       if (t === U.troll && x > wallX - 170) trolls.push(i);
+      // a catapult that keeps throwing rocks into the garrison (the alert "Catapults firing" points at it)
+      if (t === U.catapult && sim.time - sim.fireT[i] < 20 && x > wallX - 470) cat = cat < 0 ? i : cat;
     }
+    if (cat >= 0) return { x: sim.x[cat], y: sim.y[cat] };
     for (const i of trolls) {
       let near = 0;
       for (const j of trolls) if (Math.hypot(sim.x[i] - sim.x[j], sim.y[i] - sim.y[j]) < 40) near++;
