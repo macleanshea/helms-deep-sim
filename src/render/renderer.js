@@ -631,14 +631,19 @@ export class Renderer {
     return { dot, box: Math.sqrt(dot * hero), hero };
   }
 
+  /** Give back the post-processing targets (multisampled, half-float: on the order of 100 MB at a large canvas). */
+  _freePost() {
+    const gl = this.gl, p = this.post;
+    if (!p) return;
+    gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
+    for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+    this.post = null;
+  }
+
   _ensurePost(w, h, want) {
     const gl = this.gl, hdr = this.hdrOK;
     if (this.post && this.post.w === w && this.post.h === h && this.post.want === want && this.post.hdr === hdr) return this.post;
-    if (this.post) {
-      const p = this.post;
-      gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
-      for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
-    }
+    this._freePost();
     const samples = Math.min(want, gl.getParameter(gl.MAX_SAMPLES));
     const p = { w, h, want, hdr, bloom: [] }; // (bloom from the start: the fallback below frees a half-built set)
     p.msFbo = gl.createFramebuffer(); p.msColor = gl.createRenderbuffer(); p.msDepth = gl.createRenderbuffer();
@@ -875,6 +880,7 @@ export class Renderer {
     }
 
     const q = this.quality;
+    if (q === 'low' && this.post) this._freePost(); // (Low draws straight to the canvas: a machine that was stepped down to it needs the memory back)
     const post = q === 'low' || !vw || !vh ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2); // (a canvas of no area has no complete target: it would turn HDR off for good)
     this._setHDR(!!(post && post.hdr));
     gl.bindFramebuffer(gl.FRAMEBUFFER, post ? post.msFbo : null);
