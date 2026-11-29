@@ -14,8 +14,8 @@
 
 import { WAY_STEP } from '../config.js';
 
-export const DX = [1, 1, 0, -1, -1, -1, 0, 1];
-export const DY = [0, 1, 1, 1, 0, -1, -1, -1];
+const DX = [1, 1, 0, -1, -1, -1, 0, 1];
+const DY = [0, 1, 1, 1, 0, -1, -1, -1];
 const S2 = Math.SQRT1_2;
 export const DXN = [1, S2, 0, -S2, -1, -S2, 0, S2];
 export const DYN = [0, S2, 1, S2, 0, -S2, -1, -S2];

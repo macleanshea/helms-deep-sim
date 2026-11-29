@@ -374,4 +374,4 @@ export const LASHED_SLIP = 0.03;
 export const LASHED_GAP = 2;
 
 /** What the climb adds to a path, over and above the cells walked: a lashed ladder is a slow, exposed way in. */
-export const LASHED_COST = 160;
+const LASHED_COST = 160;
