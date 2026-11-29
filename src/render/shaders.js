@@ -14,19 +14,6 @@ vec2 voro(vec2 p){
   for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++){ vec2 g = mg + vec2(x,y), r = g + hash2(i+g) - f; if (dot(mr-r,mr-r) > 1e-4) md = min(md, dot(0.5*(mr+r), normalize(r-mr))); }
   return vec2(md, hash(i+mg));
 }
-// weathered rock face, seen side-on: big fractured blocks, finer cracks, bedding, lichen and rain streaks
-vec3 rockFace(vec2 q){
-  vec2 b = voro(q*vec2(0.075, 0.11) + fbm3(q*0.02)*1.3);
-  vec2 s = voro(q*vec2(0.24, 0.32));
-  float grain = fbm(q*0.55);
-  vec3 c = mix(vec3(0.29,0.285,0.28), vec3(0.50,0.49,0.465), 0.35 + 0.5*b.y);
-  c *= mix(0.45, 1., smoothstep(0., 0.09, b.x)) * mix(0.72, 1., smoothstep(0., 0.06, s.x));
-  c *= 0.8 + 0.38*grain;
-  c *= 0.9 + 0.1*sin(q.y*0.7 + fbm3(q*0.05)*9.);
-  c = mix(c, vec3(0.37,0.38,0.27), smoothstep(0.62, 0.82, fbm3(q*0.06 + 7.))*0.32);
-  c *= 1. - 0.3*smoothstep(0.58, 0.95, noise(vec2(q.x*0.3, q.y*0.012 + 3.)));
-  return c;
-}
 `;
 
 // Lighting. Colors come in and go out in display space; the sums are done in linear light:
