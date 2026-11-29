@@ -6,12 +6,12 @@
 //   dump    the old crude one: whatever is available goes on the densest cell
 import { UNITS, U, DEF, SUPPORT } from '../src/config.js';
 import { LAYOUT } from '../src/layout.js';
-import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from '../src/sim/sim.js'; // the sim's coarse attacker grid
+import { S_DONE, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from '../src/sim/sim.js'; // the sim's coarse attacker grid
 
 export function autopilot(sim, policy = 'auto') {
   const calls = {};
   const call = (kind, x, y, x2, y2) => { if (!sim.callSupport(kind, x, y, x2, y2)) return false; calls[kind] = (calls[kind] || 0) + 1; return true; };
-  const cellXY = (c) => ({ x: (c % OW) * OCS + 8, y: ((c / OW) | 0) * OCS + 8 });
+  const cellXY = (c) => ({ x: (c % OW) * OCS + OCS / 2, y: ((c / OW) | 0) * OCS + OCS / 2 });
 
   /** Center of the densest attacker cell that is not danger-close, or null. */
   function densest(min) {
@@ -59,7 +59,7 @@ export function autopilot(sim, policy = 'auto') {
       const t = sim.type[i], x = sim.x[i], y = sim.y[i];
       if (sim.danger[((y / OCS) | 0) * OW + ((x / OCS) | 0)] > 1) continue;
       if (t === U.ram && !gate.breached && Math.hypot(gate.ox - x, gate.oy - y) < 170) return { x: x + sim.vx[i] * 5, y: y + sim.vy[i] * 5 };
-      if (t === U.tower && sim.state[i] !== 3 && x > wallX - 190) return { x: x + sim.vx[i] * 5, y: y + sim.vy[i] * 5 };
+      if (t === U.tower && sim.state[i] !== S_DONE && x > wallX - 190) return { x: x + sim.vx[i] * 5, y: y + sim.vy[i] * 5 };
       if (t === U.troll && x > wallX - 170) trolls.push(i);
       // a catapult that keeps throwing rocks into the garrison (the alert "Catapults firing" points at it)
       if (t === U.catapult && sim.time - sim.fireT[i] < 20 && x > wallX - 470) cat = cat < 0 ? i : cat;

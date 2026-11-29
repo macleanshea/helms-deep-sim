@@ -10,7 +10,7 @@
 import { pathToFileURL } from 'node:url';
 import { buildMap, KEEP } from '../src/map.js';
 import { buildPreset, horde, makeGroup, PRESETS } from '../src/scenarios.js';
-import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_W, FINE_H } from '../src/sim/sim.js';
+import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
 import { DEF, ORC, UNITS, U, C, T } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
@@ -143,7 +143,7 @@ function play(setup, opts = {}) {
         if (!sim.alive[i] || sim.team[i] !== DEF) continue;
         const d = UNITS[sim.type[i]];
         if (d.cls !== C.INF) continue;
-        if (sim.state[i] !== S_MOVE) { const k = (((sim.y[i] / 2) | 0) * FINE_W + ((sim.x[i] / 2) | 0)) * 2 + sim.el[i], v = (cells.get(k) || 0) + 1; cells.set(k, v); if (v > P.lanes.maxCell) P.lanes.maxCell = v; }
+        if (sim.state[i] !== S_MOVE) { const k = (((sim.y[i] / FINE_CELL) | 0) * FINE_W + ((sim.x[i] / FINE_CELL) | 0)) * 2 + sim.el[i], v = (cells.get(k) || 0) + 1; cells.set(k, v); if (v > P.lanes.maxCell) P.lanes.maxCell = v; }
         if (!moved[i] && sim.gen[i] === g0[i]) { const w = Math.hypot(sim.x[i] - x0[i], sim.y[i] - y0[i]); if (w > P.lanes.wander) P.lanes.wander = w; }
         const w = d.wdef;
         if (!w || w.arc || w.key === 'gl' || sim.ammo[i] < 1 || sim.state[i] === S_MOVE) continue;
@@ -165,7 +165,7 @@ function play(setup, opts = {}) {
 
 /** Is the ground round soldier i packed (so that he is waiting his turn, not stuck)? */
 function crowded(sim, i) {
-  const fx = (sim.x[i] / 2) | 0, fy = (sim.y[i] / 2) | 0;
+  const fx = (sim.x[i] / FINE_CELL) | 0, fy = (sim.y[i] / FINE_CELL) | 0;
   let full = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= 4 || sim.blk[y * FINE_W + x])) full++; }
   return full >= 2;
