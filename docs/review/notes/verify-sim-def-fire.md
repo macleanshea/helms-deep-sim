@@ -35,3 +35,12 @@ Next: keep-sectors-stale (solver + navDef), then ordermove-blockmove, counterbat
 - sim.js:1702 condition `time - fireT[e] > 25`; fireT init -10 (sim.js:236). Measured (scratchpad/vsdf/cb.mjs garrison seed 1): howitzer picked catapult 3068 with fireT=-10 at t=0.9 (d 1007 m) and t=10.6. CONFIRMED. Fix: add `this.fireT[e] < 0 ||` (do NOT change the -10 sentinel: posts.js:99 and sim.js:1561 read fireT too). Moves golden for garrison/three-hundred (catapults + howitzers at start).
 ### hash-coverage-doc
 - hash() 2102-2108 mixes tick, count[0], count[1], defCombat, and i/x*16/y*16/hp of living units. golden.js:62 records hash + win + time + defEnd/orcEnd. Comment "whole battle state" is inaccurate. CONFIRMED as doc-only; reword comment. Mixing more in would force re-recording docs/baseline/golden.json; low value since divergence cascades into positions.
+### Final verdicts (thread 2) -- all 7 CONFIRMED
+1 keep-sectors-stale: confirmed (measured). Fix: cache keyed on structVersion (_keepSectV). orders[] looked up per tick (sim.js:1391), so men en route pick up the rebuilt field. May move golden (morale.js:140 routs after a breach) and checks retreat case (checks.js:369 orders retreat at t=1, before breaches).
+   Side note: _orderField (1830) fields for ordinary moves are also solved once on navDef and not refreshed after a breach; short-lived, not reported. Also sim.js:1840 use[this.ord[i]] with ord 40..51 indexes past the 32-slot Int32Array (silently ignored, harmless).
+2 focus-lifts-hold-everywhere: confirmed (measured 0 vs 3987). Fix: gate by reach (fNear). Fuller fix: when the hold is lifted only by focus, restrict acquisition to the circle. Golden unchanged (autopilot never sets focus); checks.js:236 captains check uses setFocus -> rerun checks.
+3 arty-refused: confirmed (0 vs 60 rounds). Fix: artyReach first, skip unreachable batteries.
+4 arty-reissue: confirmed (59 vs 161 rounds). Corrected fix: time guard (reset at most once per reload, o.t), since the reviewer's point-moved guard can be gamed by alternating two points >24 m apart. Player-only; golden unchanged.
+5 ordermove-blockmove: confirmed (1/192). Player-only (auto moves pass auto=true); golden unchanged.
+6 counterbattery: confirmed (t=0.9, 10.6). Moves golden for garrison/three-hundred.
+7 hash-coverage-doc: confirmed, doc-only reword.

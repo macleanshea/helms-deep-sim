@@ -129,3 +129,26 @@ in npm run golden (also in --quick). Battle hashes are not affected by render co
   Only non-uniform user: structures.js:587 hall rock lumps `.scale(sz*(0.8..1.3), sz*(0.65..1.05), sz*(0.9..1.6))` on m.sphere (smooth normals).
   Candidate F5 (bug, low severity): shading on those lumps tilts toward the long axis instead of away. Fix = inverse-transpose in _n
   (cofactor matrix, sign by determinant); moves fortress mesh hashes.
+
+## Settled (final round)
+- F5 confirmed (scr/s4.mjs): sphere under scale(1.3, 0.65, 1.6): stored vertex normal vs its own face normal mean 37 deg / worst 60 deg,
+  against 25 / 29 deg unscaled (the low-poly smoothing baseline). Mirror scale(1,-1,1) is exact. Only caller with non-uniform scale: structures.js:587.
+- Unit models (scr/s3.mjs, buildModels()): 50 models, 58,343 welded verts, largest 4,364; no NaN, no zero or non-unit normals, indexes in range.
+  build() edge cases: 66,000 unique verts -> Uint32Array; 66,000 welded to 3 -> Uint16Array; empty mesh -> index null. No overflow.
+- torchSites magic number: `map.type[...] !== 1` at structures.js:619 and :623 is T.CLIFF (config.js:14 T = { GROUND: 0, CLIFF: 1, ... }); the :619 test is repeated by the :623 filter. Debt.
+- Arc stairs carry x, y, dx, dy (map.js:175), so torchSites line 622 is fine for them.
+- Restart: main.js makes a fresh Sim for setup (:136) and for battle (:276), each structVersion 1; renderer compares versions only (renderer.js:853, :1207),
+  props compare sim identity too (:854). No failing path found (a new sim is always drawn at version 1 before it can breach), fragile only. Not in my files.
+- README/docs statements about the three files checked (README.md:305-313, roadmap 247-285): accurate.
+- Small nits: mesh.js:361 re-copies a Uint16 idx; structures.js:580 `HR` duplicates `HR0` (:530); :572 `H - 6.6 - 1.0 + 1.0`; ramp() `base`/`rail` always -3/true (:712).
+- config.js `spr: N` on every unit has no reader (cross-area, for the config reviewer).
+
+## Final list
+F1 bug  floating braziers over breached wall sections (structures.js:615, :709; renderer.js:150/421 light bake)   high
+F4 bug  angle passed as lathe `part` (structures.js:480, :501, :503, :684): fallback tower loops buried              high (fallback path)
+F5 bug  _n() wrong under non-uniform scale (mesh.js:68; structures.js:587)                                           high, low severity
+F2 dead ~45 atlas cells and their helpers never sampled (atlas.js:104-270, 280, 288, 289, 291)                        high
+debt    T.CLIFF literal + repeated test (structures.js:619, :623); hallArcade scan no wrap (:516-519); nits above
+F3 doc  loft options named n0/n1 in the comment, a0/a1 in code (mesh.js:218-219 vs :222)
+Leads dismissed: ringY, ATLAS_SIZE, CELLPX exports are used inside their own files.
+Status: review complete; handing back.

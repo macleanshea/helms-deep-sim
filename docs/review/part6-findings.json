@@ -2,7 +2,7 @@
  {
   "key": "sim-def-fire",
   "find": "done (carried on with Opus 5.5)",
-  "verify": "stopped",
+  "verify": "done (carried on with Opus 5.5)",
   "summary": "The defenders' fire and orders code (sim.js 1373-2111) is mostly sound: a battle cannot end twice, attackers still in reserve are counted, and damage() checks the unit is alive. I found six real defects. (1) The keep-sector path fields are built once and never rebuilt after a wall breach, so during a retreat men are left on the wall. (2) Any active focus order, wherever it is, lifts every defender's fire mode. (3) A fire mission refused as out of range still overwrites the batteries' orders. (4) Issuing a fire mission again cuts the reload each time. (5) A manual move that falls back to a block move leaves the platoon's auto task in place. (6) Counter-battery fire treats catapults placed before the battle as having just fired. Notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-sim-def-fire.md; test scripts are in scratchpad/rev/t1-t6.mjs.",
   "findings": [
    {
@@ -16,7 +16,14 @@
     "fix": "Cache by structure version. `if (this._keepSect && this._keepSectV === this.structVersion) return this._keepSect;` and set `this._keepSectV = this.structVersion` when building. orders[40+k] are replaced in place, so men already on the way pick up the new field. Fix the comment too.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "keep-sectors-stale",
+     "verdict": "confirmed",
+     "how": "Read sim.js 1919-1976, 357-371, 104, 1362, 1391, flow.js 46-108. navDef.elev is elevD, which is the same array as elev (sim.js:104). _syncWalls sets elev to 0 on the cells of breached sections. The only place structVersion goes up is breachSeg (1362), and _keepSect is never rebuilt (searched for every use). Callers are _toKeep from orderRetreat (main.js:351/357, checks.js:369, plot.js:91) and morale.js:140. Measured with scratchpad/vsdf/keep.mjs (garrison, seed 1): fields built at t=1, the 3 wall sections nearest wallAt(0.5) breached at t=5, and the 241 infantry on the Deeping Wall ordered back. Stale fields: 111 still on the wall at t=120 and 94 at t=240, with only 143 in the keep. Fresh fields: 0 on the wall and 241 in the keep by t=120. Order fields are looked up every tick (sim.js:1391), so replacing orders[40+k] in place reaches men who are already moving.",
+     "fixPlan": "src/sim/sim.js:1955: replace `if (this._keepSect) return this._keepSect;` with `if (this._keepSect && this._keepSectV === this.structVersion) return this._keepSect;`. At 1975 set `this._keepSectV = this.structVersion;` before `return (this._keepSect = out);`. At 1953 reword the doc comment to say the fields are solved on the garrison's walls and are rebuilt after each breach. No other change is needed: orders[40+k] are overwritten in place. This changes battles. golden may move, because a rout after a breach (morale.js:140) now gets fresh fields. The checks retreat case (checks.js:369 orders the retreat at t=1) may also move. Run npm run golden and npm run checks, and re-record if they moved.",
+     "changesBattles": true,
+     "risk": "Each call after a new breach runs 12 flow solves, but only when _toKeep is called (a retreat or a rout), so the cost is small. Golden and checks baselines may need re-recording. A related gap was not reported: ordinary _orderField paths issued before a breach are also never refreshed."
+    }
    },
    {
     "id": "focus-lifts-hold-everywhere",
@@ -29,7 +36,15 @@
     "fix": "Lift the fire mode only for units that can reach the circle: `const f = this.focus, fNear = f && (f.x - x) ** 2 + (f.y - y) ** 2 < (w.range * 1.2 + f.r) ** 2;` then use `fNear` in place of `this.focus` on both lines (1446-1447). The autopilot never sets focus, so golden does not move.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "focus-lifts-hold-everywhere",
+     "verdict": "confirmed",
+     "how": "Read sim.js 1451-1500 (_fire), 1602-1685 (_acquireDirect) and 1823-1827 (setFocus). Line 1456 is `let hold = this.focus ? 0 : this.holdR[i]`, and 1457 drops gHoldA while a focus order exists, for every defender. README:157 and ui.js:322 say 'every weapon in range'. Measured with scratchpad/vsdf/focus.mjs (garrison, seed 1): all 477 direct-fire infantry set to Hold fire at t=100. With no focus they fired 0 shots in 100-160 s. With a focus circle at (5,5) r=40, at least 547 m beyond every held unit's range*1.2+r and renewed every 25 s, they fired 3987 shots. The autopilot never calls setFocus. checks.js:236 (captains hunter) does.",
+     "fixPlan": "src/sim/sim.js:1456-1457. Minimal fix: `const f = this.focus, fr = f ? w.range * (eg ? 1.2 : 1) + f.r : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;`, then `let hold = fNear ? 0 : this.holdR[i];` and `if (hold >= 0 && !fNear) { ...gHoldA... }`. A fuller fix is recommended. A unit near the circle whose hold is lifted only by focus still engages any target at full reach when the circle is empty. To stop that, when fNear is true and the unit's own hold (holdR or gHoldA) is not 0, pass a flag to _acquireDirect that makes it return -1 after the focus block (1606-1633). Also reject a kept target tA[i] that lies outside the circle. golden does not change. The captains check (checks.js:236) can move: rerun npm run checks.",
+     "changesBattles": true,
+     "risk": "Only player battles and the captains check are affected. The 1.2 factor approximates the wall range bonus (1.12 or 1.2 at line 1484). If it is too tight, a unit at the edge of its reach might not lift its hold for the circle.",
+     "changesBattles_note": ""
+    }
    },
    {
     "id": "arty-refused-mission-overwrites",
@@ -42,7 +57,14 @@
     "fix": "Check artyReach first and change only the batteries that can reach: `if (!this.artyReach(a, x, y)) continue; reach++;` before writing `o` and resetting cd.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "arty-refused-mission-overwrites",
+     "verdict": "confirmed",
+     "how": "Read sim.js 2054-2076 and main.js 424-432. Orders and reloads are written before the artyReach count. _fire 1463-1471 falls back to _acquireIndirect when the mission point is out of range. Measured with scratchpad/vsdf/arty.mjs (garrison, seed 1, the Mortars · Hornburg battery with 5 tubes, t=60-120): on Hold it fired 0 rounds. On Hold, then given a refused mission at (5,5) (setArtyTarget returned 0 and the mode became 'target'), it fired 60 rounds. Free with no order: 57. README:156 says 'put every battery that can reach on the point'.",
+     "fixPlan": "src/sim/sim.js setArtyTarget: after `if (!a.n) continue;` add `if (!this.artyReach(a, x, y)) continue; reach++;`. Remove the trailing `if (this.artyReach(a, x, y)) reach++;`. Only reachable batteries get mode/x/y/r written and reloads reset. A refused mission then leaves everything as it was. The main.js toast text stays correct. This changes player battles only; golden does not change, because no tool calls setArtyTarget. Combine with the arty-reissue fix in the same function.",
+     "changesBattles": true,
+     "risk": "A battery that is out of range and later moves into range no longer picks up the mission on its own. That matches the README wording. Make sure the panel's per-battery mode display still reads correctly (it does: it reads o.mode)."
+    }
    },
    {
     "id": "arty-reissue-reload-cut",
@@ -55,7 +77,14 @@
     "fix": "Reset the reload only for a new mission: note `const fresh = o.mode !== 'target' || Math.hypot(o.x - x, o.y - y) > o.r;` before overwriting `o`, and run the cd loop only when `fresh`.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "arty-reissue-reload-cut",
+     "verdict": "confirmed",
+     "how": "sim.js:2062 resets cd (>1.5 to 0.5-1.7 s) on every call. The path can be reached in play: fireTool clears app.tool, so pressing T and clicking again repeats it. Measured with arty.mjs (the same 5-mortar battery, reload 5 s, t=60-120): a mission issued once gave 59 rounds. The same mission re-issued every 1.5 s gave 161 rounds (2.7 times as many).",
+     "fixPlan": "The reviewer's guard (a new mode, or a point more than o.r away) can be beaten by alternating two points more than 24 m apart. Use a time guard instead, in setArtyTarget, after the reach check from arty-refused: `const fresh = o.mode !== 'target' || !(this.time - (o.t ?? -1e9) < a.w.reload);`. Then set mode/x/y/r, and run the cd reset loop only `if (fresh) { o.t = this.time; for (...) ... }`. Initialize `t: -1e9` in _findArtillery's artyOrd entry (2018). updateArtillery copies only mode/x/y/r, so nothing else changes. This changes player battles only; golden does not change.",
+     "changesBattles": true,
+     "risk": "A real retarget to a far point within one reload of the last mission no longer hurries the first rounds. The guns still shoot at the new point when their reload runs out. The rand() calls in the reset loop now run less often, which changes the RNG sequence only in player games."
+    }
    },
    {
     "id": "ordermove-blockmove-keeps-task",
@@ -68,7 +97,14 @@
     "fix": "After the if/else, clear the task for both branches: `if (!auto) for (const i of inf) { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }` (and drop it from the slot branch).",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "ordermove-blockmove-keeps-task",
+     "verdict": "confirmed",
+     "how": "sim.js:1885-1889: only the slot branch clears gTask and gHomeX. platoon.js:380 (task 3, ammo above 80%) and platoon.js:450 (any task, 30 s without firing) send the platoon back to gHomeX through _autoMove. All auto moves pass auto=true (platoon.js 281/307/341/475), and no tool calls orderMove except the checks.js wrapper. Measured with scratchpad/vsdf/block2.mjs (garrison, seed 1, t=1, a 79-man platoon, 192 accepted manual orders over keep slots and a 40 m grid): 1 order, to (940,740), took _blockMove and left gTask=3 and gHomeX=1000. The path is rare but can be reached.",
+     "fixPlan": "src/sim/sim.js orderMove: remove `if (!auto) { this.gTask[g] = 0; this.gHomeX[g] = -1; }` from the 1887 loop. After the inf if/else (before line 1891, inside `if (inf.length)`) add `if (!auto && any) for (const i of inf) { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }`. Clearing only when `any` is true leaves a failed order without side effects. Optionally also set gFaceX/gFaceY in the block branch. This changes player battles only; golden does not change.",
+     "changesBattles": true,
+     "risk": "`any` can be true because the vehicle block moved. Here the check runs before the vehicle block, so it only reflects infantry. Keep the new loop inside `if (inf.length)`, right after the infantry if/else."
+    }
    },
    {
     "id": "counterbattery-unfired-catapults",
@@ -81,7 +117,14 @@
     "fix": "Also skip catapults that have never fired: `|| this.fireT[e] < 0 ||` in that condition. This moves golden for presets with catapults at the start (garrison, three-hundred).",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "counterbattery-unfired-catapults",
+     "verdict": "confirmed",
+     "how": "sim.js:1702 tests `this.time - this.fireT[e] > 25`. fireT starts at -10 (sim.js:236), so every catapult passes the test until t=15. Measured with scratchpad/vsdf/cb.mjs (garrison, seed 1, 2 catapults): a howitzer counter-battery pick on catapult 3068 with fireT=-10 at t=0.9 (d=1007 m) and again at t=10.6. The comment at 1699 says 'a catapult that has just loosed'.",
+     "fixPlan": "src/sim/sim.js:1702: `if (!this.alive[e] || this.type[e] !== U.catapult || this.fireT[e] < 0 || this.time - this.fireT[e] > 25) continue;`. Do not change the -10 sentinel instead: posts.js:99 and sim.js:1561 also read fireT. This changes battles. golden moves for the presets that start with catapults and have artillery (garrison, three-hundred), so re-record and rerun checks.",
+     "changesBattles": true,
+     "risk": "Re-recording golden is needed. Because the RNG is consumed differently, the battles diverge right from the opening."
+    }
    },
    {
     "id": "hash-coverage-doc",
@@ -94,7 +137,14 @@
     "fix": "Either reword the comment (\"living units' positions and health\") or mix in `this.ammo[i]` and `this.state[i]` per unit and the wall sections' hp. Mixing more in changes the recorded hashes, not the battles.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "hash-coverage-doc",
+     "verdict": "confirmed",
+     "how": "sim.js:2101-2108 mixes tick, count[0], count[1], defCombat, and the index, x*16, y*16 and hp of each living unit. It covers no ammo, state, wall hp, projectiles, morale or RNG position. golden.js:62 records the hash plus win/time and defEnd/orcEnd. The comment 'whole battle state' is inaccurate. In practice, almost any divergence during the battle cascades into unit positions, so the weakness is limited to effects in the last moments or effects that never feed back.",
+     "fixPlan": "src/sim/sim.js:2101: reword the comment to `/** Cheap fingerprint of the battle (tick, head counts, and each living unit's position and health), for checking that runs are reproducible. */`. Do not mix in more fields: that would force re-recording docs/baseline/golden.json for little gain.",
+     "changesBattles": false,
+     "risk": "None for a comment-only change."
+    }
    }
   ]
  },

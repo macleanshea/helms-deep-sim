@@ -22,3 +22,34 @@
 
 ## Next
 - Read renderer.js (uniform setting, particle instance layout 13 floats, decal stamping, lights), mesh.js layouts, sim call sites of fx.* (grep), main.js use of Fx/FxQueue.
+
+## Progress 2 (after reading renderer.js 1-310, 585-1230; main.js fx use; sim fx call sites; audio.js DEFS)
+
+### FINDING A (bug, CONFIRMED by scratch run) - defender bodies thrown by a blast vanish
+- src/render/fx.js:295 `this.chunk(d.key, ..., { body: d.team, tilt: 0.4, ... })` stores the team as the "is a body" flag. config.js:10 `export const DEF = 0;` so for a defender body === 0 (falsy).
+- src/render/fx.js:113 `if (!c.bounced && c.vz < -6 && !c.body) {...bounce}` and :114 `if (c.body) { this.decal(c.body === ORC ? SPR.corpseOrc : SPR.corpseMan, ...` -> for DEF the body branch is never taken: the thrown defender bounces like rubble, then at :118 `c.resting = 1; ... if (c.rest <= 0) this.chunks.splice(k, 1)` (rest is 0) is removed with NO corpse decal. The `c.body === ORC ? corpseOrc : corpseMan` on :116 shows corpseMan was intended to be reachable.
+- When: any defender infantry killed by an explosion in view with <260 chunks (catapult rock, sapper blast charge ff, air strike ff): sim.js:1761 sets _bx, sim.js:351 passes it to fx.death.
+- Scratch test (scratchpad/t/body.mjs): rifle -> body field 0, bounced 1, corpse decals 0; uruk -> body 1, bounced 0, corpse decals 1.
+- Fix: fx.js:295 `body: d.team + 1` is fragile; better keep `body: d.team` and test `c.body != null` at :113 (`c.body == null`) and :114 (`c.body != null`). Render only; golden unaffected. Confidence: high.
+
+### Settled / ruled out
+- fx.js:289 `bx === bx`: intended NaN test and correct: sim.js:150/1782 set `_bx = NaN`, sim.js:1128 passes literal NaN; FxQueue keeps NaN. Cleanup only: `!Number.isNaN(bx)` (lint lead). Not a bug.
+- All 12 FX_CALLS have Fx methods; sim calls only those 12 (grep `fx\.(\w+)\(` in src/sim). NOFX in sim.js:39 is a Proxy (any name). No missing/extra handler. FX_CALLS export is file-local use only (fine).
+- All sound names used by sim/fx exist in audio.js DEFS (breach thud pop boom blast clash crack gatebreak collapse autocannon cargo catapult fuse helo horn jet ladder ram rocket + weapon snd rifle mg sniper thump mortar cannon).
+- Explosion kinds: config fxk in {0,1,2,3,4}; fx.explosion handles all.
+- Particle instance layout: fx._write 13 floats (pos3, w,h,rot,spr, color u32, pass, mode, axis3) == renderer.js:120 attribs (loc1 @0, loc2 @12, loc3 ubyte4 @28, loc4 @32, loc5 @40, PSTRIDE 52) == VS_PART locations 1..5. OK.
+- Decal: fx.decals 7 floats -> renderer._flushDecals 24-byte stamp (aPSR @0, aSprite @16, color @20) == VS_STAMP. rgb packed as float < 2^24 exact. Cap 16384 == stampData 16384*24. Flushed every battle frame. OK.
+- partMax 40000 > MAXP 30000: fill never truncates. dots capped at partMax (renderer.js:1035), torches at 9000.
+- Uniforms: every uniform declared in shaders.js programs is set in renderer (_common, _scene, _drawMeshes, _drawParticles, _flushDecals, _pass, sky block, _setHDR). Still to check: pBake (uHM,uRect), _drawSkinned (uTex,uBones,uLift,uShadowPass), torch bakes.
+- Light slots: unused uLPos slots are all-zero -> shader computes dot(d,d)/(r*r) with r=0 (shaders.js:71) = +inf on IEEE GPUs -> att 0 -> skipped. Division by zero is "unspecified" in GLSL ES; candidate debt (low).
+- renderer.js:866 comment "brightest few flashes become real lights" but code takes the 6 NEWEST of fx.lights (loop from end). Comment/code mismatch (debt/doc, low).
+
+### Candidates still open
+- fx.js:110 `c.lift || 0`: no caller sets `lift` -> dead field.
+- fx.js:148 `if (ad !== 0 && ad !== 1) continue;` add is always 0/1 -> dead test. renderer.js:949 passes a 4th arg `sim` to fx.fill(F,U,max) -> unused.
+- fx.js:313 beast path pushes to `fallen` without the FALLEN_MAX trim done at :303; and :303 trims with corpseOrc/corpseMan + cd.size*0.9 even for a troll (vs corpseTroll*0.95 at :314). Need to check whether any troll/warg asset has a `die` clip.
+- FxQueue.dropped: written, never read.
+- shaders.js:69 pow(1.-max(dot(n,uView),0.), 3.) base can be -epsilon -> pow of negative undefined (low).
+
+### Next
+- renderer.js 300-585 (skinned draw, bakes, _put, structures update), mesh.js vertex layout, structures.js vertex layout vs VS_STRUCT, assets.js / tools/assets/build.js layout vs skinVS, atlas.js SPR/COLS vs uCols, materials.js vs MAT ids used by mesh/structures (id range 0..17).

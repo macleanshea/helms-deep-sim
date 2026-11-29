@@ -5,19 +5,19 @@ independent reviewer. The evidence, the fix and the checker's notes for each are
 
 ## sim-def-fire
 
-Review: done (carried on with Opus 5.5). Check: stopped.
+Review: done (carried on with Opus 5.5). Check: done (carried on with Opus 5.5).
 
 The defenders' fire and orders code (sim.js 1373-2111) is mostly sound: a battle cannot end twice, attackers still in reserve are counted, and damage() checks the unit is alive. I found six real defects. (1) The keep-sector path fields are built once and never rebuilt after a wall breach, so during a retreat men are left on the wall. (2) Any active focus order, wherever it is, lifts every defender's fire mode. (3) A fire mission refused as out of range still overwrites the batteries' orders. (4) Issuing a fire mission again cuts the reload each time. (5) A manual move that falls back to a block move leaves the platoon's auto task in place. (6) Counter-battery fire treats catapults placed before the battle as having just fired. Notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-sim-def-fire.md; test scripts are in scratchpad/rev/t1-t6.mjs.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| keep-sectors-stale | `src/sim/sim.js:1955` | bug | high | not yet checked | Keep-sector path fields are cached forever but solved on navDef, which changes with each breach |
-| focus-lifts-hold-everywhere | `src/sim/sim.js:1446` | bug | high | not yet checked | Any active focus order cancels every defender's fire mode, even far out of range of the circle |
-| arty-refused-mission-overwrites | `src/sim/sim.js:2060` | bug | medium | not yet checked | A fire mission refused as out of range still sets 'target' mode and resets reloads, taking batteries off Hold |
-| arty-reissue-reload-cut | `src/sim/sim.js:2062` | bug | medium | not yet checked | Issuing the same fire mission again resets the guns' reload each time, multiplying the rate of fire |
-| ordermove-blockmove-keeps-task | `src/sim/sim.js:1889` | bug | medium | not yet checked | A manual move that falls back to _blockMove leaves the platoon's auto task and home in place |
-| counterbattery-unfired-catapults | `src/sim/sim.js:1702` | bug | low | not yet checked | Counter-battery fire treats catapults placed before the battle as having just fired, during the first 15 s |
-| hash-coverage-doc | `src/sim/sim.js:2101` | doc | low | not yet checked | hash() is described as a fingerprint of the whole battle state but covers only living units' position and hp |
+| keep-sectors-stale | `src/sim/sim.js:1955` | bug | high | confirmed | Keep-sector path fields are cached forever but solved on navDef, which changes with each breach |
+| focus-lifts-hold-everywhere | `src/sim/sim.js:1446` | bug | high | confirmed | Any active focus order cancels every defender's fire mode, even far out of range of the circle |
+| arty-refused-mission-overwrites | `src/sim/sim.js:2060` | bug | medium | confirmed | A fire mission refused as out of range still sets 'target' mode and resets reloads, taking batteries off Hold |
+| arty-reissue-reload-cut | `src/sim/sim.js:2062` | bug | medium | confirmed | Issuing the same fire mission again resets the guns' reload each time, multiplying the rate of fire |
+| ordermove-blockmove-keeps-task | `src/sim/sim.js:1889` | bug | medium | confirmed | A manual move that falls back to _blockMove leaves the platoon's auto task and home in place |
+| counterbattery-unfired-catapults | `src/sim/sim.js:1702` | bug | low | confirmed | Counter-battery fire treats catapults placed before the battle as having just fired, during the first 15 s |
+| hash-coverage-doc | `src/sim/sim.js:2101` | doc | low | confirmed | hash() is described as a fingerprint of the whole battle state but covers only living units' position and hp |
 
 ## main-1
 
