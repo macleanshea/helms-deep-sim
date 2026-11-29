@@ -49,7 +49,7 @@ function helm(m, h, o = {}) {
 function cap(m, h) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], LEATHER, 0, 8, 3, 0.42, 1); }
 
 /** Breastplate, shoulder guards and a skirt of cloth and plates. o: plate, cloth colors; bare (no breastplate). */
-function armour(m, o = {}) {
+function armor(m, o = {}) {
   const b = BULK * (o.k || 1), plate = o.plate || C.iron, cloth = o.cloth || C.rust;
   if (!o.bare) {
     m.mat = MAT.IRON;
@@ -90,7 +90,7 @@ function uruk(m, o = {}) {
     greaves: o.noGreaves ? null : C.iron, bracers: o.noBracers ? null : C.iron,
     parts: { armR: A, foreR: F, ...(o.parts || {}) },
   });
-  armour(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
+  armor(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
   if (!o.noPauldrons) { pauldron(m, J.shoulderR, -1, (o.parts && o.parts.armR) === 0 ? 0 : A, o.pauldron, k); if (!o.onePauldron) pauldron(m, J.shoulderL, 1, (o.parts && o.parts.armL) || 0, o.pauldron, k); }
   if (o.cap) cap(m, J.head); else if (!o.noHelm) helm(m, J.head, { k, col: o.helm, crest: o.crest, hand: o.hand });
   m.mat = MAT.PLAIN;
