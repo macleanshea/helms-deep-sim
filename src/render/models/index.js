@@ -31,11 +31,15 @@ const modules = [infantry, horde, vehicles, siege, aircraft, props];
 
 function make(fn) { const m = new MeshBuilder(); fn(m); return m.build(); }
 
-/** Far-view stand-in: one box (two for a standing figure) the size and average color of the mesh. */
-function boxLod(mesh) {
+/**
+ * Far-view stand-in: one box the size and average color of the mesh, or two (body and head) for a man on foot,
+ * held to a man's height so a pike or banner does not stretch him (a bounding box alone took crates and wargs
+ * for men and a pikeman for a slab).
+ */
+function boxLod(mesh, man) {
   const b = mesh.bbox, lm = new MeshBuilder(), a = mesh.avg, k = 1.25;
-  const bw = Math.min(0.8, Math.max(0.45, (b[3] - b[2]) * 0.7)), tall = b[4] > 1.2 && b[4] < 3.2 && b[1] - b[0] < 3;
-  if (tall) { lm.box(0, 0, b[4] * 0.42, bw * 0.7, bw, b[4] * 0.84, [a[0] * k, a[1] * k, a[2] * k]); lm.box(0.02, 0, b[4] * 0.9, bw * 0.55, bw * 0.55, b[4] * 0.2, [a[0] * k * 1.3, a[1] * k * 1.3, a[2] * k * 1.3]); }
+  const bw = Math.min(0.8, Math.max(0.45, (b[3] - b[2]) * 0.7)), h = Math.min(b[4], 2.1);
+  if (man) { lm.box(0, 0, h * 0.42, bw * 0.7, bw, h * 0.84, [a[0] * k, a[1] * k, a[2] * k]); lm.box(0.02, 0, h * 0.9, bw * 0.55, bw * 0.55, h * 0.2, [a[0] * k * 1.3, a[1] * k * 1.3, a[2] * k * 1.3]); }
   else lm.box((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[4] / 2, Math.max(0.5, (b[1] - b[0]) * 0.8), Math.max(0.5, (b[3] - b[2]) * 0.8), Math.max(0.6, b[4]), [a[0] * k, a[1] * k, a[2] * k]);
   return lm.build();
 }
@@ -52,7 +56,7 @@ export function buildModels() {
     const ref = mid || full, b = ref.bbox;
     const anim = (h && h.anim) || ANIM[name] || ANIM.default;
     out[name] = {
-      name, full, mid, lod: boxLod(ref), bbox: full.bbox,
+      name, full, mid, lod: boxLod(ref, !!(h && h.man)), bbox: full.bbox,
       anim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => anim[k] || 0),
       // large things are never reduced to a box: they stay recognizable from any distance
       big: h && h.big != null ? h.big : b[4] > 3.2 || b[1] - b[0] > 4,
