@@ -57,7 +57,7 @@ export function buildUI(app, portraits) {
   // ------------------------------------------------------------ tooltips
   const tip = $('tooltip');
   function bindTip(node, title, body) {
-    node.addEventListener('mouseenter', () => {
+    const show = () => {
       tip.innerHTML = `<b>${title}</b><span>${typeof body === 'function' ? body() : body}</span>`; // body may depend on the moment
       tip.hidden = false;
       const r = node.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -65,8 +65,10 @@ export function buildUI(app, portraits) {
       if (y < 60) { y = r.top; x = r.right + 10; if (x + tw > innerWidth - 8) x = r.left - tw - 10; }
       tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px';
       tip.style.top = Math.max(8, y) + 'px';
-    });
-    node.addEventListener('mouseleave', () => { tip.hidden = true; });
+    }, hide = () => { tip.hidden = true; };
+    // (on focus as well as hover: the inspector's "?" is reached with Tab)
+    node.addEventListener('mouseenter', show); node.addEventListener('focus', show);
+    node.addEventListener('mouseleave', hide); node.addEventListener('blur', hide);
   }
 
   // ------------------------------------------------------------- top bar
