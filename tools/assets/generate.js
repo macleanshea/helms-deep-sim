@@ -69,8 +69,10 @@ if (!fromText && !fs.existsSync(concept)) {
   const portrait = path.join(root, recipe.portrait || `assets/units/${unit}.webp`), ref = path.join(work, 'portrait.png');
   execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert("RGB").save(sys.argv[2])', portrait, ref]);
   const out = path.join(work, 'concept.json');
-  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}`,
-    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out]);
+  // (the key goes to curl on its standard input, not among its arguments, where any user of the machine could read it for as long as the request lasts)
+  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', '@-',
+    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out],
+    { input: `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}\n` });
   const d = JSON.parse(fs.readFileSync(out, 'utf8'));
   if (!d.data) throw new Error(`concept: ${JSON.stringify(d).slice(0, 300)}`);
   fs.writeFileSync(concept, Buffer.from(d.data[0].b64_json, 'base64')); fs.unlinkSync(out);
