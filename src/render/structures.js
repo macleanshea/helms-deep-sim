@@ -130,7 +130,8 @@ function rubble(m, map, s) {
 }
 
 /** Raised roadway along a sampled path, with retaining walls, a coped parapet and piers; it ends on the ground at its foot. */
-function ramp(m, map, line, half, zOf, base, rail) {
+function ramp(m, map, line, half, zOf) {
+  const base = -3;   // the height the retaining walls and their buttresses are carried down to
   const pts = [];
   for (let i = 0; i < line.length; i += 3) pts.push(line[i]);
   if (pts[pts.length - 1] !== line[line.length - 1]) pts.push(line[line.length - 1]);
@@ -151,7 +152,7 @@ function ramp(m, map, line, half, zOf, base, rail) {
       // battered retaining wall, all the way down the roadway: its edge never hangs in the air, however little it stands above the ground
       m.quadC([p[0] + a.nx * sd * BAT, p[1] + a.ny * sd * BAT, base], [q[0] + b.nx * sd * BAT, q[1] + b.ny * sd * BAT, base], [q[0], q[1], zb], [p[0], p[1], za], cen, dk, dk, STONE_DK, STONE_DK);
       // (below WAY_STEP the roadway is stepped onto from the ground: no parapet there)
-      if (!rail || Math.min(a.z - map.terrZ(p[0], p[1]), b.z - map.terrZ(q[0], q[1])) <= WAY_STEP) continue;
+      if (Math.min(a.z - map.terrZ(p[0], p[1]), b.z - map.terrZ(q[0], q[1])) <= WAY_STEP) continue;
       const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), ox = (-dy / L), oy = dx / L;
       const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], zm = (a.z + b.z) / 2, dz = (b.z - a.z) / 2;
       m.frameBox([mid[0], mid[1], zm + 0.5], [dx / 2, dy / 2, dz], [ox * 0.32, oy * 0.32, 0], [0, 0, 0.5], STONE_LT);
@@ -708,7 +709,7 @@ export function buildStructures(map, segs, cache = new Map(), props = null) {
   piece('fires', '', (m) => { for (const t of torchSites(map)) brazier(m, t); });
   piece('stairs', '', (m) => stairs(m, map));
   piece('ward', (props && props.horn ? 'tower' : '') + (props && props.hallfront ? 'hall' : ''), (m) => innerWard(m, map, props));
-  piece('ramps', '', (m) => { ramp(m, map, map.causeway, map.causeHalf, map.causeZ, -3, true); ramp(m, map, map.rear, map.rearHalf, map.rearZ, -3, true); });
+  piece('ramps', '', (m) => { ramp(m, map, map.causeway, map.causeHalf, map.causeZ); ramp(m, map, map.rear, map.rearHalf, map.rearZ); });
   for (const s of segs) if (s.breached) piece('x' + s.id, '', (m) => rubble(m, map, s));
   let bytes = 0;
   for (const p of pieces) bytes += p.data.byteLength;
