@@ -122,7 +122,7 @@ function play(setup, opts = {}) {
         if (P.contactT < 0 && sim.x[i] > AP.mid && sim._fortDist(sim.x[i], sim.y[i]) < 150) P.contactT = t;
         if (sim.gState[g] >= 2 && !sim.el[i] && sim.state[i] === S_MOVE) { P.routers.n++; P.routers.ratio += Math.hypot(sim.vx[i], sim.vy[i]) / (d.speed * 1.15); }
         // foot soldiers going nowhere with nothing in their way to explain it
-        if (t % 10 < 0.05 && FOOT(d)) {
+        if (sim.tick % 100 === 0 && FOOT(d)) { // (by tick: sim.time is a float sum that lands just short of most ten-second marks)
           const k = i, moved = pg[i] === sim.gen[i] ? Math.hypot(sim.x[i] - px[i], sim.y[i] - py[i]) : 99;
           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
