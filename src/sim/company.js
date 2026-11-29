@@ -85,10 +85,11 @@ export const companyMethods = {
     if (this.gTrS[g] < TS && this.gTrN[g]) return;
     let T = this.gTrail[g];
     if (!T) T = this.gTrail[g] = new Float32Array(TR * 4);
-    const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4;
-    T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
+    // (the point goes where the front rank crossed the TS mark, not where it stands a step past it: _trailAt counts TS between points)
+    const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4, over = this.gTrN[g] ? this.gTrS[g] - TS : 0;
+    T[k] = this.gAx[g] - this.gHx[g] * over; T[k + 1] = this.gAy[g] - this.gHy[g] * over; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
     if (this.gTrN[g] < TR) this.gTrN[g]++;
-    this.gTrS[g] = 0;
+    this.gTrS[g] = over;
   },
 
   /** Is a unit of this kind drawn up in a company? */
