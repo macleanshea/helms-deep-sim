@@ -79,6 +79,7 @@ export function runBattle(cfg = {}) {
   const st = sim.stats;
   let captains = 0;
   for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === ORC && UNITS[sim.type[i]].cmd) captains++;
+  if (sim.dir) captains += sim.dir.cmdReserve; // (captains in waves still to come count, as they do for the horde's morale)
   return {
     preset, seed, policy, win: r.win, reason: r.reason, t: round(r.time, 1), dawn: sim.opt.dawn,
     def0: sim.initial[0], defEnd: sim.defCombat, orc0: sim.initial[1], orcEnd: sim.count[ORC],
