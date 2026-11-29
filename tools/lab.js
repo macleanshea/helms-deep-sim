@@ -363,7 +363,9 @@ if (!isMainThread) {
     const sets = get('sets', SETS.join(',')).split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
     const odd = sets.filter((s) => !SETS.includes(s));
     if (odd.length) { console.error(`tools/lab.js: no set named ${odd.join(', ')} (the sets: ${SETS.join(', ')})`); process.exit(1); }
-    const search = get('search', null);
+    const search = get('search', null), build = PRESETS.filter((p) => p.design).map((p) => p.key);
+    // (any other preset keeps its stock garrison, and the random one would be fielded on top of it)
+    if (search) for (const pk of search.split(',')) if (!build.includes(pk)) { console.error(`tools/lab.js: --search takes Build challenges (${build.join(', ')}), not ${pk}`); process.exit(1); }
     let jobs = search ? [] : experiments(sets, seeds);
     if (search) for (const pk of search.split(',')) for (let g = 1; g <= +get('n', 40); g++) for (let sd = 1; sd <= +get('seeds', 2); sd++) jobs.push({ search: true, preset: pk, g, seed: sd });
     if (filter) jobs = jobs.filter((e) => JSON.stringify(e).includes(filter));
