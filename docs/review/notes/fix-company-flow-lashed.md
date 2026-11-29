@@ -54,3 +54,4 @@ Stub fcfl/f8.mjs (head 105 m off, defender 99 m off and 6 m from the head, range
 Golden run 7: only garrison no orders moves (loss 996 -> 1005 s). Committed, golden-last updated. All findings done. Next: smoke.js, uicheck, maplint.
 maplint: 8 of 8 passed. smoke.js (port 5420): started, t 120 s, def 501 orc 16778, no page errors; 3-battle.png looks sane.
 uicheck running in background (may be waiting on /tmp/hd-browser.lock).
+uicheck: exit 0, 7 PASS lines (only the last 15 lines were kept), no FAIL shown, no page errors. Task done.

@@ -41,3 +41,14 @@ Next: lab worker-death path, plot.js quick run, docs facts (remaining), then any
   tools-sim agent's full run (all 13 identical at 63a02fb), so no line can have moved; the run is for the record.
 - CANDIDATE (low): silence check wording when every surge is late: n is 0, so headline "0 surges called; ...; 1 too late" and detail "none called in these battles".
 Next: wait for golden; one more pass for second sites (grep makeGroup/horde in checks.js), then StructuredOutput.
+
+## Result (22:50)
+- Full `flock /tmp/hd-cpu.lock node tools/golden.js` at HEAD 5b1b502: all 13 identical, exit 0 (scratchpad/rtr/golden-full.txt). `--quick`: all 6 identical.
+- server.js on 5391: headers as the commit says (policy without frame-ancestors, permissions-policy, no x-frame-options); manifest 200, /.gitignore 404, HEAD 200.
+- texture.py with no mode / unknown mode: one line, exit 1. Both Python tools parse.
+- Worktree left untouched (git status clean); my outputs are under scratchpad/rtr only.
+- No regression of substance established in the 63 commits. One low finding kept: 1a272e8, tools/checks.js silence verdict text miscounts when a surge is set aside as late
+  ("N surges called" leaves the late ones out; with only late surges the detail says "none called in these battles").
+- For the coordinator, already stated by the fix agents and not regressions: c3daea0 leaves the committed mg pack one build behind the code (a full asset build rewrites
+  mg.*.bin / mg.*.webp); 187cebb and e32c0c9 edit the app team's src/main.js line and index.html title (app already has the same title; main.js is a one-line merge).
+Done: StructuredOutput next.

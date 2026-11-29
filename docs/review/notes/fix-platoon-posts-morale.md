@@ -1,0 +1,5 @@
+# Fix notes: platoon-posts-morale (worktree /home/user/hd-wt/sim, branch part6-sim)
+Step 1: start. HEAD at start 20d7bff. List saved to notes/fixlist-platoon-posts-morale.txt (15 findings).
+Last golden run before me: notes/golden-last.txt (= golden-company-flow-lashed-7.txt): 7 of 13 differ from baseline golden.json (earlier agents' battle fixes). My neutral commits must reproduce that file exactly.
+Earlier commits already cover part of grid-consts-duplicated: 3e1884d (DCS/OCS etc imported from sim.js), 1f07b4b (MAXG once, in morale.js). To verify by grep.
+Plan: neutral first (def-gstate-dead, platoon-comments, morale-cap-unbounded clamp, grid-consts check, wall-never-returns = doc text only -> docs is tools team: header only / skip, isplatoon-unused = main.js is app team), golden run; then battle-changing one at a time: rearm-no-exit + home-cleared-move-failed (one change), retreat-keeps-task-home, party-recall-stale, merged-platoon-exempt, post-is-centroid, rout-bastion-mismatch, remnant-ignores-court, party-picks-mortars.
