@@ -419,7 +419,7 @@ export function buildUI(app, portraits) {
     if (!sim) return;
     if (app.mode === 'setup') {
       defCount.textContent = fmt(sim.defCombat); orcCount.textContent = fmt(sim.count[ORC]);
-      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers';
+      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';
       return;
     }
     defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.initial[0])}`;
