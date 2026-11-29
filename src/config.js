@@ -170,7 +170,7 @@ UNITS.forEach((u, i) => {
 // Command Points (`cost`, with the short `cpCd` between calls of the same kind); in the sandbox
 // each kind has its own number of uses (`def`) and the longer `cd`.
 export const SUPPORT = {
-  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Click a target, or drag to set the direction. Also hits your own troops.' },
+  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Also hits your own troops.' },
   gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, def: 4, desc: 'Three attack helicopters circle the target for 40 s.' },
   supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, def: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
   reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, def: 4, desc: 'A helicopter lands a fresh platoon at the target.' },

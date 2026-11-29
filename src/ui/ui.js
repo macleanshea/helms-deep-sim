@@ -328,7 +328,7 @@ export function buildUI(app, portraits) {
   const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
   addGroup('Fire');
   sup('air'); sup('gunship');
-  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
+  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. <i class="cost">Free</i>', () => app.toggleFireMission());
   addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
