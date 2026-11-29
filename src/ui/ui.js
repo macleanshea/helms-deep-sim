@@ -569,7 +569,7 @@ export function buildUI(app, portraits) {
         ['Ammo', `Troops re-arm within ${SUPPLY_R} m of an ammo cache or crate. An amber pip marks a soldier with no ammo.`],
         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
-        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
+        ['The postern', 'The gate behind the Hornburg is weak. Once the Deeping Wall is given up, the horde reaches it through the Deep.'],
         ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can breach it.'],
         ['Lashed ladders', 'Once the wall is given up, attackers lash two ladders together to scale the Hornburg. Slow to raise and to climb, and they can collapse.'],
         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
