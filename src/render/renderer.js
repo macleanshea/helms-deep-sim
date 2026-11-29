@@ -75,6 +75,12 @@ export class Renderer {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is required');
     this.gl = gl;
+    // The browser can take the context away (a driver reset, a tab put aside on a phone). Everything on the GPU is built at
+    // start-up, so there is nothing to draw with until the page loads again: stop drawing, tell the page (onLost), and
+    // reload when the context comes back.
+    this.lost = false; this.onLost = null;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; if (this.onLost) this.onLost(); });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
     // HDR: the picture kept in true light values (half floats) until one tone curve at the end. Needs float color buffers;
     // ?hdr=0 turns it off; the 'low' quality draws straight to the screen and never uses it.
     this.hdrOK = !!gl.getExtension('EXT_color_buffer_float') && !/[?&]hdr=0\b/.test(typeof location !== 'undefined' ? location.search : '');
@@ -851,6 +857,7 @@ export class Renderer {
    * @param env  {amb, sun, fog: [r,g,b], lift, flash, shadows}
    */
   render(cam, sim, fx, al, env, clock) {
+    if (this.lost) return;
     const gl = this.gl, vw = this.canvas.width, vh = this.canvas.height, st = this.stats, t0 = performance.now();
     this.clock = clock;
     st.draws = 0; st.tris.units = st.tris.shadows = st.tris.fx = 0;

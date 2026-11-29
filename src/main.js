@@ -1235,7 +1235,7 @@ function drawOverlay(dtReal) {
 let mmBase = null, mmImg = null, mmVersion = -1, mmFrame = 0;
 function drawMinimap() {
   const sim = app.sim, W = mm.width, H = mm.height;
-  if (!mmBase || mmVersion !== sim.structVersion) {
+  if (!mmBase || (mmVersion !== sim.structVersion && !renderer.lost)) { // (a lost context reads back black: keep the picture there is)
     const px = renderer.terrainThumb(W, H, sim);
     mmBase = new ImageData(W, H); mmImg = new ImageData(W, H); mmVersion = sim.structVersion;
     for (let k = 0; k < W * H; k++) { mmBase.data[k * 4] = px[k * 4] * 0.85; mmBase.data[k * 4 + 1] = px[k * 4 + 1] * 0.85; mmBase.data[k * 4 + 2] = px[k * 4 + 2] * 0.85; mmBase.data[k * 4 + 3] = 255; }
@@ -1495,6 +1495,8 @@ ui.refreshPresets(loadBest());
 resize();
 app.loadPreset('empty', true, true); // an empty field behind the welcome screen, until a mode is chosen
 fitCamera();
+renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); };
+if (renderer.lost) renderer.onLost();
 requestAnimationFrame((t) => { last = t; frame(t); loading.set(100); loading.done(params.has('bench') ? 0 : 800); });
 if (!params.has('bench')) ui.showWelcome();
 
