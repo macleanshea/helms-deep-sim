@@ -27,6 +27,7 @@
 import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
 import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
 import { SUPPLY_R } from './support.js';
+import { KEEP } from '../map.js';
 
 const MAXG = 4096;
 const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
@@ -430,6 +431,10 @@ export const platoonMethods = {
         let tx = bx + (dx / l) * 50, ty = by + (dy / l) * 50;
         const tier = this.tier[this.map.cellOf(cx, cy)];
         if (!this._groundOk(tx, ty, tier)) { tx = bx + (dx / l) * 80; ty = by + (dy / l) * 80; }
+        // (a reserve inside the Hornburg holds it: it does not sally out by stair and door to fight in the Deep, nor the
+        // reverse; the way there jams on the stairs)
+        const inK = (px, py) => (px - KEEP.cx) ** 2 + (py - KEEP.cy) ** 2 < (KEEP.r + 10) ** 2;
+        if (inK(cx, cy) !== inK(tx, ty)) return;
         if (this._groundOk(tx, ty, tier)) { if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; } if (this._autoMove(g, ids, tx, ty, 2, -dx / l, -dy / l)) this._alert('counter' + g, 60, 'Reserve moving to engage', '', tx, ty); }
         return;
       }
