@@ -3,6 +3,22 @@
 Written by the review run (see `docs/worklog.md`, part 6). One section per area reviewed; each finding was then checked by a second,
 independent reviewer. The evidence, the fix and the checker's notes for each are in `part6-findings.json`, under the same id.
 
+## sim-def-fire
+
+Review: done (carried on with Opus 5.5). Check: stopped.
+
+The defenders' fire and orders code (sim.js 1373-2111) is mostly sound: a battle cannot end twice, attackers still in reserve are counted, and damage() checks the unit is alive. I found six real defects. (1) The keep-sector path fields are built once and never rebuilt after a wall breach, so during a retreat men are left on the wall. (2) Any active focus order, wherever it is, lifts every defender's fire mode. (3) A fire mission refused as out of range still overwrites the batteries' orders. (4) Issuing a fire mission again cuts the reload each time. (5) A manual move that falls back to a block move leaves the platoon's auto task in place. (6) Counter-battery fire treats catapults placed before the battle as having just fired. Notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-sim-def-fire.md; test scripts are in scratchpad/rev/t1-t6.mjs.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| keep-sectors-stale | `src/sim/sim.js:1955` | bug | high | not yet checked | Keep-sector path fields are cached forever but solved on navDef, which changes with each breach |
+| focus-lifts-hold-everywhere | `src/sim/sim.js:1446` | bug | high | not yet checked | Any active focus order cancels every defender's fire mode, even far out of range of the circle |
+| arty-refused-mission-overwrites | `src/sim/sim.js:2060` | bug | medium | not yet checked | A fire mission refused as out of range still sets 'target' mode and resets reloads, taking batteries off Hold |
+| arty-reissue-reload-cut | `src/sim/sim.js:2062` | bug | medium | not yet checked | Issuing the same fire mission again resets the guns' reload each time, multiplying the rate of fire |
+| ordermove-blockmove-keeps-task | `src/sim/sim.js:1889` | bug | medium | not yet checked | A manual move that falls back to _blockMove leaves the platoon's auto task and home in place |
+| counterbattery-unfired-catapults | `src/sim/sim.js:1702` | bug | low | not yet checked | Counter-battery fire treats catapults placed before the battle as having just fired, during the first 15 s |
+| hash-coverage-doc | `src/sim/sim.js:2101` | doc | low | not yet checked | hash() is described as a fingerprint of the whole battle state but covers only living units' position and hp |
+
 ## main-1
 
 Review: done (carried on with Opus 5.5). Check: running or queued.
@@ -37,12 +53,6 @@ The attackers' state machine in src/sim/sim.js:864-1372 is mostly sound: across 
 | sim-orc-small-dead-bits | `src/sim/sim.js:948` | dead | low | not yet checked | Three small leftovers in _orc: a dead store, an unreachable guard, an argument the callee does not take |
 | sim-ladder-sec-ring-magic | `src/sim/sim.js:1083` | debt | low | not yet checked | The ring objective is tested as a bare 5 (and the gate as 3) where warlord.js names it SEC_RING |
 | sim-tower-stuck-alert-wording | `src/sim/sim.js:1127` | debt | low | not yet checked | 'Siege tower stuck · its troops are dismounting' does not follow the alert form in CLAUDE.md |
-
-## sim-def-fire
-
-Review: stopped. Check: running or queued.
-
-
 
 ## sim-setup-move
 
@@ -115,6 +125,50 @@ Area: /home/user/helms-deep-sim/src/ui/ui.js, src/ui/portraits.js, src/loading.j
 | ui-strength-duplicate-and-stale-comment | `src/ui/ui.js:39` | debt | low | not yet checked | `strength` is a third copy of the sim's strength rule, under a comment naming a switch that no longer exists |
 | ui-addcmd-title-param-redundant | `src/ui/ui.js:306` | dead | low | not yet checked | addCmd's `title` parameter always equals `name` |
 | audio-incoming-def-unused | `src/audio.js:27` | dead | low | not yet checked | Sound definition `incoming` is never played |
+
+## html-css
+
+Review: done. Check: running or queued.
+
+index.html and css/style.css are structurally sound: no duplicate ids, every id the JS looks up exists (in the HTML or created by ui.js/perf.js), every class used in HTML or JS has a rule, no later rule cancels an earlier identical selector, and nothing in the page would be blocked by the CSP in vercel.json (no inline script, same-origin assets, the data: favicon is covered by img-src). The real defects are in behavior around the static markup, and I confirmed them in headless Chrome against the running game (/usr/bin/google-chrome with swiftshader, driven over CDP from the scratchpad, no Playwright needed): top-bar buttons that keep focus so Enter fires twice, a stale tooltip, a header total that disagrees with the top bar, and a cascade collision that dims the unit names on the palette cards. The rest is a small amount of dead CSS and ids, unlabeled form controls, and a few strings that break the CLAUDE.md text conventions (the stored memory note on UI text principles agrees with CLAUDE.md and added nothing beyond it).
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| ui-topbar-button-keeps-focus-enter-fires-twice | `src/ui/ui.js:123` | bug | medium | not yet checked | Sound and Help buttons keep focus, so Enter begins the battle and also re-clicks them |
+| ui-rout-tooltip-stale-in-setup | `src/ui/ui.js:419` | bug | low | not yet checked | Attackers tooltip about the white rout mark survives into setup, where the mark is hidden |
+| ui-roster-total-counts-ammo-caches | `src/ui/ui.js:203` | bug | low | not yet checked | Forces panel counts Ammo Caches as defenders; the top bar beside it does not |
+| css-card-span-dims-unit-name | `css/style.css:155` | bug | low | not yet checked | .card span (meant for the description) also restyles the unit name, making .card b's 13px dead |
+| ui-info-tip-mouse-only | `src/ui/ui.js:60` | bug | low | not yet checked | The inspector's focusable '?' shows its tooltip on hover only |
+| css-html-dead-rules-and-ids | `css/style.css:92` | dead | low | not yet checked | Dead CSS rules and unused ids left from removed features |
+| main-unused-locals-and-export | `src/main.js:907` | dead | low | not yet checked | Static-analysis leads confirmed: unused locals in main.js, needless export in ui.js |
+| a11y-unlabeled-controls | `index.html:30` | debt | low | not yet checked | No input or select has an accessible name; alerts are not announced |
+| css-loading-screen-never-leaves | `css/style.css:342` | debt | low | not yet checked | The dismissed loading screen stays in the page as an invisible full-screen layer |
+| layout-magic-numbers-js-css | `src/main.js:87` | debt | low | not yet checked | Panel sizes are repeated as bare numbers in main.js and several CSS rules |
+| css-stale-comments | `css/style.css:403` | doc | low | not yet checked | CSS comments describe a developer menu and an 'Advanced' button that no longer exist |
+| text-conventions-breaks | `src/ui/ui.js:522` | doc | low | not yet checked | Player-facing strings that break the CLAUDE.md vocabulary and format rules |
+
+## renderer
+
+Review: done. Check: running or queued.
+
+The four files are in good shape overall: the level-of-detail ladder matches README's table to the decimal, instance, particle and decal buffers are all bounded, asset-pack failures (404, corrupt pack, ?assets=0) fall back cleanly, and the timer-query bookkeeping is sound. The one serious defect is the HDR fallback in _ensurePost, which throws on every frame on exactly the hardware it was written for (reproduced against a stand-in GL context). The rest is missing context-loss handling, a few small rendering and measurement slips, some dead fields and stale README text. No finding touches the simulation, so no golden hash would move. Nothing here came from memory.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| render-hdr-fallback-throws | `src/render/renderer.js:664` | bug | high | not yet checked | HDR fallback in _ensurePost throws on every frame instead of falling back to 8-bit |
+| render-no-context-loss-handling | `src/render/renderer.js:73` | debt | medium | not yet checked | No webglcontextlost / webglcontextrestored handling anywhere |
+| render-thumb-horde-torchlight | `src/render/renderer.js:1223` | bug | low | not yet checked | Minimap terrain snapshot is lit by the horde's torch map of the moment |
+| render-torch-cap-shares-dot-counter | `src/render/renderer.js:1018` | bug | low | not yet checked | Torch cap counts unit dots, so in the far view most of a large horde loses its torches |
+| render-low-quality-keeps-post-targets | `src/render/renderer.js:878` | debt | low | not yet checked | Dropping to Low quality keeps the previous level's MSAA/HDR render targets allocated |
+| perf-frame-time-clamped | `src/render/perf.js:35` | bug | low | not yet checked | Perf overlay and benchmark never see a frame longer than 100 ms |
+| render-lights-newest-not-brightest | `src/render/renderer.js:866` | debt | low | not yet checked | Comment says the brightest flashes become lights; the code takes the six newest |
+| assets-props-textures-not-awaited | `src/render/assets.js:45` | debt | low | not yet checked | loadUnitPacks resolves before fortress props and the patina texture have loaded |
+| assets-orphan-jsdoc | `src/render/assets.js:23` | doc | low | not yet checked | loadUnitPacks' JSDoc sits above parseProp and omits two parameters |
+| render-dead-fields | `src/render/renderer.js:627` | dead | low | not yet checked | Unused method and write-only fields in the renderer |
+| readme-file-models-and-dots-stale | `README.md:280` | doc | low | not yet checked | README is out of date on file models and on when units become dots |
+| camera-zoom-anchor-near-horizon | `src/main.js:118` | bug | low | not yet checked | Wheel zoom with the cursor just below the horizon throws the camera across the map |
+| camera-cache-key-incomplete | `src/render/camera.js:40` | debt | low | not yet checked | camState's cache key leaves out cam.dpr and cam.ground, which change its result |
+| render-fx-shared-magic-numbers | `src/render/renderer.js:124` | debt | low | not yet checked | Decal and particle layouts are repeated as bare numbers in renderer.js and fx.js |
 
 ## tools-lab-misc
 
@@ -214,3 +268,30 @@ The serving and deploy layer is in good shape: server.js withstood every travers
 | index-title-em-dash | `index.html:5` | debt | low | not yet checked | The page title breaks the repo's own UI text rule on separators |
 | manifest-bytes-never-read | `assets/game/manifest.json:6` | dead | low | not yet checked | Every manifest entry carries a "bytes" field that nothing reads |
 | server-comment-overstates-scope | `server.js:2` | doc | low | not yet checked | Header comment says the server "serves only the site itself"; it serves the whole repository except dotfiles |
+
+## docs
+
+Review: done. Check: running or queued.
+
+README.md is accurate on almost everything checkable: every hotkey, support cost and duration, the scenario table, the URL parameters, the npm scripts and tool flags, the level-of-detail table (recomputed from renderer.js) and the numbers in "Rules worth knowing" all match the code. It is behind in two passages ("Falling back at once" and "Unit models from files") and names a screenshot baseline, docs/baseline/shots, that has never been in the repository. Checking the docs against the code also turned up three real defects outside the docs: the Fall Back button ignores the selection its tooltip promises to respect, sw.js prunes the fortress props and patina texture on every visit, and tools/shots.js reports "identical" when the reference folder is missing. CLAUDE.md's two session-continuity sections conflict on where the log lives and what a new session reads first. Nothing came from memory, no fix here would move the golden hashes, and the shots.js finding is from reading the code only (Playwright was not run).
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| ui-fallback-button-ignores-selection | `src/ui/ui.js:325` | bug | medium | not yet checked | Fall Back button always sends the whole garrison, though its tooltip says a selection limits it |
+| sw-prune-drops-props-and-textures | `sw.js:16` | bug | medium | not yet checked | Service worker deletes cached fortress props and the patina texture every time a fresh manifest arrives |
+| shots-compare-vacuous-pass | `tools/shots.js:175` | bug | medium | not yet checked | shots --compare reports 'identical' and exits 0 when the reference folder is missing, and the README's example folder does not exist |
+| readme-fallback-paragraph-stale | `README.md:363` | doc | medium | not yet checked | 'Falling back at once' describes the keep check and its results as they were before lashed ladders and the reworked check |
+| readme-unit-models-stale | `README.md:280` | doc | medium | not yet checked | 'Unit models from files' says only the Uruk-hai come from files; the manifest ships 25 units, 3 props and a texture |
+| claude-md-duplicate-session-sections | `CLAUDE.md:3` | debt | medium | not yet checked | Two session-continuity sections give conflicting instructions on where the log lives and what a new session reads first |
+| golden-skips-build-challenges | `tools/golden.js:23` | debt | medium | not yet checked | Golden hashes cover none of the three Build challenges, though the header says 'each challenge' |
+| ui-strings-against-vocabulary | `src/ui/ui.js:573` | doc | low | not yet checked | A few player-facing strings break CLAUDE.md's vocabulary, separator and clock rules |
+| claude-md-where-text-lives-gaps | `CLAUDE.md:88` | doc | low | not yet checked | 'Where the text lives' omits player text that lives in sim.js, main.js and perf.js |
+| tool-headers-stale | `tools/matrix.js:4` | doc | low | not yet checked | Tool header comments name a preset and an option that do not exist, and omit --garrison |
+| lab-stale-numbers | `tools/lab.js:58` | debt | low | not yet checked | The lab's base garrison is labeled 1,470 pts in a comment and 1,510 pt in the generated report; it costs 1,430 |
+| tools-unused-imports | `tools/lab.js:22` | dead | low | not yet checked | Static-analysis leads confirmed: unused imports and helpers in lab.js and plot.js, and a leftover in warlord.js |
+| sim-sector-name-unused | `src/sim/sim.js:157` | dead | low | not yet checked | The sectors' long names are built and never read |
+| assets-unreferenced-images | `.vercelignore:1` | dead | low | not yet checked | About 1.5 MB of images in the served tree are referenced by nothing |
+| british-spellings-prose | `tools/assets/texture.py:2` | doc | low | not yet checked | British spellings in prose: two Python tool docstrings and the concept prompt files |
+| roadmap-stale-references | `docs/roadmap.md:5` | doc | low | not yet checked | The roadmap names a branch, a folder and a file that do not exist, and its status table lags its own text |
+| orphaned-jsdoc-blocks | `src/scenarios.js:106` | debt | low | not yet checked | Two doc comments are stranded above the wrong function |
+| readme-how-it-works-gaps | `README.md:289` | doc | low | not yet checked | 'How it works' omits current modules and one guard-rail script, and two passages are garbled |

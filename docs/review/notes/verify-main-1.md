@@ -1,0 +1,72 @@
+# verify-main-1: skeptic pass over the findings for src/main.js lines 1-750
+
+Repo: /home/user/helms-deep-sim at commit 4ecbb1b. Read-only step: nothing in the repo was changed.
+Scratch scripts: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/sk/ (t1.mjs, t2.mjs, t3.mjs).
+They import the repo's modules under Node (buildMap, buildPreset, groupPositions, makeGroup, forceCost, Sim).
+
+## State at the time of this first entry
+
+Verdicts reached by reading and by script: 1 (edit-count-unclamped), 3 (orc-place-nonstrict), 4 (suggested-renumber).
+Verdicts reached by reading only, a browser run still planned: 2 (drag-tool-canceled-throws), 5 (fallback-button-tooltip),
+6 (no-pointercancel), 7 (preview-rebuild-mode-guard), 8 (wall-range-bonus-dup).
+Still to do: (a) re-run t2 for the uruk clamp sequence (it crashed on a unit key 'orc' that does not exist);
+(b) check whether one clamp settles for the parapet group of finding 1; (c) a Playwright run (Playwright is at
+/opt/node-tools/node_modules/playwright, tools/uicheck.js shows how the game is loaded and driven through
+window.__app) for findings 2, 5, 7 and, if cheap, 6; (d) grep docs for the 1.2 / 1.12 wall bonus (finding 8).
+
+## 1. edit-count-unclamped: CONFIRMED, and the proposed fix is incomplete
+
+Read: main.js:193-205 (setTypeCount), :215 (editGroup), :588-590 (the clamp when placing), ui.js:227-228 (roster
+count input, max 60000), ui.js:245-246 (inspector Count, 1..20000), scenarios.js:498-502 (forceCost = cost * g.count),
+sim.js:185-188 (_spawnGroup spawns min(g.count, groupPositions(map, g, true).length / 2)). Code is as quoted.
+Ran t1.mjs: Hornburg Garrison challenge, first rifle group with g.parapet (count 20, w 27.9):
+  room at count 1000 = 170; cost 9571 -> 19371 (+9800 pts, budget 9571); defenders 501 -> 651 (+150).
+So the claim holds exactly: 980 men charged, 150 spawned.
+New fact the finding missed (t1.mjs, t3.mjs): the clamp used when placing (main.js:590 `g.count = n`) is itself not
+a fixed point. In groupPositions the layout depends on the count: colsFor() uses sqrt(count * 1.8) when g.w is 0,
+and maxRows = ceil(count / cols) * 4 + 10 always. After g.count is lowered to n, the block is narrower and searches
+fewer rows, so fewer than n places are found. t3.mjs, 6000 sample points, what main.js:588-590 does today, then what
+the Sim spawns:
+  rifle x20 w=0:  3814 full, 78 partial; in 74 of the 78 the Sim spawns fewer than g.count, none at all in 44
+  rifle x200 w=0: 286 partial; 279 short, none at all in 151 (mean 40.5 men charged but missing)
+  rifle x200 w=60: 278 partial; 239 short, none in 91
+  tank x6 w=0: 182 partial; 170 short, none in 121
+So a block clicked beside a cliff or wall edge ("Room for only 3 of 20") is stored with count 3, charged for 3, and
+can spawn 0. Same defect class as the finding, in the code the finding wants to copy.
+Fix plan (corrected): one helper in main.js used by placing, editGroup and setTypeCount:
+  const fitCount = (g) => { for (;;) { const n = groupPositions(map, g, true).length / 2; if (n >= g.count) return g.count; g.count = n; if (!n) return 0; } };
+(terminates: count strictly falls). Placing: build g, want = g.count, n = fitCount(g); 0 -> "can't be placed there";
+n < want -> toast "Room for only n of want" (not for obstacles). editGroup: after Object.assign, if patch.count != null
+(or ang/w changed) run fitCount; if it returns 0 restore the old count (do not delete the group on an edit); toast.
+setTypeCount: run it per changed group, one toast for the total, then drop groups at 0. Skip ORC groups with
+g.phase > 0 (later waves spawn at another x: sim.js _spawnGroup atX). Wire/hedgehog rows with w > 0 are already
+capped by obstacleRow (t1: wire count 8, room at 1000 = 8) but forceCost still charges the typed count, so clamp them too.
+Risk: fitCount can settle at 0 where today a few men are stored; that is the truth of what the Sim spawns.
+Battles: golden and checks do not go through main.js: no change. In the app, only setups edited past their room change.
+
+## 3. orc-place-nonstrict: CONFIRMED
+
+Read: main.js:588 (non-strict), :961 (the ghost, non-strict), :234 (groupExtent, non-strict), scenarios.js:135-178
+(strict only adds the walkable() test for ORC), sim.js:186 (strict), tools/maplint.js:35 (already strict for ORC),
+commit 27287c3 ("attackers are no longer drawn up on ground they cannot walk off").
+Ran t1.mjs: makeGroup('uruk', 200, 1006, 270): loose 200, strict 78, new Sim(...).count[1] = 78.
+Grid of 12 m: 6035 placeable points, strict gives fewer at 839 (none at all at 761), x from 908 to 1376.
+Fix plan: strict at main.js:588 (through fitCount above, which is strict), and also at :961 so the ghost and its
+"n / count" label show what will spawn (otherwise the ghost draws 200 and the toast says 78), and at :234.
+Strict changes nothing for defenders. Battles: no change (the Sim already spawns strictly).
+
+## 4. suggested-renumber: CONFIRMED (narrower than stated)
+
+Read: main.js:207-213, scenarios.js:12-14 (makeGroup: id = nextId++), :149 (jitter seeded by g.id), :511-529
+(buildPreset resets nextId = 1; ref groups are concatenated after the horde). g.id has no other use (grep of src and
+tools: scenarios.js:149 and main.js:209-210 only; the ghost uses id 0).
+Ran t1.mjs for the three design challenges:
+  escalade: measured ref ids 103..137, attackers 1..102. Nothing placed, first click: 103..137 (same as measured).
+            3 groups placed first: 106..140, 35 of 35 groups move, worst 0.89 m. Second click: 138..172.
+  siege-train: 133..184 measured; after 3 placed 136..187, 48 of 52 move, worst 1.23 m; second click 185..236.
+  flood: 153..206 measured; after 3 placed 156..209, 44 of 54 move, worst 2.57 m (mines, jitter 0.8); second click 207..260.
+So the first click on an empty garrison is exact; any defender already on the map (or a second click) shifts it.
+Fix plan: delete main.js:209-210. Safe: the button exists only in a challenge (ui.js:209 `!sandbox`), where the
+attackers are locked and come from the same build (ids below the ref ids); makeGroup's nextId is left past the ref
+ids by the buildPreset call, so groups placed afterward do not collide; a collision would be harmless anyway.
+Battles: golden/checks unchanged (tools build their own setup); in the app the suggested garrison becomes the measured one.
