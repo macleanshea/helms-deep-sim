@@ -1,11 +1,12 @@
 // Balance matrix: every preset x policy x seed, run in parallel, printed as a table.
 //
 //   node tools/matrix.js                       all challenge presets, policies none+auto, seeds 1-3
-//   node tools/matrix.js --presets recon,garrison --seeds 5 --policies auto --opt cpRate=0.03
+//   node tools/matrix.js --presets first-night,garrison --seeds 5 --policies auto --opt cpRate=0.03   (seeds 1-5)
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { errorLine } from './headless.js';
+import { PRESETS } from '../src/scenarios.js';
 
 const args = process.argv.slice(2);
 // every argument is a known flag and its value: a misspelled one (headless's --preset, --seed) would otherwise run the whole default table
@@ -16,7 +17,7 @@ for (let i = 0; i < args.length; i += 2) {
   if (args[i + 1] === undefined || args[i + 1].startsWith('--')) stop(`missing value for ${args[i]}`);
 }
 const get = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const presets = get('presets', 'first-night,garrison,three-hundred,escalade,siege-train,flood').split(',');
+const presets = get('presets', PRESETS.filter((p) => !p.hidden && p.key !== 'empty').map((p) => p.key).join(',')).split(',');
 const policies = get('policies', 'none,auto').split(',');
 const nSeeds = Number(get('seeds', 3));
 if (!Number.isInteger(nSeeds) || nSeeds < 1) stop('--seeds wants a count (seeds 1 to n)');
