@@ -339,9 +339,9 @@ const CHECKS = {
       if (L.maxCell > maxCell) maxCell = L.maxCell; if (L.wander > wander) wander = L.wander;
       rate.push(P.sim.stats.reposts / Math.max(1, L.def0) / Math.max(1, (P.sim.result ? P.sim.result.time : P.sim.time) / 60));
     }
-    verdict('lanes: no shot without a line', noLane === 0 && offArc <= shots * 0.001, `of ${shots} direct shots by defenders on foot, ${noLane} were fired with no line of fire and ${offArc} along a wall (wanted none)`, '');
+    verdict('lanes: no shot without a line', noLane === 0 && offArc <= shots * 0.001, `of ${shots} direct shots by defenders on foot, ${noLane} were fired with no line of fire (wanted none) and ${offArc} along a wall (limit 0.1%)`, '');
     verdict('lanes: men find places', blocked <= inReach * 0.15, `of defender-seconds with an enemy in reach (after the first half-minute of contact), ${pct(blocked / Math.max(1, inReach))} were spent with no line of fire (limit 15%)`, '');
-    verdict('lanes: no wandering or fidgeting', wander <= 31 && Math.max(...rate) <= 2, `furthest anyone strayed from his post without an order: ${Math.round(wander)} m (limit 30); moves to a new firing place per man per minute: ${rate.map((v) => v.toFixed(2)).join(', ')} (limit 2)`, '');
+    verdict('lanes: no wandering or fidgeting', wander <= 31 && Math.max(...rate) <= 2, `furthest anyone strayed from his post without an order: ${Math.round(wander)} m (limit 31); moves to a new firing place per man per minute: ${rate.map((v) => v.toFixed(2)).join(', ')} (limit 2)`, '');
     verdict('lanes: room for everyone', maxCell <= 5, `most standing defenders in one 2 m cell: ${maxCell} (limit 5)`, '');
     // three hundred rifles ordered onto one third of the wall: frontage, not numbers, decides how many can fire
     const s = preset('garrison', 1);
