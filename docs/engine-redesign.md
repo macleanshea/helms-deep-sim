@@ -91,9 +91,22 @@ New module, mixed into `Sim.prototype`.
 - A company has an **anchor** (the middle of its front rank), a heading, a frontage and a depth. Each
   soldier keeps a fixed **place** in the box (`fu`, `fv`: across and back, normalized). The anchor walks;
   the men keep station on it (`_formDir`, `_formStep`).
-- The box **wheels** no faster than its outer flank can run, **narrows into a column** where the ground is
-  narrow and sidles toward the middle of the gap (`_companyWidth`), **closes up** behind locked shields,
-  **opens out** under shellfire, and **shrinks** as men fall.
+- **The ranks follow the front, they do not wheel as a block** (part 5). At first the whole box rotated rigidly
+  about the middle of its front, like cavalry on parade: the rear corners swept wide arcs at a run. Now the front
+  rank leaves a trail (`_trailPush`, a point every 1.5 m), and each man's place is the trail point as far back as
+  his rank, across from it by his file (`_trailAt`): each rank turns where the front turned, and the company bends
+  round a corner as a column of men does. Men keep their places loosely (a little sway each, ±0.45 m across and
+  ±0.6 m along). Only the front rank turns at a wheeling rate, no faster than its outer flank can run.
+- **Column on the approach, line for the assault** (part 5). A company drawn up more than 250 m short of its
+  wave's forming-up line marches up eight abreast at 85% pace (a pace the rear of a column can keep), and deploys
+  into its battle line over the last 120 m; the frontage opens no faster than 1 m/s and the depth closes at
+  0.6 m/s, so nobody sprints. Men running flat out to keep their places: 2.0-2.6% of man-steps (was 3.4-3.6%);
+  width over length on the march, median 0.7-2.0 (was 6-10: wide lines), never single file.
+- The box **narrows into a column** where the ground is narrow and sidles toward the middle of the gap
+  (`_companyWidth`), **closes up** behind locked shields, **opens out** under shellfire, and **shrinks** as men
+  fall.
+- **Rallying as a body** (part 5): a force pulled back to regroup used to run every man to the same x, ending as
+  a file 200 m long; each man now stops at his own depth, up to nine deep, closing in on his company's middle.
 - It **waits for its men**: a roll-call each tick measures how far behind their places they are; a
   company whose front rank is held up (at wire, in a defile) slows and stops rather than leaving them.
 - Companies **keep station**: one does not tread on the heels of a company marching ahead of it, and
@@ -106,6 +119,10 @@ New module, mixed into `Sim.prototype`.
 - Modes: marching, **loose** (every man for himself: within 55 m of the aim, an enemy at hand, inside
   the works, or too few to keep ranks), **standing** (crossbows halted at volley range, 84 m; nobody
   stops to shoot on the march). A loose company re-forms once clear of the fight.
+- **Crossbow volleys** (part 5): a crossbow company halted at volley range holds its shot until a ladder of its
+  own force is being raised or stands within 150 m of it, then looses at the men at the heads of its force's
+  ladders first (`_headTarget`). It shoots at will once it has waited 30 s, is losing men, an enemy is within
+  40 m, or the last effort is on.
 - `canEnter` gained a `raw` flag (the lie of the ground alone, wire ignored) for these geometric tests.
 
 ## 4. Horde command (`src/sim/warlord.js`, `director.js`)
