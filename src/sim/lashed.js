@@ -177,7 +177,7 @@ export const lashedMethods = {
    * A ladder bound for a stretch of the ring (k): carried to the foot of the rock below it, where it waits for its mate;
    * the two are lashed together there and heaved up (see the S_ACT branch of the ladder case in Sim._orc).
    */
-  _ringLadder(i, d, k, speed, crewed) {
+  _ringLadder(i, d, k, speed) {
     const f = this.ringFoot[k], x = this.x[i], y = this.y[i];
     // the garrison is back on the Deeping Wall: the ring is not the plan any more
     if (!this.wl.abandoned) { this.segs[k].claimed--; this.aux2[i] = -1; this._unpair(i); return; }
@@ -193,14 +193,14 @@ export const lashedMethods = {
       // a mate that is not closing (its carriers cut down on the way) is given up for another
       if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT) { this._unpair(i); this._findMate(i); return; }
       // both ladders at the foot and hands to work them: lash them together and heave the long ladder up
-      if (!near || (crewed && (speed <= 0 || this.crewPts[i] < LASHED_HANDS))) return;
+      if (!near || speed <= 0 || this.crewPts[i] < LASHED_HANDS) return;
       this.fx.dust(this.x[m], this.y[m], this.map.groundZ(this.x[m], this.y[m]), 2);
       this.hp[i] = Math.min(1800, this.hp[i] + this.hp[m]); // (the timber of both)
       this._unpair(i); this.kill(m, null, true); // (its timber is now part of this one; its carriers go back to the fight)
       this.state[i] = S_ACT; this.aux[i] = this.time + LASHED_RAISE; this.rot[i] = Math.atan2(-this.segs[k].ny, -this.segs[k].nx);
       return;
     }
-    if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+    if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
     this._carryTo(i, d, k, f, dx, dy, l, speed);
   },
 

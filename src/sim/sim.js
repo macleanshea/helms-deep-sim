@@ -1089,7 +1089,7 @@ export class Sim {
         if (!tower && st !== S_ACT && k < 0 && this.lashMate[i] >= 0 && this._mateStep(i, d, speed)) return;
         const ring = k >= 0 && this.segs[k].group === 1;
         if (st === S_ACT) {
-          if (crewed && !tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
+          if (!tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
           if (this.time >= this.aux[i]) {
             const s = this.segs[k];
             if (s.breached) { this.state[i] = S_MOVE; s.claimed--; this.aux2[i] = -1; return; }
@@ -1126,7 +1126,7 @@ export class Sim {
             k = this._pickLadderSeg(aim); this.aux2[i] = k; if (k >= 0) this.segs[k].claimed++;
           }
         }
-        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed, crewed, g); return; }
+        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed); return; }
         if (k < 0) { if (speed > 0 && this._flow(x, y)) this._move(i, this.fdx, this.fdy, speed, d.sz, 0); return; }
         const s = this.segs[k];
         const ax = s.ox + (tower ? s.nx * 2.2 : 0), ay = s.oy + (tower ? s.ny * 2.2 : 0);
@@ -1139,11 +1139,11 @@ export class Sim {
           else this._alert('ladIn' + this.segSector(k), 30, `Ladder crews approaching · ${where}`, 'warn', x, y);
         }
         if (l < 2.5) {
-          if (crewed && (speed <= 0 || this.gShield[g])) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
+          if (speed <= 0) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
           this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return;
         }
         let bc = -1;
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
         else {
           let mx = dx / l, my = dy / l;
           // far out, follow the path to that stretch of wall; close in, make straight for the chosen spot
@@ -1155,8 +1155,8 @@ export class Sim {
           if (bc >= 0 && (this.ob[bc] & OB.AV) && (this.tick & 15) === 0) this.fx.dust((bc % GW) * CELL + 2, ((bc / GW) | 0) * CELL + 2, this.cz[bc], 3); // (see _move: being held up is what wears the obstacle down)
           // a tower that cannot get forward lets its company out where it stands
           if (Math.abs(this.x[i] - this.bx[i]) + Math.abs(this.y[i] - this.by[i]) > 1.5) { this.bx[i] = this.x[i]; this.by[i] = this.y[i]; this.linkT[i] = this.time; }
-          else if (this.time - this.linkT[i] > (crewed ? 40 : 9)) {
-            if (crewed && speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
+          else if (this.time - this.linkT[i] > 40) {
+            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
             else {
               this._alert(null, 0, 'Siege tower stuck · its troops are dismounting', 'good', x, y);
               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
@@ -1168,26 +1168,20 @@ export class Sim {
       }
       case R.RAM: {
         const gseg = this.segs[this.map.GATE];
-        if (this.gateDir[c] !== 255) this.linkT[i] = this.time;
-        if (gseg.breached || (!crewed && this.time - this.linkT[i] > 12)) {
-          if (!crewed) for (let k = 0; k < 8; k++) { const j = this.spawn(U.uruk, x + (this.rand() - 0.5) * 6, y + (this.rand() - 0.5) * 6, this.rot[i], g); if (j >= 0) this.state[j] = S_MOVE; }
-          this.kill(i, null, true);
-          return;
-        }
+        if (gseg.breached) { this.kill(i, null, true); return; }
         const dx = gseg.ox - x, dy = gseg.oy - y, l = Math.sqrt(dx * dx + dy * dy);
         if (l < 140 && !this.ammo2[i]) { this.ammo2[i] = 1; this._alert('ramIn', 20, 'Battering ram on the causeway', 'bad', x, y); }
         if (l < 5.5) {
-          this.linkT[i] = this.time;
           this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-gseg.ny, -gseg.nx);
-          if (this.cd[i] <= 0 && !(crewed && this.crewPts[i] < d.crew.min)) {
-            this.cd[i] = crewed ? 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 2.5; this.fireT[i] = this.time;
+          if (this.cd[i] <= 0 && this.crewPts[i] >= d.crew.min) {
+            this.cd[i] = 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]); this.fireT[i] = this.time;
             this.fx.dust(gseg.ox - gseg.nx * 3, gseg.oy - gseg.ny * 3, this.cz[c] + 2, 4); this.fx.sound('ram', gseg.ox, gseg.oy, 1);
             this.damageSeg(this.map.GATE, d.sdmg);
           }
           return;
         }
         const k = this.gateDir[c];
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
         if (k !== 255 && l > 10) this._move(i, DXN[k], DYN[k], speed, 2, 0); else this._move(i, dx / l, dy / l, speed, 2, 0);
         return;
       }
@@ -1226,9 +1220,9 @@ export class Sim {
         const w = d.wdef;
         if (st === S_ACT) {
           if (this.cd[i] > 0) return;
-          if (crewed && this.crewPts[i] < d.crew.min) return; // nobody to wind it
+          if (this.crewPts[i] < d.crew.min) return; // nobody to wind it
           if (!this._catTarget(i, w)) { this.state[i] = S_MOVE; return; }
-          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (crewed ? d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 1); this.fireT[i] = this.time;
+          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (d.crew.need / Math.min(d.crew.need, this.crewPts[i])); this.fireT[i] = this.time;
           const tx = this.tx[i] + (this.rand() - 0.5) * 2 * w.scatter, ty = this.ty[i] + (this.rand() - 0.5) * 2 * w.scatter;
           this.rot[i] = Math.atan2(ty - y, tx - x);
           this._launch(x, y, this.cz[c] + 3, tx, ty, this.surfZ(tx, ty), w, ORC, 3, w.flight);
@@ -1239,7 +1233,7 @@ export class Sim {
           return;
         }
         if ((this.tick + i) % 10 === 0 && this._catTarget(i, w)) { this.state[i] = S_ACT; this.vx[i] = this.vy[i] = 0; this.cd[i] = 2 + this.rand() * 3; return; }
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
         if (this.catWary && !this.wl.allIn) {
           // rockets have found one of them: the rest keep beyond their reach (until everything is thrown in)
           const fd = this._fortDist(x, y);
