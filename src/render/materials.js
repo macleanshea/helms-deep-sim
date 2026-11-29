@@ -11,7 +11,7 @@ export const MAT = {
   EMIT: 16,      // unlit and bright (tracers, flames)
   TIMBER_V: 17,  // timber with the planks running the other way
 };
-const LAYERS = 16;
+const LAYERS = 16; // (uMatScale[16] and uMatMean[16] in shaders.js are this long)
 /** Meters covered by one repeat of each layer. */
 const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
 /** How strongly each layer's height field turns into a normal map. */
