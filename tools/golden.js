@@ -59,8 +59,8 @@ function battle([preset, policy, seed, max]) {
     const ch = spawn(process.execPath, [fileURLToPath(new URL('./headless.js', import.meta.url)), '--preset', preset, '--policy', policy, '--seed', String(seed), '--max', String(max), '--json']);
     let out = '', err = '';
     ch.stdout.on('data', (d) => { out += d; }); ch.stderr.on('data', (d) => { err += d; });
-    ch.on('close', () => {
-      try { const r = JSON.parse(out.trim().split('\n').pop()); resolve(`${r.hash} ${r.win === null ? 'unfinished' : r.win ? 'win' : 'loss'} at ${r.t} s, ${r.defEnd}/${r.def0} v ${r.orcEnd}/${r.orc0}`); }
+    ch.on('close', (code) => {
+      try { if (code !== 0) throw new Error(); const r = JSON.parse(out.trim().split('\n').pop()); resolve(`${r.hash} ${r.win === null ? 'unfinished' : r.win ? 'win' : 'loss'} at ${r.t} s, ${r.defEnd}/${r.def0} v ${r.orcEnd}/${r.orc0}`); }
       catch { resolve(`ERROR ${errorLine(err)}`); }
     });
   });
@@ -76,6 +76,9 @@ if (!args.includes('--quick')) {
 }
 
 if (args.includes('--update')) {
+  // a battle that failed is not a reference: recorded, it would compare as 'same' for as long as it failed the same way
+  const failed = Object.keys(now).filter((k) => String(now[k]).startsWith('ERROR'));
+  if (failed.length) { for (const k of failed) console.error(`${k}: ${now[k]}`); console.error('not recorded: a battle failed'); process.exit(1); }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   fs.writeFileSync(file, JSON.stringify({ ...old, ...now }, null, 2) + '\n');
