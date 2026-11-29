@@ -71,6 +71,7 @@ export class Sim {
     this.gen = new Uint16Array(N);      // bumped each time a slot is reused, so a stored unit reference can be checked
     this.holdR = new Float32Array(N);   // fire discipline: 0 fire at will, >0 hold until the enemy is this close (m), <0 hold fire
     this.n = 0; this.free = [];
+    this.freed = [];                    // slots of the dead, held back until the grids and unit lists that may still name them are rebuilt (_buildAux)
     // crewed engines: which engine a soldier is carrying or pushing (with the engine's generation), and his place on it
     this.crewOf = new Int32Array(N).fill(-1); this.crewGen = new Uint16Array(N); this.slot = new Uint8Array(N);
     this.crewAcc = new Float32Array(N); this.crewPts = new Float32Array(N);     // crew strength in place (this tick / last tick)
@@ -352,7 +353,7 @@ export class Sim {
     }
     if (d.cmd && !silent) this._cmdDown(i, team, x, y);
     if (!silent) this.fx.death(this.type[i], x, y, this.unitZ(i), this.rot[i], this._bx, this._by, this._bp);
-    this.free.push(i);
+    this.freed.push(i);
   }
 
   // ------------------------------------------------------------- terrain
@@ -683,6 +684,8 @@ export class Sim {
   }
 
   _buildAux() {
+    // the slots of those killed since the last pass may be given out again: every list is rebuilt here, and the grids straight after (step)
+    if (this.freed.length) { for (const i of this.freed) this.free.push(i); this.freed.length = 0; }
     const hv = this.hvt, ca = this.caches, he = this.heavy, en = this.engines; hv.length = 0; ca.length = 0; he.length = 0; en.length = 0;
     this.cmds[0].length = 0; this.cmds[1].length = 0;
     const dg = this.danger; dg.fill(0);
