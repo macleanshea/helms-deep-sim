@@ -15,13 +15,13 @@
 //                 round its flank, shifts along its wall to a stretch under attack when its own has gone
 //                 quiet, goes up against a foothold or into the face of a breach if it is in reserve and
 //                 idle, walks back to the nearest ammo when its pouches are nearly empty and returns to
-//                 its post after. The remnant of a platoon that has lost three men in four joins the
-//                 nearest platoon beside it.
+//                 its post after.
 //                 A ladder going up against a stretch of wall nobody is standing on, within 35 m along the walk,
 //                 draws three men from the nearest auto platoon not itself firing to heave it off; they go back to their post
 //                 once it is down (or after 40 s).
 //   Manual        Holds the ground it was given and fires at what it can see; moves only when ordered.
 //
+// Auto or manual, the remnant of a platoon that has lost three men in four joins the nearest platoon beside it.
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
 import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
@@ -49,7 +49,7 @@ export const platoonMethods = {
     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
     this._autoSolves = 0; this._autoSolveT = 0;
     this.stats.autoMoves = 0; this.stats.ladderParties = 0;
-    this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, ids: [unit, gen], hx, hy, t }
+    this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
   },
 
   /** Is this unit a soldier of a platoon (direct-fire foot)? Mortars stay in their batteries, commanders alone. */
@@ -246,7 +246,7 @@ export const platoonMethods = {
   /** Auto or manual, for the given defenders' platoons. */
   setAuto(ids, on) { for (const i of ids) if (this.alive[i] && this.team[i] === DEF) { const g = this.grp[i]; this.gAuto[g] = on ? 1 : 0; if (!on) { this.gTask[g] = 0; this.gHomeX[g] = -1; this.gHoldA[g] = 0; } } },
 
-  /** Twice a second or so, each platoon looks round (auto platoons act on what they see). */
+  /** Every 2 s each platoon looks round (auto platoons act on what they see). */
   _platoons() {
     if (this.tick % THINK !== 11) return;
     if (this.time - this._autoSolveT > 1) { this._autoSolveT = this.time; this._autoSolves = 0; }
@@ -465,7 +465,7 @@ export const platoonMethods = {
     return n;
   },
 
-  /** A move a platoon makes on its own account. Path fields cost a few milliseconds: no more than two a second for the whole garrison. */
+  /** A move a platoon makes on its own account. Path fields cost a few milliseconds: no more than two a look (2 s) for the whole garrison. */
   _autoMove(g, ids, x, y, task, fx, fy) {
     if (this._autoSolves >= 2) return false;
     this._autoSolves++;
