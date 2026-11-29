@@ -13,7 +13,7 @@ import { directorMethods } from './director.js';
 import { warlordMethods, SEC_RING, F_POST } from './warlord.js';
 import { engineMethods } from './engines.js';
 import { postMethods } from './posts.js';
-import { companyMethods } from './company.js';
+import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
 import { platoonMethods } from './platoon.js';
 import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
 import { LAYOUT } from '../layout.js';
@@ -954,19 +954,19 @@ export class Sim {
     if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
     // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)
     const fld = this.gField[g] && (!el || this._viaDeep(g)) ? this._fieldFor(g, c, d.sz > 0) : this.orcDir;
-    // in ranks: 1 on the march, 3 halted at a stand-off (see company.js); 0 when every man acts for himself
-    const fm = el || this.gFree[g] || this.gForm[g] === 2 ? 0 : this.gForm[g];
+    // in ranks: F_MARCH on the march, F_STAND halted at a stand-off (see company.js); 0 when every man acts for himself
+    const fm = el || this.gFree[g] || this.gForm[g] === F_LOOSE ? 0 : this.gForm[g];
     switch (d.role) {
       case R.ARCHER: {
         let t = this.target[i];
         const w = d.wdef;
-        if (fm === 1) t = this.target[i] = -1; // on the march nobody stops to shoot
+        if (fm === F_MARCH) t = this.target[i] = -1; // on the march nobody stops to shoot
         if (t >= 0) {
           if (this.alive[t] && this.team[t] === DEF) {
             const dx = this.x[t] - x, dy = this.y[t] - y, d2 = dx * dx + dy * dy;
             if (d2 <= w.range * w.range) {
               this.vx[i] *= 0.5; this.vy[i] *= 0.5;
-              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== 3 || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
+              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== F_STAND || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
                 this.cd[i] = w.reload * (0.8 + 0.4 * this.rand()); this.fireT[i] = this.time; this.gFireT[g] = this.time;
                 this.rot[i] = Math.atan2(dy, dx);
                 let acc = w.acc; if (this.el[t] && !el) acc *= 0.22;
@@ -982,10 +982,10 @@ export class Sim {
           }
           this.target[i] = -1;
         }
-        if (fm !== 1 && (this.tick + i) % 12 === 0) {
+        if (fm !== F_MARCH && (this.tick + i) % 12 === 0) {
           const b = this.defBox, rg = w.range;
           if (x > b[0] - rg && x < b[2] + rg && y > b[1] - rg && y < b[3] + rg) {
-            t = (this.gForm[g] === 3 && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
+            t = (this.gForm[g] === F_STAND && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
             if (t < 0) t = this._findDefInRange(x, y, rg * 0.92, el);
             if (t >= 0) { this.target[i] = t; return; }
           }
