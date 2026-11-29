@@ -3,9 +3,10 @@
 //   node tools/plot.js --preset garrison --at 120,240,360 --out shots/plot
 //   node tools/plot.js --preset first-night --policy auto --every 60 --box 500,150,1150,860 --scale 2
 //   node tools/plot.js --preset siege-train --policy auto --fall 1 --at 300,450   (the garrison in the Hornburg at 1 s)
+//   --seed 1 · --max 2400 (no picture after this time) · --sandbox 1 · --garrison ref|rifles|empty (a Build challenge's garrison)
 //
 // One PNG per time asked for: the ground by kind, wire and obstacles, every unit as a dot colored by
-// what it is (and, for the horde, by company where --by company is given), ladders and breaches. No
+// what it is (and, for the horde, by company or morale state where --by company|state is given), ladders and breaches. No
 // browser and no dependencies: it steps the simulation and writes the pixels itself.
 import fs from 'node:fs';
 import path from 'node:path';

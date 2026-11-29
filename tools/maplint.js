@@ -4,7 +4,7 @@
 //   node tools/maplint.js --json     the measurements as one JSON line (for diffing two layouts)
 //
 // It plays nothing: it builds the map, stands each preset's armies on it and solves a few paths.
-// Run it after any change to the layout (src/map.js); `npm run checks` then says whether the siege
+// Run it after any change to the layout (src/layout.js, which src/map.js raises the map from); `npm run checks` then says whether the siege
 // still behaves, and `npm run matrix` whether it is still balanced. It exits 1 if anything fails.
 import { buildMap } from '../src/map.js';
 import { buildPreset, groupPositions, horde, makeGroup, PRESETS, SANDBOX_OPTIONS } from '../src/scenarios.js';

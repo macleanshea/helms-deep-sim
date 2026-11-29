@@ -5,6 +5,8 @@
 //   node tools/shots.js --only keep-z9,battle-*  these views only (a trailing * matches the rest of a name)
 //   node tools/shots.js --compare docs/baseline/shots     shoot, then report how far each view differs
 //   node tools/shots.js --no-battle             setup views only (much quicker)
+//   --tolerance 0.001   with --compare: the share of pixels (0 to 1, not percent) a view may differ by and still pass
+//   --port 5187 · --no-assets (the built-in models only)
 //
 // It serves the repository itself (server.js on a spare port) and drives headless Chromium through
 // Playwright, which must be installed where Node can find it (`npm i -g playwright`, or NODE_PATH).
