@@ -35,3 +35,28 @@ the rule of Sim.spawn/_per and ui.js `strength`. Units: ladder, ram, catapult ha
 node --check ok. Browser check to do at the end (sandbox with a cache only / catapults only should toast, not start).
 
 Next: waveinfo-unread-fields (director.js), then sim-fields-for-consumers-unread, then full golden, then smoke + uicheck.
+
+## waveinfo-unread-fields: committed c010665, golden PENDING
+Callers (ui.js updateHud, main.js "what is still to come" label, main.js minimap chevrons) read W, k, name, phase, reserve, sector, next.forming, next.in, next.sector.
+grep of src, tools, docs, index.html, README.md and of the other three worktrees' tools: nothing reads eta, lullS (tools/headless.js reads sim.dir.lullS), next.name, next.note.
+Changed src/sim/director.js waveInfo(): dropped those four, comment now lists sector. node --check ok.
+Golden: /tmp/hd-cpu.lock was held by another team's checks.js for 15+ min, so the run is queued on a snapshot of the commit
+(git archive HEAD src tools docs/baseline package.json -> scratchpad/snap-xsc-1), output -> notes/golden-xcut-sim-contract-1.txt.
+If any line differs: git revert c010665 and report skipped.
+
+Next: sim-fields-for-consumers-unread. Plan (merge-safe): part6-sim rewrote the line next to platoon.js `this.stats.autoMoves = 0; this.stats.ladderParties = 0;`
+(_initPlatoons), so deleting that line here would conflict on merge: leave it, report it as left.
+
+## sim-fields-for-consumers-unread: committed 4ba8c2e, golden PENDING (partly fixed)
+Re-derived by grep over src, tools, docs, index.html, css, README.md and the other worktrees' tools: stats.startDef (sim.js only), stats.pinnedDef (sim.js, morale.js only),
+support[k].max (sim.js only) have no reader. routsDef, reinforced, reformed were created with `x = (x || 0) + 1`.
+Changed: sim.js constructor (stats initializer: -startDef, -pinnedDef, +routsDef, reinforced, reformed, autoMoves, ladderParties; support: -max; the start count fills startOrc only),
+morale.js (pinned alert line: the pinnedDef sum is gone; routsDef++), support.js (reinforced++), platoon.js (reformed++), score.js (st.reinforced), tools/headless.js:71 (routsDef without `|| 0`;
+one token in the tools team's file, no hunk of part6-tools is near it).
+LEFT: platoon.js _initPlatoons still does `this.stats.autoMoves = 0; this.stats.ladderParties = 0;` (now a repeat of the initializer). part6-sim rewrote the comment on the next line
+(this.parties = new Map(); ...), so deleting the line here would be a merge conflict. Delete it after the branches are merged.
+No rand() call added, moved or removed; stats and support are not in hash(). node --check ok on the six files.
+Golden queued on snapshot scratchpad/snap-xsc-2 -> notes/golden-xcut-sim-contract-2.txt (8 jobs waiting on /tmp/hd-cpu.lock when queued).
+If a line differs: git revert 4ba8c2e, report skipped.
+
+Next: browser checks (start-check Playwright script on a port 5341-5349, smoke.js on 5340, uicheck), then read the two golden outputs.

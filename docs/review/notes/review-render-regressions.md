@@ -45,3 +45,5 @@ Next: node test of the thrown defender (base vs HEAD), assets=0 close-ups, smoke
 - README 6e3453d: 25 unit packs in the manifest, matches "25 at present".
 - No British spellings or em dashes in added lines.
 Waiting on: rr-scripts/builtin.cjs (assets=0 close-ups, scratchpad/rr-builtin), full golden. Then smoke x2 and uicheck.
+- rr-scripts/builtin.cjs (assets=0, q=low, port 5311; pictures in scratchpad/rr-builtin): no page errors. Horn tower by day from two sides: eight-sided shaft with its loop slits showing on the faces, belfry and crown in place. Horde at box tier (tier 2), stand-in tier (1) and full (0): figures upright, no slabs, siege tower and ladders drawn.
+- Running: tools/uicheck.js (output scratchpad/rr-uicheck.txt), full golden (scratchpad/rr-golden-full.txt). Findings so far: L1 (lights tie-break, renderer.js _ltopS Float32Array), L2 (lost-context banner fades after 4.2 s). Nothing else established.
