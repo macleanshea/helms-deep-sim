@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 01/18] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 01/32] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 02/18] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 02/32] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 03/18] The setup preview is rebuilt only in setup, and
+Subject: [PATCH 03/32] The setup preview is rebuilt only in setup, and
  starting a battle clears the pending rebuild: an edit committed in the same
  frame as Begin battle replaced the battle with a preview sim (no effects, no
  sandbox seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 04/18] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 04/32] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,7 +208,7 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 05/18] A formation's count is cut to the men the battle will
+Subject: [PATCH 05/32] A formation's count is cut to the men the battle will
  put there, when it is placed and when its count is edited, and the ghost
  shows that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
@@ -310,7 +310,7 @@ index a4959ce..bad3bd3 100644
 From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:19:45 +0000
-Subject: [PATCH 06/18] The range a wall walk adds is one rule, wallReach in
+Subject: [PATCH 06/32] The range a wall walk adds is one rule, wallReach in
  sim.js: the placement ring and the Weapon Range overlay had their own copies
  of the numbers
 
@@ -385,7 +385,7 @@ index 6ddb03c..cdec9ee 100644
 From da9bc46c59be002c3d6d7edc4cbe7eb48067ed23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:46:51 +0000
-Subject: [PATCH 07/18] Auto quality is told what each frame's stepping cost, 0
+Subject: [PATCH 07/32] Auto quality is told what each frame's stepping cost, 0
  when nothing stepped: the figure from the last heavy tick stayed through a
  pause, a dialog, the end of the battle and setup, so slow frames there were
  excused and the level went up
@@ -426,7 +426,7 @@ index 20eb256..28713bb 100644
 From 153e2ec97a08d2699a2ce6b3e33efb5a443edd00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:06 +0000
-Subject: [PATCH 08/18] Auto quality counts at most one window's length as
+Subject: [PATCH 08/32] Auto quality counts at most one window's length as
  clean running: time with the tab hidden was credited whole and stepped the
  level up on the first frame back. The 'rdt < 0.25' test beside it could never
  fail (rdt is clamped to 0.1) and is gone
@@ -468,7 +468,7 @@ index 28713bb..3468a1b 100644
 From 6c751ce899c55a5e41a568387515309a140c3161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:16 +0000
-Subject: [PATCH 09/18] The artillery counts are refreshed on the HUD tick
+Subject: [PATCH 09/32] The artillery counts are refreshed on the HUD tick
  during a battle: the panel's guns and ammo, the T button's state and "No
  artillery left" read a cache that moved only while an overlay was drawn
 
@@ -499,7 +499,7 @@ index 3468a1b..2eefdaf 100644
 From b5b3a799bea6ee2d82faaee302ed72090bf01381 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:20 +0000
-Subject: [PATCH 10/18] The Losses overlay's "Defenders lost" is the count of
+Subject: [PATCH 10/32] The Losses overlay's "Defenders lost" is the count of
  the dead: a leftover guard printed 0 whenever reinforcements had landed more
  men than had died
 
@@ -531,7 +531,7 @@ index 2eefdaf..6c981d7 100644
 From b8100e4095a5a85b102d647641c526ea3625b180 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:39 +0000
-Subject: [PATCH 11/18] The selection drops a unit whose slot was refilled
+Subject: [PATCH 11/32] The selection drops a unit whose slot was refilled
  within the frame's ticks: it tested only alive and team, so a reinforcement
  or a crate that took a dead man's slot stayed selected in his place (control
  groups already test the generation)
@@ -582,7 +582,7 @@ index 6c981d7..5477101 100644
 From b38cc495fcb9b4acf7f6e5afcc85d3a023ad0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:15 +0000
-Subject: [PATCH 12/18] The battle report opens by itself once: the timer set
+Subject: [PATCH 12/32] The battle report opens by itself once: the timer set
  at the end put it back over the field after the player had already opened it
  (Result, Enter) and closed it
 
@@ -647,7 +647,7 @@ index 3530e6f..b321ae8 100644
 From 9c3754cf4bc2e572e26cf5642a741307736702bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:25 +0000
-Subject: [PATCH 13/18] Rain is taken from env.wet, the one place its formula
+Subject: [PATCH 13/32] Rain is taken from env.wet, the one place its formula
  is written: the streaks and the rain in the scene read the ambient light with
  the lightning flash in it, and stopped for most of every bolt
 
@@ -688,7 +688,7 @@ index 4e5dbc1..cc95bde 100644
 From 4e255da112c75fe448f9e0594b381b1e334288ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:34 +0000
-Subject: [PATCH 14/18] G with a tool armed jumps to the alert but leaves the
+Subject: [PATCH 14/32] G with a tool armed jumps to the alert but leaves the
  hint bar to the tool: the alert's text replaced the tool's hint and nothing
  put it back
 
@@ -719,7 +719,7 @@ index cc95bde..4e0113e 100644
 From 3984faef8212ddfdc7778519038aea7f9af54e9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:41 +0000
-Subject: [PATCH 15/18] Map markers, the slow-motion beat and the rain streaks
+Subject: [PATCH 15/32] Map markers, the slow-motion beat and the rain streaks
  stop while a dialog holds the battle, as they do on pause: support rings aged
  out and a beat was spent behind Help
 
@@ -784,7 +784,7 @@ index 4e0113e..13776ab 100644
 From 58bc4a3f057a40c0ed412a2875b8ae2669c7cdcd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:49:24 +0000
-Subject: [PATCH 16/18] Leftovers out of the overlay and the loop: three locals
+Subject: [PATCH 16/32] Leftovers out of the overlay and the loop: three locals
  and a tick sum nobody read (one cost a groupBounds per outlined formation per
  frame), rangeCache's unused key for the keyStr it does use, noteAlert's
  second test of what its caller already tests with the minimap colors that
@@ -906,7 +906,7 @@ index 13776ab..d136d8a 100644
 From 23fbaefa5bb3cfc6e5e739efa2fa517cdcfc7bb1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:00 +0000
-Subject: [PATCH 17/18] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
+Subject: [PATCH 17/32] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
  =?UTF-8?q?bel=20use=20the=20"=20=C2=B7=20"=20separator=20like=20every=20o?=
  =?UTF-8?q?ther=20label:=20"Fire=20mode=20=C2=B7=20at=20will",=20"Air=20St?=
  =?UTF-8?q?rike=20=C2=B7=20none=20left",=20and=20single=20spaces=20round?=
@@ -965,7 +965,7 @@ index d136d8a..9881a79 100644
 From 32ae4aecc1764fbc74f5dea3252319b99a126cc6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:20 +0000
-Subject: [PATCH 18/18] README and the loop's comment say what Auto does on a
+Subject: [PATCH 18/32] README and the loop's comment say what Auto does on a
  30 Hz screen: it learns the rate in about 8 s and can step down once before
  then (they said such a screen is never taken for a slow machine)
 
@@ -1010,6 +1010,579 @@ index 9881a79..4ed70e2 100644
      g.best = Math.min(rdt, g.best + rdt * 0.0005);
      if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
        g.n++;
+-- 
+2.43.0
+
+
+From 99ae256604b08cad8e4eb3e3e694827e9ae6c16e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:22:36 +0000
+Subject: [PATCH 19/32] The artillery panel's rows are rebuilt for each battle:
+ they were keyed on the batteries' group ids, which repeat when the same setup
+ is fought again, so the second battle showed the first one's guns, ammo and
+ modes
+
+ui-arty-rows-stale-across-battles
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index b321ae8..e9799cb 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -330,7 +330,7 @@ export function buildUI(app, portraits) {
+ 
+   // ------------------------------------------------------ artillery panel
+   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');
+-  let artyRows = null, artyKey = '';
++  let artyRows = null, artyList = null; // (rows hold the battle's battery objects: rebuilt per Sim, since group ids repeat when the same setup is fought again)
+   const MODES = [['free', 'Auto'], ['target', 'Target'], ['hold', 'Hold']];
+   const modeSeg = (onPick) => {
+     const seg = el('div', 'mseg');
+@@ -359,8 +359,7 @@ export function buildUI(app, portraits) {
+     const sim = app.sim;
+     if (!sim || app.mode !== 'battle' || !app.artyPanel) { artyPanel.hidden = true; return; }
+     const list = sim.arty;
+-    const key = list.map((a) => a.g).join(',');
+-    if (key !== artyKey || !artyRows) { artyKey = key; buildArty(list); }
++    if (list !== artyList) { artyList = list; buildArty(list); }
+     artyPanel.hidden = false;
+     const armed = app.tool && app.tool.kind === 'fire' ? app.tool.groups : undefined;
+     // what each section is doing, as one choice: a section armed to fire counts as Target
+-- 
+2.43.0
+
+
+From f8b46a7e9945c528e26fbf33bf25a47d9869631d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:22:53 +0000
+Subject: [PATCH 20/32] "Wall breaches" in the report and the "N sections
+ breached" score line count wall sections only: stats.breaches also counts the
+ gate, postern and wall door, so a breached gate read as a wall breach beside
+ "Wall held"
+
+report-wall-breaches-counts-gate
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/score.js | 4 ++--
+ src/ui/ui.js | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/score.js b/src/score.js
+index d28258a..3528430 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -26,10 +26,10 @@ export function scoreBattle(sim, req) {
+     const gate = !sim.segs[sim.map.GATE].breached;
+     add('Gate intact', gate ? 100 : 0, gate ? '' : 'breached');
+     // the Deeping Wall: held all night and never breached, or held for part of the night before it was given up
+-    const wall = !sim.segs.some((s) => s.kind === 'wall' && s.breached), gaveT = st.wallGivenT ?? -1;
++    const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr, gaveT = st.wallGivenT ?? -1;
+     const held = gaveT < 0 ? 1 : Math.min(1, gaveT / Math.max(1, Math.min(dawn, r.time)));
+     const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+-    add('Wall held', wall ? 100 * held : 0, !wall ? `${st.breaches} section${st.breaches === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
++    add('Wall held', wall ? 100 * held : 0, !wall ? `${wallBr} section${wallBr === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
+     if (req && req.budget > 0) {
+       const un = Math.max(0, 1 - req.spent / req.budget);
+       add('Requisition unspent', 100 * Math.min(1, un / 0.25), `${Math.round(un * 100)}% of the budget`);
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index e9799cb..19f5d3c 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -707,7 +707,7 @@ export function buildUI(app, portraits) {
+       <div class="cols">
+         <div><h3>Kills by weapon</h3>${kills.slice(0, 11).map(([k, v]) => `<div class="krow"><span>${wname(k)}</span><div class="kb"><i style="width:${(100 * v) / maxK}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}</div>
+         <div><h3>Defender losses</h3>${lost.slice(0, 9).map(([k, v]) => `<div class="krow loss"><span>${UNITS[U[k]].name}</span><div class="kb"><i style="width:${(100 * v) / maxL}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}
+-        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${st.breaches}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Rounds fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
++        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Rounds fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
+       </div>
+       <div class="actions"><button id="mView">View battlefield</button><button id="mEdit">Back to setup</button><button class="primary" id="mAgain">Fight again</button></div></div>`;
+     $('mView').addEventListener('click', () => { ui.hideModal(); app.showLosses = true; });
+-- 
+2.43.0
+
+
+From 82d953aa0b4ee56a7d59394927b9aaf0b2ef60fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:22:53 +0000
+Subject: [PATCH 21/32] The score's "given up at" clock pads the minutes
+ (07:05), like the report's Duration beside it; score.js keeps its own copy
+ because tools import it under Node
+
+score-mmss-unpadded
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/score.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/score.js b/src/score.js
+index 3528430..5bc7a68 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -28,7 +28,7 @@ export function scoreBattle(sim, req) {
+     // the Deeping Wall: held all night and never breached, or held for part of the night before it was given up
+     const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr, gaveT = st.wallGivenT ?? -1;
+     const held = gaveT < 0 ? 1 : Math.min(1, gaveT / Math.max(1, Math.min(dawn, r.time)));
+-    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
++    const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+     add('Wall held', wall ? 100 * held : 0, !wall ? `${wallBr} section${wallBr === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
+     if (req && req.budget > 0) {
+       const un = Math.max(0, 1 - req.spent / req.budget);
+-- 
+2.43.0
+
+
+From 374088633d1c6904300efc5b602d8c812655a8e3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:04 +0000
+Subject: [PATCH 22/32] The roster's Defenders total leaves out ammo caches, as
+ the top bar's count does: the two numbers on screen together differed by the
+ caches
+
+ui-roster-total-counts-caches
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 19f5d3c..a078491 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -200,7 +200,7 @@ export function buildUI(app, portraits) {
+     for (const team of [DEF, ORC]) {
+       const byType = new Map();
+       for (const g of app.setup.groups) if (g.team === team) byType.set(g.type, (byType.get(g.type) || 0) + g.count);
+-      let total = 0; for (const [k, v] of byType) if (UNITS[U[k]].cls !== C.OBST) total += v * strength(UNITS[U[k]]);
++      let total = 0; for (const [k, v] of byType) { const d = UNITS[U[k]]; if (d.cls !== C.OBST && d.cls !== C.CACHE) total += v * strength(d); } // (as the sim's defCombat: caches are not troops)
+       const locked = team === ORC && !sandbox;
+       const head = el('div', 'side-head ' + (team === DEF ? 'def' : 'orc'), `<div>${team === DEF ? 'Defenders' : 'Attackers'} <span>· ${fmt(total)}</span></div>`);
+       const clr = el('button', null, 'Clear'); clr.addEventListener('click', () => app.clearTeam(team));
+-- 
+2.43.0
+
+
+From 5b328ad8e4361ee974918dcafe85d5404258b262 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:19 +0000
+Subject: [PATCH 23/32] The Raise a horde box follows the horde's size:
+ clearing or editing the attackers in the roster left it saying "Replaces the
+ current N" with a Replace button. The palette is re-rendered only when the
+ size moved, so a placement does not rebuild the cards
+
+ui-raise-box-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index a078491..85de24b 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -125,6 +125,9 @@ export function buildUI(app, portraits) {
+ 
+   // ---------------------------------------------------- palette & brush
+   const palette = $('palette');
++  // the generated horde's size, as the Raise box last showed it: the roster re-renders the palette when it moves
++  const hordeSize = () => app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
++  let raiseCur = -1;
+   function renderPalette() {
+     palette.innerHTML = '';
+     const sandbox = !app.setup || app.isSandbox();
+@@ -154,7 +157,7 @@ export function buildUI(app, portraits) {
+       section('Obstacles and supply', mine.filter((d) => d.cls === C.OBST || d.cls === C.CACHE));
+     } else {
+       // a whole host in waves, without laying out each one by hand
+-      const cur = app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
++      const cur = raiseCur = hordeSize();
+       const box = el('div', 'raise', `<b>Raise a horde</b><span>Fills the valley with a mixed horde of this size.${cur ? ` Replaces the current ${fmt(cur)}.` : ''}</span>`);
+       const row = el('div', 'row'), inp = el('input'), go = el('button', 'primary', cur ? 'Replace' : 'Raise');
+       inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000;
+@@ -185,6 +188,7 @@ export function buildUI(app, portraits) {
+   ui.refreshRoster = () => {
+     const sandbox = app.isSandbox(), open = sandbox || app.oobOpen;
+     ui.refreshBegin();
++    if (tab === ORC && sandbox && hordeSize() !== raiseCur) renderPalette(); // (only when it moved: a re-render rebuilds every card and drops a size typed into the box)
+     // a challenge's order of attack: what comes when (below the order of battle)
+     const ws = sandbox ? [] : waveSummary(app.setup.groups, true).filter((w) => w.size > 0);
+     attackSec.hidden = ws.length < 2;
+-- 
+2.43.0
+
+
+From 27fc510e8df8dbddab05768e1018f2926d95cad9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:25 +0000
+Subject: [PATCH 24/32] =?UTF-8?q?The=20roster's=20count=20box=20is=20clamp?=
+ =?UTF-8?q?ed=20to=200=E2=80=9360,000=20like=20the=20other=20count=20input?=
+ =?UTF-8?q?s:=20a=20typed=20number=20past=202^31=20wrapped=20to=20a=20nega?=
+ =?UTF-8?q?tive=20and=20deleted=20every=20formation=20of=20the=20type,=20a?=
+ =?UTF-8?q?nd=20a=20large=20one=20hung=20the=20preview?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+ui-roster-count-unclamped
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 85de24b..d780016 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -229,7 +229,7 @@ export function buildUI(app, portraits) {
+         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
+         const ic = el('div', 'ico'); ic.append(icon(d, 26));
+         const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key);
+-        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, +inp.value | 0)));
++        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, Math.min(60000, Math.round(+inp.value) || 0))));
+         const x = el('button', 'x', '✕'); x.title = 'Remove all'; x.addEventListener('click', () => app.setTypeCount(d.key, 0));
+         if (locked) { inp.disabled = true; x.style.visibility = 'hidden'; }
+         row.append(ic, el('div', null, d.name), inp, x);
+-- 
+2.43.0
+
+
+From a17a9eff77da49605088ad8bad5d4f7dbd9906f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:25 +0000
+Subject: [PATCH 25/32] The Attackers bar drops its battle tooltip on the way
+ back to setup, where the rout mark it describes is hidden
+
+ui-orcforce-title-stale-in-setup
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index d780016..5082530 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -419,7 +419,7 @@ export function buildUI(app, portraits) {
+     if (!sim) return;
+     if (app.mode === 'setup') {
+       defCount.textContent = fmt(sim.defCombat); orcCount.textContent = fmt(sim.count[ORC]);
+-      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers';
++      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';
+       return;
+     }
+     defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.initial[0])}`;
+-- 
+2.43.0
+
+
+From 6203ca0372ec5f4a31740a67558a3d4fcf51f363 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:26 +0000
+Subject: [PATCH 26/32] The best score in the top bar is formatted with fmt(),
+ as in the report (1,012, not 1012)
+
+ui-best-score-not-fmt
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 5082530..b423117 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -94,7 +94,7 @@ export function buildUI(app, portraits) {
+   /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
+   ui.showBest = () => {
+     const b = !app.isSandbox() && bestScores[preset.value], out = $('presetBest');
+-    out.textContent = b ? `Best ${b.score}${b.medal ? ' ★' : ''}` : '';
++    out.textContent = b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '';
+     out.hidden = !b;
+   };
+   ui.refreshPresets = (best) => { bestScores = best; ui.refreshPresetList(); };
+-- 
+2.43.0
+
+
+From 24fd358530ed063d45f34ec2045f61f773f26dc0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:49 +0000
+Subject: [PATCH 27/32] Help and report text uses the vocabulary: the horde
+ routs (not flees), the wall door is breached (not broken down), the wall is
+ lost (not falls), the help tab is Attackers (not Enemy), the report counts
+ shots (not rounds), and a support cost's tooltip no longer repeats the cost
+ the row shows
+
+ui-text-vocabulary
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index b423117..d4ac1a3 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -289,7 +289,7 @@ export function buildUI(app, portraits) {
+       const cpTip = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
+       num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, cpTip);
+       num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, cpTip);
+-      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, `${SUPPORT[k].desc} Costs ${SUPPORT[k].cost} command points.`);
++      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, SUPPORT[k].desc);
+     }
+     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
+     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
+@@ -522,7 +522,7 @@ export function buildUI(app, portraits) {
+         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
+       ])}
+       <h4>Winning</h4>${rows([
+-        ['Victory', 'Hold until dawn, or rout the horde: it flees when its bar drops to the white mark.'],
++        ['Victory', 'Hold until dawn, or rout the horde: it routs when its bar drops to the white mark.'],
+         ['Defeat', 'The garrison is wiped out.'],
+       ])}
+       <h4>Challenges</h4>${rows([
+@@ -564,8 +564,8 @@ export function buildUI(app, portraits) {
+         ['Ammo', 'Troops re-arm within 60 m of an ammo cache or crate. An amber pip marks a soldier with no ammo.'],
+         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
+         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
+-        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall falls, the horde reaches it through the Deep.'],
+-        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can break it down.'],
++        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
++        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can breach it.'],
+         ['Lashed ladders', 'Once the wall is given up, attackers lash two ladders together to scale the Hornburg. Slow to raise and to climb, and they can collapse.'],
+         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
+         ['Shield wall ▣', 'Within small-arms range, Uruk-hai lock shields that stop most bullets from the front. Use explosives or flanking fire.'],
+@@ -573,7 +573,7 @@ export function buildUI(app, portraits) {
+         ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
+         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
+       ])}`],
+-    ['enemy', 'Enemy', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
++    ['enemy', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+   ];
+   let helpTab = 'basics';
+   ui.showHelp = () => {
+@@ -711,7 +711,7 @@ export function buildUI(app, portraits) {
+       <div class="cols">
+         <div><h3>Kills by weapon</h3>${kills.slice(0, 11).map(([k, v]) => `<div class="krow"><span>${wname(k)}</span><div class="kb"><i style="width:${(100 * v) / maxK}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}</div>
+         <div><h3>Defender losses</h3>${lost.slice(0, 9).map(([k, v]) => `<div class="krow loss"><span>${UNITS[U[k]].name}</span><div class="kb"><i style="width:${(100 * v) / maxL}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}
+-        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Rounds fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
++        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Shots fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
+       </div>
+       <div class="actions"><button id="mView">View battlefield</button><button id="mEdit">Back to setup</button><button class="primary" id="mAgain">Fight again</button></div></div>`;
+     $('mView').addEventListener('click', () => { ui.hideModal(); app.showLosses = true; });
+-- 
+2.43.0
+
+
+From 4d0a2254929269dfb8f93f6cddbea02c6581083d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:23:56 +0000
+Subject: [PATCH 28/32] Help's ammo line takes the re-arm radius from SUPPLY_R,
+ as the cards do, instead of a written 60 m
+
+ui-help-hardcoded-supply-radius
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index d4ac1a3..2b37f93 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -561,7 +561,7 @@ export function buildUI(app, portraits) {
+         [k('F2'), 'Performance overlay'],
+       ])}`],
+     ['tips', 'Tips', `${rows([
+-        ['Ammo', 'Troops re-arm within 60 m of an ammo cache or crate. An amber pip marks a soldier with no ammo.'],
++        ['Ammo', `Troops re-arm within ${SUPPLY_R} m of an ammo cache or crate. An amber pip marks a soldier with no ammo.`],
+         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
+         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
+         ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
+-- 
+2.43.0
+
+
+From a5ebdd4354b682b54449083ae5172b63721a9f95 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:24:07 +0000
+Subject: [PATCH 29/32] =?UTF-8?q?The=20artillery=20panel=20shows=20a=20bat?=
+ =?UTF-8?q?tery's=20reach=20with=20the=20cards'=20rule=20(reachOf):=20it?=
+ =?UTF-8?q?=20decided=20map-wide=20by=20unit=20key=20and=20left=20out=20th?=
+ =?UTF-8?q?e=20mortar's=20minimum=20range=20the=20card=20shows=20(60?=
+ =?UTF-8?q?=E2=80=93650=20m)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+ui-arty-range-rule-duplicated
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 2b37f93..4c15b00 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -371,7 +371,7 @@ export function buildUI(app, portraits) {
+     for (const r of artyRows) {
+       const a = r.a, dead = !a.n;
+       r.row.classList.toggle('dead', dead);
+-      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${a.key === 'howitzer' ? 'map-wide' : a.w.range + ' m'}`;
++      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${reachOf(UNITS[U[a.key]]).text.toLowerCase()}`;
+       for (const b of r.seg.children) {
+         const m = b.dataset.mode;
+         b.classList.toggle('active', !dead && modeOf(a) === m);
+-- 
+2.43.0
+
+
+From 845e17185d9f5e0f83c1a185b6c22e825efa402b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:24:18 +0000
+Subject: [PATCH 30/32] addCmd loses its title parameter: every call passed the
+ button's name twice
+
+ui-addcmd-title-param-redundant
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 4c15b00..d6713b4 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -307,10 +307,10 @@ export function buildUI(app, portraits) {
+     group = el('div', 'cg-btns'); g.append(group);
+     cmdbar.append(g);
+   };
+-  const addCmd = (id, name, key, svg, title, body, fn) => {
++  const addCmd = (id, name, key, svg, body, fn) => {
+     const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${svg}<span class="name">${name}</span><i class="cool"></i>`);
+     b.addEventListener('click', () => { fn(); b.blur(); });
+-    bindTip(b, `${title} <kbd>${key}</kbd>`, body);
++    bindTip(b, `${name} <kbd>${key}</kbd>`, body);
+     group.append(b);
+     cmds[id] = { b, uses: b.querySelector('.uses'), cool: b.querySelector('.cool') };
+   };
+@@ -319,18 +319,18 @@ export function buildUI(app, portraits) {
+   bindTip(cpBox, 'Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.');
+   cmdbar.append(cpBox);
+   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
+-  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], SUPPORT[k].name, supTip(k), () => app.armSupport(k));
++  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
+   addGroup('Fire');
+   sup('air'); sup('gunship');
+-  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Target Artillery', 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
+-  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Focus Fire', 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
++  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
++  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
+   addGroup('Garrison');
+   sup('supply'); sup('reinforce');
+-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Fall Back', 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
++  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
+   addGroup('Overlays');
+-  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Artillery Range', 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
+-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Weapon Range', 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
+-  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Losses', 'Shows where troops on both sides have died.', () => app.toggleLosses());
++  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
++  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
++  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
+ 
+   // ------------------------------------------------------ artillery panel
+   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');
+-- 
+2.43.0
+
+
+From 5f34482ffad4b4e02b4de7738db201da57a5b380 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:24:33 +0000
+Subject: [PATCH 31/32] The unused incoming sound is gone from audio.js:
+ nothing plays it
+
+audio-incoming-def-unused
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/audio.js | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/audio.js b/src/audio.js
+index 8994d52..0d0fa01 100644
+--- a/src/audio.js
++++ b/src/audio.js
+@@ -24,7 +24,6 @@ const DEFS = {
+   ladder:     { n: ['bandpass', 900, 500, 3],     d: 0.18, g: 0.4, gap: 0.3 },
+   catapult:   { n: ['bandpass', 400, 1400, 2],    d: 0.4, g: 0.35, gap: 0.3, slow: true },
+   fuse:       { n: ['highpass', 4000, 6000, 1],   d: 1.4, g: 0.15, gap: 0.5 },
+-  incoming:   { t: ['sine', 1900, 500],           d: 0.6, g: 0.1, gap: 0.2 },
+   jet:        { n: ['bandpass', 300, 2600, 0.9],  d: 3.6, g: 0.8, gap: 1, slow: true, swell: true },
+   cargo:      { n: ['lowpass', 260, 180, 1],      t: ['sawtooth', 70, 62], d: 7, g: 0.4, gap: 2, swell: true },
+   helo:       { n: ['lowpass', 320, 260, 1],      d: 6, g: 0.6, gap: 2, chop: 13, swell: true },
+-- 
+2.43.0
+
+
+From 430e844c6885496bacec94101661c1aeb85c56ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:24:42 +0000
+Subject: [PATCH 32/32] The roster's strength rule loses a comment naming a
+ crewed-engines switch that no longer exists, and its repeat, and names the
+ two copies it must agree with
+
+ui-strength-duplicate-and-stale-comment (partly: the shared strengthOf in config.js would edit code in sim.js and scenarios.js, outside this stage's text-and-dead-names remit there)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index d6713b4..9edc966 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -36,8 +36,8 @@ const ICONS = {
+ 
+ /** `portraits`: { unit key: { img, x, y, size } }, tiles of the painted atlas (see portraits.js). It may fill in after the UI is built. */
+ export function buildUI(app, portraits) {
+-  /** What one unit counts for in its side's strength: with crewed engines on, an engine is timber, not troops. */
+-  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0); // an engine is timber, not troops
++  /** What one unit counts for in its side's strength. A crewed engine is timber, not troops. (The same rule as Sim._per and waveSummary's crews: the roster must agree with the HUD.) */
++  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
+   const ui = {};
+   const icon = (d, px) => {
+     const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), src = portraits[d.key];
 -- 
 2.43.0
 

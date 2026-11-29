@@ -101,3 +101,21 @@ outputs in scratchpad/fix-main-2/{before-E,after-E,smoke,uicheck}.out. `node too
 "all 6 identical" (no file under src/sim, config, scenarios, score, rng, render or map was changed by this stage:
 git diff --stat 9190186..HEAD = README.md, src/main.js, src/ui/ui.js).
 Next: read the four outputs; look at smoke-app/2-setup.png and 3-battle.png; final report.
+
+Step 16. Section E (report), `repro.mjs <dir> <port> <out> E`: before {"openedByHand":true,"reopenedAfterClosing":true,
+"opensByItselfWhenLeftAlone":true,"andAfterFightAgain":true}; after the same with "reopenedAfterClosing":false. No page errors.
+Step 17. smoke.js on the worktree at 32ae4ae (port 5340): `{"started":true,"t":120.29999999999744,"def":501,"orc":16766}`,
+"no page errors"; looked at smoke-app/2-setup.png and 3-battle.png: both sane (setup with the coach tip, night battle
+with rain, tracers, HUD). tools/uicheck.js: 9 PASS lines, last "PASS  no errors on the page / none", exit 0
+(scratchpad/fix-main-2/uicheck.out). scratchpad/fix-main-2/base (the extracted 'before' tree) removed; to rerun a
+'before', `git -C /home/user/hd-wt/app archive 9190186 | tar -x -C <dir>`.
+DONE. Commits (worktree /home/user/hd-wt/app, branch part6-app, nothing pushed):
+ da9bc46 main-auto-stale-simms; 153e2ec main-auto-gap-guard-dead; 6c751ce main-arty-cache-stale; b5b3a79 main-losses-legend-zero;
+ b8100e4 main-selection-slot-reuse; b38cc49 main-end-report-reopens; 9c3754c main-rain-reads-flash; 4e255da main-alert-hint-stuck;
+ 3984fae main-dialog-clocks; 58bc4a3 main-dead-leftovers; 23fbaef main-toast-separators; 32ae4ae main-auto-30hz-start (wording).
+ Already fixed by main-1: main-preview-rebuild-in-battle (dad4da0), main-tool-drag-null (e51129d), main-focus-ring-nan (e51129d),
+ main-wall-reach-duplicated (9190186). Skipped: ui-fallback-button-everyone (owner's choice).
+For the owner: Fall Back button versus tooltip; whether Auto's start-up step down on a 30 Hz screen should be held back or
+not stored; whether the report should stand down when Help is open at the 2.6 s mark (it replaces Help today).
+Seen in passing, not on this list: in smoke-app/3-battle.png the HUD's "ATTACKERS · 14,323…" label is cut off with an ellipsis at 1280 px.
+For the merge: 32ae4ae touches README.md (tools team's file), three lines round line 242.
