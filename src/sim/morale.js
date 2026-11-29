@@ -8,7 +8,6 @@
 // company around him.
 
 import { ORC, UNITS, C, CAPTAIN_REACH } from '../config.js';
-import { KEEP } from '../map.js';
 
 export const MAXG = 4096; // most groups: the size of every per-group array (company.js and platoon.js size theirs by it too)
 export const G_OK = 0, G_SHAKEN = 1, G_ROUT = 2, G_GONE = 3;
@@ -134,8 +133,8 @@ export const moraleMethods = {
         if (!this.alive[i] || this.grp[i] !== g) continue;
         const d = UNITS[this.type[i]];
         if (d.cls !== C.INF || !d.speed) continue;
-        const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
-        if (dk > KEEP.r + 6) list.push([dk, i]);
+        const dk = this._outsideKeep(i); // (the same test as the ordered fall-back's)
+        if (dk) list.push([dk, i]);
       }
       if (list.length) {
         this._toKeep(list);

@@ -1949,6 +1949,12 @@ export class Sim {
   /** Fire discipline for the given defenders: 0 at will, a distance in meters to hold until, or -1 to hold fire. */
   setStance(ids, v) { for (const i of ids) if (this.alive[i] && this.team[i] === DEF) { this.holdR[i] = v; this.target[i] = -1; this.target2[i] = -1; } }
 
+  /** How far a man outside the Hornburg is from its center, or 0 if he is in it (one on a bastion of the ring, which stands out past the circle, is in it). */
+  _outsideKeep(i) {
+    const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
+    return dk > KEEP.r + 6 && this.elevD[this.map.cellOf(this.x[i], this.y[i])] !== 2 ? dk : 0;
+  }
+
   /** Send the listed [distance, unit] pairs to free positions inside the Hornburg. */
   _toKeep(list) {
     if (!list.length) return 0;
@@ -2020,8 +2026,8 @@ export class Sim {
       if (!this.alive[i] || this.team[i] !== DEF) return;
       const d = UNITS[this.type[i]];
       if (d.cls !== C.INF || !d.speed) return;
-      const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
-      if (dk > KEEP.r + 6 && this.elevD[this.map.cellOf(this.x[i], this.y[i])] !== 2) list.push([dk, i]); // (a man on one of the ring's bastions is in the keep already)
+      const dk = this._outsideKeep(i);
+      if (dk) list.push([dk, i]);
     };
     if (ids) for (const i of ids) consider(i); else for (let i = 0; i < this.n; i++) consider(i);
     if (!list.length) return 0;
