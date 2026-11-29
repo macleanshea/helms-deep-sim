@@ -60,3 +60,10 @@ Golden queued on snapshot scratchpad/snap-xsc-2 -> notes/golden-xcut-sim-contrac
 If a line differs: git revert 4ba8c2e, report skipped.
 
 Next: browser checks (start-check Playwright script on a port 5341-5349, smoke.js on 5340, uicheck), then read the two golden outputs.
+
+## Browser check of start-check-ignores-strength (scratchpad/xsc-startcheck.js, output notes/xsc-startcheck.txt)
+Sandbox, empty preset, groups pushed into app.setup.groups, app.startBattle(), ten steps:
+before (original checkout): cache+uruk -> battle, Defeat at 0.5 s; rifle+catapult and rifle+ladder -> battle, Victory at 0.5 s; rifle+tower, rifle+uruk -> battle goes on; wire+uruk -> toast.
+after (worktree 4ba8c2e): cache+uruk, rifle+catapult, rifle+ladder -> stays in setup with the toast "Place at least one defender and one attacker"; rifle+tower, rifle+uruk -> battle goes on; wire+uruk -> toast. No page errors.
+
+Next: smoke.js on port 5340, look at screenshots, uicheck; then the two golden outputs (still queued behind /tmp/hd-cpu.lock).

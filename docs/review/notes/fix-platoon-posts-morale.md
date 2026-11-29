@@ -64,3 +64,6 @@ Next: verify, golden run 9, commit. Then browser checks (smoke, uicheck, maplint
  verify 96a7c00f reproduced; golden run 9 IDENTICAL to run 8. COMMITTED; golden-last.txt = run 9.
 All 15 findings handled. Remaining: npm run checks, maplint, smoke.js, uicheck.js, look at screenshots; seeds comparison for the summary.
 Step 12: checks. maplint 8 of 8 passed. smoke.js (fpm/smoke.txt): {"started":true,"t":120.3,"def":501,"orc":16778}, no page errors; screenshots smoke-sim/1-welcome, 2-setup, 3-battle looked at: sane. tools/checks.js throwdown pinned alerts keep lanes rifles running in the background -> fpm/checks-final.txt. uicheck next.
+ uicheck (fpm/uicheck.txt, 10 min): 9 PASS, 0 FAIL, "no errors on the page: none".
+ Page check of merged-platoon-exempt (fpm/click.cjs, output fpm/click.txt; before tree fpm/base = b5a51d8): first-night platoons 18 and 19: before exempt 1, a click on one man selects 1; worktree exempt 0, a click selects 5 of 5. No page errors.
+ checks subset so far: throwdown PASS (1 of 95 thrown down), pinned PASS (2-5%, longest 45 s), alerts PASS; keep, lanes, rifles still running.
