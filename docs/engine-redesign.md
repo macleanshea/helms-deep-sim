@@ -121,7 +121,8 @@ New module, mixed into `Sim.prototype`.
   stops to shoot on the march). A loose company re-forms once clear of the fight.
 - **Crossbow volleys** (part 5): a crossbow company halted at volley range holds its shot until a ladder of its
   own force is being raised or stands within 150 m of it, then looses at the men at the heads of its force's
-  ladders first (`_headTarget`). It shoots at will once it has waited 30 s, is losing men, an enemy is within
+  ladders (`_headTarget`) for 10 s; after that each man picks his own target again. (Aimed at the heads for the
+  rest of the night, the volleys cost the Flood its suggested garrison two nights in three.) It shoots at will once it has waited 30 s, is losing men, an enemy is within
   40 m, or the last effort is on.
 - `canEnter` gained a `raw` flag (the lie of the ground alone, wire ignored) for these geometric tests.
 

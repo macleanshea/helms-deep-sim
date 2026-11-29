@@ -950,7 +950,7 @@ export class Sim {
         if (fm !== 1 && (this.tick + i) % 12 === 0) {
           const b = this.defBox, rg = w.range;
           if (x > b[0] - rg && x < b[2] + rg && y > b[1] - rg && y < b[3] + rg) {
-            t = this.gForm[g] === 3 || this.gVol[g] ? this._headTarget(g, x, y, rg * 0.92) : -1;
+            t = (this.gForm[g] === 3 && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
             if (t < 0) t = this._findDefInRange(x, y, rg * 0.92, el);
             if (t >= 0) { this.target[i] = t; return; }
           }
