@@ -1290,7 +1290,7 @@ let last = performance.now(), hudT = 0;
 const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 function frame(now) {
   requestAnimationFrame(frame);
-  const rdt = Math.min(0.1, (now - last) / 1000);
+  const real = (now - last) / 1000, rdt = Math.min(0.1, real); // (the battle, camera and effects take the clamped step; the frame-time record takes the real one)
   last = now;
   app.clock += rdt;
 
@@ -1421,7 +1421,7 @@ function frame(now) {
   // drop the fallen from the selection (a fresh array only when someone actually fell)
   if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
   drawOverlay(rdt);
-  perf.frame(rdt, simMs);
+  perf.frame(real, simMs);
 
   hudT += rdt;
   if (hudT > 0.12) {
