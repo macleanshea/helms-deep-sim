@@ -102,37 +102,42 @@ export function runBattle(cfg = {}) {
 
 function parseArgs(argv) {
   const cfg = { opts: {} }, flags = {}, pos = [];
+  // (a number that is not one must stop the run: NaN seconds ends the battle at t=0 with a summary that looks sound)
+  const num = (name, s) => { const n = Number(s); if (s === '' || !Number.isFinite(n)) throw new Error(`${name} wants a number, got "${s}"`); return n; };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) { pos.push(a); continue; }
     const k = a.slice(2);
     if (k === 'json' || k === 'quiet' || k === 'verify') { flags[k] = true; continue; }
     const v = argv[++i];
+    if (v === undefined || v.startsWith('--')) throw new Error(`missing value for --${k}`);
     if (k === 'opt') {
-      // numbers and true/false are parsed; anything else (e.g. pacing=steady) stays a string
-      const [ok, ov = ''] = v.split('='), num = Number(ov);
-      cfg.opts[ok] = ov === 'true' ? true : ov === 'false' ? false : ov !== '' && !Number.isNaN(num) ? num : ov;
+      // numbers and true/false are parsed (dawn=900, morale=false); anything else stays a string
+      if (!v.includes('=')) throw new Error(`--opt wants key=value, got "${v}"`);
+      const [ok, ov = ''] = v.split('='), n = Number(ov);
+      cfg.opts[ok] = ov === 'true' ? true : ov === 'false' ? false : ov !== '' && !Number.isNaN(n) ? n : ov;
     }
     else if (k === 'preset') cfg.preset = v;
     else if (k === 'policy') cfg.policy = v;
-    else if (k === 'seed') cfg.seed = +v;
-    else if (k === 'max') cfg.max = +v;
-    else if (k === 'horde') cfg.hordeN = +v;
+    else if (k === 'seed') cfg.seed = num('--seed', v);
+    else if (k === 'max') cfg.max = num('--max', v);
+    else if (k === 'horde') cfg.hordeN = num('--horde', v);
     else if (k === 'garrison') cfg.garrison = v;
     else throw new Error(`unknown flag --${k}`);
   }
   if (pos[0]) cfg.preset = pos[0];
-  if (pos[1]) cfg.max = +pos[1];
+  if (pos[1]) cfg.max = num('max seconds', pos[1]);
   if (pos[2]) cfg.policy = pos[2];
-  if (process.env.HORDE && !cfg.hordeN) cfg.hordeN = +process.env.HORDE;
+  if (process.env.HORDE && !cfg.hordeN) cfg.hordeN = num('HORDE', process.env.HORDE);
   return { cfg, flags };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { cfg, flags } = parseArgs(process.argv.slice(2));
-  const loud = !flags.json && !flags.quiet;
-  let res;
-  try { res = runBattle({ ...cfg, log: loud ? (s) => console.log(s) : null }); } catch (err) { console.error(err.message); process.exit(1); }
+  let cfg, flags, res;
+  try {
+    ({ cfg, flags } = parseArgs(process.argv.slice(2)));
+    res = runBattle({ ...cfg, log: !flags.json && !flags.quiet ? (s) => console.log(s) : null });
+  } catch (err) { console.error(err.message); process.exit(1); }
   if (flags.verify) {
     const again = runBattle(cfg);
     if (again.hash !== res.hash) { console.error(`NOT DETERMINISTIC: ${res.hash} vs ${again.hash}`); process.exit(1); }
