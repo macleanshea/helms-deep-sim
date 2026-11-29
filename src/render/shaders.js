@@ -53,7 +53,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wp, float rough, float spec, float ao){
   ao *= 1. - 0.88*closed;
   vec3 l = mix(uAmb*vec3(0.62,0.57,0.5), uAmb, n.z*0.5+0.5)*ao + uSunCol*ndl*mix(0.1, 1., sh)*(1. - 0.5*closed);
   vec3 s = uSunCol*pow(max(dot(n, normalize(uSun+uView)),0.), pw)*sk*sh*step(1e-4, ndl);
-  s += uAmb*spec*gl*0.35*pow(1.-max(dot(n,uView),0.), 3.);                 // the sky caught at grazing angles
+  { float fz = 1. - clamp(dot(n,uView), 0., 1.); s += uAmb*spec*gl*0.35*fz*fz*fz; }   // the sky caught at grazing angles (no pow: rounding can put the dot of two unit vectors past 1, and pow of a negative is undefined)
   for (int i=0;i<6;i++){
     vec3 d = uLPos[i].xyz - wp; float r = uLPos[i].w; float att = max(0., 1. - dot(d,d)/(r*r)); att *= att;
     if (att <= 0.) continue;
