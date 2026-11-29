@@ -1,21 +1,24 @@
 # Helm's Deep — notes for working in this repository
 
-## Session continuity
+## Working in sessions: keep the work recoverable
 
-Sessions can fail or be cut off without warning. Work so that nothing is lost when that happens.
+A session can fail or be cut off at any moment and take its uncommitted work with it. Work so that
+a new session can pick up exactly where the last one stopped, without asking.
 
-- **Open a PR at the start.** As soon as a new session starts, push the working branch and open a
-  draft PR for it, before doing the work itself. If the branch already has an open PR, use that one.
-- **Commit and push often.** Commit after every meaningful step (a fix, a passing check, a finished
-  piece of a larger change), not only at the end. Push each commit to the PR right away. Uncommitted
-  work is lost work.
-- **Keep a log in the PR.** The PR description holds a running record of the work: the goal, what
-  has been done, what was tried and dropped and why, decisions made, open questions, and the exact
-  next steps. Update it with every push.
-- **Leave it ready to hand over.** At any point, a new session should be able to read the PR (its
-  description, commits and comments) and pick up exactly where the last one stopped, without
-  asking. When picking up someone else's work, read the PR log first and continue from its next
-  steps.
+- **Open a pull request at the start of a session**, before doing the work itself: push the working
+  branch and open a draft. If the branch already has an open pull request, or the session continues
+  earlier work, use that one instead of opening another.
+- **Commit and push to it very often**: after each working step (a fix, a passing check, a finished
+  piece of a larger change), not at the end of the task. Nothing of value should exist only in the
+  container. A commit that leaves a check failing is fine if the log says so.
+- **Keep a detailed log**: `docs/worklog.md` on the branch (newest entry last), with the pull
+  request description kept in step with it at every push. Each entry records what was done, what was
+  measured, what is broken, what was tried and dropped and why, the decisions made and why, and the
+  questions still open.
+- **Keep a "Next" list at the top of the log**: the exact next steps in order, with the commands to
+  run and the files involved, updated before each push.
+- **Picking up work**: read `docs/worklog.md` first (then the pull request's description, commits
+  and comments) and start from its Next list.
 
 ## UI text conventions
 
@@ -85,10 +88,13 @@ easy to misread in the feed.
 
 - `src/config.js`: unit names and descriptions, the attackers' tooltip (`note`, `counter`), weapon
   names, support calls.
-- `src/scenarios.js`: scenario names and briefs, wave names. `src/score.js`: score lines.
-- `src/sim/*.js`: battle alerts (`_alert(...)` and pushed events).
+- `src/scenarios.js`: scenario names and briefs, wave names, the nouns of a wave's note (`NOTABLE`).
+  `src/score.js`: score lines.
+- `src/sim/*.js`: battle alerts (`_alert(...)` and pushed events); in `sim.js` also the sector
+  names, the batteries' labels, and the result's reason (`_finish`), which is the report's subtitle.
 - `src/main.js`: toasts, hints, and labels drawn on the map.
 - `src/ui/ui.js`: panels, tooltips, help, settings, the battle report. `index.html`: static labels.
+- `src/render/perf.js`: the performance overlay and the benchmark's table.
 
 `tools/checks.js` reads alert wording (the surge alert and the sector names): change it with them.
 The place names in `src/map.js` are part of the golden hash.
@@ -97,20 +103,3 @@ The place names in `src/map.js` are part of the golden hash.
 
 Run `npm run golden` and `npm run checks` (behavior must not move), then look at the text on
 screen: wrapping is the usual failure, and it only shows in the browser.
-
-## Working in sessions: keep the work recoverable
-
-A session can fail at any moment and take its uncommitted work with it. Work so that a new session
-can pick up exactly where the last one stopped.
-
-- **Open a pull request at the start of a session**, before doing the work (a draft is fine). If the
-  session continues earlier work, use that work's pull request instead of opening another.
-- **Commit and push to it very often**: after each working step, not at the end of the task. Nothing
-  of value should exist only in the container. A commit that leaves a check failing is fine if the
-  log says so.
-- **Keep a detailed log in the pull request**: `docs/worklog.md` on the branch (newest entry last),
-  with the pull request description kept in step with it. Each entry records what was done, what was
-  measured, what is broken, and the decisions made and why.
-- **Keep a "Next" list at the top of the log**: the exact next steps in order, with the commands to
-  run and the files involved, updated before each push. A new session reads `docs/worklog.md` first
-  and starts from that list.
