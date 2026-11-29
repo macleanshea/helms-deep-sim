@@ -3,3 +3,20 @@ Step 1: start. HEAD at start 20d7bff. List saved to notes/fixlist-platoon-posts-
 Last golden run before me: notes/golden-last.txt (= golden-company-flow-lashed-7.txt): 7 of 13 differ from baseline golden.json (earlier agents' battle fixes). My neutral commits must reproduce that file exactly.
 Earlier commits already cover part of grid-consts-duplicated: 3e1884d (DCS/OCS etc imported from sim.js), 1f07b4b (MAXG once, in morale.js). To verify by grep.
 Plan: neutral first (def-gstate-dead, platoon-comments, morale-cap-unbounded clamp, grid-consts check, wall-never-returns = doc text only -> docs is tools team: header only / skip, isplatoon-unused = main.js is app team), golden run; then battle-changing one at a time: rearm-no-exit + home-cleared-move-failed (one change), retreat-keeps-task-home, party-recall-stale, merged-platoon-exempt, post-is-centroid, rout-bastion-mismatch, remnant-ignores-court, party-picks-mortars.
+Step 2: neutral commits made (scratch scripts in scratchpad/fpm/, common.mjs takes HD_ROOT):
+ 153ca0d def-gstate-dead: platoon.js _platoons (gAlive test kept, with comment), _ladderParties, _remnant: gState >= 2 terms out; _autoThink `w.range`.
+ (next) platoon-comments: header (remnant sentence out of the Auto paragraph), parties record comment, _platoons doc "Every 2 s", _autoMove doc "two a look (2 s)".
+ (next) morale-cap-unbounded: morale.js _morale clamp `if (m > cap) m = cap; if (m < 0) m = 0;`. fpm/cap.mjs: breaks 4..7 -> 28, 10, 0, 0 (main checkout: 28, 10, -8, -26).
+ (next) isplatoon-unused: export deleted from platoon.js (xcut-determinism's plan says delete too; grep of src/tools/index.html/css/docs/README in all four worktrees: no importer; main.js keeps its inline test, app team's file).
+ (next) wall-never-returns: docs/engine-redesign.md section 6 line corrected only (checker's plan: no code change; owner decides whether wall platoons return). Also "two a look (2 s)" there. docs is the tools team's dir: one-line change, the finding has no other fix.
+ grid-consts-duplicated: already fixed by 3e1884d (grid) and 1f07b4b (MAXG). support.js keeps its copy on purpose (commit message of 3e1884d: main.js and ui.js import support.js directly). Nothing left to do.
+Next: golden run 1 (must equal golden-last.txt), then battle-changing fixes.
+Step 3: golden-platoon-posts-morale-1.txt (after the 5 neutral commits, HEAD 927e038) IDENTICAL to golden-last.txt (7 of 13 differ from golden.json, all from earlier agents).
+Step 4: rearm-no-exit + home-cleared-move-failed (one change, platoon.js _autoThink task-3 block, last line of _autoThink, new _goHome). UNCOMMITTED at this point.
+ Added the checker's optional exit too (nobody at or below 40% of his load: a cache hands such men nothing).
+ Before tree for comparisons: scratchpad/fpm/before (git archive of 927e038). Scripts fpm/rearm.mjs, fpm/home.mjs (HD_ROOT=<tree>).
+ before: flood platoon 86 stays task 3 at 998,500 frac 0.26 to t=380. after: t=23.1 _autoMove task0 -> 1031,446 ok, task 0 from then.
+ before: refused move -> task 3 home -1, stuck after a free look. after: home kept (990), free look -> task 0, 79 of 79 moving.
+ unreachable post (orderMove false): before task 3 home -1; after task 0 home -1, next look uses no solve.
+ mixed platoon at 78% beside a live cache: before task 3 kept; after sent home.
+Next: headless --verify, golden run 2, compare, commit.

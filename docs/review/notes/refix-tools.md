@@ -39,3 +39,30 @@ npm test after: golden --quick identical, maplint 8 of 8. Committed ("package.js
 For the owner: if the field is wanted, "22.x" is the form Vercel documents.
 
 Next: skip items 5, 7, 8, 9, 10: record present state in the other worktrees; then commit 1 when the silence run ends; then lab example run; smoke.js; uicheck.
+
+## 1 (more) wording shown without a run: scratchpad/refix-tools/silence-text.mjs evaluates the verdict line of a given checks.js for chosen counts.
+Before (HEAD): judged 3 late 1 -> "3 surges called; ...; 1 too late"; judged 0 late 1 -> "0 surges called; ...; 1 too late" over "none called in these battles".
+After: "4 surges called; ...; 1 too late" / "1 surges called; ...; 1 too late" over "none could be judged"; judged 0 late 0 unchanged ("none called in these battles"); a failing case still FAIL with its note.
+
+## Skips established (state at 22:50, heads: app be37bb8, render a7a094f, sim 20d7bff)
+- 8 assets-ready-excludes-props: /home/user/hd-wt/render/src/render/assets.js:66 still `if (progress) progress(++done, names.length);`, :68 `return done;`; src/main.js:1484 passes null.
+  A one-line fix made in the tools worktree (src/render/assets.js:60 here) CONFLICTS with part6-render's version in a trial git merge-file (render changed the lines next to it),
+  so not made here. For the coordinator: on part6-render line 66 -> `done++; if (progress) progress(done, names.length);`.
+- 9 tools-unused-imports (src half): `function travel(type, dist)` at src/sim/warlord.js:34 in all four worktrees. It is a confirmed finding on the sim team's lists
+  (verify-warlord-director.md:107 "delete travel(), gdef ..."; verify-xcut-determinism.md:66 F8), whose fix stages have not run yet (no fix-warlord-director.md / fix-xcut-determinism.md in notes/).
+  Not deleted here: the sim team's file, and its own planned edit deletes more around it (gdef), so a deletion here would conflict.
+- 10 orphaned-jsdoc-blocks (scenarios half): src/scenarios.js:106-109 still above obstacleRow's comment (110-114), groupPositions at 135, in all four worktrees.
+  Confirmed on the data-tables list (verify-data-tables.md:47-48) and xcut-determinism X3 (verify-xcut-determinism.md:70); those fix stages have not run. Left to them.
+- 7 build-wrap-uv-one: build.js has the fix (wrap() at lines 104 and 318); assets/game/manifest.json still names mg.96aa01e7e1.bin / mg.0f42075734.webp; tools/assets/src/mg is in the repository,
+  so `node tools/assets/build.js mg` can be run in the merged tree. Not run here: it replaces two shipped files outside the team's set (owner's choice).
+- 5 lab-worth-uses-nominal-points: docs/worklog.md:15 (Next item 3) still quotes 1.64 from docs/lab/after3.md; lab.js:211 caption says "both as fielded". The missing sentence belongs in the
+  Part 6 entry, which this stage must leave alone. For the coordinator (figures from fix-tools-lab-misc.md:39-40: tank Worth 1.75 1.75 1.70 1.64 before -> 1.55 1.55 1.50 1.59 after, open wire ramp wall).
+
+Running now: silence check (cpu lock), smoke.js on 5380 (browser lock) -> scratchpad/refix-tools/smoke.txt. Then: commit 1, lab example run, uicheck, look at the smoke screenshots.
+
+## 1 committed: 37bdfd7. `flock /tmp/hd-cpu.lock node tools/checks.js silence` (4 min 22 s): "PASS  silence: 7 surges called; 0 at a sector still firing ...", "each was followed by quiet", exit 0
+(no late surge in the seven battles, so the new branches are shown only by silence-text.mjs above).
+## 3 checked by a run: the documented `node tools/lab.js --one ... --plot shots/lab --by company` (2 s) wrote t0000.png ... under shots/lab; git status stayed clean; shots/lab removed after.
+
+Commits of this pass, oldest first: b8af707 (3), 2889de0 (4), c5774ce (2), 9b92cc4 (6), 37bdfd7 (1). Skipped: 5, 7, 8, 9, 10.
+Left: smoke.js (queued on the browser lock behind the app team's run) -> scratchpad/refix-tools/smoke.txt; then uicheck; look at scratchpad/smoke-tools/*.png; StructuredOutput.

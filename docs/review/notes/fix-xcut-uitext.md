@@ -43,3 +43,7 @@ Next: read those outputs and the screenshots; if anything fails, find the commit
 
 topbar.js done (fix-ut/after/topbar-result-{1280,1100,1024,960}.png, looked at 1024): 'View report' sits between Sound and End battle, nothing overlaps; the spacer keeps 192 px at 1280, 152 at 1100, 76 at 1024, 12 at 960; header never scrolls. The only clipped text is #orcLbl 'Attackers · 14,323 to come' (ellipsis), which is clipped at 1280 too and without the button (seen in tip screenshots): not from this change.
 Still queued: smoke.js then uicheck (browser lock, ~9 waiters), checks.js alerts (cpu lock).
+
+smoke.js (port 5340): {"started":true,"t":120.2,"def":501,"orc":16766}, "no page errors", exit 0. Looked at smoke-app/2-setup.png and 3-battle.png: setup panels and battle HUD draw normally.
+tools/checks.js alerts (fix-ut/checks-alerts.txt): PASS, most banners in a minute 7 (limit 8), most repeats 18 (limit 25), 1 of 1 passed.
+Waiting: tools/uicheck.js (fix-ut/uicheck.txt).
