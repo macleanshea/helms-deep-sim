@@ -63,11 +63,11 @@ h3 { margin: 0 0 8px; }
 .clock { flex-direction: column; align-items: flex-start; gap: 0; }
 .clock b { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .clock small { color: var(--accent); white-space: nowrap; }
-.force { min-width: 128px; }
-.force small { display: block; white-space: nowrap; }
+.force { min-width: 128px; flex: none; }
+.force small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #topbar button { white-space: nowrap; flex: none; }
 .brand { flex: none; } .brand b, .brand small { white-space: nowrap; }
-.force b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.force b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .force .bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 2px; }
 .force .bar i { display: block; height: 100%; width: 100%; border-radius: 2px; transition: width 0.3s; }
 .force.def b { color: var(--def); } .force.def .bar i { background: var(--def); }
@@ -76,11 +76,11 @@ h3 { margin: 0 0 8px; }
 .force.orc .bar i { flex: none; border-radius: 0; }
 .force.orc .bar i.res { background: rgba(232, 87, 61, 0.38); width: 0; }
 .force.orc .bar u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; border-radius: 1px; opacity: 0.85; }
-.wave { gap: 10px; min-width: 0; }
+.wave { gap: 10px; min-width: 128px; flex: 0 1 auto; } /* (room for "Next wave in mm:ss"; the wave name shortens) */
 #waveBox[hidden] { display: none; }
 .wave > div { min-width: 0; }
 .wave b { display: block; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wave small { display: block; color: var(--accent); white-space: nowrap; }
+.wave small { display: block; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wave.lull small { color: var(--good); }
 .wave.hot b { color: #ff8b73; }
 .pips { display: flex; gap: 3px; margin-bottom: 3px; }
@@ -377,9 +377,13 @@ button.mini.open .chev { transform: rotate(90deg); }
 }
 @media (max-width: 1280px) {
   .force { min-width: 92px; }
+  .force small { width: 0; min-width: 100%; } /* (the count sets the width; a long label shortens) */
   .brand div { display: none; }
 }
 @media (max-width: 1100px) {
+  #topbar { gap: 9px; }
+  .force { min-width: 0; }
+  .force b { font-size: 14px; }
   .cmd { width: 62px; height: 70px; }
   .cmd svg { width: 24px; height: 24px; }
   #leftHud { width: 270px; }
