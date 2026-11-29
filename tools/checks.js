@@ -127,7 +127,7 @@ function play(setup, opts = {}) {
           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
           const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== 1
-            && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(i, sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
+            && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
           if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
           else P.stuck.run.delete(k);
         }

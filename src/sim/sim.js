@@ -126,7 +126,7 @@ export class Sim {
     this.navVeh = { cz: this.cz, elev: this.elevD, portal: this.portal, step: 1.6, way: this.way };
     this.navDirty = true; this.lastNav = -100; this.gateDirty = true;
     this._initLashed();
-    this.orders = []; this.orderSeq = 0;
+    this.orders = [];
 
     this.time = 0; this.tick = 0;
     this.projectiles = []; this.aircraft = []; this.timed = []; this.drops = [];
@@ -773,7 +773,7 @@ export class Sim {
   }
 
   // ---------------------------------------------------------- attackers
-  _nearDef(i, x, y, el) {
+  _nearDef(x, y, el) {
     const cx = (x / DCS) | 0, cy = (y / DCS) | 0;
     let best = -1, bd = 1e9, alt = -1, ad = 1e9;
     const y0 = cy > 0 ? cy - 1 : 0, y1 = cy < DH - 1 ? cy + 1 : DH - 1, x0 = cx > 0 ? cx - 1 : 0, x1 = cx < DW - 1 ? cx + 1 : DW - 1;
@@ -963,7 +963,7 @@ export class Sim {
       }
       case R.MELEE:
       case R.TROLL: {
-        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(i, x, y, el) : -1; }
+        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, el) : -1; }
         const t = this.target[i];
         let dirx = 0, diry = 0, direct = false;
         if (t >= 0 && this.alive[t] && this.team[t] === DEF) {

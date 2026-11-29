@@ -648,7 +648,7 @@ export const warlordMethods = {
    * and comes forward as they do. Returns false when an enemy is on him and he must fight.
    */
   _captain(i, d, g, x, y, speed) {
-    if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(i, x, y, 0) : -1; }
+    if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, 0) : -1; }
     const t = this.target[i];
     if (t >= 0 && this.alive[t] && this.team[t] === DEF && !this.el[t]) { const dx = this.x[t] - x, dy = this.y[t] - y; if (dx * dx + dy * dy < 100) return false; }
     if ((this.tick + i) % 10 === 0 || this.tx[i] === 0) {
