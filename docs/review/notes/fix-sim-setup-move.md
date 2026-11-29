@@ -159,3 +159,22 @@ three-hundred: before 1 of 6 (115 left; losses at 741-865 s); after the _move fi
                now 4 of 6 (105, 128, 15, loss 837.5 s, loss 894.5 s, 97).
 => the two fixes that keep attackers off the wall without a climb make Three Hundred Rifles easier for the garrison. For the owner.
 Next: rule 7: smoke test in the browser, uicheck, maplint; then a subset of tools/checks.js (stuck alerts crews throw-down) if the lock is free.
+
+## Rule 7 checks at HEAD 4604b6b
+maplint: 8 of 8 passed.
+smoke (scratchpad/smoke-sim, output fsm/smoke.txt): {"started":true,"t":120.2,"def":501,"orc":16819}; no page errors; screenshots 1-welcome, 2-setup, 3-battle looked at: sane.
+uicheck (fsm/uicheck.txt): every line PASS, "no errors on the page: none".
+tools/checks.js crews throwdown alerts stuck (fsm/checks-final-subset.txt, 4 min): 5 of 6 passed, failed stuck.
+ crews: longest wait at the edge 8 s, 0 of 488 never crewed; stranded carriers longest 42 s (limit 120; 27 s before the fixes)
+ throw-down: 5 of 128 raised (4%); alerts: 6 banners in a minute (limit 8), 15 repeats
+ stuck: 6 men (limit 150), longest 180 s (limit 120): garrison/1 2, flood/1 2, garrison/2 2. (Before the fixes 2 men, 90 s; after the _move fix alone 4 men, 130 s.)
+Who they are (fsm/stuckwho.mjs with neighbors; fsm/stuck2-*.txt; fsm/trace3.mjs, trace4.mjs):
+ - five are men of a marching company caught among the held warg reserve, standing wargs within 3 m, all eight cells round them enterable, _move never
+   blocked: at (122.5, 792) in garrison and at (9.6-9.8, 142 / 819) in flood. The main checkout has the same men at the same places and times
+   (garrison/2 uruk of group 194 at (122.56, 791.95), t = 450, 90 s; flood uruk at (9.83, 142.04), 90 s).
+ - one (garrison/2, berserker 7879, 180 s from about t = 850) is pinned 120 m from the works against the causeway's walled side: his company's place
+   lies north-west across the roadway, the cell to the north refuses him (way step), and a body standing to the west pushes him back each time he
+   closes on it (the "step round" turn sends him into the wall): an 8-tick cycle between x = 780.74 and 781.20. No slide, no corner step, no refused cell.
+ None of them goes through code these fixes changed; the figure wobbles round its 120 s limit as the battles are re-rolled. Cause lies in
+ formation/separation (company.js _formStep/_formDir, _move's step-round). NOT fixed here (not on this list): to report.
+Page check of the mine props and the shared wire/obstacle cell (fsm/minepage.js): queued behind the browser lock, results in fsm/minepage-after.txt / -before.txt.
