@@ -21,7 +21,7 @@ export class Fx {
     this.w = F(); this.h = F(); this.gw = F(); this.gh = F(); this.rot = F(); this.vr = F(); this.life = F(); this.max = F(); this.del = F();
     this.drag = F(); this.ax = F(); this.ay = F(); this.az = F(); this.str = F(); this.a = F();
     this.spr = B(); this.add = B(); this.fade = B(); this.mode = B(); this.r = B(); this.g = B(); this.b = B();
-    this.cursor = 0; this.live = 0;
+    this.cursor = 0;
     this.decals = new Float32Array(7 * DECAL_MAX); this.decalCount = 0;
     this.emitters = []; this.lights = []; this.chunks = [];
     this.shake = 0;
@@ -88,10 +88,8 @@ export class Fx {
   update(dt) {
     if (dt <= 0) return;
     const { px, py, pz, vx, vy, vz, grav, w, h, gw, gh, rot, vr, life, drag, del } = this;
-    let live = 0;
     for (let i = 0; i < MAXP; i++) {
       if (life[i] <= 0) continue;
-      live++;
       if (del[i] > 0) { del[i] -= dt; continue; }
       life[i] -= dt;
       px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt;
@@ -100,7 +98,6 @@ export class Fx {
       if (dg) { const f = Math.max(0, 1 - dg * dt); vx[i] *= f; vy[i] *= f; vz[i] *= f; }
       w[i] += gw[i] * dt; h[i] += gh[i] * dt; rot[i] += vr[i] * dt;
     }
-    this.live = live;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * (2.5 + this.shake * 3));
     for (let k = this.lights.length - 1; k >= 0; k--) { if ((this.lights[k].life -= dt) <= 0) this.lights.splice(k, 1); }
     // debris and bodies in flight
@@ -109,7 +106,7 @@ export class Fx {
       if (c.resting) { if ((c.rest -= dt) <= 0) this.chunks.splice(k, 1); continue; }
       c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vz -= G * dt;
       c.yaw += c.vyaw * dt; c.tilt += c.vtilt * dt;
-      const gnd = this.groundFn(c.x, c.y) + (c.lift || 0);
+      const gnd = this.groundFn(c.x, c.y);
       if (c.z <= gnd && c.vz < 0) {
         c.z = gnd;
         if (!c.bounced && c.vz < -6 && c.body == null) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
@@ -146,11 +143,9 @@ export class Fx {
     const later = this._addIdx || (this._addIdx = new Int32Array(MAXP));
     for (let i = 0; i < MAXP; i++) {
       if (life[i] <= 0 || del[i] > 0) continue;
-      const ad = add[i];
-      if (ad !== 0 && ad !== 1) continue;
       const dx = px[i] - v.x, dy = py[i] - v.y;
       if (dx * dx + dy * dy > R2) continue;
-      if (ad === 1) later[na++] = i; else if (k < max) k = this._write(F, U, k, i, 0);
+      if (add[i]) later[na++] = i; else if (k < max) k = this._write(F, U, k, i, 0);
     }
     for (let j = 0; j < na && k < max; j++) k = this._write(F, U, k, later[j], 1);
     return k;

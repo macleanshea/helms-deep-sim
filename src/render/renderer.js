@@ -967,7 +967,7 @@ export class Renderer {
     gl.enable(gl.BLEND); gl.depthMask(false);
     if (dots) this._drawParticles(dots, 2.6, [1, 1, 1], cs.f, vw, vh);
     if (fx) {
-      const n = fx.fill(this.partF, this.partU, this.partMax, sim);
+      const n = fx.fill(this.partF, this.partU, this.partMax);
       this._drawParticles(n, 1.6, [env.amb[0] * 0.6 + 0.4, env.amb[1] * 0.6 + 0.4, env.amb[2] * 0.6 + 0.4], cs.f, vw, vh);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
