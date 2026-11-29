@@ -21,25 +21,30 @@ async function prune(cache, manifest) {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(DIR)) return;
+  // the cache is a help, never a condition: with storage blocked or full the request goes to the network as if there were none.
+  // Only a whole answer is kept (a 206 cannot be), and the event is held open until the write is done.
+  const open = () => caches.open(CACHE).catch(() => null);
   if (HASHED.test(url.pathname)) {
-    e.respondWith(caches.open(CACHE).then(async (cache) => {
-      const hit = await cache.match(url.pathname);
+    e.respondWith((async () => {
+      const cache = await open();
+      const hit = cache && await cache.match(url.pathname).catch(() => null);
       if (hit) return hit;
       const res = await fetch(e.request);
-      if (res.ok) cache.put(url.pathname, res.clone());
+      if (cache && res.status === 200) e.waitUntil(cache.put(url.pathname, res.clone()).catch(() => {}));
       return res;
-    }));
+    })());
   } else if (url.pathname === DIR + 'manifest.json') {
-    e.respondWith(caches.open(CACHE).then(async (cache) => {
+    e.respondWith((async () => {
+      const cache = await open();
       try {
         const res = await fetch(e.request);
-        if (res.ok) { cache.put(url.pathname, res.clone()); res.clone().json().then((m) => prune(cache, m)).catch(() => {}); }
+        if (cache && res.status === 200) e.waitUntil(Promise.all([cache.put(url.pathname, res.clone()), res.clone().json().then((m) => prune(cache, m))]).catch(() => {}));
         return res;
       } catch (err) {
-        const hit = await cache.match(url.pathname);
+        const hit = cache && await cache.match(url.pathname).catch(() => null);
         if (hit) return hit;
         throw err;
       }
-    }));
+    })());
   }
 });
