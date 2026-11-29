@@ -220,6 +220,9 @@ Orders can be given while paused. The battle waits while a dialog is open.
   out the carriers. Grenades, mortars, rockets and air strikes destroy the engine itself.
 - **Ladders can be thrown down.** Defenders at a ladder head, with no attacker yet on the wall
   beside them, heave it off; it lies at the foot until it is raised again.
+- **Lashed ladders.** Once the Deeping Wall is given up, the horde lashes scaling ladders together
+  in pairs to reach the Hornburg's own wall, 21 m up on its rock. They are slow to raise and to
+  climb, the lashing can give way with four or more men on it, and one heaved off breaks apart.
 - **Shield walls.** Inside the reach of the garrison's small arms the Uruk-hai lock shields:
   slower, but most bullets from the front are stopped. Riflemen hold their fire on a distant shield
   wall rather than waste it (machine guns keep it pinned). Mortars, grenades and fire from the
@@ -366,12 +369,17 @@ seeds:
 
 Hard is meant to need more than the stand-in gives.
 
-**Falling back at once.** Ordering the whole garrison into the Hornburg in the first second is no
-longer a free win on Medium or Hard: the horde comes round through the Deep and over the empty wall,
-breaks the postern and the door from the wall, and pours into the court from two sides. In the check
-battles it loses Medium two nights in three and wins Hard with only a twentieth of the garrison
-left. Easy is still won with nearly everyone alive (its horde is too small to force the doors in
-time), so `npm run checks` still reports this as OPEN.
+**Falling back at once.** Ordering the whole garrison into the Hornburg in the first second is not a
+free win: the horde comes round through the Deep and over the empty wall, breaks the postern and the
+door from the wall, and a large horde lashes ladders together and scales the Hornburg's own wall as
+well. `npm run checks keep` plays every challenge on three seeds with the stand-in commander falling
+back at once, against the same commander holding the wall, and calls the fall-back free where it wins
+every night, at least as often as holding the wall, with a quarter or more of the garrison more left.
+No challenge is free by that rule. Against the large hordes (the Hornburg Garrison, Three Hundred
+Rifles) falling back loses; on First Night it still keeps more men alive than the wall does, by less
+than the margin; on the Siege Train it wins outright or loses outright from night to night and pays
+when it wins, which is accepted: its cost there is the score's "Wall held". The figures are in
+section 9 of `docs/engine-redesign.md` and in `docs/worklog.md`.
 
 **The lab.** `tools/lab.js` runs many small battles in parallel, each on the real map with nobody
 giving orders, to learn what each unit is worth against what and where: one kind of defender against
