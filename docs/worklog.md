@@ -101,5 +101,6 @@ from **Next**.
   on the stair); mortars answer a firing catapult one round in three (rocks had done 55-62% of the Hornburg
   Garrison's losses on some seeds).
 - Matrix (`docs/lab/matrix-part5.txt`, stand-in, 3 seeds): First Night 3/3 70%, Hornburg Garrison 3/3 41%, Three
-  Hundred 1/3 0%, Escalade 3/3 82%, Siege Train 3/3 58%, Flood 3/3 40%. Keep check: open on the Siege Train only.
-  Golden re-recorded; it reproduces.
+  Hundred 1/3 0%, Escalade 3/3 82%, Siege Train 3/3 58%, Flood 3/3 40%. Golden re-recorded; it reproduces.
+- Checks: 25 of 25. Keep passes only because the Siege Train fall-back lost one night of three this run (88% left
+  on the other two against 58% holding): it is bimodal and still pays there, as accepted.

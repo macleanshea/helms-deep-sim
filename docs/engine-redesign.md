@@ -462,6 +462,11 @@ assault; rallying as a body) and the crossbow volleys. Also in this part:
 - The top bar no longer wraps or overflows at narrow widths (checked at 1400, 1280 and 1024 px); the new alerts fit
   on one line.
 
+**Checks after part 5** (`npm run checks`): 25 of 25 pass. The keep check passes only because the Siege Train's
+fall-back lost one night of three this run (it kept 88% the other two, against 58% holding the wall): that
+fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit); catapults at
+38%; throw-down 6 of 161.
+
 **Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
 3/3, 70% (3/3, 80%); Hornburg Garrison 3/3, 41% (2/3, 29%); Three Hundred 1/3, 0% (2/3, 9%); Escalade 3/3, 82%
 (3/3, 89%); Siege Train 3/3, 58% (new suggested garrison); Flood 3/3, 40% (2/3, 31%).
