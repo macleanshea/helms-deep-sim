@@ -17,14 +17,11 @@ import { props } from './props.js';
 /**
  * Animation constants: hip height, shoulder pivot x and z, swing (rad) and recoil (m) of the weapon arm,
  * then knee height, main rotor x, elbow (or tail rotor) x and z, and how far fore and aft of the
- * center a four-legged creature's legs pivot.
+ * center a four-legged creature's legs pivot. Only for the models whose module gives no anim of its own.
  */
 const ANIM = {
-  default: [0.84, 0.2, 1.3, 0.25, 0.12],
-  uruk: [0.84, 0.2, 1.3, 1.5, 0], archer: [0.84, 0.2, 1.3, 0.2, 0.1], berserker: [0.84, 0.2, 1.3, 1.7, 0], chief: [0.84, 0.2, 1.3, 1.6, 0], sapper: [0.84, 0.2, 1.3, 0, 0],
-  warg: [0.6, 0.1, 1.4, 1.2, 0, 0, 0, 0, 0, 0.6], troll: [1.5, 0.3, 2.8, 1.5, 0], ladder: [0.84, 0, 0, 0, 0], ladderBare: [0, 0, 0, 0, 0], ram: [0, 0, 0, 0, -1.3], ramBare: [0, 0, 0, 0, -1.3], catapult: [0, 0.8, 1.4, -1.5, 0],
-  tower: [0, 2.5, 12.3, -1.5708, 0], tankTurret: [0, 0, 0, 0, 0.5], ifvTurret: [0, 0, 0, 0, 0.18], howitzer: [0, 0, 0, 0, 0.6], mortar: [0, 0, 0, 0, 0.12],
-  helo: [0, 0, 0, 0, 0, 0, 0.4, 0, 0], transport: [0, 0, 0, 0, 0, 0, 0.2, 0, 0],
+  default: [0.84, 0.2, 1.3, 0.25, 0.12], ladderBare: [0, 0, 0, 0, 0],
+  tankTurret: [0, 0, 0, 0, 0.5], ifvTurret: [0, 0, 0, 0, 0.18], howitzer: [0, 0, 0, 0, 0.6], mortar: [0, 0, 0, 0, 0.12],
 };
 
 const modules = [infantry, horde, vehicles, siege, aircraft, props];
