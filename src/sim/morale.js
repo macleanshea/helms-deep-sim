@@ -96,7 +96,8 @@ export const moraleMethods = {
       if (st >= G_ROUT) regen += 2;
       const cap = 100 - 18 * this.gBreaks[g];
       let m = this.gMorale[g] + (regen - pressure * (team === ORC ? 13 : 30) - 6 * Math.min(1.5, sup)) * 0.5;
-      if (m > cap) m = cap; else if (m < 0) m = 0;
+      if (m > cap) m = cap;
+      if (m < 0) m = 0; // (a defending platoon's cap goes below 0 at its sixth break)
       if (team === ORC && insp && m < 30 && pressure < 1.4) m = 30; // under his eye a company stands, short of a massacre
       this.gMorale[g] = m;
       if (st <= G_SHAKEN) {
