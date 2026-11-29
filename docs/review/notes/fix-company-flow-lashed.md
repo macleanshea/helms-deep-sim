@@ -31,3 +31,9 @@ Probe on the fall-back battle at HEAD 811c363 (garrison seed 1, retreat at 1 s):
 the leaks into rock cells are already gone (c042db4, sim-move-enters-refused-cells), so the battle no longer exercises the exception.
 Direct test fcfl/f14.mjs (a horde man put in each rock cell beside open ground, walked at it 3 s): before 18 of 18 pairs > STEP up got up, 983/983 level-or-down got off; after 0 of 18 up, 983/983 down.
 headless first-night 300 verify ca607026 reproduced.
+Golden run 3: identical to run 2; keep battle unchanged 6b10cc3b. Committed. Next: cfl-f15 (trail overshoot).
+
+## cfl-f15: _trailPush keeps the overshoot past TS (point set back along the heading, gTrS = over)
+Stub fcfl/trail.mjs (copy of rev-cfl/trail.mjs, loads sim.js first): before, the place asked 20 m back was 22.2-25.6 m back at 3.4-6.5 m/s (80 m -> 89-104 m); after, 20.0 / 80.0 at every pace.
+headless first-night 300 verify 14f97c15 reproduced.
+Golden run 4: 7 move, no win/loss flip; first-night no orders 5 -> 1/91 survivors, garrison auto horde 3822 -> 4790 (+25%). Committed, golden-last updated. Next: cfl-g1 (gStallT cleared when not marching).
