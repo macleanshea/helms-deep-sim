@@ -89,3 +89,6 @@ Next: rule 7: maplint, smoke test, uicheck; then a final look at git status.
  (three other waiters). uicheck to follow it (output so/uicheck.txt). Meanwhile: tools/checks.js subset (crews throwdown alerts) -> so/checks.txt.
  tools/checks.js crews throwdown alerts (so/checks.txt, 4 min): 4 of 4 passed. crews: longest wait at the edge 8 s, 0 of 488 never crewed, stranded
  carriers longest 45 s (limit 120); throw-down 5 of 110 raised (5%); alerts: 8 banners in a minute (limit 8), 15 repeats (limit 25).
+ smoke (so/smoke.txt, ran 21:12): {"started":true,"t":120.2,"def":501,"orc":16819}; "no page errors"; screenshots 2-setup.png and 3-battle.png
+ looked at: setup panels, map labels and the battle at 02:00 (shield walls, tracers, HUD, minimap) all sane.
+ uicheck started 21:14 as a background command (so/uicheck.txt): waiting for the browser lock.

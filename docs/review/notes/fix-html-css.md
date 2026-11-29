@@ -71,3 +71,8 @@
 1. Wait for fixhc/before.json (background), run the after check (port 5342), compare.
 2. smoke.js on the worktree (port 5340), read screenshots; uicheck.
 3. Report (StructuredOutput), one item per finding.
+
+## Step 3: browser checks queued (all code commits done, HEAD c923851, tree clean)
+- No commit touched src/sim, config, scenarios, score, rng, render, map or layout, so no golden run is due.
+- Queued behind /tmp/hd-browser.lock (several other teams ahead): before run (base snapshot, port 5341) -> fixhc/before.json; then one background job: after check (5342) -> fixhc/after.json, smoke.js (5340) -> fixhc/smoke.out + scratchpad/smoke-app, uicheck -> fixhc/uicheck.out.
+- If this thread stops here: rerun those three commands (see the task text), compare before/after JSON, read the smoke screenshots.
