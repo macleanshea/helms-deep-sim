@@ -378,8 +378,8 @@ morale state, which is the quickest way to see how the two sides move.
 
 ```bash
 node tools/lab.js --sets duel,marginal --seeds 3 --md docs/lab/run.md
-node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot out --by company
-node tools/plot.js --preset garrison --at 60,120,240 --out out --by state
+node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot shots/lab --by company
+node tools/plot.js --preset garrison --at 60,120,240 --out shots/plot --by state
 node tools/headless.js --preset siege-train --garrison rifles --policy auto   # a Build challenge with the budget all in riflemen
 ```
 
