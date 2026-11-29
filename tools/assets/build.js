@@ -405,7 +405,6 @@ function buildUnit(name) {
 
   // ---- colors
   fs.mkdirSync(OUT, { recursive: true });
-  for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}.`)) fs.unlinkSync(path.join(OUT, f));
   let texFile = null;
   if (colour) {
     const tmp = colour, outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`);
@@ -428,6 +427,7 @@ function buildUnit(name) {
   const pack = Buffer.concat([pre, header, headPad, ...sections]);
   const packFile = `${name}.${hash(pack)}.bin`;
   fs.writeFileSync(path.join(OUT, packFile), pack);
+  for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}.`) && f !== packFile && f !== texFile) fs.unlinkSync(path.join(OUT, f)); // (the unit's earlier files go only once the new ones are there: a build that fails leaves the old ones in place)
   console.log(`${name}: ${packFile} ${(pack.length / 1024).toFixed(0)} KB (${lods.map((l) => `${l.triangles} tris / ${l.vertices} verts`).join(', ')}; ${nb} bones, ${frames.length} frames in ${clips.length} clips: ${clips.map((c) => `${c.name} ${c.frames}${c.stride ? ` stride ${c.stride} m` : ''}`).join(', ')})${texFile ? `, ${texFile} ${(fs.statSync(path.join(OUT, texFile)).size / 1024).toFixed(0)} KB` : ''}`);
   return { pack: packFile, texture: texFile, bytes: pack.length };
 }
@@ -437,5 +437,5 @@ const all = fs.readdirSync(path.join(here, 'units')).filter((f) => f.endsWith('.
   .filter((n) => !JSON.parse(fs.readFileSync(path.join(here, 'units', `${n}.json`), 'utf8')).prop); // (a piece of the fortress is made by prop.js)
 const manifestFile = path.join(OUT, 'manifest.json');
 const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, 'utf8')) : { units: {} };
-for (const n of names.length ? names : all) manifest.units[n] = buildUnit(n);
-fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+// (written after each unit: if a later one fails, the manifest still names the files that are there)
+for (const n of names.length ? names : all) { manifest.units[n] = buildUnit(n); fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n'); }
