@@ -41,7 +41,7 @@ function boxLod(mesh, man) {
   return lm.build();
 }
 
-/** Build every model. Returns { name: { name, full, mid, lod, anim, bbox, big } }. */
+/** Build every model. Returns { name: { full, mid, lod, anim, big } }. */
 export function buildModels() {
   const hero = Object.assign({}, ...modules);
   const out = {};
@@ -53,7 +53,7 @@ export function buildModels() {
     const ref = mid || full, b = ref.bbox;
     const anim = (h && h.anim) || ANIM[name] || ANIM.default;
     out[name] = {
-      name, full, mid, lod: boxLod(ref, !!(h && h.man)), bbox: full.bbox,
+      full, mid, lod: boxLod(ref, !!(h && h.man)),
       anim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => anim[k] || 0),
       // large things are never reduced to a box: they stay recognizable from any distance
       big: h && h.big != null ? h.big : b[4] > 3.2 || b[1] - b[0] > 4,

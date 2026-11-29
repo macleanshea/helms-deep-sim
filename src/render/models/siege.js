@@ -16,7 +16,7 @@ export const LASHED_LEN = 24.6;
 function cartWheel(m, x, y, z, r, w, n = 12) {
   m.withMat(MAT.TIMBER, () => m.lathe([[r * 0.94, -w / 2], [r * 0.94, w / 2], [r * 0.94, w / 2], [0, w / 2, dim(WOODD, 0.8)]], n, WOODD, 0, [x, y, z], 'y'));
   m.withMat(MAT.IRON, () => { m.lathe([[r * 0.94, -w * 0.6], [r, -w * 0.6], [r, w * 0.6], [r * 0.94, w * 0.6]], n, IRON, 0, [x, y, z], 'y', { capA: false, capB: false }); m.lathe([[r * 0.22, w / 2], [r * 0.16, w / 2 + 0.1], [0, w / 2 + 0.1]], 8, IRONL, 0, [x, y, z], 'y', { capA: false }); });
-  m.withMat(MAT.IRON, () => { for (let k = 0; k < 4; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); if (k === 1) break; } });
+  m.withMat(MAT.IRON, () => { for (let k = 0; k < 2; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); } });
 }
 function rungs(m, a, b, half, n, t = 0.035) {
   const ax = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -116,7 +116,7 @@ export const siege = {
         m.path([[1.5, 0, 1.28], [0.8, 0, 1.45], [-3.2, 0, 2.42]], [0.16, 0.16, 0.1], 6, WOOD, A);
         m.lathe([[0.5, 0], [0.5, 0.28], [0.42, 0.28], [0.36, 0.08], [0, 0.06]], 8, WOODD, A, [-3.35, 0, 2.38]);
       });
-      m.withMat(MAT.ROCK || MAT.PLAIN, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
+      m.withMat(MAT.ROCK, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
       m.withMat(MAT.HIDE, () => m.lathe([[0.3, -0.5], [0.34, 0], [0.3, 0.5]], 8, [0.5, 0.42, 0.3], 0, [0.8, 0, 1.45], 'y'));   // the twisted skein
       m.withMat(MAT.IRON, () => {
         m.cbox(1.75, 0, 1.25, 0.8, 1.1, 0.8, 0.05, IRON, A);                                            // counterweight

@@ -23,15 +23,15 @@ const ANIM = (swing, recoil = 0, elbowZ = 1.2) => [0.9, 0.06, 1.45, swing, recoi
 const BULK = 1.18;
 
 /** Single-edged blade along +x from the hand, with the Uruk back-spike near the point. */
-function blade(m, L, w, part, col = C.blade) {
+function blade(m, L, w, part) {
   m.mat = MAT.IRON;
-  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, col, part);
+  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, C.blade, part);
   m.box(-0.02, 0, 0, 0.04, 0.05, w * 2, C.iron, part);
   m.mat = MAT.HIDE;
   m.tube([-0.22, 0, 0], [-0.02, 0, 0], 0.024, 0.024, 5, LEATHER, part);
 }
 /** Put a weapon in a hand: fn builds it along +x, `pitch` tilts it up from the horizontal. */
-function inHand(m, hand, pitch, fn, yaw = 0) { m.push().translate(hand[0], hand[1], hand[2]); if (yaw) m.rotZ(yaw); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
+function inHand(m, hand, pitch, fn) { m.push().translate(hand[0], hand[1], hand[2]); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
 
 /** Full iron helm: eye slit, nasal, crest, and the White Hand daubed on the brow. */
 function helm(m, h, o = {}) {
@@ -46,7 +46,7 @@ function helm(m, h, o = {}) {
   if (o.hand !== false) m.box(h[0] + 0.12 * k, 0, h[2] + 0.075, 0.03, 0.075, 0.06, WHITE);
 }
 /** Leather cap that leaves the face bare. */
-function cap(m, h, col = LEATHER) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], col, 0, 8, 3, 0.42, 1); }
+function cap(m, h) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], LEATHER, 0, 8, 3, 0.42, 1); }
 
 /** Breastplate, shoulder guards and a skirt of cloth and plates. o: plate, cloth colors; bare (no breastplate). */
 function armour(m, o = {}) {
@@ -85,7 +85,7 @@ function uruk(m, o = {}) {
   const k = o.k || 1;
   const J = figure(m, {
     pose: { ...URUK, ...(o.pose || {}) }, bulk: BULK * k, headScale: o.noHelm ? 1.05 : 1, noHead: !o.noHelm && !o.cap,
-    col: { legs: o.legs || [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], arms: o.sleeves || o.skin || SKIN, skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
+    col: { legs: [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
     mat: { legs: MAT.HIDE, torso: o.bare ? MAT.SKIN : MAT.HIDE, arms: MAT.SKIN }, bareArms: true,
     greaves: o.noGreaves ? null : C.iron, bracers: o.noBracers ? null : C.iron,
     parts: { armR: A, foreR: F, ...(o.parts || {}) },
