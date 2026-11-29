@@ -122,3 +122,10 @@ Screenshots looked at (fr/after 1..6): night battle sane, blast light shows, 8-b
 golden --quick: all 6 identical (no fix touched structures/mesh/map/layout; none touched src/sim, so the full golden is not required).
 smoke (assets on): {"started":true,"t":120.2,"def":501,"orc":16766}, no page errors; 3-battle.png matches the base run's picture.
 smoke assets=0: queued behind other teams on /tmp/hd-browser.lock (background task); then uicheck.
+
+## Final checks at HEAD ee3caa1 (worktree clean, 15 commits on cb4870c, nothing pushed)
+smoke assets=0: {"started":true,"t":120.3,"def":501,"orc":16763}, no page errors; screenshots sane (built-in models and fortress).
+uicheck: 9 of 9 PASS (worst pick error 0.102 m; "no errors on the page: none").
+golden --quick: all 6 identical. Full golden not needed (no commit touches src/sim, config, scenarios, score, rng).
+DONE: all 14 findings fixed, none skipped. Visual-only changes for the owner to look at: lights selection (211d050), torch
+cap in the far view of a very large horde (10f2101). Player-facing string added: "Graphics lost · reload the page".

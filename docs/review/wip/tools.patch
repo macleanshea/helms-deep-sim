@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/24] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/34] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/24] The silence check sets aside a surge called in a
+Subject: [PATCH 02/34] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/24] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/34] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/24] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/34] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/24] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/34] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/24] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/34] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/24] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/34] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/24] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/34] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/24] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/34] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/24] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/34] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/24] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/34] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/24] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/34] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/24] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/34] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/24] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/34] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/24] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/34] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/24] golden reports a recorded line that is no longer
+Subject: [PATCH 16/34] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/24] golden's header says which battles are hashed: the
+Subject: [PATCH 17/34] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/24] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/34] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/24] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/34] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/24] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/34] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -1000,7 +1000,7 @@ index b1ecf6f..f2b902e 100644
 From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:39:11 +0000
-Subject: [PATCH 21/24] shots and uicheck stop their server when Chromium will
+Subject: [PATCH 21/34] shots and uicheck stop their server when Chromium will
  not start, and uicheck refuses a port that is already held instead of testing
  whatever holds it
 
@@ -1154,7 +1154,7 @@ index bd7a138..7c12d63 100644
 From 85112c664cb1244b3d233056682e5648188cfde0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:12 +0000
-Subject: [PATCH 22/24] The lab's worth figure divides the threat points
+Subject: [PATCH 22/34] The lab's worth figure divides the threat points
  stopped by the points fielded, both measured, instead of assuming 1,200 pts
  against 1,200 x k
 
@@ -1197,7 +1197,7 @@ index 16642cd..3c42d93 100644
 From cc5db1440f5f99af8ff2482c66a336fa956de21f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:34 +0000
-Subject: [PATCH 23/24] The lab's marginal table prints a dash for the change
+Subject: [PATCH 23/34] The lab's marginal table prints a dash for the change
  when the base rows were filtered out, not the value as a gain over zero
 
 lab-marginal-change-without-base
@@ -1232,7 +1232,7 @@ index 3c42d93..970639c 100644
 From c246f0c4340a9d66f1697e655137252feebfb022 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:54 +0000
-Subject: [PATCH 24/24] The lab stops when no experiment matches or a set is
+Subject: [PATCH 24/34] The lab stops when no experiment matches or a set is
  misnamed instead of overwriting lab-out/<tag>.json with nothing; --jobs with
  a non-number uses every core; --list counts a search by preset
 
@@ -1269,6 +1269,646 @@ index 970639c..edb6e3e 100644
      let next = 0, done = 0, failed = 0;
      await new Promise((resolve) => {
        for (let w = 0; w < N; w++) {
+-- 
+2.43.0
+
+
+From 3022713df5f3d14ac7026c43cf1d1491570a4fc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:53:39 +0000
+Subject: [PATCH 25/34] A lab run survives a worker that dies: the others carry
+ on, the rows fought are written, and the run exits 1 when any experiment
+ failed or was not run
+
+It ends when every worker has gone instead of counting replies, which never came from a dead worker.
+
+lab-worker-failures
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index edb6e3e..54cddbd 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -370,20 +370,27 @@ if (!isMainThread) {
+     if (args.includes('--list')) { const c = {}; for (const e of jobs) { const k = e.set || e.preset; c[k] = (c[k] || 0) + 1; } console.log(c, 'total', jobs.length); process.exit(0); }
+     if (!jobs.length) { console.error('tools/lab.js: no experiments match'); process.exit(1); } // before lab-out/<tag>.json is overwritten with nothing
+     const N = Math.max(1, Math.min(+get('jobs', 0) || os.cpus().length, jobs.length)), rows = [], t0 = Date.now();
+-    let next = 0, done = 0, failed = 0;
++    let next = 0, done = 0, live = N;
+     await new Promise((resolve) => {
+       for (let w = 0; w < N; w++) {
+         const wk = new Worker(new URL(import.meta.url), { workerData: {} });
+-        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else { wk.terminate(); if (done === jobs.length) resolve(); } };
+-        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else { failed++; console.error(m.err, JSON.stringify(m.e)); } if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
++        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
++        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else console.error(m.err, JSON.stringify(m.e)); if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
++        // a worker that dies (out of memory, a module that will not load) takes the experiment it held with it and the
++        // others carry on; the run ends when every worker has gone, so what was fought is still written
++        wk.on('error', (err) => console.error(err));
++        wk.on('exit', () => { if (--live === 0) resolve(); });
+         feed();
+       }
+     });
+     process.stderr.write('\n');
++    if (!rows.length) { console.error('tools/lab.js: no experiment finished, nothing written'); process.exit(1); }
+     rows.sort((a, b) => JSON.stringify([a.set, a.setting, a.key, a.pack, a.k, a.n, a.tp, a.preset, a.g, a.seed]).localeCompare(JSON.stringify([b.set, b.setting, b.key, b.pack, b.k, b.n, b.tp, b.preset, b.g, b.seed])));
+     fs.mkdirSync('lab-out', { recursive: true });
+     fs.writeFileSync(path.join('lab-out', `${tag}.json`), JSON.stringify(rows));
+-    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${failed} failed) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
++    const missing = jobs.length - rows.length;
++    process.exitCode = missing ? 1 : 0;
++    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${missing} failed or not run) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
+     const mdFile = get('md', null);
+     if (mdFile) { fs.mkdirSync(path.dirname(mdFile), { recursive: true }); fs.writeFileSync(mdFile, md + '\n'); }
+     console.log(md);
+-- 
+2.43.0
+
+
+From 9460e35b14fff2cddd617bf75c8b078f89ba9544 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:54:01 +0000
+Subject: [PATCH 26/34] plot refuses a preset it does not know and a run with
+ no times to draw; the lab's --search refuses a preset that is not a Build
+ challenge
+
+An unknown name drew First Night under the mistyped name, and a search of any other preset fielded the random garrison on top of the stock one.
+
+tools-preset-not-validated
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js  | 4 +++-
+ tools/plot.js | 5 ++++-
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 54cddbd..0451efc 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -363,7 +363,9 @@ if (!isMainThread) {
+     const sets = get('sets', SETS.join(',')).split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
+     const odd = sets.filter((s) => !SETS.includes(s));
+     if (odd.length) { console.error(`tools/lab.js: no set named ${odd.join(', ')} (the sets: ${SETS.join(', ')})`); process.exit(1); }
+-    const search = get('search', null);
++    const search = get('search', null), build = PRESETS.filter((p) => p.design).map((p) => p.key);
++    // (any other preset keeps its stock garrison, and the random one would be fielded on top of it)
++    if (search) for (const pk of search.split(',')) if (!build.includes(pk)) { console.error(`tools/lab.js: --search takes Build challenges (${build.join(', ')}), not ${pk}`); process.exit(1); }
+     let jobs = search ? [] : experiments(sets, seeds);
+     if (search) for (const pk of search.split(',')) for (let g = 1; g <= +get('n', 40); g++) for (let sd = 1; sd <= +get('seeds', 2); sd++) jobs.push({ search: true, preset: pk, g, seed: sd });
+     if (filter) jobs = jobs.filter((e) => JSON.stringify(e).includes(filter));
+diff --git a/tools/plot.js b/tools/plot.js
+index dbbad92..bbf9874 100644
+--- a/tools/plot.js
++++ b/tools/plot.js
+@@ -12,7 +12,7 @@ import path from 'node:path';
+ import zlib from 'node:zlib';
+ import { pathToFileURL } from 'node:url';
+ import { buildMap } from '../src/map.js';
+-import { buildPreset } from '../src/scenarios.js';
++import { buildPreset, PRESETS } from '../src/scenarios.js';
+ import { Sim } from '../src/sim/sim.js';
+ import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, U, C, R } from '../src/config.js';
+ import { autopilot } from './autopilot.js';
+@@ -80,6 +80,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+   let at = get('at', '') ? get('at').split(',').map(Number) : [];
+   if (every) for (let t = every; t <= max; t += every) at.push(t);
+   at = [...new Set(at)].sort((a, b) => a - b);
++  // (buildPreset falls back to the first preset for a name it does not know: say so here, not in a picture under the wrong name)
++  if (!PRESETS.some((p) => p.key === preset)) { console.error(`tools/plot.js: no preset named ${preset} (the presets: ${PRESETS.map((p) => p.key).join(', ')})`); process.exit(1); }
++  if (!at.length) { console.error('tools/plot.js: no times to draw: give --at t1,t2 or --every n'); process.exit(1); }
+   const map = buildMap(), setup = buildPreset(map, preset, get('sandbox', '') === '1', get('garrison', 'ref')); // (a Build challenge with its suggested garrison)
+   setup.options.seed = seed;
+   const sim = new Sim(map, setup, null), pilot = policy === 'none' ? null : autopilot(sim, policy);
+-- 
+2.43.0
+
+
+From 5d0980dabac4ae7d0a7bbfe1ef344c3d3dc3cab9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:55:06 +0000
+Subject: [PATCH 27/34] lab and plot: drop imports never read (workerData, ORC,
+ U), the unused pad helper, a second V and randomGarrison's unread first
+ parameter
+
+randomGarrison is now (budget, seed); its one caller is runSearch.
+
+lab-plot-unused-names
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js  | 13 ++++++-------
+ tools/plot.js |  2 +-
+ 2 files changed, 7 insertions(+), 8 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 0451efc..90c49a8 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -19,7 +19,7 @@
+ //   threat    the balanced garrison against equal "threat points" of each kind of attack
+ // The horde is sized in threat points (TP below), a rough worth per attacker, so that unlike attacks can
+ // be compared; a defender's worth is its requisition cost.
+-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
++import { Worker, isMainThread, parentPort } from 'node:worker_threads';
+ import { fileURLToPath } from 'node:url';
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -30,7 +30,7 @@ import { autopilot } from './autopilot.js';
+ import { mulberry } from '../src/rng.js';
+ import { LAYOUT } from '../src/layout.js';
+ import { Sim } from '../src/sim/sim.js';
+-import { DEF, ORC, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
++import { DEF, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
+ 
+ /** Rough worth of one attacker, for sizing unlike hordes alike. An engine's crew is counted with the Uruk-hai. */
+ export const TP = { uruk: 3, archer: 3, berserker: 10, warg: 8, chief: 30, troll: 80, ladder: 6, sapper: 20, catapult: 60, ram: 40, tower: 160 };
+@@ -172,7 +172,6 @@ export function runExperiment(e, onSim) {
+ }
+ 
+ // ------------------------------------------------------------------ summaries
+-const pad = (s, n) => String(s).padEnd(n);
+ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+ const pct = (v) => `${Math.round(v * 100)}`.padStart(3);
+ 
+@@ -250,9 +249,9 @@ export function summarize(rows) {
+ const SEARCH_TYPES = ['rifle', 'mg', 'grenadier', 'marksman', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cache', 'cmd', 'wire', 'mine', 'claymore', 'hedgehog'];
+ 
+ /** A random garrison for a challenge within `budget`: { shares, groups }. */
+-export function randomGarrison(key, budget, seed) {
++export function randomGarrison(budget, seed) {
+   if (!map) map = buildMap();
+-  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts, V = Math.PI / 2;
++  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts;
+   // weights: riflemen always; each other kind in about half of all garrisons
+   const w = {};
+   for (const t of SEARCH_TYPES) w[t] = t === 'rifle' ? 1 + r() * 3 : r() < 0.5 ? r() * 1.5 : 0;
+@@ -305,7 +304,7 @@ export function randomGarrison(key, budget, seed) {
+ export function runSearch(e) {
+   if (!map) map = buildMap();
+   const setup = buildPreset(map, e.preset, false, 'empty');
+-  const gar = randomGarrison(e.preset, setup.budget, e.g);
++  const gar = randomGarrison(setup.budget, e.g);
+   setup.groups = setup.groups.concat(gar.groups);
+   setup.options.seed = e.seed;
+   const sim = new Sim(map, setup, null), pilot = autopilot(sim, 'auto');
+@@ -375,7 +374,7 @@ if (!isMainThread) {
+     let next = 0, done = 0, live = N;
+     await new Promise((resolve) => {
+       for (let w = 0; w < N; w++) {
+-        const wk = new Worker(new URL(import.meta.url), { workerData: {} });
++        const wk = new Worker(new URL(import.meta.url));
+         const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
+         wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else console.error(m.err, JSON.stringify(m.e)); if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
+         // a worker that dies (out of memory, a module that will not load) takes the experiment it held with it and the
+diff --git a/tools/plot.js b/tools/plot.js
+index bbf9874..592160f 100644
+--- a/tools/plot.js
++++ b/tools/plot.js
+@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
+ import { buildMap } from '../src/map.js';
+ import { buildPreset, PRESETS } from '../src/scenarios.js';
+ import { Sim } from '../src/sim/sim.js';
+-import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, U, C, R } from '../src/config.js';
++import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, C, R } from '../src/config.js';
+ import { autopilot } from './autopilot.js';
+ 
+ /** Encode an RGB buffer (w*h*3) as a PNG file. */
+-- 
+2.43.0
+
+
+From 7e96d37bd1699795ea980022c68ff9d05b673dec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:56:05 +0000
+Subject: [PATCH 28/34] lab, maplint and uicheck read the rifleman's cost,
+ S_FLEE, SANDBOX_OPTIONS, the heavy step limit and the keep's ring from where
+ they are defined, and the lab's set steps are named once
+
+The lab's copy of colsFor and the map positions in buildSetup stay as they are: colsFor is private to scenarios.js.
+
+tools-copied-constants
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js     | 26 ++++++++++++++------------
+ tools/maplint.js |  8 ++++----
+ tools/uicheck.js |  3 ++-
+ 3 files changed, 20 insertions(+), 17 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 90c49a8..52c05bf 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -29,7 +29,7 @@ import { groupPositions, buildPreset, makeGroup, PRESETS, forceCost } from '../s
+ import { autopilot } from './autopilot.js';
+ import { mulberry } from '../src/rng.js';
+ import { LAYOUT } from '../src/layout.js';
+-import { Sim } from '../src/sim/sim.js';
++import { Sim, S_FLEE } from '../src/sim/sim.js';
+ import { DEF, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
+ 
+ /** Rough worth of one attacker, for sizing unlike hordes alike. An engine's crew is counted with the Uruk-hai. */
+@@ -37,6 +37,7 @@ export const TP = { uruk: 3, archer: 3, berserker: 10, warg: 8, chief: 30, troll
+ 
+ const V = Math.PI / 2;
+ const BUDGET = 1200;
++const DUEL_K = [1, 2.5], SCALE_N = [1, 5, 25, 100, 250], THREAT_TP = [2000, 4000]; // the steps of each set: experiments() fights them, summarize() lays its columns by them
+ const DEF_TYPES = ['rifle', 'mg', 'marksman', 'grenadier', 'at', 'mortar', 'howitzer', 'ifv', 'tank'];
+ 
+ /** Attack packages: shares of the threat points by type (ladders are added to suit in the wall setting). */
+@@ -63,7 +64,7 @@ export function experiments(sets, seeds) {
+   const out = [];
+   const push = (e) => { for (let s = 1; s <= seeds; s++) out.push({ ...e, seed: s }); };
+   if (sets.includes('duel')) {
+-    for (const setting of ['open', 'wire', 'ramp', 'wall']) for (const d of DEF_TYPES) for (const p of PACKS[setting]) for (const k of [1, 2.5]) {
++    for (const setting of ['open', 'wire', 'ramp', 'wall']) for (const d of DEF_TYPES) for (const p of PACKS[setting]) for (const k of DUEL_K) {
+       push({ set: 'duel', setting, def: [[d, Math.max(1, Math.round(BUDGET / UNITS[U[d]].cost))]], orc: pack(p, BUDGET * k), pack: p, k, key: d });
+     }
+   }
+@@ -74,13 +75,13 @@ export function experiments(sets, seeds) {
+     }
+   }
+   if (sets.includes('scale')) {
+-    for (const d of ['rifle', 'mg', 'grenadier']) for (const n of [1, 5, 25, 100, 250]) for (const shape of ['block', 'line']) {
++    for (const d of ['rifle', 'mg', 'grenadier']) for (const n of SCALE_N) for (const shape of ['block', 'line']) {
+       const tp = n * UNITS[U[d]].cost * 1.5;
+       push({ set: 'scale', setting: 'open', def: [[d, n]], shape, orc: pack('uruk', tp), pack: 'uruk', key: `${d} ${shape}`, n });
+     }
+   }
+   if (sets.includes('threat')) {
+-    for (const p of PACKS.wall.concat(['uruk', 'berserker', 'troll'])) for (const tp of [2000, 4000]) push({ set: 'threat', setting: 'wall', def: BASE, orc: pack(p, tp), pack: p, key: p, tp });
++    for (const p of PACKS.wall.concat(['uruk', 'berserker', 'troll'])) for (const tp of THREAT_TP) push({ set: 'threat', setting: 'wall', def: BASE, orc: pack(p, tp), pack: p, key: p, tp });
+   }
+   return out;
+ }
+@@ -158,7 +159,7 @@ export function runExperiment(e, onSim) {
+     if (!sim.alive[i]) continue;
+     const d = UNITS[sim.type[i]];
+     if (d.team === DEF) { defPts += d.cost || 0; if (d.cls !== C.CACHE) defN++; if (d.ammo) { ammo += Math.min(1, sim.ammo[i] / sim.maxAmmo(i)); ammoN++; } }
+-    else if (sim.state[i] !== 4) tp += (TP[d.key] || 0) + (d.carry ? (sim.ammo[i] | 0) * TP.uruk : 0);
++    else if (sim.state[i] !== S_FLEE) tp += (TP[d.key] || 0) + (d.carry ? (sim.ammo[i] | 0) * TP.uruk : 0);
+   }
+   const st = sim.stats, r = sim.result;
+   const out = r.win ? (sim.time >= sim.opt.dawn - 0.5 ? 'H' : 'W') : 'L'; // won outright, held to time, lost
+@@ -189,7 +190,7 @@ export function summarize(rows) {
+       const packs = [...new Set(rs.map((r) => r.pack))], types = [...new Set(rs.map((r) => r.key))];
+       L.push(`### ${setting}`, '', `| defender | ${packs.join(' | ')} | mean stopped | mean survived |`, `| --- | ${packs.map(() => '---').join(' | ')} | --- | --- |`);
+       for (const t of types) {
+-        const cells = packs.map((p) => [1, 2.5].map((k) => {
++        const cells = packs.map((p) => DUEL_K.map((k) => {
+           const q = rs.filter((r) => r.key === t && r.pack === p && r.k === k);
+           if (!q.length) return '—';
+           const o = { W: 0, H: 0, L: 0 }; for (const r of q) o[r.out]++;
+@@ -224,17 +225,17 @@ export function summarize(rows) {
+   }
+   const scale = rows.filter((r) => r.set === 'scale');
+   if (scale.length) {
+-    L.push('## Scale: n defenders in the open against 1.5 times their worth of Uruk-hai', '', 'Each cell: `outcome stopped%/survived%`.', '', '| defender, drawn up as | 1 | 5 | 25 | 100 | 250 |', '| --- | --- | --- | --- | --- | --- |');
++    L.push('## Scale: n defenders in the open against 1.5 times their worth of Uruk-hai', '', 'Each cell: `outcome stopped%/survived%`.', '', `| defender, drawn up as | ${SCALE_N.join(' | ')} |`, `| --- | ${SCALE_N.map(() => '---').join(' | ')} |`);
+     for (const [k, q] of by((r) => (r.set === 'scale' ? r.key : null))) {
+-      L.push(`| ${k} | ${[1, 5, 25, 100, 250].map((n) => { const z = q.filter((r) => r.n === n); if (!z.length) return '—'; const o = { W: 0, H: 0, L: 0 }; for (const r of z) o[r.out]++; return `${Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]} ${pct(mean(z.map((r) => r.stop))).trim()}/${pct(mean(z.map((r) => r.surv))).trim()}`; }).join(' | ')} |`);
++      L.push(`| ${k} | ${SCALE_N.map((n) => { const z = q.filter((r) => r.n === n); if (!z.length) return '—'; const o = { W: 0, H: 0, L: 0 }; for (const r of z) o[r.out]++; return `${Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]} ${pct(mean(z.map((r) => r.stop))).trim()}/${pct(mean(z.map((r) => r.surv))).trim()}`; }).join(' | ')} |`);
+     }
+     L.push('');
+   }
+   const threat = rows.filter((r) => r.set === 'threat');
+   if (threat.length) {
+-    L.push('## Threat: the balanced garrison on the wall against equal threat points of each attack', '', '| attack | 2,000 TP | 4,000 TP |', '| --- | --- | --- |');
++    L.push('## Threat: the balanced garrison on the wall against equal threat points of each attack', '', `| attack | ${THREAT_TP.map((tp) => `${tp.toLocaleString('en-US')} TP`).join(' | ')} |`, `| --- | ${THREAT_TP.map(() => '---').join(' | ')} |`);
+     for (const [k, q] of by((r) => (r.set === 'threat' ? r.key : null))) {
+-      L.push(`| ${k} | ${[2000, 4000].map((tp) => { const z = q.filter((r) => r.tp === tp); if (!z.length) return '—'; return `held ${z.filter((r) => r.out !== 'L').length}/${z.length}, stopped ${pct(mean(z.map((r) => r.stop))).trim()}%, survived ${pct(mean(z.map((r) => r.surv))).trim()}%`; }).join(' | ')} |`);
++      L.push(`| ${k} | ${THREAT_TP.map((tp) => { const z = q.filter((r) => r.tp === tp); if (!z.length) return '—'; return `held ${z.filter((r) => r.out !== 'L').length}/${z.length}, stopped ${pct(mean(z.map((r) => r.stop))).trim()}%, survived ${pct(mean(z.map((r) => r.surv))).trim()}%`; }).join(' | ')} |`);
+     }
+     L.push('');
+   }
+@@ -292,8 +293,9 @@ export function randomGarrison(budget, seed) {
+   // obstacle lines are paid for as laid: trim riflemen if that ran over, and spend what is left on riflemen along the
+   // wall (left unspent, points read as a weaker garrison and blur what the search measures)
+   let over = forceCost(groups) - budget;
+-  for (const g of groups) { if (over <= 0) break; if (g.type !== 'rifle') continue; const cut = Math.min(g.count - 1, Math.ceil(over / 10)); g.count -= cut; over -= cut * 10; }
+-  const spare = Math.floor((budget - forceCost(groups)) / UNITS[U.rifle].cost);
++  const rc = UNITS[U.rifle].cost;
++  for (const g of groups) { if (over <= 0) break; if (g.type !== 'rifle') continue; const cut = Math.min(g.count - 1, Math.ceil(over / rc)); g.count -= cut; over -= cut * rc; }
++  const spare = Math.floor((budget - forceCost(groups)) / rc);
+   if (spare > 0) run('rifle', spare, 0.5 - spread, 0.5 + spread);
+   const spent = forceCost(groups), shares = {};
+   for (const g of groups) shares[g.type] = (shares[g.type] || 0) + (UNITS[U[g.type]].cost * g.count) / spent;
+diff --git a/tools/maplint.js b/tools/maplint.js
+index 5b153c5..4908535 100644
+--- a/tools/maplint.js
++++ b/tools/maplint.js
+@@ -7,7 +7,7 @@
+ // Run it after any change to the layout (src/map.js); `npm run checks` then says whether the siege
+ // still behaves, and `npm run matrix` whether it is still balanced. It exits 1 if anything fails.
+ import { buildMap } from '../src/map.js';
+-import { buildPreset, groupPositions, horde, makeGroup, PRESETS } from '../src/scenarios.js';
++import { buildPreset, groupPositions, horde, makeGroup, PRESETS, SANDBOX_OPTIONS } from '../src/scenarios.js';
+ import { Sim } from '../src/sim/sim.js';
+ import { CELL, GW, GH, T, STEP, DEF, ORC, UNITS, U } from '../src/config.js';
+ 
+@@ -46,7 +46,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL
+   const rows = []; let ok = true;
+   for (const n of [500, 8000, 20000, 30000, 40000]) {
+     const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1, layout: true })];
+-    const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
++    const sim = new Sim(map, { groups, options: { ...SANDBOX_OPTIONS } }, null);
+     let want = 0, engines = 0, placedE = 0;
+     for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
+     for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;
+@@ -133,8 +133,8 @@ const footDef = courtCell < 0 ? new Uint8Array(NC) : solve([courtCell], sim.navD
+   // and the road itself must be gentle enough for wheels
+   let grade = 0; const cw = map.causeway;
+   for (let i = 1; i < cw.length; i++) { const d = Math.hypot(cw[i].x - cw[i - 1].x, cw[i].y - cw[i - 1].y); grade = Math.max(grade, (Math.abs(map.causeZ(cw[i].t) - map.causeZ(cw[i - 1].t)) / d) * CELL); }
+-  if (grade > 1.6) ok = false;
+-  check('a ram can reach the gate from where it starts', ok, `${rows.join(' · ')} · steepest causeway step ${grade.toFixed(2)} m per cell (limit 1.6)`);
++  if (grade > sim.navHeavy.step) ok = false;
++  check('a ram can reach the gate from where it starts', ok, `${rows.join(' · ')} · steepest causeway step ${grade.toFixed(2)} m per cell (limit ${sim.navHeavy.step})`);
+ }
+ {
+   // the horde must be able to walk from the valley mouth to the wall foot and the gate
+diff --git a/tools/uicheck.js b/tools/uicheck.js
+index 7c12d63..dc4cea2 100644
+--- a/tools/uicheck.js
++++ b/tools/uicheck.js
+@@ -9,6 +9,7 @@
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ import { serve, LAUNCH_ARGS } from './browser.js';
++import { LAYOUT } from '../src/layout.js';
+ 
+ const root = fileURLToPath(new URL('..', import.meta.url)), pi = process.argv.indexOf('--port'), port = pi > 0 ? +process.argv[pi + 1] : 5193;
+ let chromium;
+@@ -73,7 +74,7 @@ try {
+       });
+       verdict(name, !!res && test(res), res ? `${res.units.length} of 40 placed${res.run ? ', along the wall' : ''}: ` + test.say(res) : 'nothing was placed');
+     };
+-    const K = { cx: 960, cy: 710, r: 72 }, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
++    const K = LAYOUT.keep, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
+     const onWall = (lo) => { const t = (r) => r.units.length >= lo && r.units.every((u) => u.el === 1 && u.sg >= 0 && u.face > 0.8); t.say = (r) => `${r.units.filter((u) => u.el === 1).length} on the walk, ${r.units.filter((u) => u.face > 0.8).length} facing out, spread over ${Math.round(Math.max(...r.units.map((u) => u.x)) - Math.min(...r.units.map((u) => u.x)))} x ${Math.round(Math.max(...r.units.map((u) => u.y)) - Math.min(...r.units.map((u) => u.y)))} m`; return t; };
+     const onTier = (tier) => { const t = (r) => r.units.length >= 30 && r.units.every((u) => u.el === 0 && u.tier === tier); t.say = (r) => `tiers ${[0, 1, 2].map((q) => r.units.filter((u) => u.tier === q && !u.el).length).join('/')} (outer/inner/upper), ${r.units.filter((u) => u.el).length} on a wall, heights ${Math.round(Math.min(...r.units.map((u) => u.z)))} to ${Math.round(Math.max(...r.units.map((u) => u.z)))} m`; return t; };
+     await place('a drag along the ring wall that strays 70 px past it keeps every man on the walk, facing out', [905, 690, 9, 1.2], ring(215), ring(250), 70, onWall(36));
+-- 
+2.43.0
+
+
+From fd85d878e4aa456b3706accc1565b18ed0a0dc49 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:56:16 +0000
+Subject: [PATCH 29/34] The lab works out the balanced garrison's cost for its
+ heading: it said 1,510 pts, and the comment 1,470, of a garrison that costs
+ 1,430
+
+lab-base-garrison-cost-label
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 52c05bf..4cd6681 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -56,7 +56,8 @@ function pack(name, tp) {
+   return out;
+ }
+ 
+-const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]]; // 1,470 pts
++const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]];
++const BASE_COST = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0); // (worked out, not written down: the figure went stale each time a cost moved)
+ const ADD = ['rifle', 'mg', 'marksman', 'grenadier', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cmd', 'cache', 'wire', 'mine', 'claymore', 'hedgehog'];
+ 
+ /** Every experiment of the named sets. */
+@@ -211,7 +212,7 @@ export function summarize(rows) {
+   }
+   const marg = rows.filter((r) => r.set === 'marginal');
+   if (marg.length) {
+-    L.push('## Marginal: a balanced 1,510 pt garrison on the wall, plus 400 pts of one thing', '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
++    L.push(`## Marginal: a balanced ${BASE_COST.toLocaleString('en-US')} pt garrison on the wall, plus 400 pts of one thing`, '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
+     for (const p of [...new Set(marg.map((r) => r.pack))]) {
+       const base = marg.filter((r) => r.pack === p && r.key === 'base'), b0 = mean(base.map((r) => r.stop)), s0 = mean(base.map((r) => r.surv));
+       // (with the base rows filtered out there is nothing to measure a change from: a dash, not the value against zero)
+-- 
+2.43.0
+
+
+From 59ae9444c5dd764eb0689c43e2fcd0850778b25f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:56:28 +0000
+Subject: [PATCH 30/34] The lab's header gives the scale set's real odds (1.5
+ times the defenders' worth, not six times their number) and names --search,
+ --n, --jobs, --every, --box and --by
+
+lab-header-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 4cd6681..7a15211 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -4,7 +4,9 @@
+ //   node tools/lab.js --sets duel,scale --seeds 2 --tag before
+ //   node tools/lab.js --sets duel --filter wall --md docs/lab/duel.md
+ //   node tools/lab.js --list                  how many experiments each set holds
+-//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir]
++//   node tools/lab.js --search escalade,siege-train --n 40 --seeds 2   random garrisons within a Build challenge's budget (see "garrison search" below)
++//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir --every 30 --box x0,y0,x1,y1 --by type|company|state]
++//   --jobs N   worker threads (default: every core)
+ //
+ // An experiment is a garrison and a horde put down in one of four settings on the real map and
+ // fought to a finish (or to a time limit) with nobody giving orders:
+@@ -15,7 +17,7 @@
+ // Sets:
+ //   duel      one kind of defender, a fixed requisition's worth, against one kind of attack, light and heavy
+ //   marginal  a balanced garrison on the wall, plus 400 pts of one thing: what does the addition buy?
+-//   scale     1 to 250 of one kind against six times their number, drawn up as a block or as a line
++//   scale     1 to 250 of one kind against 1.5 times their worth of Uruk-hai, drawn up as a block or as a line
+ //   threat    the balanced garrison against equal "threat points" of each kind of attack
+ // The horde is sized in threat points (TP below), a rough worth per attacker, so that unlike attacks can
+ // be compared; a defender's worth is its requisition cost.
+-- 
+2.43.0
+
+
+From 7ef5e5f11ab9140f9ae59da668876886f76de55a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:56:58 +0000
+Subject: [PATCH 31/34] maplint and the tanks and layout checks stop passing
+ horde() a `layout` option that nothing reads
+
+maplint-dead-layout-option
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/checks.js  | 4 ++--
+ tools/maplint.js | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tools/checks.js b/tools/checks.js
+index c1e2e1a..a299a33 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -328,7 +328,7 @@ const CHECKS = {
+     const mid = map.wallAt(0.5), groups = [];
+     for (const t of [0.3, 0.5, 0.7]) { const p = map.wallAt(t); groups.push(makeGroup('rifle', 30, p.x, p.y, p.ang, 60)); }
+     groups.push(makeGroup('tank', 2, mid.x - 200, mid.y - 40, Math.PI / 2, 40), makeGroup('ifv', 2, mid.x - 200, mid.y + 50, Math.PI / 2, 40));
+-    groups.push(...horde(3000, { waves: 1, layout: true, catapults: 0, rams: 0, towers: 0 }));
++    groups.push(...horde(3000, { waves: 1, catapults: 0, rams: 0, towers: 0 }));
+     const P = play({ groups: renumber(groups), options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
+     const dead = P.fwd.filter((f) => f.diedT >= 0), melee = P.fwd.reduce((a, f) => a + (f.hitsBy.smash || 0) + (f.hitsBy.melee || 0), 0);
+     verdict('forward armor', melee >= 20, `four vehicles 200 m in front of the wall took ${melee} blows from the horde's blades and trolls (wanted 20 or more: they were attacked, not walked past)`,
+@@ -433,7 +433,7 @@ const CHECKS = {
+     const rows = [];
+     let ok = true;
+     for (const n of [500, 2000, 8000, 20000, 30000, 40000]) {
+-      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })]);
++      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1 })]);
+       const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
+       let want = 0, engines = 0; for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
+       let placedE = 0; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;
+diff --git a/tools/maplint.js b/tools/maplint.js
+index 4908535..8a949f1 100644
+--- a/tools/maplint.js
++++ b/tools/maplint.js
+@@ -45,7 +45,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL
+ {
+   const rows = []; let ok = true;
+   for (const n of [500, 8000, 20000, 30000, 40000]) {
+-    const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1, layout: true })];
++    const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1 })];
+     const sim = new Sim(map, { groups, options: { ...SANDBOX_OPTIONS } }, null);
+     let want = 0, engines = 0, placedE = 0;
+     for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
+-- 
+2.43.0
+
+
+From b6e312d10c022ef2d99d1c9ab8080d4cb135d09b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:57:14 +0000
+Subject: [PATCH 32/34] maplint stands the Build challenges' suggested
+ garrisons: their defender posts were never checked, because the challenges
+ were built empty
+
+The first line now counts 2387, 2737 and 3018 placed for escalade, siege-train and flood (the horde alone was 2240, 2572 and 2664).
+
+maplint-build-garrisons-unchecked
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/maplint.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/maplint.js b/tools/maplint.js
+index 8a949f1..2eba9d6 100644
+--- a/tools/maplint.js
++++ b/tools/maplint.js
+@@ -28,7 +28,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL
+   const rows = []; let ok = true;
+   for (const p of PRESETS) {
+     if (p.key === 'empty') continue;
+-    const setup = buildPreset(map, p.key, false);
++    const setup = buildPreset(map, p.key, false, 'ref'); // a Build challenge with its suggested garrison: left empty, its posts were never stood
+     let want = 0, got = 0; const short = [];
+     for (const g of setup.groups) {
+       if (g.team === ORC && g.phase > 0) continue; // later waves wait off the map until the director brings them on
+-- 
+2.43.0
+
+
+From c9e52053a8b982008a81c9c77e13651b207c9fcc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:57:40 +0000
+Subject: [PATCH 33/34] package.json and the README state the Node the tools
+ need (22.2 or later): plot.js writes its PNGs with zlib.crc32, which older
+ releases lack
+
+plot-node-version
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md    | 2 +-
+ package.json | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index 2567012..44f523e 100644
+--- a/README.md
++++ b/README.md
+@@ -324,7 +324,7 @@ files, `build.js` to the game's), and `docs/roadmap.md` describes it.
+ ### Headless runs and balance
+ 
+ The simulation runs without a browser, and a given setup, seed and sequence of orders always
+-plays out the same way:
++plays out the same way. The tools need Node 22.2 or later.
+ 
+ ```bash
+ node tools/headless.js garrison                       # preset, nobody giving orders
+diff --git a/package.json b/package.json
+index 9cb1b12..06d09ff 100644
+--- a/package.json
++++ b/package.json
+@@ -4,6 +4,7 @@
+   "description": "RTS-style simulator: a modern military defends Helm's Deep",
+   "type": "module",
+   "private": true,
++  "engines": { "node": ">=22.2" },
+   "scripts": {
+     "start": "node server.js",
+     "sim": "node tools/headless.js",
+-- 
+2.43.0
+
+
+From a49a266188e5d324c55b4986163ecb9207b87d69 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:58:25 +0000
+Subject: [PATCH 34/34] The README's lab and plot examples write their pictures
+ under shots/, which git ignores, not into out/, which it does not
+
+The other half of the finding is left for the owner: docs/baseline/shots is still cited as the reference set by the README, the roadmap and the shots.js header, though it was never committed and .gitignore's `shots/` would keep it out.
+
+shots-baseline-dir-missing
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index 44f523e..92c5f73 100644
+--- a/README.md
++++ b/README.md
+@@ -378,8 +378,8 @@ morale state, which is the quickest way to see how the two sides move.
+ 
+ ```bash
+ node tools/lab.js --sets duel,marginal --seeds 3 --md docs/lab/run.md
+-node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot out --by company
+-node tools/plot.js --preset garrison --at 60,120,240 --out out --by state
++node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot shots/lab --by company
++node tools/plot.js --preset garrison --at 60,120,240 --out shots/plot --by state
+ node tools/headless.js --preset siege-train --garrison rifles --policy auto   # a Build challenge with the budget all in riflemen
+ ```
+ 
 -- 
 2.43.0
 

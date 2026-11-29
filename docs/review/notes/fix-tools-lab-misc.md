@@ -39,3 +39,85 @@ Next: shots-compare-vacuous-pass + shots-compare-stale-files (same loop, one com
    Checked: 40 tank duels run before the change (scratchpad/ftl/labcwd/lab-out/before-tank.json; Worth 1.75 1.75 1.70
    1.64), re-summarized after with scratchpad/ftl/sum.mjs: 1.55 1.55 1.50 1.59 (checker predicted about 1.54).
 Next: lab-marginal-change-without-base, lab-unguarded-arguments, lab-worker-failures.
+
+4. lab-marginal-change-without-base: FIXED cc5db14. summarize(): chg(k, v, v0) prints '' for base, '—' when no base
+   rows, else the signed change. scratchpad/ftl/marg.mjs before (main checkout) `| mg | siege | 2/2 | 80% | 60% | +80 | +60 |`,
+   after `| ... | — | — |`; with base rows the output is the same before and after.
+5. lab-unguarded-arguments: FIXED c246f0c. CLI block: --list counts by e.set || e.preset; "no experiments match" exit 1
+   before anything is written; N = +get('jobs', 0) || cpus; unknown --sets names refused (SETS list).
+   From scratchpad/ftl/labcwd: `--sets scale --filter zzz` exit 1, lab.json untouched; `--sets dule` exit 1;
+   `--list --search escalade --n 3` -> { escalade: 6 } total 6; `--jobs abc` runs (5 experiments, rows equal to the
+   baseline run but for ms); `--list` unchanged ({ duel: 1080, marginal: 96, scale: 90, threat: 54 } total 1320).
+6. lab-worker-failures: FIXED (commit "A lab run survives a worker that dies ..."). CLI block: `live` counted down in
+   'exit', 'error' logged, feed() no longer resolves; missing = jobs.length - rows.length in the heading
+   ("(n failed or not run)"), process.exitCode = 1 when missing; added: with zero rows nothing is written (exit 1), so
+   a run whose workers all die does not replace lab-out/<tag>.json with [].
+   Checked with temporary copies of lab.js in tools/ (zz-*.js, removed) on `--sets scale --filter 'rifle block'
+   --seeds 1 --jobs 2`: worker that cannot load: before exit 1 nothing written, after exit 1 "no experiment finished,
+   nothing written" and the old file kept; worker that exits silently on one job: before exit 13 nothing written,
+   after 4 rows written, "4 experiments (1 failed or not run)", exit 1; an experiment that throws inside the handler:
+   before exit 0, after exit 1; normal run: exit 0, rows equal to baseline.
+Next: tools-preset-not-validated (plot.js, lab.js), lab-plot-unused-names, tools-copied-constants,
+lab-base-garrison-cost-label, lab-header-stale; then maplint; package.json/README; headers (shots.js only after the
+background compare job is done).
+
+7. tools-preset-not-validated: FIXED 9460e35. plot.js CLI block: PRESETS imported; unknown --preset exit 1 with the
+   list of presets; no --at/--every exit 1. lab.js CLI block: --search names must be PRESETS with design
+   (escalade, siege-train, flood). buildPreset's fallback untouched. Cases run: plot `--preset nosuch --at 1` exit 1,
+   `--preset garrison` (no times) exit 1, `--preset first-night --at 1` draws def 91 orc 4165; lab `--search garrison`,
+   `--search nosuch`, `--search escalade,first-night` exit 1; `--search escalade,siege-train --n 2 --list` lists 4 + 4.
+8. lab-plot-unused-names: FIXED 5d0980d. lab.js: workerData and ORC imports, pad, inner V, { workerData: {} }
+   removed; randomGarrison(budget, seed) and its caller. plot.js: U import removed. PRESETS kept (used by 7).
+   Grep: no other caller of randomGarrison, no importer of lab.js/plot.js but lab.js's own dynamic import.
+   Checked: --list same; `--search escalade --n 1 --seeds 1` rows byte-identical before/after; scale run rows equal;
+   `--one ... --plot` result and the three PNGs identical; plot.js first-night --by state PNGs identical to the
+   original checkout's.
+9. tools-copied-constants: FIXED (commit "lab, maplint and uicheck read ..."). lab.js: S_FLEE imported and used in
+   runExperiment; DUEL_K, SCALE_N, THREAT_TP beside BUDGET, used by experiments() and summarize() (headers built
+   from them); rc = UNITS[U.rifle].cost in randomGarrison. maplint.js: SANDBOX_OPTIONS spread; sim.navHeavy.step in
+   the test and the message. uicheck.js: K = LAYOUT.keep. Left as the checker said: lab.js colsFor copy, buildSetup's
+   map positions.
+   Checked: scratchpad/ftl/sum2.mjs (scale + threat tables and a hash of experiments(all, 2)) identical between the
+   original checkout and the worktree; search rows identical; a --one wall battle row identical; maplint text and
+   --json output byte-identical to before (limit still prints 1.6). uicheck: syntax only so far; full run at the end.
+Next: lab-base-garrison-cost-label, lab-header-stale, maplint-dead-layout-option (+ checks.js), maplint 'ref',
+package.json engines + README, headers, shots-baseline-dir-missing (partial), then commit shots compare once the
+background job reports.
+
+10. lab-base-garrison-cost-label: FIXED fd85d87. BASE_COST computed after BASE; heading interpolates it; "// 1,470 pts"
+    removed. summarize() heading now reads "a balanced 1,430 pt garrison". docs/lab and engine-redesign.md untouched.
+11. lab-header-stale: FIXED 59ae944 (comments only): scale line, --search line, --one options, --jobs line.
+12. maplint-dead-layout-option: FIXED 7ef5e5f. `layout: true` removed at tools/maplint.js (horde fit) and
+    tools/checks.js (tanks, layout checks). scratchpad/ftl/horde-same.mjs: groups built with and without the key are
+    the same JSON for (500), (40000), (3000, no engines). maplint output identical. `flock /tmp/hd-cpu.lock node
+    tools/checks.js tanks layout` RUNNING IN THE BACKGROUND -> scratchpad/ftl/checks-tanks-layout.txt (queued behind
+    the sim team's full checks run); compare with scratchpad/fts/checks-final.txt (tanks: 282 blows, 1 of 4
+    destroyed, ifv at 329 s; layout: 0/0/0/5/18/32 left out). If either differs, revert 7ef5e5f's checks.js part.
+13. maplint-build-garrisons-unchecked: FIXED (commit "maplint stands the Build challenges' suggested garrisons").
+    maplint.js first block: buildPreset(map, p.key, false, 'ref'). Output differs from before in one line only:
+    escalade 2240/2240 -> 2387/2387, siege-train 2572/2572 -> 2737/2737, flood 2664/2664 -> 3018/3018 (the checker's
+    numbers); exit 0; --json identical. docs/baseline/maplint.txt not touched (not this stage's to edit; it is stale
+    anyway: recorded before the Build presets existed, read by nothing).
+Next: plot-node-version (package.json + README), plot-shots-maplint-headers (plot.js, maplint.js now; shots.js after
+the compare job), shots-baseline-dir-missing (partial: README examples `out` -> shots/plot; rest is owner's choice).
+
+14. plot-node-version: FIXED c9e5205. package.json "engines": { "node": ">=22.2" }; README "Headless runs and
+    balance": "The tools need Node 22.2 or later." Vercel: no build or install command (vercel.json), so the field
+    only documents. `npm run maplint` still runs.
+15. shots-baseline-dir-missing: PARTLY FIXED a49a266. README examples now write to shots/lab and shots/plot (ignored
+    by `shots/`). LEFT FOR THE OWNER (checker: owner's choice): whether to commit a baseline picture set (then anchor
+    `/shots/` in .gitignore) or to change the citations of docs/baseline/shots at README.md ("-- --compare
+    docs/baseline/shots"), docs/roadmap.md (two present-tense claims) and the tools/shots.js header (two usage lines).
+    Note: with the compare fix, the README's example now stops at once with "no reference set at .../docs/baseline/shots".
+16. plot-shots-maplint-headers: plot.js and maplint.js headers EDITED, NOT COMMITTED (waiting to add the shots.js
+    header lines in the same commit once the background compare job has finished with tools/shots.js).
+    shots.js lines to add after the --no-battle usage line:
+      //   --tolerance 0.001   with --compare: the share of pixels (0 to 1) a view may differ by and still pass
+      //   --port 5187 · --no-assets (the built-in models only)
+
+OBSERVATION (not on the list; to report): the main checkout /home/user/helms-deep-sim is at a "Part 6 snapshot"
+commit but its src/ and tools/ equal cb4870c (git diff cb4870c -- src tools is empty), so it is a valid "before".
+In the compare test, keep-z9 shot ALONE by the original code differs from keep-z9 shot AFTER whole-map by the worktree
+code in 25.456% of pixels (max 174). Same src in both. Either a view's picture depends on the views shot before it
+in the run (frames elapsed: something eases), or two runs do not agree. B-after (worktree code, keep-z9 alone, against
+the same reference) will tell; then shoot a reference with the same --only and compare again.
