@@ -1306,6 +1306,9 @@ function drawMinimap() {
 
 // -------------------------------------------------------------------- loop
 let last = performance.now(), hudT = 0;
+// the generation of each selected unit, taken when the selection changes: a slot can be refilled by another defender within a
+// frame's ticks (a reinforcement, a crate). app.selection is always replaced, never changed in place, or these go out of step.
+let selGenSrc = null, selGen = [];
 const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1361,6 +1364,7 @@ function frame(now) {
   if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
 
   const sim = app.sim;
+  if (selGenSrc !== app.selection) { selGenSrc = app.selection; selGen = app.selection.map((i) => sim.gen[i]); }
   fx.view.x = cam.x; fx.view.y = cam.y; fx.view.zoom = cam.zoom; fx.view.cy = Math.cos(cam.yaw); fx.view.sy = Math.sin(cam.yaw);
   // how far round the point of interest effects are worth their particles: what the screen shows at that depth, and more when the view lies low
   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
@@ -1439,7 +1443,7 @@ function frame(now) {
   const rcam = { x: cam.x + Math.sin(app.clock * 71) * shk, y: cam.y + Math.cos(app.clock * 83) * shk, z: cam.z, zoom: cam.zoom * dpr, yaw: cam.yaw, tilt: cam.tilt, dpr, ground: map.terrZ };
   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
   // drop the fallen from the selection (a fresh array only when someone actually fell)
-  if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
+  if (app.selection.length && app.selection.some((i, q) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== selGen[q])) app.selection = app.selection.filter((i, q) => sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === selGen[q]);
   drawOverlay(rdt);
   perf.frame(rdt, simMs);
 
