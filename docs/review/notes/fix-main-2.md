@@ -92,3 +92,12 @@ of repro.mjs. Frames take about 2 s each here (software GL, shared CPU), so wait
  I bolt held at full: lit ambient 0.8, old formula gives rain 0, env.wet 0.84; before/rain-in-flash.png has no streaks, after/ has them.
  No page errors in either run.
 Next: section E (report) before and after: `node repro.mjs <dir> <port> <out> E`; then smoke.js and tools/uicheck.js.
+
+Step 15. Section E alone first came back "mode: setup": with the welcome dialog still open, startBattle's ui.hideModal()
+runs the dialog's close hook (enterMode('sandbox')), which goes back to setup. Not a player's path (keys are swallowed
+while a dialog is up); it is the same hook the checker named for perf.js:104. repro.mjs now clicks wlChallenge first in
+every mode. Background job restarted (before E, after E, smoke.js, uicheck.js, each under /tmp/hd-browser.lock):
+outputs in scratchpad/fix-main-2/{before-E,after-E,smoke,uicheck}.out. `node tools/golden.js --quick` on the worktree:
+"all 6 identical" (no file under src/sim, config, scenarios, score, rng, render or map was changed by this stage:
+git diff --stat 9190186..HEAD = README.md, src/main.js, src/ui/ui.js).
+Next: read the four outputs; look at smoke-app/2-setup.png and 3-battle.png; final report.
