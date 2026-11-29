@@ -324,7 +324,7 @@ files, `build.js` to the game's), and `docs/roadmap.md` describes it.
 ### Headless runs and balance
 
 The simulation runs without a browser, and a given setup, seed and sequence of orders always
-plays out the same way:
+plays out the same way. The tools need Node 22.2 or later.
 
 ```bash
 node tools/headless.js garrison                       # preset, nobody giving orders
