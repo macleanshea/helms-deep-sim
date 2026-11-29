@@ -229,7 +229,7 @@ export function buildUI(app, portraits) {
         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
         const ic = el('div', 'ico'); ic.append(icon(d, 26));
         const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key);
-        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, +inp.value | 0)));
+        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, Math.min(60000, Math.round(+inp.value) || 0))));
         const x = el('button', 'x', '✕'); x.title = 'Remove all'; x.addEventListener('click', () => app.setTypeCount(d.key, 0));
         if (locked) { inp.disabled = true; x.style.visibility = 'hidden'; }
         row.append(ic, el('div', null, d.name), inp, x);
