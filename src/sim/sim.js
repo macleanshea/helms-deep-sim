@@ -110,7 +110,7 @@ export class Sim {
     // field works
     this.ob = new Uint8Array(NC); this.wireHp = new Int16Array(NC); this.avHp = new Int16Array(NC); this.mines = new Uint8Array(NC);
     this.cover = new Uint8Array(NC); this.dyn = new Uint8Array(NC);
-    this.propAt = new Int32Array(NC).fill(-1);
+    this.propAt = new Int32Array(NC * 2).fill(-1); // a cell's wire prop (slot c * 2) and its obstacle prop (c * 2 + 1): the two can share a cell
     this.props = []; this.clays = []; this.propVersion = 0;
     this._syncWalls();
     this.structVersion = 1;
@@ -395,8 +395,8 @@ export class Sim {
   _addWork(kind, x, y, ang) {
     const c = this.map.cellOf(x, y);
     const prop = { kind, x, y, ang, alive: 1 };
-    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c] = this.props.length; }
-    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c] = this.props.length; }
+    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c * 2] = this.props.length; }
+    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c * 2 + 1] = this.props.length; }
     else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; }
     else if (kind === 'claymore') {
       // face the enemy: the perpendicular to the laid line that points down the valley
@@ -412,9 +412,9 @@ export class Sim {
     if (!(this.ob[c] & flag)) return;
     this.ob[c] &= ~flag;
     if (flag === OB.AV) this.cover[c] = 0;
-    const p = this.propAt[c];
+    const q = c * 2 + (flag === OB.AV ? 1 : 0), p = this.propAt[q];
     if (p >= 0 && this.props[p].alive) { this.props[p].alive = 0; this.propVersion++; this.fx.dust(this.props[p].x, this.props[p].y, this.map.groundZ(this.props[p].x, this.props[p].y), 2.5); }
-    this.propAt[c] = -1;
+    this.propAt[q] = -1;
   }
 
   // mode: 0 attacker, 1 defender;  sz: 0 foot, 1 big, 2 heavy;  free: not held up by the press (routers, crews running to their engine)
