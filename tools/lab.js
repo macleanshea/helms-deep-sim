@@ -19,7 +19,7 @@
 //   threat    the balanced garrison against equal "threat points" of each kind of attack
 // The horde is sized in threat points (TP below), a rough worth per attacker, so that unlike attacks can
 // be compared; a defender's worth is its requisition cost.
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,7 +30,7 @@ import { autopilot } from './autopilot.js';
 import { mulberry } from '../src/rng.js';
 import { LAYOUT } from '../src/layout.js';
 import { Sim } from '../src/sim/sim.js';
-import { DEF, ORC, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
+import { DEF, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
 
 /** Rough worth of one attacker, for sizing unlike hordes alike. An engine's crew is counted with the Uruk-hai. */
 export const TP = { uruk: 3, archer: 3, berserker: 10, warg: 8, chief: 30, troll: 80, ladder: 6, sapper: 20, catapult: 60, ram: 40, tower: 160 };
@@ -172,7 +172,6 @@ export function runExperiment(e, onSim) {
 }
 
 // ------------------------------------------------------------------ summaries
-const pad = (s, n) => String(s).padEnd(n);
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const pct = (v) => `${Math.round(v * 100)}`.padStart(3);
 
@@ -250,9 +249,9 @@ export function summarize(rows) {
 const SEARCH_TYPES = ['rifle', 'mg', 'grenadier', 'marksman', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cache', 'cmd', 'wire', 'mine', 'claymore', 'hedgehog'];
 
 /** A random garrison for a challenge within `budget`: { shares, groups }. */
-export function randomGarrison(key, budget, seed) {
+export function randomGarrison(budget, seed) {
   if (!map) map = buildMap();
-  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts, V = Math.PI / 2;
+  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts;
   // weights: riflemen always; each other kind in about half of all garrisons
   const w = {};
   for (const t of SEARCH_TYPES) w[t] = t === 'rifle' ? 1 + r() * 3 : r() < 0.5 ? r() * 1.5 : 0;
@@ -305,7 +304,7 @@ export function randomGarrison(key, budget, seed) {
 export function runSearch(e) {
   if (!map) map = buildMap();
   const setup = buildPreset(map, e.preset, false, 'empty');
-  const gar = randomGarrison(e.preset, setup.budget, e.g);
+  const gar = randomGarrison(setup.budget, e.g);
   setup.groups = setup.groups.concat(gar.groups);
   setup.options.seed = e.seed;
   const sim = new Sim(map, setup, null), pilot = autopilot(sim, 'auto');
@@ -375,7 +374,7 @@ if (!isMainThread) {
     let next = 0, done = 0, live = N;
     await new Promise((resolve) => {
       for (let w = 0; w < N; w++) {
-        const wk = new Worker(new URL(import.meta.url), { workerData: {} });
+        const wk = new Worker(new URL(import.meta.url));
         const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
         wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else console.error(m.err, JSON.stringify(m.e)); if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
         // a worker that dies (out of memory, a module that will not load) takes the experiment it held with it and the

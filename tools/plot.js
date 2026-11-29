@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { buildMap } from '../src/map.js';
 import { buildPreset, PRESETS } from '../src/scenarios.js';
 import { Sim } from '../src/sim/sim.js';
-import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, U, C, R } from '../src/config.js';
+import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, C, R } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 
 /** Encode an RGB buffer (w*h*3) as a PNG file. */
