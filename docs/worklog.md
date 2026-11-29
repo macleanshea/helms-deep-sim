@@ -108,4 +108,13 @@ from **Next**.
 ### Part 6 (asked by the owner: review the repository, clean up the code, address tech debt, fix bugs found)
 
 - Started from main at 1c548d6 (pull request macleanshea/helms-deep-sim#14 merged). Baseline before any change:
-  `npm run golden`, `npm run maplint`, `npm run checks` (results recorded below once run).
+  `npm run golden` all 13 identical, `npm run maplint` 8 of 8, `npm run checks` 25 of 25 (half an hour with the
+  reviewers running beside it).
+- Review: 25 areas (the simulation in eight, the client in eight, tools, site, docs, and three cross-cutting sweeps:
+  determinism, UI text, the sim's interface to its consumers), each read by one reviewer and each finding then checked
+  by a second. Results as they finish, with each reviewer's running notes: `docs/review/part6-findings.md`,
+  `part6-findings.json`, `docs/review/notes/`. Nothing in the code is changed until the review is in, so its line
+  references hold.
+- Two reviewers (`main-1`, `sim-def-fire`) were stopped by a false positive of the model's safety filter; each was
+  carried on with another model from the stopped thread's history. The owner asked that reviewers keep running notes
+  so a stopped one loses nothing.
