@@ -569,7 +569,7 @@ function hallArcade(m, map, t, front = null) {
         m.quadC([-D + 0.02, y - r, z0 + 0.02], [0, y - r, z0 + 0.02], [0, y + r, z0 + 0.02], [-D + 0.02, y + r, z0 + 0.02], [-D / 2, y, z0 - 5], dim(warm, 0.5), dim(warm, 0.18), dim(warm, 0.18), dim(warm, 0.5));   // light on the threshold
       });
     };
-    for (let k = 0; k < bays; k++) opening((k + 0.5 - bays / 2) * bw, bw * 0.62, bw, 1.0, H - 6.6 - 1.0 + 1.0, H, k % 3 !== 2);
+    for (let k = 0; k < bays; k++) opening((k + 0.5 - bays / 2) * bw, bw * 0.62, bw, 1.0, H - 6.6, H, k % 3 !== 2);
     m.box(0.12, 0, H - 0.3, 0.5, L + 3.2, 0.5, STONE_LT);                    // string course between the stories
     // the upper story: a gallery of smaller arches under the eaves
     const nb2 = bays * 2, bw2 = L / nb2;
@@ -577,7 +577,6 @@ function hallArcade(m, map, t, front = null) {
     m.box(0.3, 0, HR0 + 0.25, 1.3, L + 3.6, 0.5, STONE_LT);                  // cornice
     for (const sd of [-1, 1]) m.box(0.2, sd * (L / 2 + 0.75), HR0 / 2, 1.6, 1.5, HR0 + 1.5, STONE_LT);     // end piers
     }
-    const HR = H + H2;
     // the mountain closes round it: shoulders of rock either side of the front and over its roof, so only the face shows
     m.withMat(MAT.ROCK, () => {
       const ROCKC = [0.4, 0.39, 0.36];
@@ -592,7 +591,7 @@ function hallArcade(m, map, t, front = null) {
       for (let k = 0; k < 8; k++) lump(-5 - rnd() * 9, (k / 7 - 0.5) * (L + 12), HR0 + 5 + rnd() * 6, 5.5 + rnd() * 4.5);
     });
     // the roof: a slate pent climbing back until the mountain takes it (the sculpted front has its own)
-    if (!front) m.withMat(MAT.SLATE, () => m.prism([[0.9, -L / 2 - 1.7, HR + 0.5], [0.9, L / 2 + 1.7, HR + 0.5], [-34, L / 2 + 1.7, HR + 14], [-34, -L / 2 - 1.7, HR + 14]], [[0.9, -L / 2 - 1.7, HR + 0.8], [0.9, L / 2 + 1.7, HR + 0.8], [-34, L / 2 + 1.7, HR + 14.3], [-34, -L / 2 - 1.7, HR + 14.3]], SLATE));
+    if (!front) m.withMat(MAT.SLATE, () => m.prism([[0.9, -L / 2 - 1.7, HR0 + 0.5], [0.9, L / 2 + 1.7, HR0 + 0.5], [-34, L / 2 + 1.7, HR0 + 14], [-34, -L / 2 - 1.7, HR0 + 14]], [[0.9, -L / 2 - 1.7, HR0 + 0.8], [0.9, L / 2 + 1.7, HR0 + 0.8], [-34, L / 2 + 1.7, HR0 + 14.3], [-34, -L / 2 - 1.7, HR0 + 14.3]], SLATE));
   });
 }
 
