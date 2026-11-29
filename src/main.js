@@ -315,7 +315,7 @@ app.armSupport = (k) => {
   if (app.mode !== 'battle' || app.sim.result) return;
   const s = app.sim.support[k];
   if (app.tool && app.tool.kind === 'support' && app.tool.name === k) { app.tool = null; ui.hint(null); return; }
-  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name}: none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
+  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name} · none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
   if (app.sim.time < s.ready) { ui.toast(`${SUPPORT[k].name} ready in ${Math.ceil(s.ready - app.sim.time)} s`, 'warn'); audio.play('deny'); return; }
   app.tool = { kind: 'support', name: k };
   audio.play('click');
@@ -380,7 +380,7 @@ app.cycleStance = () => {
   const cur = app.sim.holdR[app.selection[0]];
   const nx = STANCES[(STANCES.findIndex((q) => q[0] === cur) + 1) % STANCES.length];
   app.sim.setStance(app.selection, nx[0]);
-  audio.play('click'); ui.toast(`Fire mode: ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
+  audio.play('click'); ui.toast(`Fire mode · ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
   ui.updateHud();
 };
 /** Auto or manual for the selected platoons: the opposite of what most of them are now. */
@@ -999,9 +999,9 @@ function drawOverlay(dtReal) {
       const cost = def.cost && !app.isSandbox() ? n * def.cost : 0;
       const over = cost && forceCost(app.setup.groups) + cost > app.setup.budget;
       if (over) c.fillStyle = '#ff8b73';
-      const pts = cost && app.oobOpen ? `  ·  ${fmt(cost)} pts` : '';
-      const where = q.lock ? 'On the wall  ·  ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court  ·  ' : 'Inner court  ·  ') : '';
-      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? '  ·  over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
+      const pts = cost && app.oobOpen ? ` · ${fmt(cost)} pts` : '';
+      const where = q.lock ? 'On the wall · ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court · ' : 'Inner court · ') : '';
+      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? ' · over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
     }
     return;
   }
