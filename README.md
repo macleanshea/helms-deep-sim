@@ -277,12 +277,14 @@ does not.
 
 ### Unit models from files
 
-The Uruk-hai are drawn from a model made outside the game (a painted concept, turned into a rigged,
-animated mesh by Meshy) rather than built in code: `assets/game/` holds its pack (four levels of
-detail and its clips baked to bone matrices) and a small texture, loaded after start-up. Everything
-else still uses the built-in models, and so does the whole game with `?assets=0` or if a pack fails
-to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the generator's
-files, `build.js` to the game's), and `docs/roadmap.md` describes it.
+Most units are drawn from models made outside the game (a painted concept, turned into a rigged,
+animated mesh by Meshy) rather than built in code: every soldier and beast, vehicle and siege
+engine, the scaling ladder and the four aircraft. `assets/game/` holds a pack (four levels of
+detail and the clips baked to bone matrices) and a small texture for each, 25 at present, loaded
+after start-up. The Ammo Cache, the ammo crate and the field works (wire, obstacles, mines,
+claymores) use the built-in models, and so does the whole game with `?assets=0`, or any unit whose
+pack fails to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the
+generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it.
 
 ## How it works
 
@@ -310,7 +312,11 @@ files, `build.js` to the game's), and `docs/roadmap.md` describes it.
     are animated in the vertex shader. `legacy.js` keeps the original blocky models as the
     mid-distance stand-ins.
   - `structures.js` builds the fortress from cached pieces, so a breach rebuilds only the
-    section that fell.
+    section that fell. Three pieces are sculpted shapes that load with the unit packs from
+    `assets/game/` (the horn tower, the hall front and the gatehouse's horse heads, made by
+    `tools/assets/prop.js`), and the stone's patina is a painted texture from the same folder
+    (`tools/assets/patina.py`). Until they load, and with `?assets=0`, the built pieces and
+    plain stone stand.
   - `shaders.js` lights everything in linear light: sky and ground ambient, sun or moon with a
     soft shadow, specular highlights from the material, flash lights, and rain-wet ground at
     night.
