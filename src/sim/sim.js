@@ -1963,6 +1963,7 @@ export class Sim {
     const sect = this._keepSectors(), rk = KEEP.t1;
     let s = this._slotCursor || 0;
     for (const [, i] of list) {
+      { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; } // (a platoon sent to the Hornburg has given its post up: it is not to walk back out to it)
       let slot = null;
       for (let tries = 0; tries < slots.length && !slot; tries++) {
         const q = slots[s++ % slots.length];
