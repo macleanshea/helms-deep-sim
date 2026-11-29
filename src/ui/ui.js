@@ -117,10 +117,11 @@ export function buildUI(app, portraits) {
   };
   const btnBack = $('btnBack');
   btnBack.addEventListener('click', () => app.backToSetup());
-  $('btnResult').addEventListener('click', () => { if (app.sim && app.sim.result) ui.showEnd(app.sim); });
-  $('btnHelp').addEventListener('click', () => { ui.closePopups(); ui.showHelp(); });
+  // (these blur like the rest: Enter is a hotkey, and on a focused button it would also click it again)
+  $('btnResult').addEventListener('click', (e) => { e.currentTarget.blur(); if (app.sim && app.sim.result) ui.showEnd(app.sim); });
+  $('btnHelp').addEventListener('click', (e) => { e.currentTarget.blur(); ui.closePopups(); ui.showHelp(); });
   $('btnSettings').addEventListener('click', (e) => { e.stopPropagation(); ui.toggleSettings(); $('btnSettings').blur(); });
-  $('btnSound').addEventListener('click', () => { const m = app.toggleMute(); $('btnSound').classList.toggle('off', m); });
+  $('btnSound').addEventListener('click', (e) => { e.currentTarget.blur(); const m = app.toggleMute(); $('btnSound').classList.toggle('off', m); });
   for (const b of document.querySelectorAll('#speedCtl .seg')) b.addEventListener('click', () => { app.setSpeed(+b.dataset.speed); b.blur(); });
 
   // ---------------------------------------------------- palette & brush
