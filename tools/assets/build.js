@@ -175,8 +175,8 @@ function buildUnit(name) {
   const clipRow = (cname, at) => { const c = clips.find((q) => q.name === cname); if (!c) throw new Error(`${name}: no clip "${cname}"`); return frames[c.start + Math.min(c.frames - 1, Math.floor(at * c.frames))]; };
 
   // ---- gear: plain boxes that ride on one bone each (a blade in the hand, a shield on the forearm). They are added
-  // to every level of detail after it is reduced, and colored from the swatch strip the texture step appends.
-  const strip = (recipe.gear || []).length > 0, vScale = strip ? 16 / 17 : 1;
+  // to a level of detail after it is reduced (to every level, or to the coarsest alone where the gear has a model of
+  // its own: see below), and colored from the four swatches the texture step sets beside the lesser levels' pictures.
   const restOf = (bone) => {
     // where a bone sits in the rest pose: the inverse of its inverse-bind matrix carries the origin there
     const b = m.skin.ibm.subarray(bone * 16, bone * 16 + 16), R = [b[0], b[1], b[2], b[4], b[5], b[6], b[8], b[9], b[10]], t = [b[12], b[13], b[14]];
@@ -359,8 +359,8 @@ function buildUnit(name) {
     swRect = [(TW * 7) / 8, size, TW / 8, q];
     paint = rebake(m, reduced, src, TW, TH, [[0, 0, TW, size], [0, size, TW / 2, q], [TW / 2, size, TW / 4, q], [(TW * 3) / 4, size, TW / 8, q]], !!recipe.rigid, partOf);
   }
-  // (where a swatch sits in the image: the old strip under the picture, or the block of four beside the lesser levels)
-  const swatchUV = (k) => paint ? [(swRect[0] + ((k % 2) + 0.5) * swRect[2] / 2) / TW, (swRect[1] + ((k >> 1) + 0.5) * swRect[3] / 2) / TH] : [(k + 0.5) / 4, 16.5 / 17];
+  // (where a swatch sits in the image: the block of four beside the lesser levels. A source with no picture has no swatches either)
+  const swatchUV = (k) => paint ? [(swRect[0] + ((k % 2) + 0.5) * swRect[2] / 2) / TW, (swRect[1] + ((k >> 1) + 0.5) * swRect[3] / 2) / TH] : [0, 0];
   recipe.lods.forEach((target, level) => {
     const kit = kitOf(level), gearVerts = kit.reduce((a, q) => a + q.verts.length, 0), gearTris = kit.reduce((a, q) => a + q.tris.length / 3, 0);
     const idx = reduced[level];
@@ -371,7 +371,7 @@ function buildUnit(name) {
       const remap = new Int32Array(nv).fill(-1), list = [];
       for (const v of idx) if (remap[v] < 0) { remap[v] = list.length; list.push(v); }
       from = Int32Array.from(list); tri = Uint32Array.from(idx, (v) => remap[v]); uvs = new Float32Array(list.length * 2);
-      list.forEach((v, k) => { uvs[k * 2] = m.uv[v * 2] - Math.floor(m.uv[v * 2]); uvs[k * 2 + 1] = (m.uv[v * 2 + 1] - Math.floor(m.uv[v * 2 + 1])) * vScale; });
+      list.forEach((v, k) => { uvs[k * 2] = m.uv[v * 2] - Math.floor(m.uv[v * 2]); uvs[k * 2 + 1] = m.uv[v * 2 + 1] - Math.floor(m.uv[v * 2 + 1]); });
     }
     const n = from.length;
     if (n + gearVerts > 65535) throw new Error(`${name}: level ${level} has ${n + gearVerts} vertices (65535 at most)`);
@@ -407,15 +407,12 @@ function buildUnit(name) {
   fs.mkdirSync(OUT, { recursive: true });
   let texFile = null;
   if (colour) {
-    const tmp = colour, outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`);
+    const outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`), raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
     const sw = recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [];
-    if (paint) {
-      const raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
-      fs.writeFileSync(raw, paint.px);
-      execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'pack', raw, String(TW), String(TH), outTmp, swRect.join(','), ...sw], { stdio: ['ignore', 'inherit', 'inherit'] });
-      fs.unlinkSync(raw);
-      console.log(`${name}: painted afresh ${TW} x ${TH}: ${paint.levels.map((l, k) => `level ${k} ${l.charts} patches, ${(l.used * 100).toFixed(0)}% of its part used`).join('; ')}`);
-    } else execFileSync('python3', ['-I', path.join(here, 'texture.py'), tmp, outTmp, String(recipe.texture || 512), strip ? 'swatches' : 'plain', ...(recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
+    fs.writeFileSync(raw, paint.px);
+    execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'pack', raw, String(TW), String(TH), outTmp, swRect.join(','), ...sw], { stdio: ['ignore', 'inherit', 'inherit'] });
+    fs.unlinkSync(raw);
+    console.log(`${name}: painted afresh ${TW} x ${TH}: ${paint.levels.map((l, k) => `level ${k} ${l.charts} patches, ${(l.used * 100).toFixed(0)}% of its part used`).join('; ')}`);
     const bytes = fs.readFileSync(outTmp);
     texFile = `${name}.${hash(bytes)}.webp`;
     fs.writeFileSync(path.join(OUT, texFile), bytes);
