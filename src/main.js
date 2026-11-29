@@ -1047,7 +1047,7 @@ function drawOverlay(dtReal) {
     c.font = `700 11px ${FONT}`; c.textAlign = 'left';
     c.fillStyle = 'rgba(10,13,16,0.82)'; c.beginPath(); c.roundRect(vw - 246, 62, 232, 44, 8); c.fill();
     c.fillStyle = '#e8573d'; c.fillText(`● Attackers killed  ${fmt(sim.initial[1] - sim.count[ORC] - sim.stats.fled)}`, vw - 234, 80);
-    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(sim.initial[0] - sim.defCombat < 0 ? 0 : Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
+    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
   }
   if (app.overlay.ranges) drawRanges(c);
   else if (rangeCache.keyStr) { rangeCache.keyStr = ''; ui.setOverlayKey(null); }
