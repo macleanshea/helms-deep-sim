@@ -12,7 +12,7 @@
 
 import { CELL, GW, GH, DEF, ORC, T, OB, UNITS, U, C } from '../config.js';
 import { KEEP } from '../map.js';
-import { S_MOVE, S_WAIT, S_DONE, WIRE_COST } from './sim.js';
+import { S_MOVE, S_WAIT, S_DONE, WIRE_COST, DOOR_COST } from './sim.js';
 import { LAYOUT } from '../layout.js';
 
 const HOLD = 1, BACK = 2;        // company orders
@@ -754,7 +754,7 @@ export const warlordMethods = {
     const NC = GW * GH, cost = this.fCost || (this.fCost = new Uint16Array(NC)), mt = this.mtype, ob = this.ob, elev = this.elev;
     for (let c = 0; c < NC; c++) {
       const t = mt[c];
-      if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? 310 : 0; continue; } // (as in _nav)
+      if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? DOOR_COST : 0; continue; } // (as in _nav)
       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
       const o = ob[c];
       if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
