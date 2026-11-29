@@ -246,6 +246,7 @@ last settled and moves by the frame rate: one level down when a third of recent 
 for a slow machine), one level back up after twenty clean seconds. A level that fails is not tried
 again for a minute, and for twice as long each time it fails again. The choice is kept in the browser.
 Add `?q=low`, `?q=medium` or `?q=high` to the URL to hold the rendering quality for a test.
+`?hdr=0` turns HDR off at every level.
 
 ### Performance
 
@@ -260,8 +261,11 @@ resolution it was measured on. GPU timings need a browser that exposes
 
 Each unit is drawn at one of four levels of detail chosen from its size on screen (so the far
 ranks of a host cost little while the near ones are drawn in full): dots, then boxes, then
-blocky stand-ins of about seventy triangles, and the full models (about a thousand triangles for
-a soldier, several thousand for a vehicle). The **Graphics quality** level places the ladder:
+blocky stand-ins of about seventy triangles, and the full models. A unit drawn from a pack (see
+Unit models from files) takes its pack's four levels on the same ladder: for a soldier about 60
+triangles where a built-in model is a box, 250 as a stand-in, 900 as a full model and, once he
+stands some sixty pixels tall, 4,000; for a vehicle, an engine or an aircraft about 120, 600, 2,500
+and 10,000. The **Graphics quality** level places the ladder:
 full models take over at a zoom proportional to its detail step, dots give way at that step's square
 root (so the whole valley stays cheap), and boxes give way to stand-ins midway between the two on a
 log scale. In screen pixels per meter:
@@ -300,9 +304,9 @@ generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it
   renderer interpolates between them.
 - `src/render/` — a WebGL2 renderer: a perspective camera whose pitch follows the zoom, a height-field terrain
   mesh, a static shadow map, 3D particles and short-lived lights, a persistent ground decal
-  layer, and bloom post-processing. The terrain, the fortress, the materials and most
-  units are generated in code; unit models that come from files are described under Unit models
-  from files above (`assets.js` loads them, and the skinned path in `renderer.js` draws them).
+  layer, and bloom post-processing. The terrain, the fortress and the materials are generated
+  in code; most units are drawn from files, as described under Unit models from files above
+  (`assets.js` loads them, and the skinned path in `renderer.js` draws them).
   - `materials.js` generates the surface textures on the GPU at start-up: sixteen tiling
     materials (dressed stone, flagstones, rock, grass, mud, timber, slate, iron, painted steel,
     cloth, camouflage, hide and so on), each with color detail, a normal map, roughness and
@@ -310,9 +314,10 @@ generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it
   - `mesh.js` is the model-building kit: boxes and beams, chamfered boxes, extruded outlines,
     and smooth lofted shapes (tubes, limbs, spheres, lathed profiles), with a transform stack
     and welded, indexed output.
-  - `models/` holds the units: a jointed figure builder (`figure.js`) and the soldiers, the
-    horde, vehicles, siege engines, aircraft and props built with it. Limbs and moving parts
-    are animated in the vertex shader. `legacy.js` keeps the original blocky models as the
+  - `models/` holds the built-in units, which stand until a unit's pack has loaded and for
+    whatever has none: a jointed figure builder (`figure.js`) and the soldiers, the horde,
+    vehicles, siege engines, aircraft and props built with it. Limbs and moving parts are
+    animated in the vertex shader. `legacy.js` keeps the original blocky models as the
     mid-distance stand-ins.
   - `structures.js` builds the fortress from cached pieces, so a breach rebuilds only the
     section that fell. Three pieces are sculpted shapes that load with the unit packs from
