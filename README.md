@@ -311,7 +311,8 @@ generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it
   mesh, a static shadow map, 3D particles and short-lived lights, a persistent ground decal
   layer, and bloom post-processing. The terrain, the fortress and the materials are generated
   in code; most units are drawn from files, as described under Unit models from files above
-  (`assets.js` loads them, and the skinned path in `renderer.js` draws them).
+  (`assets.js` loads them, and the skinned path in `renderer.js` draws them;
+  `tools/assets/generate.js` makes a new one, from its concept prompt to its pack).
   - `materials.js` generates the surface textures on the GPU at start-up: sixteen tiling
     materials (dressed stone, flagstones, rock, grass, mud, timber, slate, iron, painted steel,
     cloth, camouflage, hide and so on), each with color detail, a normal map, roughness and
