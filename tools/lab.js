@@ -214,9 +214,11 @@ export function summarize(rows) {
     L.push('## Marginal: a balanced 1,510 pt garrison on the wall, plus 400 pts of one thing', '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const p of [...new Set(marg.map((r) => r.pack))]) {
       const base = marg.filter((r) => r.pack === p && r.key === 'base'), b0 = mean(base.map((r) => r.stop)), s0 = mean(base.map((r) => r.surv));
+      // (with the base rows filtered out there is nothing to measure a change from: a dash, not the value against zero)
+      const chg = (k, v, v0) => (k === 'base' ? '' : !base.length ? '—' : (v - v0 >= 0 ? '+' : '') + Math.round((v - v0) * 100));
       for (const k of [...new Set(marg.filter((r) => r.pack === p).map((r) => r.key))]) {
         const q = marg.filter((r) => r.pack === p && r.key === k), st = mean(q.map((r) => r.stop)), sv = mean(q.map((r) => r.surv));
-        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${k === 'base' ? '' : (st - b0 >= 0 ? '+' : '') + Math.round((st - b0) * 100)} | ${k === 'base' ? '' : (sv - s0 >= 0 ? '+' : '') + Math.round((sv - s0) * 100)} |`);
+        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${chg(k, st, b0)} | ${chg(k, sv, s0)} |`);
       }
     }
     L.push('');
