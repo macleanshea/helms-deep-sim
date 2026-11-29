@@ -374,7 +374,12 @@ export const platoonMethods = {
     for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); }
     const frac = mx ? am / mx : 1;
     if (this.gTask[g] === 3) {
-      if (frac > 0.8 && this.gHomeX[g] >= 0) { this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0); this.gHomeX[g] = -1; }
+      // re-arming ends when the pouches are full or there is nothing left to draw: the cache has run dry or been lost, or
+      // nobody is low enough to be handed more (a cache re-arms a man at or below 40% of his load)
+      let fed = false, low = false;
+      for (const c of this.caches) if (this.alive[c] && this.ammo[c] > 0 && (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2 < SUPPLY_R * SUPPLY_R) { fed = true; break; }
+      for (const i of ids) { const m = this.maxAmmo(i); if (m && this.ammo[i] <= m * 0.4) { low = true; break; } }
+      if (frac > 0.8 || !fed || !low) { if (this.gHomeX[g] >= 0) this._goHome(g, ids); else this.gTask[g] = 0; }
       return;
     }
     if (frac < 0.15) {
@@ -444,7 +449,14 @@ export const platoonMethods = {
       if (near && f[0] * this.gFaceX[g] + f[1] * this.gFaceY[g] < 0.5) { this._deploy(g, ids, f[0], f[1], null, null, false); this.gMoveT[g] = this.time; }
     }
     // --- nothing doing, and away from its post: go back to it
-    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) { this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0); this.gHomeX[g] = -1; }
+    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) this._goHome(g, ids);
+  },
+
+  /** Back to the post it left. With no path to spare this look it tries at the next; with no way there, where it stands is its post. */
+  _goHome(g, ids) {
+    if (this._autoSolves >= 2) return;
+    if (!this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0)) this.gTask[g] = 0;
+    this.gHomeX[g] = -1;
   },
 
   /** Are there attackers within r of a point (a quick look at the coarse grid)? */
