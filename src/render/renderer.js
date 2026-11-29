@@ -195,7 +195,7 @@ export class Renderer {
 
     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
     this.vp = new Float32Array(16);
-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18);
+    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, and scratch for choosing them)
     this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
     this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
@@ -866,14 +866,23 @@ export class Renderer {
     // rock stand up out of it
     { const night = Math.max(0, Math.min(1, ((env.lift || 0) - 0.03) / 0.2)); this.haze[0] *= 1 - 0.45 * night; this.haze[1] *= 1 + 1.3 * night; this.haze[3] = 420 - 330 * night; }
 
-    // brightest few flashes become real lights
+    // the strongest few flashes become real lights: by reach and what is left of their life, the newer of two equals (taken
+    // newest first, a large blast went dark as soon as six flickers of a fire had been lit after it)
     this.lpos.fill(0); this.lcol.fill(0);
     if (fx) {
-      const ls = fx.lights; let k = 0;
-      for (let i = ls.length - 1; i >= 0 && k < 6; i--) {
-        const l = ls[i], f = Math.max(0, l.life / l.max);
+      const ls = fx.lights, top = this._ltop, ts = this._ltopS; let n = 0;
+      for (let i = ls.length - 1; i >= 0; i--) {
+        const l = ls[i], s = l.rad * Math.max(0, l.life / l.max);
+        let j = n; while (j > 0 && ts[j - 1] < s) j--;
+        if (j >= 6) continue;
+        if (n < 6) n++;
+        for (let m = n - 1; m > j; m--) { top[m] = top[m - 1]; ts[m] = ts[m - 1]; }
+        top[j] = l; ts[j] = s;
+      }
+      for (let k = 0; k < n; k++) {
+        const l = top[k], f = Math.max(0, l.life / l.max);
         this.lpos[k * 4] = l.x; this.lpos[k * 4 + 1] = l.y; this.lpos[k * 4 + 2] = l.z; this.lpos[k * 4 + 3] = l.rad;
-        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; k++;
+        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; top[k] = null;
       }
     }
 
