@@ -64,3 +64,15 @@ generate.js step 1: `'-H', '@-'` and execFileSync's third argument `{ input: 'Au
 Check (no external call): scratchpad/curl-test/test.js reads the curl call out of generate.js, swaps the URL for a 127.0.0.1 listener, runs curl 8.5.0 and reads /proc/<pid>/cmdline while the listener holds the request. Before: header and multipart form arrive, "key in curl's argument list while the request ran: YES". After: same header and form (model, image[], prompt intact, size, quality, file bytes), "...: no". The real request was not made (paid service); needs curl 7.55 or later.
 
 Next: prop-comment-names-wrong-key (prop.js comment, patina.py spelling; texture.py's spelling went with the legacy-path commit).
+
+## prop-comment-names-wrong-key: FIXED, commit a7c1ae5
+prop.js comment: key written "centre" as the code and the two recipes have it (key not renamed, following 3039aae), "top two fifths". patina.py docstring: leveled, mid gray (twice). texture.py's "colour(s)" prose went in the legacy-path commit (129ace1). File name colour.jpg and `colour` identifiers untouched. node --check prop.js; patina.py parses.
+
+## readme-unit-models-stale: FIXED (commit "README: most units are drawn from packs...")
+The render branch had already rewritten the same paragraph (6e3453d). A different rewrite here would conflict on merge; a new paragraph right after it also conflicts (tried with git merge-file: the insertion slides against their hunk). So: (1) the paragraph here is replaced by the render branch's text verbatim (an identical change on both sides merges cleanly); (2) what their text lacks (three sculpted fortress pieces, the patina, prop.js, patina.py, the fallback) is added to the `structures.js` bullet under "How it works", far from their hunks.
+Check: scratchpad/readme-merge: git merge-file of this README against base cb4870c with the render, app and sim branches' READMEs in turn: 0 conflicts each, either order gives the same text. generate.js is not named in the README (it is in docs/roadmap.md, which the paragraph points to); naming it would mean editing the shared paragraph.
+
+## SKIPPED: assets-ready-excludes-props, assets-orphaned-jsdoc
+src/render/assets.js is the render team's file and their branch already has both fixes (e265eea, f9b4da7) on the same lines. Left for the coordinator: `if (progress) progress(++done, names.length);` still only counts when a callback is passed, so loadUnitPacks resolves to 0 from main.js (which passes null) while the new @returns says "the number of unit packs attempted". One-line fix on the render branch: `done++; if (progress) progress(done, names.length);`.
+
+Next: browser checks. (1) service worker cache before/after in Chromium; (2) smoke.js; (3) uicheck.js. Then final full build check and StructuredOutput.
