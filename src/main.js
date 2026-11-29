@@ -278,8 +278,9 @@ function groupAt(wx, wy) {
 // ------------------------------------------------------------ battle state
 app.startBattle = () => {
   audio.unlock();
-  const real = (g, team) => g.team === team && UNITS[U[g.type]].cls !== C.OBST;
-  if (!app.setup.groups.some((g) => real(g, DEF)) || !app.setup.groups.some((g) => real(g, ORC))) { ui.toast('Place at least one defender and one attacker', 'warn'); audio.play('deny'); return; }
+  // each side needs something the sim counts as strength (Sim.spawn, Sim._per): an Ammo Cache is not a defender and a crewed engine is not an attacker, and a battle without one ends on its first check
+  const ud = (g) => UNITS[U[g.type]], hasDef = app.setup.groups.some((g) => g.team === DEF && ud(g).cls !== C.OBST && ud(g).cls !== C.CACHE), hasOrc = app.setup.groups.some((g) => g.team === ORC && (ud(g).crew ? 0 : 1) + (ud(g).carry || 0) > 0);
+  if (!hasDef || !hasOrc) { ui.toast('Place at least one defender and one attacker', 'warn'); audio.play('deny'); return; }
   const spent = forceCost(app.setup.groups);
   if (!app.isSandbox() && spent > app.setup.budget) { ui.toast(`Over budget by ${fmt(spent - app.setup.budget)} pts`, 'warn'); audio.play('deny'); return; }
   app.battleSpent = spent; app.lastScore = null;
