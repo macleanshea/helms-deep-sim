@@ -73,6 +73,7 @@ let ui;
 let dpr = 1, vw = 1, vh = 1;
 const T2 = [0, 0, 0], T3 = [0, 0, 0], T4 = [0, 0, 0], RP = [0, 0, 0, 0];
 const MAX_ZOOM = 90; // closest view (px per meter at the middle of the screen): a soldier stands a fifth of the screen high
+const TOP_H = 54, LEFT_W = 316, RIGHT_W = 336; // mirror css/style.css: #topbar's height; #left and #right (offset + width + a 12 px gap)
 
 // ------------------------------------------------------------------ camera
 const heightAt = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim ? app.sim.surfZ(x, y) : map.groundZ(x, y));
@@ -85,7 +86,7 @@ const flatAt = (x, y, z) => { const q = camState(app.cam, vw, vh); return Math.m
 const riseOf = (x, y, z, r) => { const a = S(x, y, z)[1], yaw = app.cam.yaw; return a - toScreen(app.cam, vw, vh, x + Math.sin(yaw) * r, y - Math.cos(yaw) * r, z, T4)[1]; };
 const labXY = new Float32Array(160);
 function pickAt(sx, sy) { const p = pick(app.cam, vw, vh, sx, sy, heightAt, T3); return { x: p[0], y: p[1], z: p[2] }; }
-function insets() { return app.mode === 'setup' ? { l: 316, r: 336, t: 54, b: 0 } : { l: 0, r: 0, t: 54, b: 120 }; }
+function insets() { return app.mode === 'setup' ? { l: LEFT_W, r: RIGHT_W, t: TOP_H, b: 0 } : { l: 0, r: 0, t: TOP_H, b: 120 }; }
 let fitKey = '', fitVal = 1;
 /** The zoom at which the whole valley just fits between the panels at the present heading. */
 function fitZoom() {
@@ -632,7 +633,7 @@ overlay.addEventListener('pointerup', (e) => {
         for (let i = 0; i < sim.n; i++) {
           if (!sim.alive[i] || sim.team[i] !== DEF || sim.type[i] !== ty) continue;
           const p = S(sim.x[i], sim.y[i], sim.unitZ(i) + 1);
-          if (p[0] >= 0 && p[1] >= 54 && p[0] <= vw && p[1] <= vh) ids.push(i);
+          if (p[0] >= 0 && p[1] >= TOP_H && p[0] <= vw && p[1] <= vh) ids.push(i);
         }
       } else {
         // a click picks out the man's whole platoon (a vehicle, gun or lone specialist is its own)
@@ -1276,7 +1277,7 @@ function drawMinimap() {
   // the patch of ground the camera sees
   mctx.strokeStyle = 'rgba(255,255,255,0.9)'; mctx.lineWidth = 1;
   mctx.beginPath();
-  [[0, 54], [vw, 54], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
+  [[0, TOP_H], [vw, TOP_H], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
   mctx.closePath(); mctx.stroke();
   if (sim.focus) { mctx.strokeStyle = '#ff5a46'; mctx.beginPath(); mctx.arc(sim.focus.x * kx, sim.focus.y * ky, Math.max(3, sim.focus.r * kx), 0, 6.2832); mctx.stroke(); }
   for (const a of sim.arty) if (a.n && a.mode === 'target') { mctx.strokeStyle = '#f0b34a'; mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 3, 0, 6.2832); mctx.moveTo(a.x * kx - 5, a.y * ky); mctx.lineTo(a.x * kx + 5, a.y * ky); mctx.moveTo(a.x * kx, a.y * ky - 5); mctx.lineTo(a.x * kx, a.y * ky + 5); mctx.stroke(); }
