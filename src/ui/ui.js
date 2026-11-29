@@ -200,7 +200,7 @@ export function buildUI(app, portraits) {
     for (const team of [DEF, ORC]) {
       const byType = new Map();
       for (const g of app.setup.groups) if (g.team === team) byType.set(g.type, (byType.get(g.type) || 0) + g.count);
-      let total = 0; for (const [k, v] of byType) if (UNITS[U[k]].cls !== C.OBST) total += v * strength(UNITS[U[k]]);
+      let total = 0; for (const [k, v] of byType) { const d = UNITS[U[k]]; if (d.cls !== C.OBST && d.cls !== C.CACHE) total += v * strength(d); } // (as the sim's defCombat: caches are not troops)
       const locked = team === ORC && !sandbox;
       const head = el('div', 'side-head ' + (team === DEF ? 'def' : 'orc'), `<div>${team === DEF ? 'Defenders' : 'Attackers'} <span>· ${fmt(total)}</span></div>`);
       const clr = el('button', null, 'Clear'); clr.addEventListener('click', () => app.clearTeam(team));
