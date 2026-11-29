@@ -20,3 +20,15 @@ Step 4: rearm-no-exit + home-cleared-move-failed (one change, platoon.js _autoTh
  unreachable post (orderMove false): before task 3 home -1; after task 0 home -1, next look uses no solve.
  mixed platoon at 78% beside a live cache: before task 3 kept; after sent home.
 Next: headless --verify, golden run 2, compare, commit.
+ headless --verify: "deterministic: hash 14f97c15 reproduced". golden-platoon-posts-morale-2.txt v golden-last: 3 battles moved:
+  garrison auto s1: win 1200 s 219/497 v 5092 -> win 1200 s 242/497 v 3499
+  three-hundred none s1: win 900 s 95/309 v 6625 -> LOSS 845 s 0/309 v 6402   (FLIP: report under large shifts)
+  three-hundred auto s2: loss 714 s 0/309 v 6301 -> loss 838 s 0/309 v 5683
+ fpm/trace.mjs three-hundred 1 (outputs fpm/t300-before.txt, t300-after.txt): before g9 parked 21040 man-seconds in task 3 at the dead cache; after: t=311.1 task0 -> 966,353 ok. Same battle to t=311; at t=600 after has 243 def v 6849 (before 225 v 7017); then collapses, lost at 845.
+ COMMITTED (see git log: "A platoon gone back for ammo leaves the re-arming task..."). golden-last.txt overwritten with run 2.
+Next: retreat-keeps-task-home (sim.js _toKeep).
+Step 5: retreat-keeps-task-home. sim.js _toKeep: first statement of the loop clears gTask and gHomeX of the man's group. UNCOMMITTED at this point.
+ fpm/before re-made at 61493a6. fpm/retreat.mjs 3 [rout]: before: in keep at t=140, t=143.1 _autoMove task0 -> 975,312, 337 m out again at t=260. after: task 0 home -1 at once, 20 of 20 in keep to t=260. Rout (_break) path: same clearing.
+Next: headless --verify, golden run 3, commit.
+ verify: hash 14f97c15 reproduced. golden run 3 v run 2: only three-hundred auto s2 moved: loss 838 s 0/309 v 5683 -> loss 839.5 s 0/309 v 5697. COMMITTED; golden-last.txt = run 3.
+Next: party-recall-stale (platoon.js _ladderParties live filter).
