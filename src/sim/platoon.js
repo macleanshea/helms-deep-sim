@@ -474,7 +474,3 @@ export const platoonMethods = {
     return ok;
   },
 };
-
-/** Exported for the UI: is this group a platoon of the garrison? */
-export const isPlatoon = (sim, g) => sim.gTeam[g] === DEF && !sim.gExempt[g] && g !== sim.miscGroup[DEF];
-
