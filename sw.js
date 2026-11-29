@@ -1,12 +1,12 @@
 // Keeps the unit models on the device, so a second visit downloads none of them again and the game's
-// models work with no connection. Only /assets/game/ passes through here; everything else (the page, the
-// code, the paintings) goes to the network as if this file did not exist, so a new version of the game is
-// never held back by it.
+// models work with no connection. Only assets/game/ under the site passes through here (the site need not
+// stand at the root of its host); everything else (the page, the code, the paintings) goes to the network
+// as if this file did not exist, so a new version of the game is never held back by it.
 //
 // A model's file carries a hash of its contents in its name: once fetched it is good for ever, and is kept.
 // The manifest, which names the files in use, is asked of the network each time and kept only as a fallback
 // for when there is none; whenever a fresh one arrives, files it no longer names are dropped.
-const CACHE = 'unit-models-v1', DIR = '/assets/game/', HASHED = /\.[0-9a-f]{10}\.(bin|webp)$/;
+const CACHE = 'unit-models-v1', DIR = new URL('assets/game/', self.registration.scope).pathname, HASHED = /\.[0-9a-f]{10}\.(bin|webp)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
 // a cache under an earlier version of the name is dropped here, so renaming CACHE to throw a bad one away leaves nothing behind
