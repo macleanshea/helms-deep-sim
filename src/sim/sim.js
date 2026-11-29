@@ -829,7 +829,7 @@ export class Sim {
     if (L < 0 || !this.alive[L] || this.state[L] !== S_DONE || this.time < this.linkT[L]) return false;
     const tower = this.type[L] === U.tower;
     this.linkT[L] = this.time + (tower ? 0.35 : this.isLashed[L] ? LASHED_GAP : 0.75);
-    if (this.isLashed[L]) this._lashedLoad(L);
+    if (this.isLashed[L] && this._lashedLoad(L)) return false; // (the lashing gave way as he stepped on: it is gone, and he is still on the ground)
     this.state[i] = S_CLIMB; this.aux[i] = this.time; this.target2[i] = L; this.climbLong[i] = this.isLashed[L];
     if (this.isLashed[L]) {
       // up 24 m of lashed timber that flexes under him: now and then a man loses his footing (and where on the climb)
