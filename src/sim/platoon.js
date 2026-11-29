@@ -278,7 +278,7 @@ export const platoonMethods = {
           // (with the men stopped short close round it)
           const hx = this.x[heap[0]], hy = this.y[heap[0]], grp = ids.filter((i) => this.state[i] === S_IDLE && (this.x[i] - hx) ** 2 + (this.y[i] - hy) ** 2 < 100);
           this._autoSolves++;
-          if (this.orderMove(grp, hx, hy, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.stats.reformed = (this.stats.reformed || 0) + 1; }
+          if (this.orderMove(grp, hx, hy, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.stats.reformed++; }
           continue;
         }
       }

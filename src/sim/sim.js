@@ -138,11 +138,11 @@ export class Sim {
     this.hvt = []; this.caches = []; this.heavy = []; this.cmds = [[], []];
     this.count = [0, 0]; this.initial = [0, 0]; this.defCombat = 0;
     this.result = null; this.routing = false; this.routT = 0;
-    this.stats = { kills: {}, lostDef: {}, lostOrc: {}, defLostBy: {}, shots: 0, startDef: {}, startOrc: {}, breaches: 0, fled: 0, routs: 0,
-      laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, pinnedDef: 0, rallied: 0, reposts: 0 };
+    this.stats = { kills: {}, lostDef: {}, lostOrc: {}, defLostBy: {}, shots: 0, startOrc: {}, breaches: 0, fled: 0, routs: 0, routsDef: 0,
+      laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, rallied: 0, reposts: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0 };
     this.support = {};
     const sb = !!this.opt.sandbox;
-    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, max: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
     this.cpStats = { earned: this.cp, bounty: 0, spent: 0, calls: 0 };
     this.bountyUnit = 0;
@@ -167,7 +167,7 @@ export class Sim {
     // later waves of the horde wait beyond the valley mouth until the director brings them on
     const reserve = [];
     for (const g of setup.groups) { if (g.team === ORC && g.phase > 0) reserve.push(g); else this._spawnGroup(g); }
-    for (let i = 0; i < this.n; i++) { const d = UNITS[this.type[i]]; const b = d.team === DEF ? this.stats.startDef : this.stats.startOrc; b[d.key] = (b[d.key] || 0) + 1; }
+    for (let i = 0; i < this.n; i++) { const d = UNITS[this.type[i]]; if (d.team === ORC) this.stats.startOrc[d.key] = (this.stats.startOrc[d.key] || 0) + 1; }
     this._buildGrids();
     this._platoonsStart();
     this._initDirector(setup.groups, reserve);
