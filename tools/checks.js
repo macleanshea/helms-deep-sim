@@ -356,12 +356,14 @@ const CHECKS = {
     // the stand-in commander, who also orders everyone into the keep in the first second, against the same commander
     // holding the wall as laid out, on the same seeds. Falling back is a free win where it is clearly better: it wins
     // every night, at least as often as holding the wall, and with a quarter or more of the garrison more left.
+    if (keepDoors) return; // (already played for the deep check)
     const rows = [], doors = [];
     let free = 0;
     for (const p of PRESETS.filter((q) => q.key !== 'empty' && !q.hidden)) {
       let wins = 0, held = 0; const left = [], heldLeft = [];
       for (const seed of [1, 2, 3]) {
-        const H = play(preset(p.key, seed), { policy: 'auto' });
+        // (seven of these eighteen are the shared battles: read, not played again)
+        const b = battles().find((q) => q.key === p.key && q.seed === seed), H = b ? b.P : play(preset(p.key, seed), { policy: 'auto' });
         if (H.sim.result && H.sim.result.win) held++;
         heldLeft.push(H.sim.defCombat / H.sim.initial[0]);
       }
