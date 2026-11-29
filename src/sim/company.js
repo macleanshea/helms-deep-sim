@@ -53,11 +53,8 @@ export const companyMethods = {
   /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
   _trailAt(g, b) {
     const T = this.gTrail[g], n = this.gTrN[g];
+    if (!T || !n) { const hx = this.gHx[g], hy = this.gHy[g]; this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
     let px, py, hx, hy;
-    if (!T || !n || b <= 0) {
-      hx = this.gHx[g]; hy = this.gHy[g];
-      if (!T || !n) { this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
-    }
     const H = this.gTrH[g], s0 = this.gTrS[g];
     if (b <= s0) {
       // between the front rank now and the last point it left
@@ -106,7 +103,7 @@ export const companyMethods = {
     const a = new Float32Array(n), p = new Float32Array(n);
     let a0 = 1e9, a1 = -1e9;
     for (let k = 0; k < n; k++) { const dx = pos[k * 2] - cx, dy = pos[k * 2 + 1] - cy; a[k] = dx * ux + dy * uy; p[k] = -dx * uy + dy * ux; if (a[k] < a0) a0 = a[k]; if (a[k] > a1) a1 = a[k]; }
-    const nc = Math.ceil(n / max), front = Math.min(max, 110) / 5 * d.spacing;
+    const nc = Math.ceil(n / max), front = max / 5 * d.spacing;
     const across = Math.max(1, Math.min(nc, Math.round((a1 - a0) / front))), deep = Math.ceil(nc / across);
     ids.sort((i, j) => a[i] - a[j] || i - j);
     const out = [];
@@ -174,7 +171,7 @@ export const companyMethods = {
     return true;
   },
 
-  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. Result point in _ndx/_ndy. */
+  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. */
   _groundDefNear(x, y, r) {
     const b = this.defBox;
     if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return 1e12;
@@ -187,7 +184,7 @@ export const companyMethods = {
       for (let q = j; q >= 0; q = this.cnext[q]) {
         if (this.el[q] || !this.alive[q]) continue;
         const dx = this.x[q] - x, dy = this.y[q] - y, d2 = dx * dx + dy * dy;
-        if (d2 < bd) { bd = d2; this._ndx = this.x[q]; this._ndy = this.y[q]; found = true; }
+        if (d2 < bd) { bd = d2; found = true; }
         break; // one man of a cell stands for the rest of it
       }
     }
@@ -342,7 +339,7 @@ export const companyMethods = {
     // keeps the leader's pace; it never stops dead behind a company that is moving. Crossbows and berserkers, who are
     // told to keep behind the leading shields, never hold up the companies that lead them.
     let pace = 1;
-    const Hx = this.gHx[g], Hy = this.gHy[g], tg = this.gType[g], myV = Math.max(1, d.speed);
+    const Hx = this.gHx[g], Hy = this.gHy[g], myV = Math.max(1, d.speed);
     for (let h = 0; h < this.ng; h++) {
       if (h === g || this.gForm[h] !== F_MARCH || !this.gAlive[h] || this.gFree[h]) continue;
       if (this.gCapX[h] < 1e8 && this.gCapX[g] > 1e8) continue;
@@ -360,7 +357,6 @@ export const companyMethods = {
       const p = gap < 1 ? Math.min(lead, 0.2) : lead;
       if (p < pace) pace = p;
     }
-    void tg;
     this.gPace[g] = pace;
   },
 
@@ -536,13 +532,12 @@ export const companyMethods = {
       const px = gx * CELL + 2, py = gy * CELL + 2, fx = px - x, fy = py - y;
       if (fx * hx + fy * hy < -1) continue; // not behind him
       const dd = fx * fx + fy * fy;
-      if (dd < bd && ((ox * ox + oy * oy) > 0)) { bd = dd; best = c; }
+      if (dd < bd) { bd = dd; best = c; }
     }
-    if (best < 0) return false;
+    if (best < 0) return;
     // (it must lead on: the cell beyond it, the way he is going, is open too)
     const gx = best % GW, gy = (best / GW) | 0, qx = gx + Math.round(hx), qy = gy + Math.round(hy), q = qy * GW + qx;
-    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return false;
+    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return;
     this.gapX[i] = gx * CELL + 2 + hx * 3; this.gapY[i] = gy * CELL + 2 + hy * 3; this.gapT[i] = this.time + 7;
-    return true;
   },
 };
