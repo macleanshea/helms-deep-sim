@@ -57,3 +57,16 @@ Still open: L3 L4 L6 L7 L10 L12 + report "Defenders lost / initial[0]" vs reinfo
 - _throwCheck seg accounting vs kill(): thrown ladder s.ladders--, s.claimed++, aux2 kept; kill() does claimed-- for non-DONE: consistent. Lashed: aux2=-1 before kill so no double decrement.
 - tower aboard count: spawn +50 via _per, _towerUnload -1 per man, _towerSpill -aboard then spawn; kill -aboard then spawn out. Consistent.
 Next: L10 (draft reach), L6 (bounty at cap), dead fields (support.max, cpStats.calls, a.until for transport, FxQueue.dropped, stats.reinforced init), HUD/report denominators with reinforcements, an instrumented partial battle to check count/cp invariants and engine list staleness.
+
+## Pass 4: instrumented battles (scratchpad/fsem/c.mjs, d.mjs; siege-train seed 1, policy auto, hash d8972b60 unchanged by instrumentation, 25 s each)
+- Invariants held every tick for the whole battle: count[ORC] == alive non-engine orcs + men aboard towers + reserveN; count[DEF]; defCombat; cp within [0, cap]; no NaN in units or aircraft; seg.ladders/claimed never negative; aircraft list empty at the end (max 5 at once). => call/aircraft/tower-count accounting is sound. RULED OUT as bug sources.
+- crewOf pointing at a dead/reused engine: 70 units, never longer than 1 tick (released by _crewStep next tick). RULED OUT.
+- engines alive but not yet in this.engines: 54 tick-samples (wave arrivals, 1-2 ticks). Harmless (see pass 2).
+- this.caches held a live non-cache slot on 2 tick-samples in this battle; _supply (900 calls) never ran on one. So xcut F2 / my L1 is real but rare; keep as low.
+- carriers standing inside standing-wall cells while crewing: 5 distinct men (13 ladders raised). E1 confirmed in battle as well.
+- score for that battle: lines add up; "Wall held 0 · 1 section breached" (stats.breaches 1 = 1 wall section here).
+- Report vs overlay: sum of stats.kills 5216 vs initial-count-fled 5197, both labelled "Attackers killed" (ui.js:703, main.js:1031). Not my files; mention only.
+### FINDING E2 (bug/debt, medium-low, CONFIRMED by measurement) engines.js:18 DRAFT_R2 = 45*45 against a scan of +-1 cell of 16 m (engines.js:55,58)
+- `const cx = (x / OCS) | 0, cy = (y / OCS) | 0;` `for (yy = max(0, cy - 1); yy <= min(OH - 1, cy + 1) ...) for (xx = cx - 1 .. cx + 1)`: reach along each axis is 16 m + offset in cell one way and 32 m - offset the other: 16 to 32 m, never 45 except toward a corner. `if (d2 > DRAFT_R2) continue;` hardly ever rejects.
+- Measured (d.mjs): of 2,932 draft calls, 905 had eligible hands within 45 m that the scan could not see; in 145 the scan found too few to shift the engine (line 75 return) though enough stood within 45 m.
+- Fix A (makes the constant true; CHANGES BATTLES, needs the lab): scan Math.ceil(45 / OCS) = 3 cells each way. Fix B (no battle change): keep the scan, delete DRAFT_R2 and say in the comment that hands are drawn from the 3x3 block of 16 m cells. Confidence: high on the fact, medium on which the owner wants.

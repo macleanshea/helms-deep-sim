@@ -78,3 +78,16 @@ F1 CONFIRMED (Playwright, x/page.mjs, real page ?q=low&assets=0&sw=0): battle 1:
 F11 CONFIRMED (same run): panel open, no tool/overlay; battery's ammo set to 0; 40 frames + ui.updateHud(): row still "5 guns · 100% ammo"; after sim.updateArtillery(): "0% ammo".
 F6 CONFIRMED (same run): 5 defenders killed, 30 spawned (initial 497, defCombat 522, lostDef sum 5): overlay text "● Defenders lost  0".
 Still to do: remaining lint leads in my area (fx.js:289, sim.js:948), dead exports list, quick look at perf.js bench use of sim, README/docs claims about tools.
+
+## Final pass (perf.js read; CSS classes toggled by HUD all exist; README hotkey table matches main.js)
+FINDING F12 (bug, low, confirmed in node x/edge.mjs): main.js:267 `real = (g, team) => g.team === team && UNITS[U[g.type]].cls !== C.OBST` lets a battle start with a garrison of only Ammo Caches
+  (sim.defCombat excludes C.CACHE, sim.js:246 -> _checkEnd: "The garrison was wiped out." at 0.5 s) or attackers that are only crewed engines (ladder/ram/catapult: _per()=0, count[ORC]=0 -> "The horde was destroyed." at 0.5 s).
+  Fix: test strength as the sim counts it (defenders: cls not OBST/CACHE; attackers: (crew?0:1)+(carry||0) > 0).
+F7 CONFIRMED in node: breachSeg(GATE)+breachSeg(POSTERN) -> stats.breaches 2, wall sections breached 0.
+F5 detail: step() order is units/projectiles (kills) then _aircraft() (reinforcement spawn, support.js:185, every 2nd tick while unloading): a selected defender who is the last to die in such a tick has his slot
+  (free.pop, sim.js:224) taken by the newcomer in the same tick, before main.js:1422 prunes. Control groups store gen (main.js:380-384); the selection does not.
+Other low items kept for the report: rout HUD (director.js:193 waveInfo still returns next after _dropReserves -> ui.js:438 "Next wave in mm:ss" for the 14 s of the rout);
+  ui.js:710 "Rounds fired" (vocabulary: ammo, not rounds); fx.js:289 `bx === bx`; renderer.js:949 passes a 4th arg fx.fill ignores; sim.support[k].max and stats.startDef/pinnedDef written, never read.
+Earlier snapshot docs/review/part6-findings.json already lists F1, F2, F6, F7, F10, F11, lab/matrix doc items (found independently; here confirmed by running).
+No memory notes were needed for this step.
+DONE: reporting via StructuredOutput.

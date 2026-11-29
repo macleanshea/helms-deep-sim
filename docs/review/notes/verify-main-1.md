@@ -149,3 +149,39 @@ does what its key does; with nothing selected it is still the general retreat; S
 everyone while troops are selected). If the owner prefers the button to stay the general retreat, the other fix is
 the tooltip: "Infantry outside the Hornburg retreat into it. <b>R</b> sends only the selected troops; the button and
 <b>Shift+R</b> send everyone." Do one, not both. Battles: no change.
+
+## 6. no-pointercancel: CONFIRMED for the map (run); minimap by reading only
+
+Read: main.js:509-633 (overlay handlers: pointerdown, pointermove, pointerup, pointerleave, contextmenu, wheel; no
+pointercancel), :636-640 (minimap), css/style.css:19-20 (no touch-action). grep for pointercancel,
+lostpointercapture and touch-action in the whole repo: none.
+Ran sk/b4.mjs (Playwright context with hasTouch, touch drag sent through CDP Input.dispatchTouchEvent):
+  touch drag on the map: events on #overlay = pointerdown(touch), pointercancel(touch), lostpointercapture(touch);
+  no pointerup; afterward app.drag.kind is still 'rpan'; computed touch-action is 'auto'.
+  mouse drag for comparison: pointerdown, pointerup, lostpointercapture; app.drag null.
+So on any touch screen the browser takes the gesture and cancels the pointer, and the drag state stays set. On a
+laptop with a touch screen, one touch on the map leaves a pan (or a formation move, or a selection box) that then
+follows the mouse with no button held, until the next click. The minimap touch in the same run recorded no events
+(the touch did not land on it), so mmDown is confirmed by reading only: same pattern.
+Fix plan: overlay.addEventListener('pointercancel', () => { const d = app.drag; app.drag = null; if (d && d.kind === 'moveGroup' && d.moved) groupsChanged(false); });
+and mm.addEventListener('pointercancel', () => { mmDown = false; }); ('pointercancel', not 'lostpointercapture':
+the latter also fires after every normal pointerup.) Optional and separate: `touch-action: none` on canvas#overlay
+and #mm would stop the browser canceling touch drags at all; the game does not claim touch support (README lists
+mouse and keys only), so that is a feature choice. Severity stays low. Battles: no change.
+
+## 8. wall-range-bonus-dup: CONFIRMED, three copies not two
+
+grep `? 1.2 : 1.12` in src and tools: sim.js:1484 (the rule), main.js:725 (placement ring, by heightAt > 15) and
+main.js:779 (the weapon range overlay, by sim.segTop, same expression as the sim). No doc states the numbers
+(README and the Weapon Range tooltip say only that troops on a wall reach further).
+Fix plan: in sim.js `export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);` used at sim.js:1484
+(`w.range * wallReach(this.segTop[this.mseg[c]])`), main.js:725 (`wallReach(heightAt(x, y))`) and main.js:779.
+Same arithmetic, so results are bit-identical; run `npm run golden` to show it. Low value, safe.
+
+## All eight findings now have a verdict. Nothing left to check.
+Summary: 1 confirmed (fix corrected: the copied clamp is not a fixed point; use a layout-count field or a loop),
+2 confirmed (run), 3 confirmed (script; also make the ghost strict), 4 confirmed (script; only when defenders are
+already on the map or the button is clicked twice), 5 confirmed (run; once intended, tooltip drifted),
+6 confirmed (run, touch), 7 confirmed and upgraded to a reachable bug (run), 8 confirmed (three copies).
+No finding changes golden hashes. Fixes that touch src/scenarios.js or src/sim/sim.js (1 option B, 8) need
+`npm run golden` to prove it.

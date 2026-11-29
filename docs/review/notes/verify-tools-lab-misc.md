@@ -24,3 +24,25 @@ Scratch dir: scratchpad/vtools (stub playwright whose chromium.launch rejects, u
 - shots-compare-stale-files: CONFIRMED by reading. shots.js:173 loops over readdirSync(out), not over views shot; default out ./shots is reused; --only/--no-battle
   leave earlier files to be compared. Fix: record names written in shoot(), loop over them. No battle change.
 Next: lab.js findings (run scripts), plot.js, maplint.js.
+
+## lab.js (read in full, 383 lines); scripts in scratchpad/vtools (lab1.mjs, wk.mjs, labcwd/)
+- maplint-dead-layout-option: CONFIRMED. scenarios.js horde() (248-326) reads mix.waves/kinds/ladders/trolls/rams/sappers/catapults/chiefs/towers/sizes and m.uruk/archer/berserker/warg
+  (m = defaults spread with mix). `layout` read nowhere (grep src tools: only maplint.js:48, checks.js:327, :430 pass it; renderer's map.layout is unrelated).
+  Fix: drop `layout: true` at maplint.js:48 (and checks.js:327, :430). No output change, no battle change.
+- lab-base-garrison-cost-label: CONFIRMED by script. BASE = 600+180+150+120+120+180+80 = 1,430 at today's costs. lab.js:58 comment says 1,470; :212 heading says 1,510.
+  docs/lab/baseline.md heading says 1,470, after1-3.md say 1,510: label was hand-edited as costs moved and is stale again. Fix: compute BASE_COST and interpolate; drop number in comment.
+  Leave docs/lab/*.md and engine-redesign.md:54 (records). No battle change.
+- lab-worth-uses-nominal-points: CONFIRMED (numbers reproduced without battles). Duel garrison cost: howitzer 1,100, ifv 1,300, tank 1,360 vs nominal 1,200.
+  tp0 measured: wall/towers 1,634 (k=1) and 4,142 (k=2.5) vs 1,200/3,000; wall/siege 1,464/3,442; escalade 1,242; open/mixed 1,244. lab.js:200 uses stop*k.
+  stop = 1 - tpEnd/tp0 so exact figure = stop*tp0/defPts0 = (tp0-tpEnd)/defPts0. Effect is material for conclusions: tank 1.75 (docs/lab/after3.md) would read ~1.54.
+  Fix: line 200 `ms = mean(q.map((r) => (r.tp0 - r.tpEnd) / Math.max(1, r.defPts0)))`. Do NOT change pack() (changes experiment definitions; breaks comparison with docs/lab records).
+  Risk: new "Worth" tables not comparable with recorded docs/lab/*.md (wall column rises 3-38%, tank/ifv fall, howitzer rises). Tool-only; no battle change.
+- lab-marginal-change-without-base: CONFIRMED by run. summarize() on two synthetic mg rows -> `| mg | siege | 2/2 | 80% | 60% | +80 | +60 |`. Fix: when !base.length print "—" in both change cells.
+- lab-unguarded-arguments: CONFIRMED all three by run from scratch cwd: `--sets scale --filter zzz` and `--sets dule` -> exit 0, lab-out/lab.json overwritten with [];
+  `--list --search escalade --n 3` -> `{ undefined: 6 } total 6`; `--jobs abc` -> exit 13 (unsettled top-level await), nothing written.
+  Fix as proposed (exit 1 on no jobs after --list; `+get('jobs', 0) || os.cpus().length`; count by e.set || e.preset).
+- lab-worker-failures: CONFIRMED by reading + Node demo (wk.mjs): worker throwing outside its try -> main dies exit 1 via unhandled 'error'; worker exiting silently -> exit 13.
+  lab.js:370 counts failed, nothing sets exit code. Reviewer's fix INCOMPLETE: with an 'error' handler that only bumps done, a dead worker stops feeding; if all die
+  (module load failure) done never reaches jobs.length -> still exit 13. Corrected: resolve when every worker has exited (count live in 'exit' handler), 'error' handler logs,
+  missing = jobs.length - rows.length, write rows anyway, process.exitCode = missing ? 1 : 0.
+Next: tools-preset-not-validated, unused names, copied constants, headers, maplint ref garrisons, plot node version.

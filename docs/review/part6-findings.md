@@ -360,3 +360,31 @@ README.md is accurate on almost everything checkable: every hotkey, support cost
 | roadmap-stale-references | `docs/roadmap.md:5` | doc | low | not yet checked | The roadmap names a branch, a folder and a file that do not exist, and its status table lags its own text |
 | orphaned-jsdoc-blocks | `src/scenarios.js:106` | debt | low | not yet checked | Two doc comments are stranded above the wrong function |
 | readme-how-it-works-gaps | `README.md:289` | doc | low | not yet checked | 'How it works' omits current modules and one guard-rail script, and two passages are garbled |
+
+## shaders-materials-fx
+
+Review: done (reported in prose; see notes). Check: done.
+
+
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| A | `src/render/fx.js:295` | bug | medium | confirmed | Defender bodies thrown by a blast bounce like rubble and vanish with no corpse (body flag is the team id, DEF = 0 is falsy) |
+| B | `src/render/fx.js:302` | bug | medium | confirmed | Fallen models keep the height they died at and hang in the air after the wall section under them is breached |
+| C | `src/render/fx.js:310` | dead | low | confirmed | death(): the warg test in the beast branch is unreachable; the troll path skips the fallen cap, and a troll trimmed by the infantry path is stamped as an oversized orc corpse |
+| D1 | `src/render/fx.js:22` | dead | low | confirmed | Fx.live is counted every update and never read |
+| D2 | `src/render/fx.js:110` | dead | low | confirmed | Chunk field `lift` is read but never set |
+| D3 | `src/render/fx.js:148` | dead | low | confirmed | fill(): `if (ad !== 0 && ad !== 1) continue;` can never be true |
+| D4 | `src/render/renderer.js:949` | dead | low | confirmed | Renderer passes a fourth argument to fx.fill, which takes three |
+| D5 | `src/sim/fxqueue.js:15` | dead | low | confirmed | FxQueue.dropped is counted and reset but never read |
+| D6 | `src/render/shaders.js:17` | dead | low | confirmed | GLSL function rockFace is defined and never called |
+| D7 | `src/audio.js:27` | dead | low | confirmed | Sound definition 'incoming' is never played |
+| D8 | `src/render/materials.js:140` | dead | low | confirmed | Material layer 6 (gravel) is generated at start-up and never sampled |
+| D9 | `src/render/materials.js:305` | dead | low | confirmed | buildMaterials returns an unused `res`; LAYERS and TILE are exported but used only in materials.js |
+| D10 | `src/render/fx.js:346` | debt | low | confirmed | breach(): the literal 12 is config's PLATEAU_Z |
+| D11 | `src/render/renderer.js:865` | doc | low | confirmed | Comment says the brightest flashes become lights; the code takes the newest six |
+| D12a | `src/render/shaders.js:71` | debt | low | uncertain | Flash-light loop divides by r*r with r = 0 for unused light slots |
+| D12b | `src/render/shaders.js:69` | debt | low | confirmed | shade(): pow() of a base that float rounding can make slightly negative |
+| D13 | `src/render/fx.js:289` | debt | low | confirmed | `bx === bx` is an intended NaN test (lint: self-compare); cleanup only |
+| D14 | `tools/shots.js:150` | doc | low | confirmed | tools/shots.js comment says the ground keeps the dead, but fx.reset() then clears the fallen models and unstamped marks |
+| D15 | `src/render/fx.js:23` | debt | low | confirmed | Sizes that must agree between fx.js, renderer.js, shaders.js and materials.js are repeated as literals |
