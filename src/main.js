@@ -518,7 +518,7 @@ overlay.addEventListener('pointerdown', (e) => {
   if (app.mode === 'setup') {
     if (app.tool) {
       const def = UNITS[U[app.tool.type]], c = map.cellOf(m.wx, m.wy), wall = map.seg[c] >= 0 && !!app.sim.elev[c];
-      app.drag = { kind: 'place', x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
+      app.drag = { kind: 'place', tool: app.tool, x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
       return;
     }
     const g = groupAt(m.wx, m.wy);
@@ -526,7 +526,7 @@ overlay.addEventListener('pointerdown', (e) => {
     else { if (app.selGroup) { app.selGroup = null; ui.refreshInspector(); } app.drag = panDrag(m, 0, true); }
   } else {
     if (app.sim.result) { app.drag = panDrag(m, 0, true); return; }
-    if (app.tool) app.drag = { kind: 'tool', x0: m.wx, y0: m.wy };
+    if (app.tool) app.drag = { kind: 'tool', tool: app.tool, x0: m.wx, y0: m.wy };
     else app.drag = { kind: 'box', sx: m.sx, sy: m.sy, add: e.shiftKey };
   }
 });
@@ -582,6 +582,7 @@ overlay.addEventListener('pointerup', (e) => {
       if (app.sim.orderMove(app.selection, m.wx, m.wy)) { marker(m.wx, m.wy, 5, 1.2, '94,200,242'); audio.play('confirm'); } else audio.play('deny');
     }
   } else if (d.kind === 'place') {
+    if (app.tool !== d.tool) return; // the tool was put away or changed while the button was down (Escape, a hotkey): the drag is off
     const def = UNITS[U[app.tool.type]], q = placement(d);
     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
@@ -597,7 +598,7 @@ overlay.addEventListener('pointerup', (e) => {
   } else if (d.kind === 'moveGroup') {
     if (d.moved) groupsChanged(false);
   } else if (d.kind === 'tool') {
-    fireTool(d.x0, d.y0, m.wx, m.wy);
+    if (app.tool === d.tool) fireTool(d.x0, d.y0, m.wx, m.wy);
   } else if (d.kind === 'box') {
     const sim = app.sim, ids = [];
     const click = Math.abs(m.sx - d.sx) + Math.abs(m.sy - d.sy) < 6;
@@ -954,7 +955,7 @@ function drawOverlay(dtReal) {
     }
     // placement ghost
     if (app.tool && m.inside) {
-      const d = app.drag && app.drag.kind === 'place' ? app.drag : null;
+      const d = app.drag && app.drag.kind === 'place' && app.drag.tool === app.tool ? app.drag : null;
       const def = UNITS[U[app.tool.type]], q = placement(d), line = q.line;
       const g = { id: 0, type: def.key, team: def.team, count: app.brushCount, x: q.x, y: q.y, ang: q.ang, w: q.w, ...q.extra };
       if (line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4;
@@ -1180,7 +1181,8 @@ function drawOverlay(dtReal) {
   }
   if (app.tool && m.inside) {
     const k = app.tool.kind === 'support' ? app.tool.name : app.tool.kind;
-    const ax = d && d.kind === 'tool' ? d.x0 : m.wx, ay = d && d.kind === 'tool' ? d.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
+    const td = d && d.kind === 'tool' && d.tool === app.tool ? d : null; // (a drag begun with another tool, or none, is not this one's)
+    const ax = td ? td.x0 : m.wx, ay = td ? td.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
     const col = k === 'focus' ? '255,90,70' : k === 'supply' || k === 'gunship' ? '111,220,154' : k === 'reinforce' ? '94,200,242' : '240,179,74';
     c.strokeStyle = `rgba(${col},0.95)`; c.fillStyle = `rgba(${col},0.1)`; c.lineWidth = 1.6;
     const circle = (r, dash) => { c.setLineDash(dash ? [7, 6] : []); c.beginPath(); ring(c, ax, ay, az, r); c.fill(); c.stroke(); c.setLineDash([]); };
@@ -1191,13 +1193,13 @@ function drawOverlay(dtReal) {
       const p = S(ax, ay, az);
       c.font = `700 11px ${FONT}`; c.textAlign = 'center'; c.fillStyle = ok ? '#f0b34a' : '#ff8b73';
       c.fillText(ok ? `${ok} ${ok > 1 ? 'batteries' : 'battery'} in range` : 'Out of range', p[0], p[1] - riseOf(ax, ay, az, 24) - 12);
-    } else if (k === 'focus') circle(Math.max(28, d ? Math.hypot(m.wx - d.x0, m.wy - d.y0) : 28), true);
+    } else if (k === 'focus') circle(Math.max(28, td ? Math.hypot(m.wx - td.x0, m.wy - td.y0) : 28), true);
     else if (k === 'gunship') { circle(150, true); c.beginPath(); ring(c, ax, ay, az, 85); c.stroke(); }
     else if (k === 'supply') circle(SUPPLY_R, true);
     else if (k === 'reinforce') circle(14, false);
     else if (k === 'air') {
       let dx = 0, dy = -1, L = 230, cx = ax, cy = ay;
-      if (d && Math.hypot(m.wx - d.x0, m.wy - d.y0) >= 20) { const l = Math.hypot(m.wx - d.x0, m.wy - d.y0); dx = (m.wx - d.x0) / l; dy = (m.wy - d.y0) / l; L = Math.max(170, l); cx = (d.x0 + m.wx) / 2; cy = (d.y0 + m.wy) / 2; }
+      if (td && Math.hypot(m.wx - td.x0, m.wy - td.y0) >= 20) { const l = Math.hypot(m.wx - td.x0, m.wy - td.y0); dx = (m.wx - td.x0) / l; dy = (m.wy - td.y0) / l; L = Math.max(170, l); cx = (td.x0 + m.wx) / 2; cy = (td.y0 + m.wy) / 2; }
       // the strip the bombs will fall on, and the direction of the run
       c.beginPath();
       [[-L / 2 - 16, -27], [L / 2 + 16, -27], [L / 2 + 16, 27], [-L / 2 - 16, 27]].forEach(([a, p], n) => { const q = S(cx + dx * a - dy * p, cy + dy * a + dx * p, az); if (n) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
