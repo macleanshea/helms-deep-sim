@@ -82,3 +82,10 @@ Next: headless verify, golden run 3 against run 2, commit.
  Merge note for the coordinator: the two tower alert strings ('Siege tower abandoned', 'Siege tower stuck ...') sit on lines next to ones changed in
  a006cbe (`(crewed ? 40 : 9)` -> 40, `crewed &&` dropped): the app team's rewording of them will meet a textual conflict there.
 Next: rule 7: maplint, smoke test, uicheck; then a final look at git status.
+
+## Rule 7 at HEAD 12707c3
+ maplint: 8 of 8 passed.
+ smoke test started 20:57 as a background command (output so/smoke.txt, screenshots scratchpad/smoke-sim): waiting in the queue for /tmp/hd-browser.lock
+ (three other waiters). uicheck to follow it (output so/uicheck.txt). Meanwhile: tools/checks.js subset (crews throwdown alerts) -> so/checks.txt.
+ tools/checks.js crews throwdown alerts (so/checks.txt, 4 min): 4 of 4 passed. crews: longest wait at the edge 8 s, 0 of 488 never crewed, stranded
+ carriers longest 45 s (limit 120); throw-down 5 of 110 raised (5%); alerts: 8 banners in a minute (limit 8), 15 repeats (limit 25).

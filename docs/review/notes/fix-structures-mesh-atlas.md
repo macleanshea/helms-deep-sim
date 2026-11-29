@@ -71,3 +71,6 @@ smoke.js assets=0 (out scratchpad/smoke-render-noassets): {"started":true,"t":12
 Waiting (background job, log scratchpad/sma/browser.log): uicheck, look-after, look-before.
 uicheck (flock, NODE_PATH=/opt/node-tools/node_modules, from the worktree): 9 of 9 PASS, last line "PASS  no errors on the page / none", exit 0.
 Still waiting: look-after (port 5301), look-before (port 5302).
+look-after (worktree, assets=0, q=medium; pictures in scratchpad/sma/look-after): "no page errors". Seen: wall-5-whole shows the brazier on section 5; wall-5-breached shows the gap with no brazier over it (the warm light on the torn end is the baked torch map, as noted); hall-lumps shows the rock lumps beside the built hall, shaded sanely; battle-horde shows torch glows and a scorch mark. The tower views were too close to show the shaft's loops, and the battle at 300 s had few effects, so a second script was written: sma/look2.js <out> after=<worktree>=5303 before=<sma/before>=5304 (tower from afar, hall lumps, explosions and blood decals fired by hand through window.__fx).
+Note: white figures on the rubble in wall-5-breached: to compare with look-before (if they are there too, not from this stage).
+Queued: look2 (after the look-before run of the first background job).

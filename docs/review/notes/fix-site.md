@@ -91,3 +91,17 @@
 - Commit: message starts "The models' manifest loses the \"bytes\"".
 
 ## Next: wait for the "before" browser run (background, holds a place in the /tmp/hd-browser.lock queue), then edit src/main.js line 1482 (sw-param), docs/roadmap.md:517-521, then the final browser pass.
+
+## sw-param-does-not-disable-installed-worker: done (browser "after" run pending)
+- "Before" browser run (swvisits.mjs, SW=sw-before.js, main.js unchanged; 16 min, nearly all of it waiting for the lock): visits 3-7 all `controller=true registrations=1`, including both ?sw=0 visits
+  (hits 1 = the manifest each time; the earlier stage's prune fix already holds). So ?sw=0 left the installed worker in charge, as found.
+- Changed src/main.js (app team's file; ONE line, 1482): `if ('serviceWorker' in navigator) { if (params.get('sw') === '0') navigator.serviceWorker.getRegistration().then((r) => r && r.unregister()).catch(() => {}); else ...register('sw.js')... }`
+  with a trailing comment. getRegistration() (this page's scope), not getRegistrations() (checker's correction). The app worktree's line is still the original (it sits at 1509 there): a one-line merge, flagged in the report.
+- Changed docs/roadmap.md section 12: "`?sw=0` removes the worker (from the next load; the files it kept stay on the device), and a visit without it puts it back"; and "touches only `assets/game/`" (no leading slash, after the sub-path fix).
+- Commit: message starts "?sw=0 removes a service worker".
+
+## Final browser pass (next)
+1. flock /tmp/hd-browser.lock sh -c: swvisits.mjs worktree 5381 after ; swvisits.mjs worktree 5383 after /sub/ ; csp-check.mjs worktree/ 5384   (outputs to $S/fix-site/after-*.out)
+2. flock ... smoke.js /home/user/hd-wt/tools 5380 $S/smoke-tools ; look at the three screenshots
+3. flock ... env NODE_PATH=/opt/node-tools/node_modules node tools/uicheck.js
+If the page breaks under the content policy: revert the server-no-csp-parity commit and report it.
