@@ -72,7 +72,7 @@ function play(setup, opts = {}) {
     }
     if (w.key !== 'rifle') return;
     const t = sim.target[i];
-    if (t < 0 || !sim.alive[t]) { P.rifle.open++; return; }
+    if (t < 0) { P.rifle.open++; return; } // (a target this round killed is still filed by what it was: its group and place outlive it)
     if (!sim.gShield[sim.grp[t]] || sim.crewOf[t] >= 0) P.rifle.open++;
     else if (Math.hypot(sim.x[t] - x, sim.y[t] - y) <= 121) P.rifle.shieldNear++; else P.rifle.shieldFar++;
   };
