@@ -4,7 +4,6 @@
   "description": "RTS-style simulator: a modern military defends Helm's Deep",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.2" },
   "scripts": {
     "start": "node server.js",
     "test": "node tools/golden.js --quick && node tools/maplint.js",
