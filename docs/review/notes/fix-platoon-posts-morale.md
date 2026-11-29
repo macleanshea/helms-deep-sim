@@ -32,3 +32,9 @@ Step 5: retreat-keeps-task-home. sim.js _toKeep: first statement of the loop cle
 Next: headless --verify, golden run 3, commit.
  verify: hash 14f97c15 reproduced. golden run 3 v run 2: only three-hundred auto s2 moved: loss 838 s 0/309 v 5683 -> loss 839.5 s 0/309 v 5697. COMMITTED; golden-last.txt = run 3.
 Next: party-recall-stale (platoon.js _ladderParties live filter).
+Step 6: party-recall-stale. platoon.js _ladderParties: `live` filter keeps only men whose place (ax, ay) is within 20 m of the ladder's head. UNCOMMITTED at this point.
+ fpm/before re-made at 60edeaa. fpm/party.mjs <preset> <seed> [none].
+ three-hundred s1, general retreat at t=431.2 with 2 parties just sent: before: t=471.1 both recalls send 3 men each (places 60 m from keep center) back to posts 389/387 m out, and they are there at t=521. after: no recall, men 90-136 m out walking in to 60.
+ siege-train s1 no orders, unmodified battle: before 3 recalls took 5 men posted elsewhere since (80/79, 320/294, 43 m from the head); after 0.
+ Places of party men when sent are at most 7.1 m from the head (flood s2), so the 20 m bound holds no valid recall back.
+Next: verify, golden run 4, commit.

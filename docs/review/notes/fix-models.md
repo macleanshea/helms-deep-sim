@@ -21,3 +21,4 @@ All 12 committed. Next: browser checks (smoke.js default and assets=0, uicheck.j
 smoke (assets): no page errors; battle t 120 def 501 orc 16766; 3-battle.png sane.
 smoke (assets=0): no page errors; same counts; 3-battle.png sane.
 engines check (scratchpad/fixm/engines.js, assets=0, port 5301): meshes ladder/ram/bolt absent; carried ladders queue on ladderBare (3-8 per frame), rams on ramBare (1-2) from t 30 to 240; no page errors; cp1-ram.png shows the ram with its crew as separate soldiers. No raised ladder reached in that run (the ladderUp path is unchanged code).
+uicheck: exit 0, all PASS, no page errors (full output scratchpad/fixm/uicheck.txt). golden --quick: only the two fortress lines moved by earlier commits 7d58142/cf05af1 (147090 403a8ef8a4ba8348, 151596 087fff598f12025f), nothing new from this list. DONE: all 12 findings fixed, 12 commits 9bc67a8..a7a094f.

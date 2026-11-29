@@ -66,3 +66,9 @@ Running now: silence check (cpu lock), smoke.js on 5380 (browser lock) -> scratc
 
 Commits of this pass, oldest first: b8af707 (3), 2889de0 (4), c5774ce (2), 9b92cc4 (6), 37bdfd7 (1). Skipped: 5, 7, 8, 9, 10.
 Left: smoke.js (queued on the browser lock behind the app team's run) -> scratchpad/refix-tools/smoke.txt; then uicheck; look at scratchpad/smoke-tools/*.png; StructuredOutput.
+
+## Browser checks at HEAD 37bdfd7
+smoke.js (5380, 5 min 41 s with the wait for the lock): {"started":true,"t":120.2,"def":501,"orc":16766}, "no page errors", exit 0. Screenshots scratchpad/smoke-tools/1-welcome.png, 2-setup.png,
+3-battle.png looked at: welcome dialog; setup with the unit portraits in the list (atlas.webp loads) and the map labeled; battle at 02:00, wave 1 of 4, fires and shield walls on the field. Sane.
+(Seen in 3-battle.png, not this team's: the top bar's "ATTACKERS · 14,323..." label is cut off at 1280 px wide; src/ui / css, the app team's.)
+uicheck: started under the browser lock (background task bhajng9nu, waiting behind another team's browser job) -> scratchpad/refix-tools/uicheck.txt. Then StructuredOutput.
