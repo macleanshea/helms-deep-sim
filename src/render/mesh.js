@@ -65,7 +65,15 @@ export class MeshBuilder {
   /** Run fn with a different material, then restore the old one. */
   withMat(mat, fn) { const o = this.mat; this.mat = mat; fn(this); this.mat = o; return this; }
   _p(p) { const M = this.M; return M ? [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]] : p; }
-  _n(n) { const M = this.M; return M ? unit([M[0] * n[0] + M[1] * n[1] + M[2] * n[2], M[4] * n[0] + M[5] * n[1] + M[6] * n[2], M[8] * n[0] + M[9] * n[1] + M[10] * n[2]]) : n; }
+  /** A normal through the current transform: by its inverse transpose (the cofactors, signed by the determinant), which is the matrix itself for a turn or a mirror but not for a stretch. */
+  _n(n) {
+    const M = this.M; if (!M) return n;
+    const c00 = M[5] * M[10] - M[6] * M[9], c01 = M[6] * M[8] - M[4] * M[10], c02 = M[4] * M[9] - M[5] * M[8];
+    const s = M[0] * c00 + M[1] * c01 + M[2] * c02 < 0 ? -1 : 1;
+    return unit([s * (c00 * n[0] + c01 * n[1] + c02 * n[2]),
+      s * ((M[2] * M[9] - M[1] * M[10]) * n[0] + (M[0] * M[10] - M[2] * M[8]) * n[1] + (M[1] * M[8] - M[0] * M[9]) * n[2]),
+      s * ((M[1] * M[6] - M[2] * M[5]) * n[0] + (M[2] * M[4] - M[0] * M[6]) * n[1] + (M[0] * M[5] - M[1] * M[4]) * n[2])]);
+  }
 
   // --------------------------------------------------------------- emitters
   /** One triangle. Normals may be null (flat shaded); colors are per vertex. */
