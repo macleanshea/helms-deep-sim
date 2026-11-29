@@ -9,6 +9,7 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve, LAUNCH_ARGS } from './browser.js';
+import { LAYOUT } from '../src/layout.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), pi = process.argv.indexOf('--port'), port = pi > 0 ? +process.argv[pi + 1] : 5193;
 let chromium;
@@ -73,7 +74,7 @@ try {
       });
       verdict(name, !!res && test(res), res ? `${res.units.length} of 40 placed${res.run ? ', along the wall' : ''}: ` + test.say(res) : 'nothing was placed');
     };
-    const K = { cx: 960, cy: 710, r: 72 }, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
+    const K = LAYOUT.keep, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
     const onWall = (lo) => { const t = (r) => r.units.length >= lo && r.units.every((u) => u.el === 1 && u.sg >= 0 && u.face > 0.8); t.say = (r) => `${r.units.filter((u) => u.el === 1).length} on the walk, ${r.units.filter((u) => u.face > 0.8).length} facing out, spread over ${Math.round(Math.max(...r.units.map((u) => u.x)) - Math.min(...r.units.map((u) => u.x)))} x ${Math.round(Math.max(...r.units.map((u) => u.y)) - Math.min(...r.units.map((u) => u.y)))} m`; return t; };
     const onTier = (tier) => { const t = (r) => r.units.length >= 30 && r.units.every((u) => u.el === 0 && u.tier === tier); t.say = (r) => `tiers ${[0, 1, 2].map((q) => r.units.filter((u) => u.tier === q && !u.el).length).join('/')} (outer/inner/upper), ${r.units.filter((u) => u.el).length} on a wall, heights ${Math.round(Math.min(...r.units.map((u) => u.z)))} to ${Math.round(Math.max(...r.units.map((u) => u.z)))} m`; return t; };
     await place('a drag along the ring wall that strays 70 px past it keeps every man on the walk, facing out', [905, 690, 9, 1.2], ring(215), ring(250), 70, onWall(36));

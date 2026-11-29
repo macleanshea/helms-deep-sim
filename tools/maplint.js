@@ -7,7 +7,7 @@
 // Run it after any change to the layout (src/map.js); `npm run checks` then says whether the siege
 // still behaves, and `npm run matrix` whether it is still balanced. It exits 1 if anything fails.
 import { buildMap } from '../src/map.js';
-import { buildPreset, groupPositions, horde, makeGroup, PRESETS } from '../src/scenarios.js';
+import { buildPreset, groupPositions, horde, makeGroup, PRESETS, SANDBOX_OPTIONS } from '../src/scenarios.js';
 import { Sim } from '../src/sim/sim.js';
 import { CELL, GW, GH, T, STEP, DEF, ORC, UNITS, U } from '../src/config.js';
 
@@ -46,7 +46,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL 
   const rows = []; let ok = true;
   for (const n of [500, 8000, 20000, 30000, 40000]) {
     const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1, layout: true })];
-    const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
+    const sim = new Sim(map, { groups, options: { ...SANDBOX_OPTIONS } }, null);
     let want = 0, engines = 0, placedE = 0;
     for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
     for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;
@@ -133,8 +133,8 @@ const footDef = courtCell < 0 ? new Uint8Array(NC) : solve([courtCell], sim.navD
   // and the road itself must be gentle enough for wheels
   let grade = 0; const cw = map.causeway;
   for (let i = 1; i < cw.length; i++) { const d = Math.hypot(cw[i].x - cw[i - 1].x, cw[i].y - cw[i - 1].y); grade = Math.max(grade, (Math.abs(map.causeZ(cw[i].t) - map.causeZ(cw[i - 1].t)) / d) * CELL); }
-  if (grade > 1.6) ok = false;
-  check('a ram can reach the gate from where it starts', ok, `${rows.join(' · ')} · steepest causeway step ${grade.toFixed(2)} m per cell (limit 1.6)`);
+  if (grade > sim.navHeavy.step) ok = false;
+  check('a ram can reach the gate from where it starts', ok, `${rows.join(' · ')} · steepest causeway step ${grade.toFixed(2)} m per cell (limit ${sim.navHeavy.step})`);
 }
 {
   // the horde must be able to walk from the valley mouth to the wall foot and the gate
