@@ -537,18 +537,18 @@ export function buildUI(app, portraits) {
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
-        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range'],
-        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely`],
-        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete`],
+        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range.'],
+        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely.`],
+        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete.`],
         [k('Enter'), 'Begin the battle'],
       ])}
       <h4>Orders</h4>${rows([
         [`${k('Click')} · ${k('Drag')} · ${k('Double-click')}`, 'Select a platoon · select troops · select every unit of that type in view'],
         [`${k('Right-click')} · ${k('X')}`, 'Move · halt'],
-        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo'],
-        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo'],
+        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo.'],
+        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo.'],
         [`${k('R')} · ${k('Shift+R')}`, 'Selected troops fall back to the Hornburg · everyone falls back'],
-        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it'],
+        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
       ])}
       <h4>Support</h4>${rows([
         [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
@@ -560,7 +560,7 @@ export function buildUI(app, portraits) {
         [`${k('Space')} ${k('−')} ${k('+')}`, 'Pause · slower · faster'],
         [k('Scroll'), 'Zoom'],
         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
-        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt`],
+        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
         [k('Home'), 'Reset the view'],
         [k('G'), 'Jump to the latest alert; press again for earlier ones'],
         [k('F2'), 'Performance overlay'],
