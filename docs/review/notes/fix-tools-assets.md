@@ -76,3 +76,13 @@ Check: scratchpad/readme-merge: git merge-file of this README against base cb487
 src/render/assets.js is the render team's file and their branch already has both fixes (e265eea, f9b4da7) on the same lines. Left for the coordinator: `if (progress) progress(++done, names.length);` still only counts when a callback is passed, so loadUnitPacks resolves to 0 from main.js (which passes null) while the new @returns says "the number of unit packs attempted". One-line fix on the render branch: `done++; if (progress) progress(done, names.length);`.
 
 Next: browser checks. (1) service worker cache before/after in Chromium; (2) smoke.js; (3) uicheck.js. Then final full build check and StructuredOutput.
+
+## Browser: service worker (scratchpad/sw-browser/swtest.mjs <root> <port>)
+Loads the game in headless Chromium, reloads so the worker controls the page, fetches the manifest once more through the worker, then lists the cache.
+ before (sw.js at cb4870c, served from sw-browser/old = symlinks to the worktree + the old sw.js): "cache holds 51 entries", DROPPED horn-prop, hallfront-prop, gatehorse-prop, patina. No page errors.
+ after (worktree): "cache holds 55 entries", all four kept. No page errors.
+
+## Final build check (bt-assets/t-final, code at a1f9efa)
+Full build: exit 0, 25 units (was 22: the three aircraft are in), props horn/hallfront/gatehorse rebuilt: everything byte-identical to the committed assets/game except mg (new names mg.d806ec95fc.bin, mg.eaf0891b39.webp: the wrap fix). Worktree clean.
+
+Next: smoke.js on port 5380, look at its screenshots, then uicheck.js. Then StructuredOutput.
