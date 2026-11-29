@@ -151,7 +151,7 @@
  {
   "key": "main-1",
   "find": "done (carried on with Opus 5.5)",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "I read src/main.js lines 1-750 in full, picking up the earlier thread's leads (the suggested-garrison renumbering and the gap between the placement check and the sim's spawn rule) and checking them with scratch scripts. The real defects are in the setup editor and in drag handling. Counts edited in the inspector or roster are not checked against the room the formation has, so requisition is charged for men who never spawn. Releasing a placement or support drag after its tool was canceled throws. Attackers can be placed on ground the sim refuses to spawn them on. 'Load suggested garrison' moves the garrison off the layout the challenge was measured with. The Fall Back button does not do what its tooltip says. Stale caches (rangeCache, mmBase), localStorage reads and the keyboard and input-focus guards in this range are sound. None of the fixes touch src/sim or the other golden-pinned files, so the golden hashes would not move.",
   "findings": [
    {
@@ -165,7 +165,14 @@
     "fix": "After the patch in editGroup (and for each group changed in setTypeCount), clamp as placing does: `const n = groupPositions(map, g).length / 2; if (n < g.count) { ui.toast(`Room for only ${fmt(n)} of ${fmt(g.count)}`, 'warn'); g.count = Math.max(1, n); }`. Skip obstacles, as line 590 does.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "edit-count-unclamped",
+     "verdict": "confirmed",
+     "how": "Read src/main.js:193-215 and 584-590, src/ui/ui.js:228 and 246, src/scenarios.js:135-179 and 498-502, src/sim/sim.js:185-190. Ran a Node script outside the repo: on 'garrison' (challenge) a 20-man rifle parapet group set to 1000 raises forceCost from 9,571 to 19,371 (budget 9,571) while the Sim's defenders go 497 -> 647 (room 170). A wire belt with a width set to 1000 still lays 8 pieces, and wire costs 3 pts each, so obstacles are affected too (the reviewer's 'skip obstacles' is wrong: line 590 skips only the toast, it still clamps them). Further finding: the clamp the reviewer wants to copy (main.js:588-590) is itself not stable. groupPositions lays out by count (columns from sqrt(count) when w is 0, rows scanned = ceil(count/cols)*4+10), so after `g.count = n` the smaller block holds fewer again. Measured over 6,000 sample points with the app's own `lv` field: rifle x200 click-placed, 286 partial placements, in 279 the Sim then spawns fewer than g.count (none at all in 151, mean 40 men charged but missing); rifle x200 on a 60 m line, 239 of 278; tank x6, 170 of 182.",
+     "fixPlan": "src/main.js. Add one helper after groupsChanged (line 143) and use it in all three places, instead of copying the single clamp:\n\n/** Cut a formation to the men who will stand there in the battle. The Sim spawns min(count, room), and a smaller count is drawn up as a smaller block that may hold fewer still, so cut until it settles. Returns the count (0: no room). */\nfunction fitCount(g) { for (;;) { const n = groupPositions(map, g, true).length / 2; if (n >= g.count) return g.count; g.count = n; } }\n\n(It ends: the count only falls, and at 0 the test passes. Checked: after it, count equals what the Sim spawns in every sampled case; at most 19 passes, 24 ms worst for a 20,000 block, under 2 ms for 2,000.)\n\n1. Placing, lines 588-590. Before: `const n = groupPositions(map, g).length / 2; if (!n) {...return;} if (n < g.count) { if (def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(g.count)}`, 'warn'); g.count = n; }`. After: `const want = g.count, n = fitCount(g); if (!n) { ui.toast(`${def.name} can't be placed there`, 'warn'); audio.play('deny'); return; } if (n < want && def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(want)}`, 'warn');`\n2. editGroup, line 215: after Object.assign and the width line, add `if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }`. Only for a count edit: not on rotate or delay.\n3. setTypeCount, after the loop on line 200 and before the filter on 201: `let got = 0; for (const g of gs) { if (g.count > 0 && !(g.phase > 0)) fitCount(g); got += g.count; } if (got < n) ui.toast(`Room for only ${fmt(got)} of ${fmt(n)}`, 'warn');`. Skip groups with phase > 0: later waves are held off the map and placed by the Sim at another x, so fitting them where they are stored could cut them to nothing.\n4. The ghost, line 961, should show the same number it will get: build `g` as now, call `fitCount(g)` before `groupPositions(map, g, true)`, and keep `app.brushCount` for the 'n / asked' label on line 985 (it reads g.count today).\n\nNot covered, and to be recorded as open: moving or rotating a formation onto ground with less room still leaves count above what spawns. Cutting men on a drag would be destructive with no undo, so leave it.",
+     "changesBattles": false,
+     "risk": "The fit often ends far below the first 'room' figure, because a block that shrinks round a blocked center loses more: of partial click placements of 200 riflemen, 244 of 286 end at 0 and become \"can't be placed there\" (today those places take the men, charge for them and spawn few or none). If the owner wants partial placements to keep the men the ghost shows, the other design is to remember the laid-out count on the group (for example g.of) and have colsFor and maxRows in scenarios.js use `g.of || g.count`; that touches a file the Sim reads, so it needs `npm run golden`. With the fit, sandbox stock hordes are 1-2 men per group over their room (garrison: 2 groups; benchmark: 18), so a roster edit there shows a small 'Room for only' toast. Look at the toast and the inspector in the browser after the change."
+    }
    },
    {
     "id": "drag-tool-canceled-throws",
@@ -178,7 +185,14 @@
     "fix": "Clear the drag wherever the tool is canceled, or guard at release: in pointerup use `} else if (d.kind === 'place') { if (!app.tool || app.tool.kind !== 'place') return; ...` and `} else if (d.kind === 'tool') { if (app.tool) fireTool(d.x0, d.y0, m.wx, m.wy); }`. Also set `app.drag = null` in the Escape branch at line 653 when the drag kind is 'place' or 'tool'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "drag-tool-canceled-throws",
+     "verdict": "confirmed",
+     "how": "Read main.js:511-532, 570-600, 642-657, 300-337, 424-446. Reproduced in headless Chromium (Playwright, script outside the repo) against the working tree: setup, rifle tool, press, drag, Escape, release -> `TypeError: Cannot read properties of null (reading 'type')`; battle, F, press, drag, F again, release -> `TypeError: Cannot read properties of null (reading 'kind')`. Third case also reproduced: pressing 1 during a Focus Fire drag and releasing calls an Air Strike along the drag (command points 6 -> 2, marker 'Air Strike', no focus set). The ghost and the tool preview (main.js:956, 1183) are guarded by `app.tool`, so the only throw is on release.",
+     "fixPlan": "src/main.js. Tie the drag to the tool it started with, which covers Escape, the F/T/1-4 toggles and a different tool armed mid-drag in one test (every arm or cancel assigns a new object or null to app.tool):\n- line 521: `app.drag = { kind: 'place', tool: app.tool, x0: m.wx, ... }` (add `tool: app.tool`).\n- line 529: `if (app.tool) app.drag = { kind: 'tool', tool: app.tool, x0: m.wx, y0: m.wy };`\n- line 584-585: `} else if (d.kind === 'place') { if (app.tool !== d.tool) return; const def = UNITS[U[app.tool.type]], q = placement(d);`\n- line 599-600: `} else if (d.kind === 'tool') { if (app.tool === d.tool) fireTool(d.x0, d.y0, m.wx, m.wy);`\nThe reviewer's guard `if (app.tool) fireTool(...)` stops the throw but still fires a different tool armed mid-drag, so use the identity test instead. Clearing app.drag in the Escape branch is then not needed.",
+     "changesBattles": false,
+     "risk": "Low. A drag whose tool was canceled or swapped now ends without doing anything, and the newly armed tool stays armed for the next press. No sim code is touched."
+    }
    },
    {
     "id": "orc-place-nonstrict",
@@ -191,7 +205,14 @@
     "fix": "Use the strict test for the placement check: `const n = groupPositions(map, g, true).length / 2;` (strict only changes the result for attackers). Optionally do the same in groupExtent (line 234) so the selection box matches the men shown.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "orc-place-nonstrict",
+     "verdict": "confirmed",
+     "how": "Read main.js:588 and 961 (loose), sim.js:186 (strict), scenarios.js:33-51 and 151-175; commit 27287c3 lists 'attackers are no longer drawn up on ground they cannot walk off' and 'the setup screen's attacker total ... now agree with the battle' as intended. Ran in Node: Uruk x200 at (1006, 270) gives loose 200, strict 78, and a Sim built from it holds 78 attackers. On a 12 m grid, 839 of 6,035 placeable points give fewer under strict (761 give none), all at x 908-1376, behind the Deeping Wall. tools/maplint.js:35 already uses strict for attackers. The reviewer's fix is not enough on its own: with strict and the single clamp, count becomes 78 but the reshaped block then spawns 15 (the sequence is 78 -> 15 -> 0), so the roster would still be wrong.",
+     "fixPlan": "Do this with the fitCount helper from edit-count-unclamped: it already calls `groupPositions(map, g, true)`, so line 588-590 becomes strict and stable at once, and line 961 (the ghost) uses the same call, so 'Can't place here' shows before the click. Also change main.js:234 in groupExtent to `groupPositions(map, g, true)` so the selection box is drawn round the men who are there. Strict changes nothing for defenders (scenarios.js:151 applies it to attackers only).",
+     "changesBattles": false,
+     "risk": "In the sandbox most ground behind the Deeping Wall and in the Deep now refuses attackers outright (the Sim already spawned none or few there). If the owner wants attackers startable behind the wall, that is a change to walkable() in scenarios.js and to the Sim, not to the editor. Battles and goldens do not move: the Sim's spawn is unchanged."
+    }
    },
    {
     "id": "suggested-renumber",
@@ -204,7 +225,14 @@
     "fix": "Delete lines 209-210 and keep the ids the fresh build gave the ref groups.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "suggested-renumber",
+     "verdict": "confirmed",
+     "how": "Read main.js:207-213, scenarios.js:12-14, 149, 511-529, tools/headless.js:25. Grep of src and tools: a group's id is read only at scenarios.js:149 (the jitter seed) and main.js:209-210. Ran in Node for the three build challenges: the measured build gives the suggested garrison ids 103-137 (escalade), 133-184 (siege-train), 153-206 (flood), after the attackers' 1-102, 1-132, 1-152. With 3 groups placed first, the current code renumbers to 106-140 etc. and 35 of 35, 48 of 52, 44 of 54 groups shift (worst 0.89, 1.23, 2.57 m); a Sim built from that setup starts in a different state from the measured one. Clicking the button twice with nothing placed also moves it (103-137, then 138-172). With the two lines removed, the Sim's starting state is identical to buildPreset(..., 'ref'), there are no duplicate ids, and the next placed group gets 138 (nextId was advanced by the fresh build).",
+     "fixPlan": "src/main.js: delete lines 209 and 210 (`let id = 0; for (const g of app.setup.groups) if (g.id > id) id = g.id;` and `for (const g of ref) g.id = ++id; // (a fresh build numbers its groups from 1 again)`). Add a short comment in their place saying the ids are kept because they seed the formation jitter and the challenge was measured with them.",
+     "changesBattles": false,
+     "risk": "Very low. The kept attackers come from the same build with ids below the garrison's, so nothing collides; ids are not used as identity anywhere. Goldens and tools do not go through this path. In the game, the battle after 'Load suggested garrison' changes only in becoming the measured layout."
+    }
    },
    {
     "id": "fallback-button-tooltip",
@@ -217,7 +245,14 @@
     "fix": "Make the button do what its label and hotkey say: `() => app.retreat(true)`. Shift+R still sends everyone. Alternatively, reword the tooltip, but the button is labeled with the R hotkey.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "fallback-button-tooltip",
+     "verdict": "confirmed",
+     "how": "Read ui.js:325, 501, 542, main.js:348-360 and 679, README.md:161. Reproduced in the browser: with a 72-man platoon selected, clicking the Fall Back button called sim.orderRetreat with no list (everyone). History: commit 2691a18 wired the button to `app.retreat(false)` on purpose, with a tooltip that said 'With troops selected, <b>R</b> pulls back only those; <b>Shift+R</b> is always the general retreat'. The text rewrite 2270deb shortened it to 'With troops selected, only they retreat', dropping the 'R', which is when the tooltip became false for the button. So the mismatch is real, and either the text or the action can be made to agree.",
+     "fixPlan": "Recommended: src/ui/ui.js:325, change `() => app.retreat(false)` to `() => app.retreat(true)`. The tooltip is then true as written, the button does what its R key cap and README.md:161 say, and it matches every other command button, which runs the same call as its key. With nothing selected it still sends everyone; Shift+R still always does.\nAlternative, if the owner wants the button kept as the general retreat (the 2691a18 wiring): leave the action and change the tooltip body to 'Infantry outside the Hornburg retreat into it. With troops selected, <b>R</b> sends only them; <b>Shift+R</b> sends everyone.' Do one or the other, not both.",
+     "changesBattles": false,
+     "risk": "The recommended fix reverses a deliberate choice: a mouse-only player with troops selected must clear the selection (Esc) before the button sends everyone. The error it removes is the costlier one (the whole garrison leaving the wall when one platoon was meant). The decision is the owner's; say so in the PR log."
+    }
    },
    {
     "id": "no-pointercancel",
@@ -230,7 +265,14 @@
     "fix": "Add `overlay.addEventListener('pointercancel', () => { app.drag = null; });` and `mm.addEventListener('pointercancel', () => { mmDown = false; });`, or listen for 'lostpointercapture' on both, since capture is always taken. If a moveGroup drag was canceled after moving, call groupsChanged(false) so the deferred preview rebuild runs.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "no-pointercancel",
+     "verdict": "confirmed",
+     "how": "Read main.js:509-640 (no pointercancel or lostpointercapture listener; pointermove never checks e.buttons) and css/style.css (no touch-action anywhere). Reproduced in headless Chromium with touch enabled: a touch drag starting on a formation produced `pointerdown:touch, pointercancel:touch, lostpointercapture:touch` and no pointerup; app.drag stayed 'moveGroup' after the finger lifted; a following plain mouse move with no button held moved the formation from (596, 452) to (572, 500). previewDirty stayed false, so the preview was also left showing the men at the old spot. The minimap path is the same code shape (mmDown cleared only on pointerup) and was confirmed by reading only.",
+     "fixPlan": "src/main.js, after the pointerup handler (line 633): `overlay.addEventListener('pointercancel', () => { const d = app.drag; app.drag = null; if (d && d.kind === 'moveGroup' && d.moved) groupsChanged(false); });` and after line 640: `mm.addEventListener('pointercancel', () => { mmDown = false; });`. A canceled drag does nothing else: no placement, no tool fired, no selection.",
+     "changesBattles": false,
+     "risk": "Low. This only stops the stuck drag; it does not make the game playable by touch (the browser still takes the gesture). Setting `touch-action: none` on the canvases would be the way to support touch and is a separate decision. The game is mouse and keyboard, so this matters on touch-screen laptops and pens."
+    }
    },
    {
     "id": "preview-rebuild-mode-guard",
@@ -243,7 +285,14 @@
     "fix": "Set `app.previewDirty = false;` in startBattle and guard the rebuild: `if (app.mode === 'setup' && app.previewDirty && ...)`.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "preview-rebuild-mode-guard",
+     "verdict": "confirmed",
+     "how": "Read main.js:134-143, 265-288, 1342, ui.js:111, 245-246. The reviewer found no player path; there is one, and it reproduces. In headless Chromium: type a new count in the inspector's Count field (not yet committed), then tap Begin battle (touchscreen tap) or click it with no hold time. The field's change event fires on the press, startBattle runs on the click in the same frame with previewDirty still true, and on the next frame rebuildPreview replaces the battle: observed `dirty: true, mode: 'battle', replaced: true`, and the new sim's fx is no longer app.fxq. The battle then runs with no effects or sounds from the sim, and in the sandbox without the seed from Settings. A click held 60 ms or more did not reproduce (a frame runs between press and release), so it needs a tap, tap-to-click or a very fast click. A second path by reading: press [ or ] or Delete during a formation drag (the rebuild is deferred while dragging), then Enter.",
+     "fixPlan": "src/main.js, both changes:\n- line 1342: `if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();`\n- in startBattle, beside `app.sim = new Sim(...)` on line 276: `app.previewDirty = false;`\nNothing is lost by skipping the rebuild: the edit is already in app.setup when startBattle builds the battle from it (the count was 12 in the battle in the test), and backToSetup calls rebuildPreview itself.",
+     "changesBattles": false,
+     "risk": "Very low. Raise the severity from 'debt, low' to a real bug: it is reachable by a player. Headless battles and goldens do not use this code."
+    }
    },
    {
     "id": "wall-range-bonus-dup",
@@ -256,7 +305,14 @@
     "fix": "Export one helper or constant from the sim (e.g. `export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);` in sim.js) and use it in both places.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wall-range-bonus-dup",
+     "verdict": "confirmed",
+     "how": "Read sim.js:1484, main.js:725 and main.js:779; grep for 1.12 over src, tools and docs. The rule exists three times, not two: the Sim's (`this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12`), the placement ring (main.js:725, using heightAt(x, y) as the wall top) and the Weapon Range overlay (main.js:779, a literal copy of the Sim's line, which the reviewer missed). Nothing ties them together and no check reads them.",
+     "fixPlan": "src/sim/sim.js: add an export beside the other module constants, `/** How much further a man on a wall walk reaches: more from the Hornburg's higher walls. */ export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);`. Then: sim.js:1484 `const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;`; main.js:8 add wallReach to the import from './sim/sim.js'; main.js:725 `... map.seg[map.cellOf(x, y)] >= 0 ? wallReach(heightAt(x, y)) : 1;`; main.js:779 `const r = el ? w.range * wallReach(sim.segTop[sim.mseg[c]]) : w.range;`. Run `npm run golden` after: the arithmetic is the same, so the hashes must not move.",
+     "changesBattles": false,
+     "risk": "Low value and low risk. The one sim line sits on the firing path; the product is bit-identical, but confirm with the golden run. If the fix phase is short of time this is the one to leave."
+    }
    }
   ]
  },

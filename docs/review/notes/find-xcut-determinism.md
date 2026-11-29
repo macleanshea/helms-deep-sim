@@ -100,3 +100,23 @@ Read-only review. Scratch scripts: /tmp/claude-0/-home-user-helms-deep-sim/1c15f
 3. Confirm the static leads in my area by grep (director.js `C`, wl.gdef, isPlatoon, GZ_H, MEDALS, FX_CALLS, WAVE_KINDS, SANDBOX_OPTIONS).
 4. newGroup (morale.js:40) hands out slot MAXG-1 again and again past 4095 groups, resetting its morale state while it holds live men: check whether any scenario can get near 4096 groups.
 5. Run `node tools/headless.js --preset first-night --max 150 --verify --quiet` once to confirm same-process repeatability.
+
+## Update 2: open leads settled
+
+Read in addition: src/main.js:77 (heightAt), :86 (pickAt), :112-118 (clampCam); src/render/camera.js:101-122 (pick); tools/headless.js:130-150; tools/autopilot.js support calls (grep). Scripts: c.mjs (group counts per preset).
+
+- Lead 1 (F1 reachable from the UI?): YES. main.js:116 `c.x = Math.max(-120, Math.min(WORLD_W + 120, c.x))` lets the view center sit 120 m outside the world; main.js:77 heightAt returns 0 outside the world and camera.js pick() returns whatever ground point the ray meets (falls back to toGround at z 0), with no clamp; main.js:438 `sim.callSupport(k, x0, y0, x1, y1)` passes it straight through. So a Resupply or Reinforce click on the rendered margin beyond the map edge is accepted and charged. F1 stands as a player-reachable bug, confidence high. tools/autopilot.js only calls support at in-world points, so golden is not affected by the fix.
+- Lead 2 (ammoMult = 0 -> NaN in ammoLevel, support.js:76): NOT reachable in play. ui.js:279 offers 0.5, 1, 1.5, 2, 99 only. Reachable only with `--opt ammoMult=0` in the headless tool. Dropped (could add `mx ? ... : 1` as a one-token guard; not worth a finding).
+- Lead 3 (static leads): confirmed by grep. director.js:12 imports `C` and never uses it. warlord.js:34 `travel` has no caller. wl.gdef (warlord.js:72) stores type, x, y, delay; only `.delay` is read (warlord.js:233). platoon.js:482 `isPlatoon` ("Exported for the UI") is imported nowhere. Exports only used inside their own file (the `export` keyword is the only thing to drop): map.js GZ_H, score.js MEDALS, fxqueue.js FX_CALLS, scenarios.js WAVE_KINDS and SANDBOX_OPTIONS, company.js F_NONE (and F_MARCH/F_LOOSE/F_STAND), morale.js G_OK, lashed.js LASHED_COST, sim.js WIRE_COST (see F4: it should be imported, not un-exported). lashed.js:364 F_RING/F_POSTG are exported and imported nowhere, while warlord.js:26-27 defines its own copies.
+  New dead field: sim.js:157 the long sector names (`name`: 'the wall by the keep', 'the center of the wall', ...) are read nowhere in src or tools; only `short`, `x`, `y` are used.
+- Lead 4 (group slots): ruled out. c.mjs: the largest preset (benchmark, sandbox, 31,021 units) uses 551 groups at the start and the challenge form 149 + about 505 still to come, against MAXG 4096. Unit count stays under MAX_UNITS 65,536.
+- Lead 5 (repeatability): `node tools/headless.js --preset first-night --max 240 --policy auto --verify --quiet` printed "deterministic: hash 4e82012d reproduced" (two battles in one process, 10 s). No module state leaks between battles.
+- F3 history check: `git show 3bc5f55:src/map.js` line 89 has `const GATE = N_WALL, POSTERN = N_WALL + 17;`; commit 9f2f504 changed it to `N_WALL + GATE_K`. So `this.rand() * this.map.GATE` in _pickLadderSeg was written when GATE equaled N_WALL and was not updated. Confidence in F3 raised to high.
+
+## Extra small items found while settling the leads
+- F4 addition (literals that must match a named constant): scenarios.js:46 `dz > 3.3` and map.js:390 `cz[c] > 3.3` are config.js STEP (3.3); sim.js:918 and company.js:454 both write the shield-wall pace cap `3.3` (and engines.js:47 `3.36` "0.7 of an Uruk's pace" = 0.7 * 4.8); layout.js:15 `const PLATEAU = 12` with the comment "config.js PLATEAU_Z must agree".
+- doc: layout.js:92 documents the key as `center` ("center    the valley's middle, where alerts with no better place are pinned") but the key is `centre` (layout.js:97, read as AP.centre in director.js:96,108 and warlord.js:292,304,320). CLAUDE.md asks for American English. Fix: rename the key to `center` in layout.js and its five readers. No change to battles.
+- doc: scenarios.js:106-109 is groupPositions' doc comment, but obstacleRow's comment and function (110-133) sit between it and groupPositions (135). Move it down. layout.js:33-38 has two consecutive doc blocks on `ring` (the first describes fields, the second starts with `bastions`): merge.
+
+## State
+All files of the area read in full; all leads closed. Final report follows from F1-F11 plus the items above. Nothing left open.

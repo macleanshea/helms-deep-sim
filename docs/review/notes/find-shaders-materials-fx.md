@@ -53,3 +53,43 @@
 
 ### Next
 - renderer.js 300-585 (skinned draw, bakes, _put, structures update), mesh.js vertex layout, structures.js vertex layout vs VS_STRUCT, assets.js / tools/assets/build.js layout vs skinVS, atlas.js SPR/COLS vs uCols, materials.js vs MAT ids used by mesh/structures (id range 0..17).
+
+## Progress 3 (renderer.js fully read; mesh.js build() 326-362; atlas.js SPR; assets.js parsePack; config UNITS table; asset packs' clip lists)
+
+### FINDING B (bug, confirmed by reading + scratch t/fallen.mjs) - fallen models hang in the air after the wall under them is breached
+- fx.js:302/313 store the body's height once: `this.fallen.push({ type, x, y, z, rot, t: this.now, ... })` (z = sim.unitZ at death, e.g. 12 on the Deeping Wall walk). renderer.js:1193 draws at that stored `c.z` forever. Nothing else writes fallen[].z (grep `fallen` -> only fx.js 16/33/302/303/313 and renderer 1181-1193).
+- sim.js:1356-1363 breachSeg -> _syncWalls sets elev 0 for the section (surfZ now = ground) and calls fx.breach(s); living units on it get el=0 and drop; fx.breach (fx.js:342-362) only spawns rubble/dust.
+- Scratch: rifleman dies at z 12, section breached, 10 s later fallen z still 12 while groundFn = 0.
+- Player sees (zoomed in to model range): corpses of men/orcs who died on a wall section floating at walk height over the rubble once sappers blow it (3 sections per charge) or a gate/section falls. Up to FALLEN_MAX bodies persist.
+- Fix (fx.js breach, render only): before the chunk loop, `for (const c of this.fallen) { const dx = c.x - s.x, dy = c.y - s.y; if (Math.abs(dx * s.tx + dy * s.ty) <= s.len / 2 + 1 && Math.abs(dx * s.nx + dy * s.ny) <= s.half + 1) c.z = Math.min(c.z, this.groundFn(c.x, c.y)); }` (groundFn = sim.surfZ, already post-breach when the queue is replayed). Golden unaffected. Confidence: high on mechanism, medium on how often noticed.
+
+### FINDING C (dead + debt) - fx.js death(): warg branch unreachable; beast path skips the fallen cap
+- config: warg has sz 0 (printed UNITS table), so fx.js:290 `d.team === ORC && d.sz === 0` takes wargs down the infantry path and returns at :307. At :310 `d.role === R.TROLL || d.key === 'warg'` the warg half never holds; so `: SPR.corpseOrc`, `: 0.8` (:314) and `if (d.role === R.TROLL)` (:315) are dead. Scratch: 2600 warg deaths -> fallen.length 2500 (capped = infantry path).
+- :313 troll path pushes to fallen without the FALLEN_MAX trim of :303 (scratch: 2501 after a troll death and stays above the cap); and when :303 later trims a troll it stamps `cd.team === ORC ? SPR.corpseOrc : ...` at cd.size*0.9 (an orc corpse 7.7 m long) instead of SPR.corpseTroll*0.95 used at :314.
+- Fix: one helper `_fall(type,x,y,z,rot,v,s)` that pushes and trims, choosing the sprite by `cd.role === R.TROLL`; drop the warg test. Render only. Confidence high.
+
+### Settled
+- Mesh vertex layout mesh.js:330-336 (pos f32x3 @0, normal i8x3 @12, part u8 @15, rgb u8x3 @16, material u8 @19) == renderer._meshAttribs == VS_UNIT/VS_STRUCT locations 0-3. Instance layout _put (4 floats, 2 floats, 4 bytes color/flash, 4 bytes walk/atk/tilt/pose) == _instAttribs == VS_UNIT/skinVS locations 4-7. Skinned 28-byte layout (renderer.js:288-292) == skinVS locations 0,1,2,3,8 and assets.js `l.vertices * 28`. Terrain 24-byte (pos, normal floats) == VS_TERRAIN.
+- Texture units: albedo 0, decal 1, shadow 2 (sampler2DShadow, compare mode set), HM 3, matA 4, matB 5, bones 6, torch 7, torch2 8, patina 10: no two sampler types share a unit in any program. torch2Tex always exists (constructor calls _bakeHordeTorches) so uTorch2Size is always set (no divide by zero).
+- All SPR names used by fx/renderer exist in atlas.js; max index 65 < 256 (Uint8 spr); COLS 16 == uCols.
+- materials.js: 16 programs, TILE/BUMP have 16 entries, uMatScale[16]/uMatMean[16] in shaders.js:104, mean clamped >= 0.08 (no divide by zero in matA). MAT ids 16/17 handled in FS_STRUCT/FS_UNIT.
+- uHaze.w >= 90 in render, 1 in terrainThumb: no divide by zero. uSun.z = 0.77 const.
+- README/roadmap statements on fx/materials/shaders: nothing wrong found.
+- Thrown bodies / wrecks use built-in meshes by `d.key`: every such key has a mesh of the same name (MESH_OF, legacy.js/props.js have cube and plank).
+
+### Smaller items confirmed (dead/debt)
+- fx.js:22/92/101 `this.live` counted every update, never read (renderer uses its own st.parts).
+- fx.js:110 `c.lift || 0`: no chunk is ever given `lift`.
+- fx.js:148 `if (ad !== 0 && ad !== 1) continue;` add is only ever 0 or 1.
+- renderer.js:949 passes 4 args to fx.fill(F, U, max).
+- fxqueue.js:15/20/22/26 `dropped` counted, never read.
+- shaders.js:17-29 `rockFace` never called (compiled into FS_BAKE only).
+- audio.js:27 `incoming` sound never played.
+- materials.js FN[6] (GRAVEL layer): generated, no vertex or shader uses layer 6.
+- materials.js:305 `res` returned, unused. LAYERS/TILE exports only used in the file.
+- fx.js:346 `base = gate ? 12 : 0`: 12 is config PLATEAU_Z (fx.js already imports config).
+- renderer.js:866 comment "brightest few flashes" vs loop taking the newest six.
+- shaders.js:71 divide by r*r with r = 0 for unused light slots (unspecified in GLSL ES; +inf in practice). shaders.js:69 pow of a possibly -epsilon base.
+
+### Next
+- Final sanity on anything unread in my area (none: fx.js, shaders.js, materials.js, fxqueue.js read in full). Hand back.

@@ -101,3 +101,21 @@ F13 debt (missing guard), confident about the behavior, low about reachability. 
 ## Next
 - One instrumented battle (garrison preset, retreat at t>1, policy auto, as in the 'keep' check) with per-tick invariants: seg.claimed/ladders against a recount of ladders and towers; lashMate symmetry; a climb started more than 10 m from the ladder's foot; companies re-formed (F_LOOSE -> F_MARCH) with a stale gAimU (F9); companies in F_MARCH stopped by the CLIFF test at company.js:471 for long (L4); NaN in anchors; cost-0 sources passed to the solver.
 - Then: sim.js 1133-1260 (rest of the engine cases that use _flow), docs/engine-redesign.md and README on companies and lashed ladders (doc findings).
+
+## Entry 3 - instrumented battle 1 (garrison, seed 1, garrison ordered into the Hornburg at 1 s, autopilot 'auto')
+
+Script: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/rev-cfl/battle.mjs (probes only read; hash 5ac373ab, defeat at 837 s, 88 s CPU).
+Battle: 17 lashed ladders up, 2 thrown down, 12 collapsed, 302 lashed climbs, 124 arrived, 6 fell; 43 ordinary ladders up; 7 breaches; 448 groups.
+
+Settled:
+- Counters: seg.claimed and seg.ladders equal a recount of alive ladders/towers by aux2 and state on every second tick, never negative. lashMate always symmetric, mate alive, exactly one of a pair holding a stretch. -> pairing/release bookkeeping is clean (ruled out as a bug area).
+- No NaN in any company anchor/heading/box or unit position.
+- No cost-0 source reached the solver in 1062 solves (F13 stays a missing guard, not seen in play).
+- L4 ruled out: longest halt of a marching company against the CLIFF test (company.js:471) 3.4 s; longest halt of any kind 14.6 s (lag 10.6 -> the 15 s stall rule at company.js:461 then dissolves it).
+- gHold never left set on a marching company.
+- F9 not exercised here: 38 re-forms (F_LOOSE -> F_MARCH), none in a force bound for sectors 0-2 with a missing/stale/duplicate slot (forces go for the keep, where gAimU is not used). Needs a hold-the-wall battle.
+
+New lead L7 (observed): 11 of the 302 lashed climbs started with the climber 10-13.5 m from the ladder's foot (max 13.54 m); all other 884 climbs started within 10 m. A climb moves the man to the foot at once (sim.js:826 `this.bx[i] = this.x[L]`, then _climb interpolates from bx), so these men jump up to 13.5 m in one tick.
+ Facts so far: the only cells from which a head cell can be pressed are the 23 "ledge" cells found in entry 2 (GROUND, cz 12, outside the ring, 8.4-13 m from the foot: matches 13.5). Flood fill with canEnter (orc, foot, raw) from the valley floor reaches none of them, even with every Deeping Wall stretch breached (ledge.mjs, ledge2.mjs, ledge3.mjs). Rock profile foot -> head, seg 58: 0.2 0.2 | 2.1 CLIFF | 7.8 CLIFF | 12.0 ledge | wall.
+ So the men got onto the ledge without walking. Suspects: (a) sim.js:500 `!(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1])`: a man standing in a CLIFF cell may step to ANY non-cliff ground cell, with no height test, so from the rock face up onto the ledge; (b) men get into CLIFF cells by being placed, not walked: crew slots (engines.js:118 writes x,y with no canEnter), a fall (sim.js:842 bx +/- 1.5 m). Then lashed.js:215 `this.lad[cw] = 1` on the head cell makes sim.js:961/1032 start a climb for anyone pressed against it, and flow.js:85 gives the ledge a +45 "climb" edge.
+ Next: rerun battle 1 with a per-unit history near the Hornburg (entry into CLIFF and ledge cells, previous cell and state, crew membership) to name the mechanism, and count men stranded on the ledge.

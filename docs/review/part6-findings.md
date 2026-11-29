@@ -21,20 +21,20 @@ The defenders' fire and orders code (sim.js 1373-2111) is mostly sound: a battle
 
 ## main-1
 
-Review: done (carried on with Opus 5.5). Check: running or queued.
+Review: done (carried on with Opus 5.5). Check: done.
 
 I read src/main.js lines 1-750 in full, picking up the earlier thread's leads (the suggested-garrison renumbering and the gap between the placement check and the sim's spawn rule) and checking them with scratch scripts. The real defects are in the setup editor and in drag handling. Counts edited in the inspector or roster are not checked against the room the formation has, so requisition is charged for men who never spawn. Releasing a placement or support drag after its tool was canceled throws. Attackers can be placed on ground the sim refuses to spawn them on. 'Load suggested garrison' moves the garrison off the layout the challenge was measured with. The Fall Back button does not do what its tooltip says. Stale caches (rangeCache, mmBase), localStorage reads and the keyboard and input-focus guards in this range are sound. None of the fixes touch src/sim or the other golden-pinned files, so the golden hashes would not move.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| edit-count-unclamped | `src/main.js:215` | bug | medium | not yet checked | Editing a formation's count is not clamped to its room, so requisition is charged for men who never spawn |
-| drag-tool-canceled-throws | `src/main.js:585` | bug | medium | not yet checked | Releasing a place or tool drag after the tool was canceled mid-drag throws a TypeError |
-| orc-place-nonstrict | `src/main.js:588` | bug | medium | not yet checked | Sandbox placement accepts attackers on ground the sim will not spawn them on |
-| suggested-renumber | `src/main.js:209` | bug | low | not yet checked | 'Load suggested garrison' renumbers group ids, which moves the layout off the one the challenge was measured with |
-| fallback-button-tooltip | `src/ui/ui.js:325` | bug | low | not yet checked | Fall Back button always sends everyone, but its tooltip and hotkey say a selection retreats alone |
-| no-pointercancel | `src/main.js:570` | bug | low | not yet checked | No pointercancel/lostpointercapture handling: a canceled pointer leaves app.drag (and mmDown) set |
-| preview-rebuild-mode-guard | `src/main.js:1342` | debt | low | not yet checked | Preview rebuild is not limited to setup mode, and startBattle does not clear previewDirty |
-| wall-range-bonus-dup | `src/main.js:725` | debt | low | not yet checked | Wall range bonus (1.2 / 1.12 above or below 15 m) is copied from the sim as magic numbers |
+| edit-count-unclamped | `src/main.js:215` | bug | medium | confirmed | Editing a formation's count is not clamped to its room, so requisition is charged for men who never spawn |
+| drag-tool-canceled-throws | `src/main.js:585` | bug | medium | confirmed | Releasing a place or tool drag after the tool was canceled mid-drag throws a TypeError |
+| orc-place-nonstrict | `src/main.js:588` | bug | medium | confirmed | Sandbox placement accepts attackers on ground the sim will not spawn them on |
+| suggested-renumber | `src/main.js:209` | bug | low | confirmed | 'Load suggested garrison' renumbers group ids, which moves the layout off the one the challenge was measured with |
+| fallback-button-tooltip | `src/ui/ui.js:325` | bug | low | confirmed | Fall Back button always sends everyone, but its tooltip and hotkey say a selection retreats alone |
+| no-pointercancel | `src/main.js:570` | bug | low | confirmed | No pointercancel/lostpointercapture handling: a canceled pointer leaves app.drag (and mmDown) set |
+| preview-rebuild-mode-guard | `src/main.js:1342` | debt | low | confirmed | Preview rebuild is not limited to setup mode, and startBattle does not clear previewDirty |
+| wall-range-bonus-dup | `src/main.js:725` | debt | low | confirmed | Wall range bonus (1.2 / 1.12 above or below 15 m) is copied from the sim as magic numbers |
 
 ## sim-orc
 
