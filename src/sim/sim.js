@@ -882,7 +882,14 @@ export class Sim {
   _unlink(L) {
     if (this.isLashed[L]) this.jumpDirty = true; // (its path link from the foot goes with it: see lashed.js)
     const c = this.map.cellOf(this.tx[L], this.ty[L]);
-    if (this.ladderAt[c] === L) { this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true; }
+    if (this.ladderAt[c] !== L) return;
+    this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true;
+    // another ladder or tower standing at the same head takes its place (the cell holds one: the last raised)
+    for (let j = 0; j < this.n; j++) {
+      if (j === L || !this.alive[j] || this.state[j] !== S_DONE) continue; // (L itself may still be alive and raised: _throwCheck unlinks before it drops it)
+      const r = UNITS[this.type[j]].role;
+      if ((r === R.LADDER || r === R.TOWER) && this.map.cellOf(this.tx[j], this.ty[j]) === c) { this.ladderAt[c] = j; this.lad[c] = 1; break; }
+    }
   }
 
   _orc(i) {
