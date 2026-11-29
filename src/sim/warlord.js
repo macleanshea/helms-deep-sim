@@ -289,7 +289,7 @@ export const warlordMethods = {
         for (const f of wl.forces) { f.state = 0; if (f.pend) f.pend.t = this.time; }
         for (let w = 0; w < wl.waveGo.length; w++) if (wl.waveGo[w] < 0) wl.waveGo[w] = this.time;
         for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] === S_WAIT) this.aux[i] = Math.min(this.aux[i], this.time + (i % 7));
-        this._alert(null, 0, 'The whole horde is attacking', 'bad', AP.alertX, AP.centre, true, true);
+        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.centre, true, true);
       }
     }
 

@@ -1126,7 +1126,7 @@ export class Sim {
           else if (this.time - this.linkT[i] > (crewed ? 40 : 9)) {
             if (crewed && speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
             else {
-              this._alert(null, 0, 'Siege tower stuck · its troops are dismounting', 'good', x, y);
+              this._alert(null, 0, 'Siege tower stuck · troops dismounting', 'good', x, y);
               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
               this.kill(i, null, true);
             }
@@ -2088,7 +2088,7 @@ export class Sim {
       this.routing = true; this.routT = this.time;
       this._dropReserves();
       for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] !== S_DONE && this.state[i] !== S_CLIMB) this.state[i] = S_FLEE;
-      this.events.push({ type: 'banner', text: 'The horde is routing', cls: 'good' });
+      this.events.push({ type: 'banner', text: 'Horde routing', cls: 'good' });
       return;
     }
     if (this.opt.dawn > 0 && this.time >= this.opt.dawn) this._finish(true, 'You held until dawn.');
