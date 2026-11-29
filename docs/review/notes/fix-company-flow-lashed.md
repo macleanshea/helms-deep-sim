@@ -37,3 +37,9 @@ Golden run 3: identical to run 2; keep battle unchanged 6b10cc3b. Committed. Nex
 Stub fcfl/trail.mjs (copy of rev-cfl/trail.mjs, loads sim.js first): before, the place asked 20 m back was 22.2-25.6 m back at 3.4-6.5 m/s (80 m -> 89-104 m); after, 20.0 / 80.0 at every pace.
 headless first-night 300 verify 14f97c15 reproduced.
 Golden run 4: 7 move, no win/loss flip; first-night no orders 5 -> 1/91 survivors, garrison auto horde 3822 -> 4790 (+25%). Committed, golden-last updated. Next: cfl-g1 (gStallT cleared when not marching).
+
+## cfl-g1: company.js _companies clears gStallT for a company that is not marching
+probe.mjs at HEAD 2530000 saw no halted->dissolved-in-one-tick event any more (f16 made it rarer). New script fcfl/g1.mjs counts company-ticks
+holding a stall clock while halted or loose: before garrison auto 16586 (20 companies), garrison none 6483, three-hundred auto 10071, first-night none 1894;
+after: garrison auto 0, three-hundred auto 0 (hashes of both unchanged: 6cc27eaa, fdd04dcd). headless verify 14f97c15 reproduced.
+Golden run 5: only garrison no orders hash moves (same outcome). Committed. Next: cfl-f9 (aimDirty on re-form).

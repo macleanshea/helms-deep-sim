@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 01/42] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 01/49] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 02/42] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 02/49] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 03/42] The setup preview is rebuilt only in setup, and
+Subject: [PATCH 03/49] The setup preview is rebuilt only in setup, and
  starting a battle clears the pending rebuild: an edit committed in the same
  frame as Begin battle replaced the battle with a preview sim (no effects, no
  sandbox seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 04/42] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 04/49] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,7 +208,7 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 05/42] A formation's count is cut to the men the battle will
+Subject: [PATCH 05/49] A formation's count is cut to the men the battle will
  put there, when it is placed and when its count is edited, and the ghost
  shows that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
@@ -310,7 +310,7 @@ index a4959ce..bad3bd3 100644
 From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:19:45 +0000
-Subject: [PATCH 06/42] The range a wall walk adds is one rule, wallReach in
+Subject: [PATCH 06/49] The range a wall walk adds is one rule, wallReach in
  sim.js: the placement ring and the Weapon Range overlay had their own copies
  of the numbers
 
@@ -385,7 +385,7 @@ index 6ddb03c..cdec9ee 100644
 From da9bc46c59be002c3d6d7edc4cbe7eb48067ed23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:46:51 +0000
-Subject: [PATCH 07/42] Auto quality is told what each frame's stepping cost, 0
+Subject: [PATCH 07/49] Auto quality is told what each frame's stepping cost, 0
  when nothing stepped: the figure from the last heavy tick stayed through a
  pause, a dialog, the end of the battle and setup, so slow frames there were
  excused and the level went up
@@ -426,7 +426,7 @@ index 20eb256..28713bb 100644
 From 153e2ec97a08d2699a2ce6b3e33efb5a443edd00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:06 +0000
-Subject: [PATCH 08/42] Auto quality counts at most one window's length as
+Subject: [PATCH 08/49] Auto quality counts at most one window's length as
  clean running: time with the tab hidden was credited whole and stepped the
  level up on the first frame back. The 'rdt < 0.25' test beside it could never
  fail (rdt is clamped to 0.1) and is gone
@@ -468,7 +468,7 @@ index 28713bb..3468a1b 100644
 From 6c751ce899c55a5e41a568387515309a140c3161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:16 +0000
-Subject: [PATCH 09/42] The artillery counts are refreshed on the HUD tick
+Subject: [PATCH 09/49] The artillery counts are refreshed on the HUD tick
  during a battle: the panel's guns and ammo, the T button's state and "No
  artillery left" read a cache that moved only while an overlay was drawn
 
@@ -499,7 +499,7 @@ index 3468a1b..2eefdaf 100644
 From b5b3a799bea6ee2d82faaee302ed72090bf01381 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:20 +0000
-Subject: [PATCH 10/42] The Losses overlay's "Defenders lost" is the count of
+Subject: [PATCH 10/49] The Losses overlay's "Defenders lost" is the count of
  the dead: a leftover guard printed 0 whenever reinforcements had landed more
  men than had died
 
@@ -531,7 +531,7 @@ index 2eefdaf..6c981d7 100644
 From b8100e4095a5a85b102d647641c526ea3625b180 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:39 +0000
-Subject: [PATCH 11/42] The selection drops a unit whose slot was refilled
+Subject: [PATCH 11/49] The selection drops a unit whose slot was refilled
  within the frame's ticks: it tested only alive and team, so a reinforcement
  or a crate that took a dead man's slot stayed selected in his place (control
  groups already test the generation)
@@ -582,7 +582,7 @@ index 6c981d7..5477101 100644
 From b38cc495fcb9b4acf7f6e5afcc85d3a023ad0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:15 +0000
-Subject: [PATCH 12/42] The battle report opens by itself once: the timer set
+Subject: [PATCH 12/49] The battle report opens by itself once: the timer set
  at the end put it back over the field after the player had already opened it
  (Result, Enter) and closed it
 
@@ -647,7 +647,7 @@ index 3530e6f..b321ae8 100644
 From 9c3754cf4bc2e572e26cf5642a741307736702bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:25 +0000
-Subject: [PATCH 13/42] Rain is taken from env.wet, the one place its formula
+Subject: [PATCH 13/49] Rain is taken from env.wet, the one place its formula
  is written: the streaks and the rain in the scene read the ambient light with
  the lightning flash in it, and stopped for most of every bolt
 
@@ -688,7 +688,7 @@ index 4e5dbc1..cc95bde 100644
 From 4e255da112c75fe448f9e0594b381b1e334288ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:34 +0000
-Subject: [PATCH 14/42] G with a tool armed jumps to the alert but leaves the
+Subject: [PATCH 14/49] G with a tool armed jumps to the alert but leaves the
  hint bar to the tool: the alert's text replaced the tool's hint and nothing
  put it back
 
@@ -719,7 +719,7 @@ index cc95bde..4e0113e 100644
 From 3984faef8212ddfdc7778519038aea7f9af54e9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:41 +0000
-Subject: [PATCH 15/42] Map markers, the slow-motion beat and the rain streaks
+Subject: [PATCH 15/49] Map markers, the slow-motion beat and the rain streaks
  stop while a dialog holds the battle, as they do on pause: support rings aged
  out and a beat was spent behind Help
 
@@ -784,7 +784,7 @@ index 4e0113e..13776ab 100644
 From 58bc4a3f057a40c0ed412a2875b8ae2669c7cdcd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:49:24 +0000
-Subject: [PATCH 16/42] Leftovers out of the overlay and the loop: three locals
+Subject: [PATCH 16/49] Leftovers out of the overlay and the loop: three locals
  and a tick sum nobody read (one cost a groupBounds per outlined formation per
  frame), rangeCache's unused key for the keyStr it does use, noteAlert's
  second test of what its caller already tests with the minimap colors that
@@ -906,7 +906,7 @@ index 13776ab..d136d8a 100644
 From 23fbaefa5bb3cfc6e5e739efa2fa517cdcfc7bb1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:00 +0000
-Subject: [PATCH 17/42] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
+Subject: [PATCH 17/49] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
  =?UTF-8?q?bel=20use=20the=20"=20=C2=B7=20"=20separator=20like=20every=20o?=
  =?UTF-8?q?ther=20label:=20"Fire=20mode=20=C2=B7=20at=20will",=20"Air=20St?=
  =?UTF-8?q?rike=20=C2=B7=20none=20left",=20and=20single=20spaces=20round?=
@@ -965,7 +965,7 @@ index d136d8a..9881a79 100644
 From 32ae4aecc1764fbc74f5dea3252319b99a126cc6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:20 +0000
-Subject: [PATCH 18/42] README and the loop's comment say what Auto does on a
+Subject: [PATCH 18/49] README and the loop's comment say what Auto does on a
  30 Hz screen: it learns the rate in about 8 s and can step down once before
  then (they said such a screen is never taken for a slow machine)
 
@@ -1017,7 +1017,7 @@ index 9881a79..4ed70e2 100644
 From 99ae256604b08cad8e4eb3e3e694827e9ae6c16e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:36 +0000
-Subject: [PATCH 19/42] The artillery panel's rows are rebuilt for each battle:
+Subject: [PATCH 19/49] The artillery panel's rows are rebuilt for each battle:
  they were keyed on the batteries' group ids, which repeat when the same setup
  is fought again, so the second battle showed the first one's guns, ammo and
  modes
@@ -1060,7 +1060,7 @@ index b321ae8..e9799cb 100644
 From f8b46a7e9945c528e26fbf33bf25a47d9869631d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:53 +0000
-Subject: [PATCH 20/42] "Wall breaches" in the report and the "N sections
+Subject: [PATCH 20/49] "Wall breaches" in the report and the "N sections
  breached" score line count wall sections only: stats.breaches also counts the
  gate, postern and wall door, so a breached gate read as a wall breach beside
  "Wall held"
@@ -1111,7 +1111,7 @@ index e9799cb..19f5d3c 100644
 From 82d953aa0b4ee56a7d59394927b9aaf0b2ef60fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:53 +0000
-Subject: [PATCH 21/42] The score's "given up at" clock pads the minutes
+Subject: [PATCH 21/49] The score's "given up at" clock pads the minutes
  (07:05), like the report's Duration beside it; score.js keeps its own copy
  because tools import it under Node
 
@@ -1143,7 +1143,7 @@ index 3528430..5bc7a68 100644
 From 374088633d1c6904300efc5b602d8c812655a8e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:04 +0000
-Subject: [PATCH 22/42] The roster's Defenders total leaves out ammo caches, as
+Subject: [PATCH 22/49] The roster's Defenders total leaves out ammo caches, as
  the top bar's count does: the two numbers on screen together differed by the
  caches
 
@@ -1175,7 +1175,7 @@ index 19f5d3c..a078491 100644
 From 5b328ad8e4361ee974918dcafe85d5404258b262 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:19 +0000
-Subject: [PATCH 23/42] The Raise a horde box follows the horde's size:
+Subject: [PATCH 23/49] The Raise a horde box follows the horde's size:
  clearing or editing the attackers in the roster left it saying "Replaces the
  current N" with a Replace button. The palette is re-rendered only when the
  size moved, so a placement does not rebuild the cards
@@ -1226,7 +1226,7 @@ index a078491..85de24b 100644
 From 27fc510e8df8dbddab05768e1018f2926d95cad9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:25 +0000
-Subject: [PATCH 24/42] =?UTF-8?q?The=20roster's=20count=20box=20is=20clamp?=
+Subject: [PATCH 24/49] =?UTF-8?q?The=20roster's=20count=20box=20is=20clamp?=
  =?UTF-8?q?ed=20to=200=E2=80=9360,000=20like=20the=20other=20count=20input?=
  =?UTF-8?q?s:=20a=20typed=20number=20past=202^31=20wrapped=20to=20a=20nega?=
  =?UTF-8?q?tive=20and=20deleted=20every=20formation=20of=20the=20type,=20a?=
@@ -1263,7 +1263,7 @@ index 85de24b..d780016 100644
 From a17a9eff77da49605088ad8bad5d4f7dbd9906f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:25 +0000
-Subject: [PATCH 25/42] The Attackers bar drops its battle tooltip on the way
+Subject: [PATCH 25/49] The Attackers bar drops its battle tooltip on the way
  back to setup, where the rout mark it describes is hidden
 
 ui-orcforce-title-stale-in-setup
@@ -1294,7 +1294,7 @@ index d780016..5082530 100644
 From 6203ca0372ec5f4a31740a67558a3d4fcf51f363 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:26 +0000
-Subject: [PATCH 26/42] The best score in the top bar is formatted with fmt(),
+Subject: [PATCH 26/49] The best score in the top bar is formatted with fmt(),
  as in the report (1,012, not 1012)
 
 ui-best-score-not-fmt
@@ -1325,7 +1325,7 @@ index 5082530..b423117 100644
 From 24fd358530ed063d45f34ec2045f61f773f26dc0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:49 +0000
-Subject: [PATCH 27/42] Help and report text uses the vocabulary: the horde
+Subject: [PATCH 27/49] Help and report text uses the vocabulary: the horde
  routs (not flees), the wall door is breached (not broken down), the wall is
  lost (not falls), the help tab is Attackers (not Enemy), the report counts
  shots (not rounds), and a support cost's tooltip no longer repeats the cost
@@ -1397,7 +1397,7 @@ index b423117..d4ac1a3 100644
 From 4d0a2254929269dfb8f93f6cddbea02c6581083d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:56 +0000
-Subject: [PATCH 28/42] Help's ammo line takes the re-arm radius from SUPPLY_R,
+Subject: [PATCH 28/49] Help's ammo line takes the re-arm radius from SUPPLY_R,
  as the cards do, instead of a written 60 m
 
 ui-help-hardcoded-supply-radius
@@ -1428,7 +1428,7 @@ index d4ac1a3..2b37f93 100644
 From a5ebdd4354b682b54449083ae5172b63721a9f95 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:07 +0000
-Subject: [PATCH 29/42] =?UTF-8?q?The=20artillery=20panel=20shows=20a=20bat?=
+Subject: [PATCH 29/49] =?UTF-8?q?The=20artillery=20panel=20shows=20a=20bat?=
  =?UTF-8?q?tery's=20reach=20with=20the=20cards'=20rule=20(reachOf):=20it?=
  =?UTF-8?q?=20decided=20map-wide=20by=20unit=20key=20and=20left=20out=20th?=
  =?UTF-8?q?e=20mortar's=20minimum=20range=20the=20card=20shows=20(60?=
@@ -1465,7 +1465,7 @@ index 2b37f93..4c15b00 100644
 From 845e17185d9f5e0f83c1a185b6c22e825efa402b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:18 +0000
-Subject: [PATCH 30/42] addCmd loses its title parameter: every call passed the
+Subject: [PATCH 30/49] addCmd loses its title parameter: every call passed the
  button's name twice
 
 ui-addcmd-title-param-redundant
@@ -1526,7 +1526,7 @@ index 4c15b00..d6713b4 100644
 From 5f34482ffad4b4e02b4de7738db201da57a5b380 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:33 +0000
-Subject: [PATCH 31/42] The unused incoming sound is gone from audio.js:
+Subject: [PATCH 31/49] The unused incoming sound is gone from audio.js:
  nothing plays it
 
 audio-incoming-def-unused
@@ -1556,7 +1556,7 @@ index 8994d52..0d0fa01 100644
 From 430e844c6885496bacec94101661c1aeb85c56ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:42 +0000
-Subject: [PATCH 32/42] The roster's strength rule loses a comment naming a
+Subject: [PATCH 32/49] The roster's strength rule loses a comment naming a
  crewed-engines switch that no longer exists, and its repeat, and names the
  two copies it must agree with
 
@@ -1590,7 +1590,7 @@ index d6713b4..9edc966 100644
 From ef3b35822a3dd3e371dbba2d0173f158f5bc6a46 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:12:12 +0000
-Subject: [PATCH 33/42] The Sound, Help and Result buttons give up focus when
+Subject: [PATCH 33/49] The Sound, Help and Result buttons give up focus when
  clicked, like the other top-bar buttons: Enter (Begin battle, the report)
  also clicked the focused button again, so the sound came back on or Help
  opened over the battle it had just started
@@ -1629,7 +1629,7 @@ index 9edc966..44073da 100644
 From e623136e5b14372ddc1dfe3941b2bdb26faf93d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:12:31 +0000
-Subject: [PATCH 34/42] A unit card's name is in the text color again: ".card
+Subject: [PATCH 34/49] A unit card's name is in the text color again: ".card
  span", written for the description, also caught the span the name was later
  wrapped in and grayed it to match (the size stays 11px, since 12px wraps four
  names)
@@ -1662,7 +1662,7 @@ index 162032e..de15c05 100644
 From 95252d2e669d30a21cb3d2617f49b31a491c7876 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:13:20 +0000
-Subject: [PATCH 35/42] A tooltip also shows while its control has keyboard
+Subject: [PATCH 35/49] A tooltip also shows while its control has keyboard
  focus: the formation panel's "?" can be reached with Tab (tabindex, a :focus
  style) but its tip answered only to the mouse
 
@@ -1707,7 +1707,7 @@ index 44073da..3a2a73e 100644
 From 6ae22978dcd6adb08843dbcf98679f5a9f732384 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:13:38 +0000
-Subject: [PATCH 36/42] Leftovers of removed features are gone: the CSS rules
+Subject: [PATCH 36/49] Leftovers of removed features are gone: the CSS rules
  for #btnSkip and .ap-head .dim (no such elements), the ids brushTip and
  oobSec (nothing refers to them), and the class 'rotate' on the two Rotate
  buttons (no rule or query uses it)
@@ -1784,7 +1784,7 @@ index 3a2a73e..677d3f0 100644
 From 7d925a266877365f17fe01ac7c09ffeb2efea68e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:13:46 +0000
-Subject: [PATCH 37/42] reachOf is no longer exported from ui.js: only ui.js
+Subject: [PATCH 37/49] reachOf is no longer exported from ui.js: only ui.js
  uses it
 
 main-unused-locals-and-export
@@ -1815,7 +1815,7 @@ index 677d3f0..a1f1569 100644
 From ad005665e885419970de97a1c536114ae5f1cb93 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:14:23 +0000
-Subject: [PATCH 38/42] Every input and select has an accessible name
+Subject: [PATCH 38/49] Every input and select has an accessible name
  (aria-label: a <label> would focus the control on a click, and a focused
  control keeps the hotkeys), the alert feed is a polite live region, the
  Settings button says whether its menu is open, and the welcome and report
@@ -1963,7 +1963,7 @@ index a1f1569..60072e2 100644
 From f9a0dad8eb91c5d072f959194d9e3b25941e9517 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:14:38 +0000
-Subject: [PATCH 39/42] The loading screen is hidden once it has faded out: at
+Subject: [PATCH 39/49] The loading screen is hidden once it has faded out: at
  opacity 0 it stayed in the page for the whole session, and a screen reader
  still found its heading and "100%"
 
@@ -1998,7 +1998,7 @@ index c80faf1..70a08c2 100644
 From d846a8b428ce12e9901caafc38875eb51b98dfa1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:14:54 +0000
-Subject: [PATCH 40/42] The top bar's height and the setup panels' widths are
+Subject: [PATCH 40/49] The top bar's height and the setup panels' widths are
  named once in main.js (TOP_H, LEFT_W, RIGHT_W), with the CSS rules they
  mirror: 54 was written in three places
 
@@ -2056,7 +2056,7 @@ index 4ed70e2..a194b2b 100644
 From 3ad6abb8ebcde9580edf5dc15cf0e43982c75866 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:15:05 +0000
-Subject: [PATCH 41/42] Comments name what is there now: the button is Edit
+Subject: [PATCH 41/49] Comments name what is there now: the button is Edit
  garrison (three said Advanced), and the .set-row rules style the settings
  menu (the comment said a temporary developer menu with a switch per siege
  rule)
@@ -2126,7 +2126,7 @@ index 60072e2..f2631d8 100644
 From c92385187811cf6f95c14db4f55083148ed30f40 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:15:24 +0000
-Subject: [PATCH 42/42] =?UTF-8?q?The=20page=20title=20uses=20the=20"=20?=
+Subject: [PATCH 42/49] =?UTF-8?q?The=20page=20title=20uses=20the=20"=20?=
  =?UTF-8?q?=C2=B7=20"=20separator=20and=20the=20curly=20apostrophe=20of=20?=
  =?UTF-8?q?the=20loading=20and=20welcome=20screens=20(it=20had=20an=20em?=
  =?UTF-8?q?=20dash=20and=20a=20straight=20one),=20and=20the=20top=20bar's?=
@@ -2181,6 +2181,308 @@ index 7a6057d..43e1630 100644
      </div>
  
      <div class="tb-group setup-only modesw" id="modeSw">
+-- 
+2.43.0
+
+
+From ca947003217c8319f70bad53ad1a5659f104591f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:04 +0000
+Subject: [PATCH 43/49] Help's postern tip says the Deeping Wall is "given up",
+ the name the tip below it and the score line use: the horde is sent round
+ when the garrison leaves the wall, and "is lost" was a second name for it
+
+UT-12
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index f2631d8..91af9d7 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -569,7 +569,7 @@ export function buildUI(app, portraits) {
+         ['Ammo', `Troops re-arm within ${SUPPLY_R} m of an ammo cache or crate. An amber pip marks a soldier with no ammo.`],
+         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
+         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
+-        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
++        ['The postern', 'The gate behind the Hornburg is weak. Once the Deeping Wall is given up, the horde reaches it through the Deep.'],
+         ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can breach it.'],
+         ['Lashed ladders', 'Once the wall is given up, attackers lash two ladders together to scale the Hornburg. Slow to raise and to climb, and they can collapse.'],
+         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
+-- 
+2.43.0
+
+
+From 59e2dcf2440760df657b7b391d4c766b968c8c00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:13 +0000
+Subject: [PATCH 44/49] The seven Controls rows in Help that are written as
+ sentences end with a period, like the rows of Basics and Tips: each had a
+ full stop inside and none at the end. One-phrase rows (Zoom, Pan, Begin the
+ battle) stay as labels
+
+UT-16
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 91af9d7..3216b77 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -537,18 +537,18 @@ export function buildUI(app, portraits) {
+       ])}`],
+     ['controls', 'Controls', `
+       <h4>Setup</h4>${rows([
+-        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range'],
+-        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely`],
+-        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete`],
++        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range.'],
++        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely.`],
++        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete.`],
+         [k('Enter'), 'Begin the battle'],
+       ])}
+       <h4>Orders</h4>${rows([
+         [`${k('Click')} · ${k('Drag')} · ${k('Double-click')}`, 'Select a platoon · select troops · select every unit of that type in view'],
+         [`${k('Right-click')} · ${k('X')}`, 'Move · halt'],
+-        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo'],
+-        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo'],
++        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo.'],
++        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo.'],
+         [`${k('R')} · ${k('Shift+R')}`, 'Selected troops fall back to the Hornburg · everyone falls back'],
+-        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it'],
++        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
+       ])}
+       <h4>Support</h4>${rows([
+         [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
+@@ -560,7 +560,7 @@ export function buildUI(app, portraits) {
+         [`${k('Space')} ${k('−')} ${k('+')}`, 'Pause · slower · faster'],
+         [k('Scroll'), 'Zoom'],
+         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
+-        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt`],
++        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
+         [k('Home'), 'Reset the view'],
+         [k('G'), 'Jump to the latest alert; press again for earlier ones'],
+         [k('F2'), 'Performance overlay'],
+-- 
+2.43.0
+
+
+From 8d478af046f7ac464509df9adf2bb6e0a58c5247 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:24 +0000
+Subject: [PATCH 45/49] =?UTF-8?q?Two=20tooltips=20that=20are=20sentences?=
+ =?UTF-8?q?=20end=20with=20a=20period=20(the=20sandbox=20scenario=20list,?=
+ =?UTF-8?q?=20the=20Attackers=20bar),=20and=20the=20Low=20quality=20tip=20?=
+ =?UTF-8?q?is=20a=20fragment=20like=20its=20three=20siblings=20("Fastest?=
+ =?UTF-8?q?=20=C2=B7=20no=20anti-aliasing,=20glow=20or=20HDR")?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+UT-19
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 3216b77..489a68a 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -90,7 +90,7 @@ export function buildUI(app, portraits) {
+     }
+     preset.value = cur;
+     ui.showBest();
+-    preset.title = sb ? 'Replaces both armies on the map' : '';
++    preset.title = sb ? 'Replaces both armies on the map.' : '';
+     for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && (b.dataset.mode === 'sandbox') === sb);
+   };
+   /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
+@@ -436,7 +436,7 @@ export function buildUI(app, portraits) {
+     orcRes.style.width = (100 * res / o0) + '%';
+     orcRout.hidden = !(sim.opt.rout > 0); orcRout.style.left = (100 * sim.opt.rout) + '%';
+     orcLbl.textContent = res > 0 ? `Attackers · ${fmt(res)} to come` : 'Attackers';
+-    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark)` : '';
++    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark).` : '';
+     waveBox.hidden = !wi || !!sim.result;
+     if (wi) {
+       if (wavePips.children.length !== wi.W) { wavePips.innerHTML = ''; for (let k = 0; k < wi.W; k++) wavePips.append(el('i')); }
+@@ -649,7 +649,7 @@ export function buildUI(app, portraits) {
+ 
+   // --------------------------------------------------------------- settings
+   const menu = $('settingsMenu'), btnSettings = $('btnSettings');
+-  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest. No anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
++  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest · no anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
+     ['high', 'High', 'Full anti-aliasing and resolution'], ['ultra', 'Ultra', 'High, with detailed soldiers at any distance']];
+   const renderSettings = () => {
+     const cur = app.settings.quality, now = app.gfx.level, fixed = !app.gfx.auto && cur === 'auto'; // (fixed: a test address is holding the quality)
+-- 
+2.43.0
+
+
+From 2fda8263e5ece17469ca9e921db65b1ec9ff5af8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:32 +0000
+Subject: [PATCH 46/49] The sentence that explains command points is written
+ once (CP_TIP): the setup options, the purse in battle and Help each had their
+ own copy. The text is unchanged
+
+UT-20
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 489a68a..eca616f 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -18,6 +18,8 @@ function reachOf(d) {
+   return null;
+ }
+ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
++// what command points are, said the same way in the setup options, on the purse in battle, and in Help
++const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
+ 
+ const RANGE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="6" cy="6" r="1.3" fill="currentColor"/></svg>';
+ const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+@@ -291,9 +293,8 @@ export function buildUI(app, portraits) {
+     if (sb) for (const k in SUPPORT) num(supportOpts, SUPPORT[k].name, o.support[k], 0, 99, (v) => { o.support[k] = v; }, SUPPORT[k].desc);
+     else {
+       // the same rows as the sandbox, read-only: the pool, then what each call costs from it
+-      const cpTip = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
+-      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, cpTip);
+-      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, cpTip);
++      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, CP_TIP);
++      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, CP_TIP);
+       for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, SUPPORT[k].desc);
+     }
+     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
+@@ -321,7 +322,7 @@ export function buildUI(app, portraits) {
+   };
+   // the purse every challenge support call is paid from (the sandbox counts uses instead)
+   const cpBox = el('div', 'cpbox', '<small>Command</small><b id="cpVal">0</b><div class="bar"><i id="cpBar"></i></div><small id="cpRate"></small>');
+-  bindTip(cpBox, 'Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.');
++  bindTip(cpBox, 'Command points', CP_TIP);
+   cmdbar.append(cpBox);
+   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
+   const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
+@@ -532,7 +533,7 @@ export function buildUI(app, portraits) {
+       ])}
+       <h4>Challenges</h4>${rows([
+         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
+-        ['Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.'],
++        ['Command points', CP_TIP],
+         ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
+       ])}`],
+     ['controls', 'Controls', `
+-- 
+2.43.0
+
+
+From b16bc1bcb0e1dda2b882f164696fbc28240b9000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:43 +0000
+Subject: [PATCH 47/49] The toast for a Fall Back that moves nobody is a
+ fragment like the one beside it: "Everyone already in the Hornburg"
+
+UT-24
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index 6095853..ea41eba 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -370,7 +370,7 @@ app.retreat = (selected) => {
+     return;
+   }
+   const n = app.sim.orderRetreat();
+-  if (!n) ui.toast('Everyone is already in the Hornburg');
++  if (!n) ui.toast('Everyone already in the Hornburg');
+   else { audio.horn(); app.markers.push({ x: KEEP.cx, y: KEEP.cy, z: 12, r: KEEP.r + 8, t: 0, dur: 6, col: '94,200,242', label: 'Fall Back' }); }
+ };
+ // ---- fire discipline and control groups
+-- 
+2.43.0
+
+
+From 53379deab4cfa8096572ccbd0d29e66a7b0df134 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:12:44 +0000
+Subject: [PATCH 48/49] A click that places nothing toasts "Can't place here",
+ the words the label at the pointer already shows: the toast said it a second
+ way, with the unit's name in label capitals
+
+UT-25
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index ea41eba..128e238 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -603,7 +603,7 @@ overlay.addEventListener('pointerup', (e) => {
+     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
+     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
+     const want = g.count, n = fitCount(g);
+-    if (!n) { ui.toast(`${def.name} can't be placed there`, 'warn'); audio.play('deny'); return; }
++    if (!n) { ui.toast("Can't place here", 'warn'); audio.play('deny'); return; }
+     if (n < want && def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(want)}`, 'warn');
+     app.setup.groups.push(g);
+     audio.play('click');
+-- 
+2.43.0
+
+
+From 7e9631ec0e700c9107b8ebc11eeb1ed5b791c27f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:13:03 +0000
+Subject: [PATCH 49/49] The top bar's button for the battle report starts with
+ a verb, "View report" (it pairs with "View battlefield" on the report), and
+ its tooltip is the title and the hotkey
+
+UT-06
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ index.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/index.html b/index.html
+index 43e1630..296cf72 100644
+--- a/index.html
++++ b/index.html
+@@ -60,7 +60,7 @@
+         <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="waves" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+       </button>
+       <button id="btnBegin" class="primary setup-only">Begin battle <kbd>↵</kbd></button>
+-      <button id="btnResult" class="battle-only" hidden title="Show the battle report (Enter)">Report</button>
++      <button id="btnResult" class="battle-only" hidden title="Battle report (Enter)">View report</button>
+       <button id="btnBack" class="battle-only">End battle</button>
+     </div>
+   </header>
 -- 
 2.43.0
 

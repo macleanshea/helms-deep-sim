@@ -88,3 +88,9 @@
 ## Step 4 (new thread, after a stop): after.json compared with before.json
 - after.json (c923851): title with " · " and curly apostrophe; welcome role dialog + label; #loading.done visibility hidden; brand text "Helm’s Deep" with uppercase transform; feed polite; card .nm rgb(230,233,236), heights unchanged; 0 unnamed controls in challenge/settings/sandbox; btnSettings aria-expanded false/true/false/false; '?' tip shown on focus, hidden on blur; Sound+Enter and Help+Esc+Enter leave focus on BODY, sound stays off, no Help over the battle. No page errors.
 - smoke.out was empty: the earlier background smoke/uicheck job died with the thread. Rerunning now in background: smoke (5340) -> fixhc/smoke.out, then uicheck -> fixhc/uicheck.out.
+
+## Step 5: browser checks done (HEAD c923851, tree clean)
+- look.mjs at 1600x900: brand shown "HELM’S DEEP", width 174.7 px before and after (identical); '?' tip shown on focus after (hidden before). No page errors.
+- smoke.js (5340): "no page errors", smoke rc=0; screenshots 1-welcome, 2-setup, 3-battle look sane (card names now white).
+- tools/uicheck.js: all PASS, rc=0.
+- All 12 findings done. Next: final report only.
