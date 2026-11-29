@@ -1,0 +1,213 @@
+From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:29:02 +0000
+Subject: [PATCH 1/4] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+ five, and nothing while pinned flat (it said 1 a tick)
+
+config-wire-cut-rate-comment-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/config.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/config.js b/src/config.js
+index f5e1063..6b97b85 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -23,8 +23,9 @@ export const WAY_STEP = 0.9;  // and the largest between a built roadway (the ca
+ 
+ // obstacle flags per nav cell
+ export const OB = { WIRE: 1, AV: 2 };
+-// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 a tick (ten
+-// ticks a second), a troll 14, an engine's crew 40; at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
++// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 on two ticks in five (ten
++// ticks a second: four minutes a section alone) and nothing while his company is pinned flat, a troll 14 a tick, an engine's crew 40;
++// at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
+ export const WIRE_HP = 1000, AV_HP = 1500;
+ 
+ // armor classes
+-- 
+2.43.0
+
+
+From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:29:20 +0000
+Subject: [PATCH 2/4] orderSeq removed (never read); _nearDef loses its unused
+ first parameter, at its two callers and in tools/checks.js
+
+sim-dead-orderseq-and-neardef-param
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js     | 6 +++---
+ src/sim/warlord.js | 2 +-
+ tools/checks.js    | 2 +-
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 6ddb03c..e034004 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -126,7 +126,7 @@ export class Sim {
+     this.navVeh = { cz: this.cz, elev: this.elevD, portal: this.portal, step: 1.6, way: this.way };
+     this.navDirty = true; this.lastNav = -100; this.gateDirty = true;
+     this._initLashed();
+-    this.orders = []; this.orderSeq = 0;
++    this.orders = [];
+ 
+     this.time = 0; this.tick = 0;
+     this.projectiles = []; this.aircraft = []; this.timed = []; this.drops = [];
+@@ -773,7 +773,7 @@ export class Sim {
+   }
+ 
+   // ---------------------------------------------------------- attackers
+-  _nearDef(i, x, y, el) {
++  _nearDef(x, y, el) {
+     const cx = (x / DCS) | 0, cy = (y / DCS) | 0;
+     let best = -1, bd = 1e9, alt = -1, ad = 1e9;
+     const y0 = cy > 0 ? cy - 1 : 0, y1 = cy < DH - 1 ? cy + 1 : DH - 1, x0 = cx > 0 ? cx - 1 : 0, x1 = cx < DW - 1 ? cx + 1 : DW - 1;
+@@ -963,7 +963,7 @@ export class Sim {
+       }
+       case R.MELEE:
+       case R.TROLL: {
+-        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(i, x, y, el) : -1; }
++        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, el) : -1; }
+         const t = this.target[i];
+         let dirx = 0, diry = 0, direct = false;
+         if (t >= 0 && this.alive[t] && this.team[t] === DEF) {
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 4437c56..4e00bf0 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -648,7 +648,7 @@ export const warlordMethods = {
+    * and comes forward as they do. Returns false when an enemy is on him and he must fight.
+    */
+   _captain(i, d, g, x, y, speed) {
+-    if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(i, x, y, 0) : -1; }
++    if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, 0) : -1; }
+     const t = this.target[i];
+     if (t >= 0 && this.alive[t] && this.team[t] === DEF && !this.el[t]) { const dx = this.x[t] - x, dy = this.y[t] - y; if (dx * dx + dy * dy < 100) return false; }
+     if ((this.tick + i) % 10 === 0 || this.tx[i] === 0) {
+diff --git a/tools/checks.js b/tools/checks.js
+index 4138844..8d3e81a 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -127,7 +127,7 @@ function play(setup, opts = {}) {
+           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
+           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
+           const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== 1
+-            && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(i, sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
++            && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
+           if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
+           else P.stuck.run.delete(k);
+         }
+-- 
+2.43.0
+
+
+From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:29:35 +0000
+Subject: [PATCH 3/4] Wire and an obstacle in one cell each keep their own
+ prop: cutting the one no longer retires the other's
+
+propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
+
+sim-propat-shared-by-wire-and-obstacle
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index e034004..4d78cf3 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -110,7 +110,7 @@ export class Sim {
+     // field works
+     this.ob = new Uint8Array(NC); this.wireHp = new Int16Array(NC); this.avHp = new Int16Array(NC); this.mines = new Uint8Array(NC);
+     this.cover = new Uint8Array(NC); this.dyn = new Uint8Array(NC);
+-    this.propAt = new Int32Array(NC).fill(-1);
++    this.propAt = new Int32Array(NC * 2).fill(-1); // a cell's wire prop (slot c * 2) and its obstacle prop (c * 2 + 1): the two can share a cell
+     this.props = []; this.clays = []; this.propVersion = 0;
+     this._syncWalls();
+     this.structVersion = 1;
+@@ -395,8 +395,8 @@ export class Sim {
+   _addWork(kind, x, y, ang) {
+     const c = this.map.cellOf(x, y);
+     const prop = { kind, x, y, ang, alive: 1 };
+-    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c] = this.props.length; }
+-    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c] = this.props.length; }
++    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c * 2] = this.props.length; }
++    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c * 2 + 1] = this.props.length; }
+     else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; }
+     else if (kind === 'claymore') {
+       // face the enemy: the perpendicular to the laid line that points down the valley
+@@ -412,9 +412,9 @@ export class Sim {
+     if (!(this.ob[c] & flag)) return;
+     this.ob[c] &= ~flag;
+     if (flag === OB.AV) this.cover[c] = 0;
+-    const p = this.propAt[c];
++    const q = c * 2 + (flag === OB.AV ? 1 : 0), p = this.propAt[q];
+     if (p >= 0 && this.props[p].alive) { this.props[p].alive = 0; this.propVersion++; this.fx.dust(this.props[p].x, this.props[p].y, this.map.groundZ(this.props[p].x, this.props[p].y), 2.5); }
+-    this.propAt[c] = -1;
++    this.propAt[q] = -1;
+   }
+ 
+   // mode: 0 attacker, 1 defender;  sz: 0 foot, 1 big, 2 heavy;  free: not held up by the press (routers, crews running to their engine)
+-- 
+2.43.0
+
+
+From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:30:05 +0000
+Subject: [PATCH 4/4] A mine that has gone off is taken off the map: its prop
+ is retired with it, as a claymore's is
+
+sim-mine-props-never-retired
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 4d78cf3..7229617 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -112,6 +112,7 @@ export class Sim {
+     this.cover = new Uint8Array(NC); this.dyn = new Uint8Array(NC);
+     this.propAt = new Int32Array(NC * 2).fill(-1); // a cell's wire prop (slot c * 2) and its obstacle prop (c * 2 + 1): the two can share a cell
+     this.props = []; this.clays = []; this.propVersion = 0;
++    this.mineProps = new Map(); // cell -> the props of the mines still armed in it, so one can be taken off the map when it goes off
+     this._syncWalls();
+     this.structVersion = 1;
+ 
+@@ -397,7 +398,7 @@ export class Sim {
+     const prop = { kind, x, y, ang, alive: 1 };
+     if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c * 2] = this.props.length; }
+     else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c * 2 + 1] = this.props.length; }
+-    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; }
++    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; let l = this.mineProps.get(c); if (!l) this.mineProps.set(c, l = []); l.push(prop); }
+     else if (kind === 'claymore') {
+       // face the enemy: the perpendicular to the laid line that points down the valley
+       let dx = -Math.sin(ang), dy = Math.cos(ang);
+@@ -522,6 +523,7 @@ export class Sim {
+         }
+       } else if (orc && this.mines[c1] && this.rand() < 0.55) {
+         this.mines[c1]--;
++        { const l = this.mineProps.get(c1), p = l && l.pop(); if (p) { p.alive = 0; this.propVersion++; } }
+         const mx = nx, my = ny;
+         this.timed.push({ t: this.time, f: () => this.explode(mx, my, W.mine.aoe, W.mine.dmg, W.mine, DEF, false) });
+       }
+-- 
+2.43.0
+
