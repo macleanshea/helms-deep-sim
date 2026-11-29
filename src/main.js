@@ -60,6 +60,7 @@ const app = {
   speed: 1, paused: false, tool: null, brushCount: 50,
   selGroup: null, hoverGroup: null, selection: [], markers: [],
   previewDirty: false, clock: 0, acc: 0, slowT: 0, showLosses: false,
+  halted: false, // the battle is paused or a dialog is up: the frame loop sets it, and the clocks kept outside the sim (markers, rain, slow motion) stop with it
   overlay: { zones: false, ranges: false }, artyPanel: false,
   env: { amb: MOOD.setup[0].slice(), sun: MOOD.setup[1].slice(), fog: MOOD.setup[2].slice(), lift: 0.03, flash: 0, shadows: true },
   bolt: -1, nextBolt: 14,
@@ -1058,7 +1059,7 @@ function drawOverlay(dtReal) {
   // support / order markers
   for (let k = app.markers.length - 1; k >= 0; k--) {
     const mk = app.markers[k];
-    mk.t += dtReal * (app.paused ? 0 : app.speed);
+    mk.t += dtReal * (app.halted ? 0 : app.speed);
     if (mk.t > mk.dur) { app.markers.splice(k, 1); continue; }
     const a = Math.min(1, (mk.dur - mk.t) * 2) * (0.55 + 0.25 * Math.sin(t * 6));
     c.strokeStyle = `rgba(${mk.col},${a})`; c.lineWidth = 1.5;
@@ -1233,7 +1234,7 @@ function drawOverlay(dtReal) {
   // night rain, thinning out as the sky lightens
   const rainA = app.env.wet; // (from the night's own light, not the lit one: a lightning flash must not stop the rain)
   if (rainA > 0.03) {
-    if (!app.paused) app.rainT = (app.rainT || 0) + dtReal;
+    if (!app.halted) app.rainT = (app.rainT || 0) + dtReal;
     const rt = app.rainT || 0;
     c.strokeStyle = `rgba(196,210,232,${0.16 * rainA * (renderer.quality === 'low' ? 1 : 1 - 0.8 * Math.max(0, Math.min(1, (app.cam.zoom - 3.5) / 4.5)))})`; c.lineWidth = 1; // (close in, the rain is in the scene: see fx.rain)
     c.beginPath();
@@ -1371,11 +1372,11 @@ function frame(now) {
   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
 
   let alpha = 1, simDt = 0, simMs = 0;
-  const halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
+  const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
   if (app.mode === 'battle') {
     // a breath of slow motion when something momentous happens
     let scale = 1;
-    if (app.slowT > 0) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
+    if (app.slowT > 0 && !halted) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
     fx.frame(app.speed);
     if (!halted && !sim.result) {
       app.acc += rdt * app.speed * scale;
