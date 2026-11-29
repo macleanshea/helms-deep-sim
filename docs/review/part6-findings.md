@@ -108,27 +108,27 @@ Area read in full (support.js, engines.js, fxqueue.js, rng.js, score.js, plus ca
 
 ## platoon-posts-morale
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 posts.js is clean and morale.js has only an unbounded-cap edge; the real defects are in platoon.js auto mode, where the state an auto platoon keeps (task, remembered post, ladder parties) is not released or is released wrongly. Seven behavior bugs were confirmed with scratch scripts or instrumented battles (re-arming with no way out, the post forgotten when a move does not start, a retreat or rout undone by a stale post or party, merged platoons left exempt, wall platoons that never return, a post stored as a centroid that falls off a bowed wall); every one of those fixes changes battles, so golden hashes will move. Not repeated here: `ordermove-blockmove-keeps-task` (sim.js:1889), already in docs/review/part6-findings.md. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-platoon-posts-morale.md, scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/ppm; nothing from memory was used.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| rearm-no-exit | `src/sim/platoon.js:379` | bug | high | not yet checked | A platoon that goes back for ammo stays in the re-arming task for good if the cache runs dry first |
-| home-cleared-move-failed | `src/sim/platoon.js:380` | bug | medium | not yet checked | The remembered post is cleared even when the move back to it did not start |
-| retreat-keeps-task-home | `src/sim/sim.js:1944` | bug | medium | not yet checked | A fall-back or a rout leaves the platoon's auto task and remembered post set, so it walks back out |
-| party-recall-stale | `src/sim/platoon.js:305` | bug | medium | not yet checked | A ladder party is sent back to its old post even after its platoon was ordered elsewhere, retreated or routed |
-| merged-platoon-exempt | `src/sim/platoon.js:99` | bug | medium | not yet checked | A platoon joined from small formations keeps the first formation's exempt flag: no morale, no pinning, no auto, not selected as one |
-| wall-never-returns | `src/sim/platoon.js:414` | bug | medium | not yet checked | A wall platoon that has shifted along its wall never goes back to its post |
-| post-is-centroid | `src/sim/platoon.js:388` | bug | medium | not yet checked | The post an auto platoon remembers is its centroid, which falls off the walk for a platoon along a bowed wall |
-| morale-cap-unbounded | `src/sim/morale.js:97` | bug | low | not yet checked | A defending platoon's morale cap has no floor: five breaks make it break every 40 s for good, six store negative morale |
-| party-picks-mortars | `src/sim/platoon.js:324` | bug | low | not yet checked | The nearest-man search for a ladder party can pick a mortar battery, which then yields no party at all |
-| rout-bastion-mismatch | `src/sim/morale.js:137` | debt | low | not yet checked | The rout and the ordered fall-back disagree on who is already in the Hornburg |
-| remnant-ignores-court | `src/sim/platoon.js:363` | debt | low | not yet checked | A remnant can join a platoon in another court; the opening join requires the same court |
-| def-gstate-dead | `src/sim/platoon.js:266` | dead | low | not yet checked | Tests for a routed defender group can never be true; one fallback value is unreachable |
-| isplatoon-unused | `src/sim/platoon.js:482` | dead | low | not yet checked | `isPlatoon` is exported for the UI and never imported; main.js repeats its test inline |
-| grid-consts-duplicated | `src/sim/platoon.js:32` | debt | low | not yet checked | MAXG and the grid cell sizes are redeclared in each sim file and must match by hand |
-| platoon-comments | `src/sim/platoon.js:252` | doc | low | not yet checked | Three comments in platoon.js disagree with the code beside them |
+| rearm-no-exit | `src/sim/platoon.js:379` | bug | high | confirmed | A platoon that goes back for ammo stays in the re-arming task for good if the cache runs dry first |
+| home-cleared-move-failed | `src/sim/platoon.js:380` | bug | medium | confirmed | The remembered post is cleared even when the move back to it did not start |
+| retreat-keeps-task-home | `src/sim/sim.js:1944` | bug | medium | confirmed | A fall-back or a rout leaves the platoon's auto task and remembered post set, so it walks back out |
+| party-recall-stale | `src/sim/platoon.js:305` | bug | medium | confirmed | A ladder party is sent back to its old post even after its platoon was ordered elsewhere, retreated or routed |
+| merged-platoon-exempt | `src/sim/platoon.js:99` | bug | medium | confirmed | A platoon joined from small formations keeps the first formation's exempt flag: no morale, no pinning, no auto, not selected as one |
+| wall-never-returns | `src/sim/platoon.js:414` | bug | medium | confirmed | A wall platoon that has shifted along its wall never goes back to its post |
+| post-is-centroid | `src/sim/platoon.js:388` | bug | medium | confirmed | The post an auto platoon remembers is its centroid, which falls off the walk for a platoon along a bowed wall |
+| morale-cap-unbounded | `src/sim/morale.js:97` | bug | low | confirmed | A defending platoon's morale cap has no floor: five breaks make it break every 40 s for good, six store negative morale |
+| party-picks-mortars | `src/sim/platoon.js:324` | bug | low | confirmed | The nearest-man search for a ladder party can pick a mortar battery, which then yields no party at all |
+| rout-bastion-mismatch | `src/sim/morale.js:137` | debt | low | confirmed | The rout and the ordered fall-back disagree on who is already in the Hornburg |
+| remnant-ignores-court | `src/sim/platoon.js:363` | debt | low | confirmed | A remnant can join a platoon in another court; the opening join requires the same court |
+| def-gstate-dead | `src/sim/platoon.js:266` | dead | low | confirmed | Tests for a routed defender group can never be true; one fallback value is unreachable |
+| isplatoon-unused | `src/sim/platoon.js:482` | dead | low | confirmed | `isPlatoon` is exported for the UI and never imported; main.js repeats its test inline |
+| grid-consts-duplicated | `src/sim/platoon.js:32` | debt | low | confirmed | MAXG and the grid cell sizes are redeclared in each sim file and must match by hand |
+| platoon-comments | `src/sim/platoon.js:252` | doc | low | confirmed | Three comments in platoon.js disagree with the code beside them |
 
 ## data-tables
 

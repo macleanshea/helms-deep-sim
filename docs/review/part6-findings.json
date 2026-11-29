@@ -1418,7 +1418,7 @@
  {
   "key": "platoon-posts-morale",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "posts.js is clean and morale.js has only an unbounded-cap edge; the real defects are in platoon.js auto mode, where the state an auto platoon keeps (task, remembered post, ladder parties) is not released or is released wrongly. Seven behavior bugs were confirmed with scratch scripts or instrumented battles (re-arming with no way out, the post forgotten when a move does not start, a retreat or rout undone by a stale post or party, merged platoons left exempt, wall platoons that never return, a post stored as a centroid that falls off a bowed wall); every one of those fixes changes battles, so golden hashes will move. Not repeated here: `ordermove-blockmove-keeps-task` (sim.js:1889), already in docs/review/part6-findings.md. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-platoon-posts-morale.md, scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/ppm; nothing from memory was used.",
   "findings": [
    {
@@ -1432,7 +1432,19 @@
     "fix": "In the task-3 block, also leave when there is no live cache with ammo within SUPPLY_R of the centroid: `let fed = false; for (const c of this.caches) if (this.alive[c] && this.ammo[c] > 0 && (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2 < SUPPLY_R * SUPPLY_R) { fed = true; break; }` then `if (frac > 0.8 || !fed) { if (this.gHomeX[g] < 0) this.gTask[g] = 0; else if (this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0)) this.gHomeX[g] = -1; } return;`",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "rearm-no-exit",
+     "title": "A platoon that goes back for ammo stays in the re-arming task for good if the cache runs dry first",
+     "file": "src/sim/platoon.js",
+     "line": 379,
+     "category": "bug",
+     "severity": "high",
+     "verdict": "confirmed",
+     "how": "Read platoon.js:373-392, support.js:24-51 and every gTask writer (platoon.js:250, 476; sim.js:1887): the only exit from task 3 is frac > 0.8 with a home set. Reproduced two ways. (1) Flood seed 1, platoon 86 set to 3% ammo, nearest cache left 6 points: t=1 'Platoon going back for ammo', t=9 'Ammo cache empty', then gTask 3 at 998,500 with frac 0.26 until t=380, although a second cache with 150 points stood 133 m away. (2) It happens in the UNMODIFIED golden battle three-hundred, seed 1, policy none: platoon 9 (53 men on the wall at 967,352) leaves for ammo at t=281.1, the cache (63 points) empties at t=299.3 with the platoon at 74%, and it stands at 981,423, 67 m off its wall, in task 3 until it is wiped out about t=675. With the fix in a scratch copy of src the same platoon is sent back at t=315.1 and fights from its wall again.",
+     "fixPlan": "src/sim/platoon.js lines 379-382. Before: `if (this.gTask[g] === 3) { if (frac > 0.8 && this.gHomeX[g] >= 0) { this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0); this.gHomeX[g] = -1; } return; }`. After: `if (this.gTask[g] === 3) { let fed = false; for (const c of this.caches) if (this.alive[c] && this.ammo[c] > 0 && (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2 < SUPPLY_R * SUPPLY_R) { fed = true; break; } if (frac > 0.8 || !fed) { if (this.gHomeX[g] >= 0) this._goHome(g, ids); else this.gTask[g] = 0; } return; }` with a comment that re-arming ends when the pouches are full or nothing is left to draw. `_goHome` is the helper defined under home-cleared-move-failed (apply both together). SUPPLY_R is already imported. Optional, untested: also leave when no member is at or below 40% of his load (support.js:37 re-arms nobody above that, so a mixed platoon can sit at 78-80% beside a live cache). Re-record the goldens afterwards: three-hundred none seed 1 diverges from t=315.",
+     "changesBattles": true,
+     "risk": "Moves the three-hundred golden hashes (shown), and any battle where a cache empties under a re-arming platoon. In the one seed tried the garrison was gone by 700 s where the baseline still had 101 men: a single chaotic sample, not a balance result, but run tools/matrix.js or the checks after. A platoon whose walk to the cache stalls beyond 60 m now goes home and may set out again while a cache with 5 or more points is within 300 m."
+    }
    },
    {
     "id": "home-cleared-move-failed",
@@ -1445,7 +1457,19 @@
     "fix": "Clear the home only when the move started, at both lines: `if (this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0)) this.gHomeX[g] = -1;`",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "home-cleared-move-failed",
+     "title": "The remembered post is cleared even when the move back to it did not start",
+     "file": "src/sim/platoon.js",
+     "line": 380,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read lines 380, 450 and `_autoMove` (472-478): it returns false without moving when two solves are used or orderMove fails, and both callers clear gHomeX regardless. Direct test (garrison, a platoon with gTask 3, a home, full ammo, `_autoSolves = 2`, then `_autoThink`): afterwards gTask 3, gHomeX -1, nobody moving, and three further looks with a free budget changed nothing. In battle: baseline three-hundred to 700 s had one `_autoMove` refused for budget, so refusals do happen; none was a home return in the four battles I ran (flood x3, three-hundred), so the stuck state itself was produced only by the direct test.",
+     "fixPlan": "The reviewer's one-liner (`if (this._autoMove(...)) this.gHomeX[g] = -1;`) fixes the budget case but lets a platoon whose post can no longer be reached (orderMove fails every time) spend one of the garrison's two solves on every look, and leaves task 3 set. Use a helper in src/sim/platoon.js instead: `_goHome(g, ids) { if (this._autoSolves >= 2) return; if (!this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0)) this.gTask[g] = 0; this.gHomeX[g] = -1; }` (no path to spare: next look; no way there: where it stands is its post). Line 450 becomes `if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) this._goHome(g, ids);` and line 380 calls it as in rearm-no-exit. Tested in a scratch copy: first-night auto seed 1 hash a2c92072 unchanged.",
+     "changesBattles": true,
+     "risk": "Changes a battle only when a return to post is refused. A platoon denied by the budget now retries two seconds later instead of forgetting its post, which can add an occasional path solve."
+    }
    },
    {
     "id": "retreat-keeps-task-home",
@@ -1458,7 +1482,19 @@
     "fix": "In `_toKeep`, inside the loop over the list, release the group's auto state: `const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1;`",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "retreat-keeps-task-home",
+     "title": "A fall-back or a rout leaves the platoon's auto task and remembered post set, so it walks back out",
+     "file": "src/sim/sim.js",
+     "line": 1944,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read `_toKeep` (sim.js:1919-1951), orderRetreat, morale.js `_break`, and orderMove:1887 (the only place besides setAuto that clears gTask and gHomeX). Test (garrison, wall platoon 12, 20 men 398 m from the keep, gTask 3 with its post remembered and full ammo, `orderRetreat(ids)`): all 20 inside by t=140, at t=143.1 `_autoMove` task 0 sent them to 975,312, and by t=260 they were 337 m out again. With gTask 1 the same platoon got places on the ring and stayed, because the wall branch never reaches the return; a platoon given court places would walk out after 30 s. With `_toKeep` clearing the state in a scratch copy the platoon stays (gTask 0, home -1).",
+     "fixPlan": "src/sim/sim.js `_toKeep`, first statement inside `for (const [, i] of list) {` (line 1931): add `{ const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }` with a comment that a platoon sent to the Hornburg has given its post up. This must land before or with any change that lets wall platoons return to their post (wall-never-returns), otherwise every shifted platoon that falls back to the ring would walk out again.",
+     "changesBattles": true,
+     "risk": "Low. Clears the state for the whole group even when only some of its men are sent, which is what orderMove already does. tools/checks.js:43 wraps `_toKeep` and is unaffected. Battles change only where a retreating or routed platoon had a task and a post."
+    }
    },
    {
     "id": "party-recall-stale",
@@ -1471,7 +1507,19 @@
     "fix": "Send back only men still posted at that ladder (every later order rewrites ax, ay): add `&& (this.ax[i] - p.lx) ** 2 + (this.ay[i] - p.ly) ** 2 < 400` to the `live` filter at line 305.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "party-recall-stale",
+     "title": "A ladder party is sent back to its old post even after its platoon was ordered elsewhere, retreated or routed",
+     "file": "src/sim/platoon.js",
+     "line": 305,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read `_ladderParties` (297-345): `this.parties` is written only there, and the recall orders every living party man to p.hx, p.hy. Instrumented flood seed 1 with a general retreat at t=695.15, just after two parties were sent: at t=701.1 the recall for ladder 1304 ordered two men whose places (ax, ay) were keep slots 927,647 and 929,646 back to 966,582 outside. Checked the proposed filter: ax and ay are written only by spawn, `_assignSlots`, `_blockMove` and `_toKeep`, so any later order does rewrite them. With the filter in a scratch copy the same battle shows no stale recall and every auto order after the retreat ends inside the keep.",
+     "fixPlan": "src/sim/platoon.js line 305: add `&& (this.ax[i] - p.lx) ** 2 + (this.ay[i] - p.ly) ** 2 < 400` inside the filter, so only men still posted at that ladder are sent back (comment: a man ordered elsewhere since has a new place). The rest of the block already handles an empty list (the party is dropped).",
+     "changesBattles": true,
+     "risk": "Low. Changes battles only where party men were re-ordered before the recall. If a party's places ever fell more than 20 m from the ladder's head the men would not be recalled and would stay there; `_parapetSlots` picks the nearest free places and a party is only sent where nobody stands within 6 m, so that is not expected."
+    }
    },
    {
     "id": "merged-platoon-exempt",
@@ -1484,7 +1532,19 @@
     "fix": "After the merge loop (after line 101) set the flag from the merged size, as the spawn rule does: `for (const a of list) if (a.ids.length) this.gExempt[a.g] = a.ids.length < 5 ? 1 : 0;`",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "merged-platoon-exempt",
+     "title": "A platoon joined from small formations keeps the first formation's exempt flag: no morale, no pinning, no auto, not selected as one",
+     "file": "src/sim/platoon.js",
+     "line": 99,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read sim.js:198 (exempt set per formation, under five men) and the union at platoon.js:91-101 (gExempt never recomputed; the root is the earlier group). Built every shipped preset and listed platoonable defender groups with gExempt 1 and five or more men: first-night 18 and 19 (5 each); siege-train 70, 73, 76, 77 (5, 5, 8, 5); benchmark ten groups of 5 to 8. With the flag recomputed for merged roots in a scratch copy, exactly those 16 groups flip and no other of the 394 defender group rows changes.",
+     "fixPlan": "src/sim/platoon.js, after the merge loop that ends at line 101, add: `for (const a of list) if (a.ids.length) this.gExempt[a.g] = a.ids.length < 5 ? 1 : 0; // a platoon is judged by its size once joined, as a formation is when placed`. For formations that were not merged this equals the spawn rule (everything in `list` is direct-fire defender foot, never a commander). Then run `npm run golden -- --update` and `npm run checks`.",
+     "changesBattles": true,
+     "risk": "Moves the first-night and benchmark golden hashes and the siege-train reference garrison: those platoons gain morale, pinning, rout, auto moves and whole-platoon selection. That is the documented rule, but it is a visible change in three shipped scenarios; check first-night (the easy one) still plays as intended."
+    }
    },
    {
     "id": "wall-never-returns",
@@ -1497,7 +1557,19 @@
     "fix": "Let the wall branch fall through to the return when no stretch was chosen: replace line 413-414 with `if (best >= 0) { ...as now...; return; }` followed by the line-450 check (best as a small `_goHome(g, ids)` helper shared by lines 380 and 450). If the present behavior is preferred, correct the doc list and the header instead.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "wall-never-returns",
+     "title": "A wall platoon that has shifted along its wall never goes back to its post",
+     "file": "src/sim/platoon.js",
+     "line": 414,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "The fact holds: the wall branch returns at line 414 whatever it found, task 1 is set only there, so line 450 is never reached by a platoon on a walk; yet line 413 records a home, and docs/engine-redesign.md section 6 lists the return without limiting it to the ground (README and the file header promise a return only after re-arming). All of it came in one commit (60a31ac), so history shows no decision either way. Two parts of the report do not hold up. In flood seed 1 all 53 looks with task 1 and more than 30 s since the last shot were platoons still walking (more than a third moving), not platoons standing idle where they had shifted. And the proposed code fix misbehaves: applied alone in a scratch copy, first-night auto seed 1 sends platoon 3 home at t=309, 34 s after its shift was ordered at t=275, that is on arrival, because the idle clock (gFireT) runs during the walk and the stretch it now stands on is excluded by `d < 25`; it shifts again at 495, and the battle ends with 38 survivors and 4 defender routs against 64 and 0 (one seed).",
+     "fixPlan": "Do not apply the proposed fall-through. In this pass correct the texts: docs/engine-redesign.md line 192 to say the return after 30 s applies to a reserve on the ground and that a platoon shifted along its wall stays on the stretch it went to; the header of platoon.js already says no more than the code does. If the owner wants wall platoons to return, treat it as a rules change of its own: call the return from the wall branch only (`else` on `best >= 0`, never falling into the ground logic), count the 30 s from arrival (for example from the first look after the move with fewer than a third moving) and require the platoon's own stretch to be quiet (no attackers or ladders at the foot of sections within 25 m); land retreat-keeps-task-home first; then re-tune and re-record every golden.",
+     "changesBattles": false,
+     "risk": "The text correction changes nothing in play. A code change here alters every battle with a wall shift and, written naively, pulls a platoon off the stretch it was sent to reinforce the moment it gets there."
+    }
    },
    {
     "id": "post-is-centroid",
@@ -1510,7 +1582,19 @@
     "fix": "Remember a place that is on the platoon's own level: the position of the member nearest the centroid. Add a helper that returns that man's x, y, use it for gHomeX, gHomeY at lines 388, 413 and 438, and use it for the `mseg` lookup at line 396.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "post-is-centroid",
+     "title": "The post an auto platoon remembers is its centroid, which falls off the walk for a platoon along a bowed wall",
+     "file": "src/sim/platoon.js",
+     "line": 388,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Built every preset: 4 of 62 wall platoons have a centroid cell with no wall section (three-hundred 36, escalade 58 and 59, siege-train 60); they span only 13 to 43 m, so these are ordinary platoons. For each, `_autoMove(g, ids, gCx, gCy, 0)` gave 0 destinations on a walk (27, 17, 12 and 7 men all standing on one); with the position of the member nearest the centroid as the post, every destination was on the walk. For these four, line 397 also returns before the wall-shift search. Today the centroid post is used for a wall platoon only on the return from re-arming (line 380). With the fix in a scratch copy, three-hundred seed 1 to 700 s has the same hash as the baseline (c22dc1af).",
+     "fixPlan": "src/sim/platoon.js: add `_anchor(g, ids) { const cx = this.gCx[g], cy = this.gCy[g]; let b = ids[0], bd = 1e12; for (const i of ids) { const d2 = (this.x[i] - cx) ** 2 + (this.y[i] - cy) ** 2; if (d2 < bd) { bd = d2; b = i; } } return b; }` (the man who stands for his platoon's place). At lines 388, 413 and 438 replace `{ this.gHomeX[g] = cx; this.gHomeY[g] = cy; }` with `{ const a = this._anchor(g, ids); this.gHomeX[g] = this.x[a]; this.gHomeY[g] = this.y[a]; }`. At line 396 replace `const c0 = this.map.cellOf(cx, cy), k0 = this.mseg[c0];` with `const a0 = this._anchor(g, ids), c0 = this.map.cellOf(this.x[a0], this.y[a0]), k0 = this.mseg[c0];`. Keep cx, cy for the distances in the search.",
+     "changesBattles": true,
+     "risk": "Low to medium. The line-396 part lets the four platoons above start shifting along their walls, a small behavior change in three-hundred, escalade and siege-train (no change seen in three-hundred seed 1 to 700 s; the full goldens were not run). A platoon caught partly off its wall takes whatever level its nearest-to-center man is on."
+    }
    },
    {
     "id": "morale-cap-unbounded",
@@ -1523,7 +1607,19 @@
     "fix": "Clamp both ends independently: `if (m > cap) m = cap; if (m < 0) m = 0;`. If the endless re-break at five is not intended, also floor the cap above the threshold for defenders: `const cap = Math.max(team === ORC ? 0 : 28, 100 - 18 * this.gBreaks[g]);`",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "morale-cap-unbounded",
+     "title": "A defending platoon's morale cap has no floor: five breaks make it break every 40 s for good, six store negative morale",
+     "file": "src/sim/morale.js",
+     "line": 97,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read morale.js:92-116: attackers stop at three breaks (G_GONE), defenders have no limit, and `if (m > cap) m = cap; else if (m < 0) m = 0;` stores a negative cap. Forced gBreaks 4, 5, 6, 7 on a platoon and called `_morale()`: gMorale 28, 10, -8, -26. Reachability in play is not shown: the most breaks in four battles (flood x3, three-hundred) was 3. gMorale is read only by ui.js:493 for the selection panel, and `sim.hash()` covers tick, counts, positions and hp, so the stored value steers nothing.",
+     "fixPlan": "src/sim/morale.js line 99. Before: `if (m > cap) m = cap; else if (m < 0) m = 0;`. After: `if (m > cap) m = cap; if (m < 0) m = 0;`. Leave the cap itself alone: flooring it for defenders (the reviewer's second suggestion) changes how often a much-broken platoon breaks, which is tuning, not cleanup.",
+     "changesBattles": false,
+     "risk": "None for the clamp: only the displayed morale of a platoon with six or more breaks changes (0% instead of a negative number). The reviewer marked this as changing battles; that applies only to the optional cap floor, which I do not recommend here."
+    }
    },
    {
     "id": "party-picks-mortars",
@@ -1536,7 +1632,19 @@
     "fix": "Add the same test to the loop's first skip at line 324: `|| !this._platoonable(UNITS[this.type[j]])`.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "party-picks-mortars",
+     "title": "The nearest-man search for a ladder party can pick a mortar battery, which then yields no party at all",
+     "file": "src/sim/platoon.js",
+     "line": 324,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lines 322-338 and config.js:97 (Mortar Gunner is infantry, speed 2.2), sim.js:198 (a formation of five or more is not exempt), scenarios.js canPlace (infantry may stand on a wall walk). Needs six or more mortars (gAlive >= 6) idle for 10 s. Synthetic test on the blank map: six mortars 10-20 m along the walk from a standing ladder's head and twelve riflemen 22-32 m along it: `_ladderParties` made 0 parties; with the battery excluded it made 1 from the riflemen. No shipped preset has a battery of six on a wall (all seven checked).",
+     "fixPlan": "src/sim/platoon.js line 324: extend the first skip to `if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE || !this._platoonable(UNITS[this.type[j]])) continue;`.",
+     "changesBattles": true,
+     "risk": "Very low. Changes a battle only when a mortar battery of six or more stands idle on a wall walk nearer an unwatched ladder than any rifle platoon; no shipped preset and no golden battle has one."
+    }
    },
    {
     "id": "rout-bastion-mismatch",
@@ -1549,7 +1657,19 @@
     "fix": "Use one predicate for both: add the `elevD !== 2` test to line 137 (or a shared `_outsideKeep(i)` helper called from both places).",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "rout-bastion-mismatch",
+     "title": "The rout and the ordered fall-back disagree on who is already in the Hornburg",
+     "file": "src/sim/morale.js",
+     "line": 137,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read morale.js:131-142 and sim.js:1982-1996. Sampled the ring walk (elevD 2) every 2 m: 83 of 820 points lie beyond KEEP.r + 6 (KEEP.r 72, farthest 86.9 m), the same numbers as the report. History: the bastion exemption was added to orderRetreat in commit 9dc3da5 (the bastions commit) while morale.js:137 dates from 9f2f504 and was not touched, so this is drift, not design.",
+     "fixPlan": "src/sim/morale.js line 137. Before: `if (dk > KEEP.r + 6) list.push([dk, i]);`. After: `if (dk > KEEP.r + 6 && this.elevD[this.map.cellOf(this.x[i], this.y[i])] !== 2) list.push([dk, i]); // (a man on one of the ring's bastions is in the keep already)`. Better still, one method on Sim used by both places, for example `_outsideKeep(i)`, called at morale.js:137 and sim.js:1989.",
+     "changesBattles": true,
+     "risk": "Low. A platoon that breaks on a bastion now stays there and no 'Platoon routed · Hornburg' line is logged for it, as for one on the curtain. Golden battles with a break on a bastion would move; run `npm run golden` to see."
+    }
    },
    {
     "id": "remnant-ignores-court",
@@ -1562,7 +1682,19 @@
     "fix": "Add the court to the candidate test at line 363: compare `this.tier[this.map.cellOf(this.x[hs[0]], this.y[hs[0]])]` with the remnant's own when `lv` is 0.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "remnant-ignores-court",
+     "title": "A remnant can join a platoon in another court; the opening join requires the same court",
+     "file": "src/sim/platoon.js",
+     "line": 363,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read `_remnant` (358-370) against `_platoonsStart` (line 85) and the docs (section 6 says 'the same level (and the same court of the Hornburg)' for the opening join, only 'on their level' for remnants). `el` is 0 or 1, so the level test cannot tell courts apart. Synthetic test on the blank map: a 2-man remnant of an 8-man platoon in the outer court at 952,664 and a 20-man platoon in the first inner court 14 m away were merged by `_remnant`. The harm is narrow: on a flank turn `_deploy` sends everyone to places in one court with no path field (ord -1), and sim.js:1391-1404 then walks the others straight at the wall between until their move times out, not firing meanwhile.",
+     "fixPlan": "src/sim/platoon.js `_remnant`: take the remnant's court with its level, `const i0 = ids[0], lv = this.el[i0], tr = this.tier[this.map.cellOf(this.x[i0], this.y[i0])], ...`, and add to the skip at line 363 `|| this.tier[this.map.cellOf(this.x[hs[0]], this.y[hs[0]])] !== tr` beside the level test. That mirrors line 85 exactly (cells on a wall walk have tier 0, so walls are unaffected). Add 'and court' to the remnant sentence in docs/engine-redesign.md section 6.",
+     "changesBattles": true,
+     "risk": "Low. A remnant with no platoon in its own court within 30 m now stays a remnant instead of joining one next door. Rare; goldens move only if such a merge happened in them."
+    }
    },
    {
     "id": "def-gstate-dead",
@@ -1575,7 +1707,19 @@
     "fix": "Drop the three `gState >= 2` terms (or keep them and import G_ROUT in place of the literal 2 if a defenders' rout state is planned), and write `w.range` at line 446.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "def-gstate-dead",
+     "title": "Tests for a routed defender group can never be true; one fallback value is unreachable",
+     "file": "src/sim/platoon.js",
+     "line": 266,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped every assignment to gState (morale.js lines 41, 104, 106, 116, 130 and nowhere else in src or tools): a defender group only ever holds G_OK or G_SHAKEN (line 106 needs G_ROUT first, which only line 116 sets, for attackers). So `gState >= 2` at platoon.js:266, 326 and 363 is always false there, and at 446 `w ? w.range : 200` sits inside `if (w)`. One correction to the report: at line 266 only the gState term is dead. `!this.gAlive[g]` is live: it is true right after `_remnant` has dissolved the group, because the loop still holds the old member list.",
+     "fixPlan": "src/sim/platoon.js: line 266 becomes `if (!this.gAlive[g]) continue; // (the remnant just joined another platoon)`; at line 326 delete `this.gState[g] >= 2 || `; at line 363 delete ` || this.gState[h] >= 2`; at line 446 write `this._orcMassNear(cx, cy, w.range)`. Do not remove the gAlive test at 266.",
+     "changesBattles": false,
+     "risk": "None if the gAlive test is kept. If a routed state for defenders is ever added, these guards would have to come back."
+    }
    },
    {
     "id": "isplatoon-unused",
@@ -1588,7 +1732,19 @@
     "fix": "Import `isPlatoon` in src/main.js and use it at line 624 (`if (isPlatoon(sim, g))`), or delete the export.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "isplatoon-unused",
+     "title": "`isPlatoon` is exported for the UI and never imported; main.js repeats its test inline",
+     "file": "src/sim/platoon.js",
+     "line": 482,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped src, tools and index.html for `isPlatoon`: only the definition at platoon.js:482 (the other hits are review notes under docs/review). main.js:624 repeats the test for the clicked defender's group (`!sim.gExempt[g] && g !== sim.miscGroup[DEF]`); main.js imports nothing from platoon.js.",
+     "fixPlan": "Use it: in src/main.js add `import { isPlatoon } from './sim/platoon.js';` beside the other sim imports (lines 8-15) and change line 624 to `if (isPlatoon(sim, g)) { ... }` (the body unchanged; `best` is a defender, so the added team test changes nothing). Or, if one fewer import is preferred, delete lines 481-482 of platoon.js. Either way there is one definition of the test.",
+     "changesBattles": false,
+     "risk": "Minimal. main.js runs only in the browser, so after the edit open the game and click a platoon and a lone vehicle to see selection still works; `node --check src/main.js` catches a typo."
+    }
    },
    {
     "id": "grid-consts-duplicated",
@@ -1601,7 +1757,19 @@
     "fix": "Export DCS, DW, DH, OCS, OW, OH from sim.js beside FINE_CELL and MAXG from morale.js, and import them in the other files.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "grid-consts-duplicated",
+     "title": "MAXG and the grid cell sizes are redeclared in each sim file and must match by hand",
+     "file": "src/sim/platoon.js",
+     "line": 32,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped: MAXG = 4096 in platoon.js:32, morale.js:13, company.js:27; the defender grid in sim.js:26, platoon.js:44, company.js:32, support.js:8, engines.js:17; the attacker grid in sim.js:25 and platoon.js:45. sim.js:31 already exports the attacker grid as LOSS_CELL, LOSS_W, LOSS_H and engines.js imports it. Applied the sharing in a scratch copy: first-night to 150 s gives the same hash as the baseline (44a70561). One trap in the fix as written, verified: these files are imported by sim.js before its own constants exist, so deriving a value at module top level from an imported one (`const DW = WORLD_W / DCS`) throws 'ReferenceError: Cannot access DCS before initialization' on load.",
+     "fixPlan": "src/sim/sim.js after line 31 add `export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;`. src/sim/morale.js line 13: `export const MAXG = 4096;`. platoon.js: delete lines 32, 44 and 45; extend the sim.js import with `DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH`; add `import { MAXG } from './morale.js';`. company.js: delete lines 27 and 32; add `import { MAXG } from './morale.js';` and `import { DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';`. support.js line 8 and engines.js line 17: replace with the same DEF_ import (engines.js can add the names to its existing sim.js import). Import all three names of a grid; never derive one at top level. Then drop imports left unused: WORLD_W and WORLD_H in engines.js, WORLD_H in support.js. Check with `npm run golden`.",
+     "changesBattles": false,
+     "risk": "Low if all three names are imported. A top-level use of an imported constant breaks loading in both Node and the browser; support.js gains an import cycle with sim.js, which is safe only because the constants are used inside methods."
+    }
    },
    {
     "id": "platoon-comments",
@@ -1614,7 +1782,19 @@
     "fix": "Line 252: \"Every 2 s each platoon looks round\". Move the remnant sentence out of the Auto paragraph of the header. Line 55: list `k, lx, ly` (the wall section and the ladder's head).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "platoon-comments",
+     "title": "Three comments in platoon.js disagree with the code beside them",
+     "file": "src/sim/platoon.js",
+     "line": 252,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read the code beside each. Line 252 says 'Twice a second or so' but `this.tick % THINK !== 11` with THINK 20 and DT 0.1 (config.js:8) is one look every 2 s, as line 37 says. The header (lines 18-19) puts the remnant rule in the Auto paragraph, but `_remnant` runs at line 262 before the `gAuto` test at 263, so manual platoons merge too; README and docs/engine-redesign.md list it separately. Line 55 documents a party as `{ gen, ids, hx, hy, t }` but line 342 also stores k, lx, ly.",
+     "fixPlan": "src/sim/platoon.js. Line 252: `/** Every 2 s each platoon looks round (auto platoons act on what they see). */`. Header: take the sentence 'The remnant of a platoon that has lost three men in four joins the nearest platoon beside it.' out of the Auto paragraph (lines 18-19) and put it after the Manual paragraph as its own line, since it applies to both. Line 55: `// ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }`.",
+     "changesBattles": false,
+     "risk": "None: comments only."
+    }
    }
   ]
  },
