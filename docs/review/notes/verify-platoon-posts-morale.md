@@ -47,3 +47,28 @@ Extra edge noted (not in report): support.js:37 re-arms only men <=40%; a platoo
 - post-is-centroid CONFIRMED: _autoMove(g, ids, gCx, gCy, 0) for escalade 58/59, three-hundred 36, siege-train 60: 0 destinations on a walk in all four (home cell elevD 0); with the member nearest the centroid as home: all destinations on a walk (27/27, 17/17, 12/12, 7/7). Extents are only 13-43 m, so these are ordinary platoons, not ring-wide ones.
 - wall-never-returns: facts confirmed (0 task-0 moves in flood; return unreachable for el=1 platoons; gHomeX is recorded at line 413 and never used while on a wall, which shows a return was meant). Single commit 60a31ac wrote all of it; README and header mention a return only after re-arming; engine-redesign.md 6 lists it as general.
 Next: copy src to scratch, apply all fixes there, run flood to see the wall-return fix behaves (no ping-pong), then grid consts / comments / dead checks.
+
+## Run 6: fixes applied to scratch copies of src (vp/fx*, never the repo)
+- fxA = home(_goHome helper) + rearm exit + party filter + _toKeep clear, WITHOUT wall return: first-night auto seed 1 hash a2c92072 == baseline a2c92072 (those four are inert where their paths do not run).
+- fxW = wall-return only (else-branch in the wall block calling the same test as line 450): first-night auto seed 1: g3 shifts at t=275, is sent home at t=309 (34 s after the shift was ORDERED, i.e. on arrival: gFireT idle clock counts the walk and its new stretch is excluded by d<25), shifts again at 495. Result 38 survivors/4 defender routs vs 64/0 baseline (one seed, chaotic, not a balance measurement). Hash f7d80b8d.
+  In flood seed 1 the wall fix did nothing: all 53 looks with task 1 + idle>30 s were platoons still walking (moving > 1/3 gate), so the reviewer's "105 group-seconds stayed where they had shifted" were men en route, not standing idle.
+  => wall-never-returns: fact confirmed, but the proposed code fix is a rules change with a flaw (turns the platoon round on arrival). Recommend the doc/header correction in this pass; a real return needs an arrival-based clock and a "this stretch is quiet" test, plus re-tuning and re-recorded goldens.
+- fxE = exempt recomputed for merged roots only: flips exactly the 16 groups found in run 1 (first-night 18,19; siege-train 70,73,76,77; benchmark 10), nothing else (394 DEF group rows compared).
+- fxG = grid consts shared: sim.js exports DEF_CELL/DEF_W/DEF_H beside the existing LOSS_CELL/LOSS_W/LOSS_H (= OCS/OW/OH, already imported by engines.js), morale.js exports MAXG; platoon/company/support/engines import the full triplets. first-night 150 s hash 44a70561 == baseline. TRAP verified: deriving `const DW = W / DCS` at module top level from an imported DCS throws "ReferenceError: Cannot access 'DCS' before initialization" (sim.js imports these files before its own consts exist). Import all three names; never derive at top level.
+- morale clamp: gMorale is read only by ui.js:493 (display) and sim.hash() covers tick/counts/x/y/hp only, so `if (m < 0) m = 0` changes no battle. The cap floor (28 for defenders) is a rules change: not recommended in a cleanup.
+
+## Run 7: rearm-no-exit seen in an UNMODIFIED golden battle (vp/g9.mjs, three-hundred, seed 1, policy none)
+t=281.1 platoon 9 (53 men, wall platoon at 967,352) "Platoon going back for ammo" -> 982,425; cache had 63 points; t=299.3 "Ammo cache empty" with the platoon at frac 0.74 (13 men still <=40%).
+t=315..630: gTask 3, home 966,353 kept, standing at 981,423 (67 m off its wall), no cache alive; wiped out about t=675 still in task 3. Baseline hash at 700 s c22dc1af, 101 defenders.
+With fixes fxA (rearm exit + _goHome + party filter + _toKeep clear): t=315.1 _autoMove task0 -> 966,353 ok; platoon back on its wall, shifts at 411. Battle diverges from there (hash 88d08683; garrison gone by 700 s vs 101 left in baseline: one seed, not a balance measurement, but the owner should look at matrix/checks after). So this fix MOVES the three-hundred goldens.
+Also: baseline three-hundred to 700 s had 1 _autoMove refused for budget, so the refusal path of home-cleared-move-failed is reached in real battles (not shown for a home return specifically).
+## Run 8: post-is-centroid fix (fxP: _anchor = member nearest centroid, used for the three home assignments and the mseg lookup): three-hundred seed 1 to 700 s hash c22dc1af == baseline. Low risk in practice.
+## Run 9: fxA with general retreat at 695.15 in flood: 0 stale recalls; the only auto orders after the retreat go to points 71 m from the keep center (inside).
+
+## Remaining verdicts by reading
+- def-gstate-dead CONFIRMED: gState writers listed above; DEF never reaches >=2. At platoon.js:266 only the `this.gState[g] >= 2 ||` term is dead: `!this.gAlive[g]` is LIVE (true right after _remnant dissolved g, since `ids` still holds the old list). 446 `w ? w.range : 200` sits inside `if (w)`.
+- isplatoon-unused CONFIRMED: grep of src, tools, index.html: only the definition (other hits are review notes under docs/review). main.js:624 repeats the test for a defender's group.
+- grid-consts-duplicated CONFIRMED (see run 6 for the safe way and the TDZ trap). After the change engines.js no longer uses WORLD_W/WORLD_H and support.js no longer uses WORLD_H: drop those imports.
+- platoon-comments CONFIRMED: THINK 20 x DT 0.1 = 2 s (line 37 says so); _remnant at 262 runs before the gAuto test at 263; party record at 342 has k, lx, ly.
+Memory notes: none used (index lists UI-text/research/autonomy feedback only; not relevant to this step).
+ALL 15 VERDICTS SETTLED. Final answer goes out via StructuredOutput.

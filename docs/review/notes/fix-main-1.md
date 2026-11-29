@@ -57,3 +57,12 @@ Step 8. Browser check of steps 3-7: fix-main-1/repro.mjs on the fixed worktree, 
 Next: wall-range-bonus-dup (export wallReach from src/sim/sim.js, use in sim.js firing line and main.js twice), then
 full golden (flock /tmp/hd-cpu.lock node tools/golden.js); then fallback-button-tooltip = skip (owner's choice);
 then smoke.js and tools/uicheck.js.
+
+Step 9. wall-range-bonus-dup: FIXED (commit "The range a wall walk adds is one rule, wallReach in sim.js..."). Found three
+copies as the checker said (sim.js firing line, main.js rangeRings, main.js range overlay). src/sim/sim.js: new
+`export const wallReach = (top) => (top > 15 ? 1.2 : 1.12)` after WIRE_COST, used in the firing line; src/main.js
+imports it and uses it at both places. grep for `1.12` in src and tools: no copy left. node --check on both files.
+Full golden (`flock /tmp/hd-cpu.lock node tools/golden.js`, 2 m 19 s): "all 13 identical".
+Step 10. fallback-button-tooltip: SKIPPED, owner's choice (task rule 3 names it). Nothing changed in src/ui/ui.js.
+The two ways out are in the checker's plan: button to app.retreat(true), or tooltip to say R sends the selection.
+Next: smoke.js on port 5340, look at its screenshots, then tools/uicheck.js, then the final report.

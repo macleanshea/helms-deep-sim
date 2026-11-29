@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 1/5] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 1/6] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 2/5] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 2/6] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 3/5] The setup preview is rebuilt only in setup, and starting
+Subject: [PATCH 3/6] The setup preview is rebuilt only in setup, and starting
  a battle clears the pending rebuild: an edit committed in the same frame as
  Begin battle replaced the battle with a preview sim (no effects, no sandbox
  seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 4/5] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 4/6] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,7 +208,7 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 5/5] A formation's count is cut to the men the battle will put
+Subject: [PATCH 5/6] A formation's count is cut to the men the battle will put
  there, when it is placed and when its count is edited, and the ghost shows
  that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
@@ -303,6 +303,81 @@ index a4959ce..bad3bd3 100644
      }
      return;
    }
+-- 
+2.43.0
+
+
+From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:19:45 +0000
+Subject: [PATCH 6/6] The range a wall walk adds is one rule, wallReach in
+ sim.js: the placement ring and the Weapon Range overlay had their own copies
+ of the numbers
+
+The Sim's firing line calls it too; the product is the same, and the full golden run is identical (13 of 13).
+
+wall-range-bonus-dup
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js    | 6 +++---
+ src/sim/sim.js | 4 +++-
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index bad3bd3..20eb256 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -5,7 +5,7 @@ import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_
+ import { buildMap, KEEP, WALL_HALF } from './map.js';
+ import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
+ import { scoreBattle } from './score.js';
+-import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H } from './sim/sim.js';
++import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
+ import { SUPPLY_R } from './sim/support.js';
+ import { drawAtlas } from './render/atlas.js';
+ import { Renderer, HERO_SCALE_DEFAULT } from './render/renderer.js';
+@@ -739,7 +739,7 @@ function rangeRings(c, def, x, y, alpha) {
+   // (a mine's ring is its blast: it has no reach of its own)
+   const w = def.wdef || (def.ob === 'claymore' ? WEAPONS.claymore : def.ob === 'mine' ? { range: WEAPONS.mine.aoe } : def.pool ? { range: SUPPLY_R, supply: true } : null);
+   if (!w || !w.range) return;
+-  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? (heightAt(x, y) > 15 ? 1.2 : 1.12) : 1;
++  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? wallReach(heightAt(x, y)) : 1;
+   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
+   if (w.range * k < 1500) {
+     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
+@@ -793,7 +793,7 @@ function refreshRangeCache() {
+     const w = UNITS[sim.type[i]].wdef;
+     if (!w || w.arc || !w.range) continue;
+     const c = app.map.cellOf(sim.x[i], sim.y[i]), el = sim.elevD[c];
+-    const r = el ? w.range * (sim.segTop[sim.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
++    const r = el ? w.range * wallReach(sim.segTop[sim.mseg[c]]) : w.range;
+     (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
+   }
+   rangeCache.ranges = Object.entries(by).map(([k, pts]) => {
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 6ddb03c..cdec9ee 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -33,6 +33,8 @@ export const LOSS_CELL = OCS, LOSS_W = OW, LOSS_H = OH;
+ export const S_IDLE = 0, S_MOVE = 1, S_ACT = 2, S_DONE = 3, S_FLEE = 4, S_WAIT = 5, S_CLIMB = 6;
+ export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to climb a ladder, a siege tower, a lashed ladder up the Hornburg's ring
+ export const WIRE_COST = 70; // what a section of standing wire adds to the cost of a path through its cell (open ground is 10)
++/** How much further a man on a wall walk reaches, by the height of its top: more from the Hornburg's higher walls. */
++export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);
+ // direction index for a (dy+1)*3+(dx+1) neighbor offset
+ const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
+ 
+@@ -1481,7 +1483,7 @@ export class Sim {
+       return;
+     }
+     const tA = slot ? this.target2 : this.target;
+-    const range = el ? w.range * (this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
++    const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;
+     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
+     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
+     let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
 -- 
 2.43.0
 

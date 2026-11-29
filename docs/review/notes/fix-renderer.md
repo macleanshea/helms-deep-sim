@@ -100,3 +100,19 @@ renderer.js: st.tier = 3 when zc < L.dot * lodBias * 1.3 (the checker's optional
 the benchmark's detail column say dots when dots are drawn. st.tier is read only by perf.js.
 
 All 14 findings handled in code. Next: browser tests (scratchpad/fr/browser.mjs), smoke x2, uicheck, golden --quick.
+
+## Browser checks (scratchpad/fr/browser.mjs <root> <port> <out>; 960x540, swiftshader, ?q=medium&sw=0, garrison battle stepped to 300 s)
+Logs: scratchpad/fr/before.log (base checkout /home/user/helms-deep-sim) and scratchpad/fr/after.log (worktree); screenshots in fr/before, fr/after.
+                                   before                                   after
+thumb vs blanked torch map         574 of 38,400 px differ, max 20/255      0 differ; _nHT 129 kept, map left lit
+six lights (blast + 8 newer)       radii 25 x6, blast not lit               150,25,25,25,25,25
+perf record after a stall          longest 100.0 ms                         2733 ms (real intervals)
+detail label at 1.15 x Dots        tier 2 (boxes) while dots drawn          tier 3 (dots)
+wheel, zoom 20, 30 px under hor.   in 1032 m, out 150 m (dist 51 m)         in 44 m, out 58 m
+wheel, zoom 44, 5 px under         101 m (dist 23 m)                        20 m
+wheel, 250 px under                0 m                                      0 m
+post targets at Low                kept                                     freed; rebuilt (2 bloom) back at Medium
+HDR fallback fault injection       10 page errors in 10 frames (p.bloom)    0 errors, hdrOK false, 8-bit post, 2 bloom, glError 0
+context lost                       not paused, no notice, never restored    renderer.lost, paused, banner "Graphics lost · reload the page" (bad), 0 errors
+context restored                   (no event)                               page reloaded, fresh context
+Next: look at the screenshots, smoke x2, uicheck.
