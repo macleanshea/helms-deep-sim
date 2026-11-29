@@ -6,3 +6,33 @@ orc-place-nonstrict, suggested-renumber, fallback-button-tooltip (owner's choice
 preview-rebuild-mode-guard, wall-range-bonus-dup. Next: read src/main.js at each site, then fix in this order:
 drag-tool-canceled-throws, no-pointercancel, preview-rebuild-mode-guard, suggested-renumber,
 edit-count-unclamped + orc-place-nonstrict (one helper, fitCount), wall-range-bonus-dup (needs full golden).
+
+Step 2. Wrote a Playwright script that drives every finding that can be shown in the page:
+/tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/fix-main-1/repro.mjs  (usage: flock /tmp/hd-browser.lock node repro.mjs /home/user/hd-wt/app 5341 <shot-prefix>)
+Output on the unmodified worktree (cb4870c) is in fix-main-1/before.out. It reproduces:
+ A place drag + Escape -> TypeError 'type'; B focus drag + F -> TypeError 'kind'; C air drag then F -> focus set from the air drag;
+ H uruk x200 at (1006,270): group says 200, preview sim has 78, no toast; G editGroup count 1000: cost 9,571 -> 19,371, 150 defenders added;
+ G2 setTypeCount rifle 20000: roster 20,000, sim adds 6,849; F useSuggested ids 103-137 measured, 106-140 after placing 3, 141-175 on a second click;
+ D edit + startBattle in one task: next frame replaces the battle sim (sameSim false, simHasQueue false);
+ E pointercancel leaves drag 'moveGroup' and a later buttonless move drags the formation.
+(The minimap part ran in setup, where the minimap is not shown; moved it into the battle part.)
+Next: fix drag-tool-canceled-throws in src/main.js (pointerdown, pointerup, ghost, tool preview).
+
+Step 3. drag-tool-canceled-throws: FIXED, commit e51129d. src/main.js: pointerdown stores `tool: app.tool` in the
+'place' and 'tool' drags; pointerup returns (place) or skips fireTool (tool) unless `app.tool === d.tool`; the setup
+ghost takes the drag only if it is this tool's; the battle tool preview uses `td` (the drag only if kind 'tool' and
+this tool's) for its anchor, the focus radius and the air strike's direction. node --check passed.
+Step 4. no-pointercancel: FIXED (commit after e51129d, "A canceled pointer ends the drag..."). src/main.js: a
+pointercancel listener on the overlay after the pointerup handler (drops the drag; groupsChanged(false) if a moved
+formation drag) and one on the minimap (mmDown = false).
+Step 5. preview-rebuild-mode-guard: FIXED (next commit). src/main.js frame loop: `app.mode === 'setup' &&` before the
+rebuild; startBattle sets app.previewDirty = false before building the battle's Sim.
+Browser check of steps 3-5 is done together at the end with fix-main-1/repro.mjs (after.out).
+Next: suggested-renumber (delete the two renumbering lines in app.useSuggested), then fitCount.
+
+Step 6. suggested-renumber: FIXED (commit "Load suggested garrison keeps the ids..."). Re-derived: a group's id is read
+only at src/scenarios.js:149 (mulberry(g.id * 7919 + 13), the scatter seed) and in the two deleted lines of
+app.useSuggested (grep of src and tools). Deleted the renumbering, left a comment saying why the ids are kept.
+Next: edit-count-unclamped + orc-place-nonstrict: helper fitCount(g) after groupsChanged in src/main.js, used when
+placing (pointerup 'place'), in editGroup (count edits only), in setTypeCount (not for g.phase > 0), in the ghost;
+groupExtent to groupPositions(map, g, true).

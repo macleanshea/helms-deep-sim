@@ -89,3 +89,14 @@ Browser check to do: real wheel events in a lowered view.
 
 Next: README (tools team's file; the finding is README text), then browser tests: fr/browser.mjs to write (hdr fault injection,
 low frees post, thumb, lights, context loss, wheel zoom, perf real dt), smoke x2, uicheck.
+
+## readme-file-models-and-dots-stale: fixed, two commits (6e3453d README.md; ee3caa1 renderer.js st.tier)
+README (tools team's file, but the finding is its text): "Unit models from files" now says most units and the four aircraft
+come from packs (25 in assets/game/manifest.json, each 4 LODs and a texture: checked by parsing every pack) and that the Ammo
+Cache, ammo crate and field works are built in (config.js UNITS without a pack: cache wire hedgehog mine claymore crate).
+The level-of-detail paragraph says dots are one choice for the whole view at 1.3 times the Dots figure, except the large units
+(_fillUnits: dotsNow && d.size < 7; sizes >= 7 are howitzer ifv tank troll ladder ram catapult tower).
+renderer.js: st.tier = 3 when zc < L.dot * lodBias * 1.3 (the checker's optional change), so the overlay's detail label and
+the benchmark's detail column say dots when dots are drawn. st.tier is read only by perf.js.
+
+All 14 findings handled in code. Next: browser tests (scratchpad/fr/browser.mjs), smoke x2, uicheck, golden --quick.

@@ -86,25 +86,25 @@ Review: done (reported in prose; see notes). Check: done.
 
 ## support-engines-misc
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 Area read in full (support.js, engines.js, fxqueue.js, rng.js, score.js, plus callers in sim.js, director.js, platoon.js, ui.js, main.js). The accounting is sound: in an instrumented siege-train battle (seed 1, stand-in commander, hash unchanged) the attacker and defender counts, tower passengers, command points, wall-section counters and aircraft list held every tick, with no NaN and no aircraft left over; rng.js and fxqueue.js are clean apart from an unread counter. The real defects are at the edges: Reinforce and Resupply accept targets nobody can use and charge for them, ladder carriers are pulled into wall cells, the crew draft reaches 16 to 32 m and not its stated 45 m, and a few numbers shown to the player disagree. Overlap: other reviewers' notes in docs/review already hold three of these (crew-into-wall, stale cache slot, off-map supply); I re-confirmed each with my own scripts and say so in the evidence. Nothing from memory was needed. Running notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-support-engines-misc.md; scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/fsem/.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| reinforce-unlandable-target-charged | `src/sim/support.js:87` | bug | medium | not yet checked | Reinforce aimed at ground nobody can stand on is charged in full and lands nobody |
-| crew-pulled-into-wall-cells | `src/sim/engines.js:118` | bug | medium | not yet checked | Ladder carriers are moved into standing-wall cells and come out on the wall walk without climbing |
-| drops-spawn-at-untested-point | `src/sim/support.js:213` | bug | medium | not yet checked | A crate with no placeable spot is spawned at the last tried point, in the world or outside it |
-| supply-stale-cache-slot | `src/sim/support.js:26` | bug | low | not yet checked | _supply treats whatever now occupies a dead cache's slot as the cache |
-| draft-radius-never-applied | `src/sim/engines.js:58` | bug | medium | not yet checked | The crew draft reaches 16 to 32 m depending on where the engine stands in its cell, not the 45 m of DRAFT_R2 |
-| bounty-at-cap-reported-in-full | `src/sim/sim.js:318` | bug | low | not yet checked | A bounty earned with the pool full is counted and shown in full though nothing is received |
-| score-sections-breached-counts-gate | `src/score.js:32` | bug | low | not yet checked | 'N sections breached' under Wall held counts the gate, postern and wall door too |
-| hud-strength-ignores-reinforcements | `src/ui/ui.js:422` | bug | low | not yet checked | HUD and report divide by the opening garrison, leaving out reinforcements the score counts |
-| tower-falling-with-breach-pays-bounty | `src/sim/sim.js:1367` | bug | low | not yet checked | A docked siege tower brought down by the horde's own breach pays the player a bounty |
-| support-dead-fields | `src/sim/support.js:157` | dead | low | not yet checked | Fields written and never read: transport `until`, cpStats.calls, support.max, FxQueue.dropped, score `win` |
-| stats-reinforced-uninitialised | `src/sim/support.js:185` | debt | low | not yet checked | stats.reinforced is created on first use, so every reader needs `// 0` |
-| fxqueue-score-unneeded-exports | `src/sim/fxqueue.js:10` | dead | low | not yet checked | FX_CALLS and MEDALS are exported but used only in their own files |
-| engines-support-magic-numbers | `src/sim/engines.js:47` | debt | low | not yet checked | Literals that must match values elsewhere: 3.36, the 1200 s night, the defender grid |
+| reinforce-unlandable-target-charged | `src/sim/support.js:87` | bug | medium | confirmed | Reinforce aimed at ground nobody can stand on is charged in full and lands nobody |
+| crew-pulled-into-wall-cells | `src/sim/engines.js:118` | bug | medium | confirmed | Ladder carriers are moved into standing-wall cells and come out on the wall walk without climbing |
+| drops-spawn-at-untested-point | `src/sim/support.js:213` | bug | medium | confirmed | A crate with no placeable spot is spawned at the last tried point, in the world or outside it |
+| supply-stale-cache-slot | `src/sim/support.js:26` | bug | low | confirmed | _supply treats whatever now occupies a dead cache's slot as the cache |
+| draft-radius-never-applied | `src/sim/engines.js:58` | bug | medium | confirmed | The crew draft reaches 16 to 32 m depending on where the engine stands in its cell, not the 45 m of DRAFT_R2 |
+| bounty-at-cap-reported-in-full | `src/sim/sim.js:318` | bug | low | confirmed | A bounty earned with the pool full is counted and shown in full though nothing is received |
+| score-sections-breached-counts-gate | `src/score.js:32` | bug | low | confirmed | 'N sections breached' under Wall held counts the gate, postern and wall door too |
+| hud-strength-ignores-reinforcements | `src/ui/ui.js:422` | bug | low | confirmed | HUD and report divide by the opening garrison, leaving out reinforcements the score counts |
+| tower-falling-with-breach-pays-bounty | `src/sim/sim.js:1367` | bug | low | uncertain | A docked siege tower brought down by the horde's own breach pays the player a bounty |
+| support-dead-fields | `src/sim/support.js:157` | dead | low | confirmed | Fields written and never read: transport `until`, cpStats.calls, support.max, FxQueue.dropped, score `win` |
+| stats-reinforced-uninitialised | `src/sim/support.js:185` | debt | low | confirmed | stats.reinforced is created on first use, so every reader needs `// 0` |
+| fxqueue-score-unneeded-exports | `src/sim/fxqueue.js:10` | dead | low | confirmed | FX_CALLS and MEDALS are exported but used only in their own files |
+| engines-support-magic-numbers | `src/sim/engines.js:47` | debt | low | confirmed | Literals that must match values elsewhere: 3.36, the 1200 s night, the defender grid |
 
 ## platoon-posts-morale
 
@@ -132,25 +132,25 @@ posts.js is clean and morale.js has only an unbounded-cap edge; the real defects
 
 ## data-tables
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 The data tables are internally consistent: every unit, weapon and wave key resolves, and the scenario briefs, README table, costs, budgets, dawn times and support descriptions agree with the data and with src/sim/support.js. Two real defects, both silent loss of attackers in the sandbox (confirmed with scratch scripts, no repo files touched): the horde generator fans sappers and captains off the map in a one-wave horde, and setup accepts attacker formations the battle then refuses to spawn. The rest is leftover fields and parameters with no reader, a few duplicated magic numbers, and three comments or docs that disagree with the code. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-data-tables.md; nothing from memory was needed beyond the conventions already in CLAUDE.md.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| horde-singles-fan-off-map | `src/scenarios.js:311` | bug | medium | not yet checked | One-wave hordes lose sappers and captains: the single-figure fans run off the map |
-| setup-placement-not-strict | `src/main.js:588` | bug | medium | not yet checked | Setup accepts and draws attacker formations that the battle will not spawn |
-| units-spr-turret-dead | `src/config.js:87` | dead | low | not yet checked | Unit fields `spr` and `turret` are sprite-atlas indexes nothing reads |
-| crewed-armor-and-wood-column-dead | `src/config.js:138` | dead | low | not yet checked | `armor` on the four crewed engines, and the WOOD column of ARMOR_MULT, are never used |
-| dead-group-options | `src/scenarios.js:297` | dead | low | not yet checked | Leftover options: `layout: true`, `g.spread`, alongRing's `r` |
-| map-return-dead-fields | `src/map.js:429` | dead | low | not yet checked | buildMap() returns `posternHead` and `rampZ`, which nothing reads |
-| support-drag-dead | `src/config.js:173` | dead | low | not yet checked | SUPPORT.air `drag: true` is never read |
-| magic-numbers-duplicated | `src/scenarios.js:46` | debt | low | not yet checked | Cell size, step height and plateau height are repeated as literals that must match config.js |
-| court-flood-seed-fragile | `src/map.js:363` | debt | low | not yet checked | The reachable-court flood starts from whichever outer-court cell comes first in scan order |
-| orphaned-grouppositions-doc | `src/scenarios.js:106` | debt | low | not yet checked | groupPositions' doc comment sits above obstacleRow |
-| wire-cut-comment | `src/config.js:26` | doc | low | not yet checked | Comment gives a man's wire-cutting rate as 1 a tick; the code cuts on two ticks in five and not while pinned |
-| layout-centre-key-doc | `src/layout.js:92` | doc | low | not yet checked | The approach's key list documents `center`; the key is `centre`, and `alertX` is not listed |
-| readme-omits-layout | `README.md:319` | doc | low | not yet checked | README's file guide does not mention src/layout.js |
+| horde-singles-fan-off-map | `src/scenarios.js:311` | bug | medium | confirmed | One-wave hordes lose sappers and captains: the single-figure fans run off the map |
+| setup-placement-not-strict | `src/main.js:588` | bug | medium | confirmed | Setup accepts and draws attacker formations that the battle will not spawn |
+| units-spr-turret-dead | `src/config.js:87` | dead | low | confirmed | Unit fields `spr` and `turret` are sprite-atlas indexes nothing reads |
+| crewed-armor-and-wood-column-dead | `src/config.js:138` | dead | low | confirmed | `armor` on the four crewed engines, and the WOOD column of ARMOR_MULT, are never used |
+| dead-group-options | `src/scenarios.js:297` | dead | low | confirmed | Leftover options: `layout: true`, `g.spread`, alongRing's `r` |
+| map-return-dead-fields | `src/map.js:429` | dead | low | confirmed | buildMap() returns `posternHead` and `rampZ`, which nothing reads |
+| support-drag-dead | `src/config.js:173` | dead | low | confirmed | SUPPORT.air `drag: true` is never read |
+| magic-numbers-duplicated | `src/scenarios.js:46` | debt | low | confirmed | Cell size, step height and plateau height are repeated as literals that must match config.js |
+| court-flood-seed-fragile | `src/map.js:363` | debt | low | confirmed | The reachable-court flood starts from whichever outer-court cell comes first in scan order |
+| orphaned-grouppositions-doc | `src/scenarios.js:106` | debt | low | confirmed | groupPositions' doc comment sits above obstacleRow |
+| wire-cut-comment | `src/config.js:26` | doc | low | confirmed | Comment gives a man's wire-cutting rate as 1 a tick; the code cuts on two ticks in five and not while pinned |
+| layout-centre-key-doc | `src/layout.js:92` | doc | low | confirmed | The approach's key list documents `center`; the key is `centre`, and `alertX` is not listed |
+| readme-omits-layout | `README.md:319` | doc | low | confirmed | README's file guide does not mention src/layout.js |
 
 ## sim-setup-move
 

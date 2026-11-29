@@ -1,0 +1,206 @@
+From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:05:47 +0000
+Subject: [PATCH 1/4] A place or tool drag is tied to the tool it began with:
+ canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
+ instead of throwing on release or firing the other tool
+
+drag-tool-canceled-throws
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 16 +++++++++-------
+ 1 file changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index a26f1e5..ae0d979 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -518,7 +518,7 @@ overlay.addEventListener('pointerdown', (e) => {
+   if (app.mode === 'setup') {
+     if (app.tool) {
+       const def = UNITS[U[app.tool.type]], c = map.cellOf(m.wx, m.wy), wall = map.seg[c] >= 0 && !!app.sim.elev[c];
+-      app.drag = { kind: 'place', x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
++      app.drag = { kind: 'place', tool: app.tool, x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
+       return;
+     }
+     const g = groupAt(m.wx, m.wy);
+@@ -526,7 +526,7 @@ overlay.addEventListener('pointerdown', (e) => {
+     else { if (app.selGroup) { app.selGroup = null; ui.refreshInspector(); } app.drag = panDrag(m, 0, true); }
+   } else {
+     if (app.sim.result) { app.drag = panDrag(m, 0, true); return; }
+-    if (app.tool) app.drag = { kind: 'tool', x0: m.wx, y0: m.wy };
++    if (app.tool) app.drag = { kind: 'tool', tool: app.tool, x0: m.wx, y0: m.wy };
+     else app.drag = { kind: 'box', sx: m.sx, sy: m.sy, add: e.shiftKey };
+   }
+ });
+@@ -582,6 +582,7 @@ overlay.addEventListener('pointerup', (e) => {
+       if (app.sim.orderMove(app.selection, m.wx, m.wy)) { marker(m.wx, m.wy, 5, 1.2, '94,200,242'); audio.play('confirm'); } else audio.play('deny');
+     }
+   } else if (d.kind === 'place') {
++    if (app.tool !== d.tool) return; // the tool was put away or changed while the button was down (Escape, a hotkey): the drag is off
+     const def = UNITS[U[app.tool.type]], q = placement(d);
+     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
+     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
+@@ -597,7 +598,7 @@ overlay.addEventListener('pointerup', (e) => {
+   } else if (d.kind === 'moveGroup') {
+     if (d.moved) groupsChanged(false);
+   } else if (d.kind === 'tool') {
+-    fireTool(d.x0, d.y0, m.wx, m.wy);
++    if (app.tool === d.tool) fireTool(d.x0, d.y0, m.wx, m.wy);
+   } else if (d.kind === 'box') {
+     const sim = app.sim, ids = [];
+     const click = Math.abs(m.sx - d.sx) + Math.abs(m.sy - d.sy) < 6;
+@@ -954,7 +955,7 @@ function drawOverlay(dtReal) {
+     }
+     // placement ghost
+     if (app.tool && m.inside) {
+-      const d = app.drag && app.drag.kind === 'place' ? app.drag : null;
++      const d = app.drag && app.drag.kind === 'place' && app.drag.tool === app.tool ? app.drag : null;
+       const def = UNITS[U[app.tool.type]], q = placement(d), line = q.line;
+       const g = { id: 0, type: def.key, team: def.team, count: app.brushCount, x: q.x, y: q.y, ang: q.ang, w: q.w, ...q.extra };
+       if (line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4;
+@@ -1180,7 +1181,8 @@ function drawOverlay(dtReal) {
+   }
+   if (app.tool && m.inside) {
+     const k = app.tool.kind === 'support' ? app.tool.name : app.tool.kind;
+-    const ax = d && d.kind === 'tool' ? d.x0 : m.wx, ay = d && d.kind === 'tool' ? d.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
++    const td = d && d.kind === 'tool' && d.tool === app.tool ? d : null; // (a drag begun with another tool, or none, is not this one's)
++    const ax = td ? td.x0 : m.wx, ay = td ? td.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
+     const col = k === 'focus' ? '255,90,70' : k === 'supply' || k === 'gunship' ? '111,220,154' : k === 'reinforce' ? '94,200,242' : '240,179,74';
+     c.strokeStyle = `rgba(${col},0.95)`; c.fillStyle = `rgba(${col},0.1)`; c.lineWidth = 1.6;
+     const circle = (r, dash) => { c.setLineDash(dash ? [7, 6] : []); c.beginPath(); ring(c, ax, ay, az, r); c.fill(); c.stroke(); c.setLineDash([]); };
+@@ -1191,13 +1193,13 @@ function drawOverlay(dtReal) {
+       const p = S(ax, ay, az);
+       c.font = `700 11px ${FONT}`; c.textAlign = 'center'; c.fillStyle = ok ? '#f0b34a' : '#ff8b73';
+       c.fillText(ok ? `${ok} ${ok > 1 ? 'batteries' : 'battery'} in range` : 'Out of range', p[0], p[1] - riseOf(ax, ay, az, 24) - 12);
+-    } else if (k === 'focus') circle(Math.max(28, d ? Math.hypot(m.wx - d.x0, m.wy - d.y0) : 28), true);
++    } else if (k === 'focus') circle(Math.max(28, td ? Math.hypot(m.wx - td.x0, m.wy - td.y0) : 28), true);
+     else if (k === 'gunship') { circle(150, true); c.beginPath(); ring(c, ax, ay, az, 85); c.stroke(); }
+     else if (k === 'supply') circle(SUPPLY_R, true);
+     else if (k === 'reinforce') circle(14, false);
+     else if (k === 'air') {
+       let dx = 0, dy = -1, L = 230, cx = ax, cy = ay;
+-      if (d && Math.hypot(m.wx - d.x0, m.wy - d.y0) >= 20) { const l = Math.hypot(m.wx - d.x0, m.wy - d.y0); dx = (m.wx - d.x0) / l; dy = (m.wy - d.y0) / l; L = Math.max(170, l); cx = (d.x0 + m.wx) / 2; cy = (d.y0 + m.wy) / 2; }
++      if (td && Math.hypot(m.wx - td.x0, m.wy - td.y0) >= 20) { const l = Math.hypot(m.wx - td.x0, m.wy - td.y0); dx = (m.wx - td.x0) / l; dy = (m.wy - td.y0) / l; L = Math.max(170, l); cx = (td.x0 + m.wx) / 2; cy = (td.y0 + m.wy) / 2; }
+       // the strip the bombs will fall on, and the direction of the run
+       c.beginPath();
+       [[-L / 2 - 16, -27], [L / 2 + 16, -27], [L / 2 + 16, 27], [-L / 2 - 16, 27]].forEach(([a, p], n) => { const q = S(cx + dx * a - dy * p, cy + dy * a + dx * p, az); if (n) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+-- 
+2.43.0
+
+
+From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:06:04 +0000
+Subject: [PATCH 2/4] A canceled pointer ends the drag on the map and on the
+ minimap (no pointerup follows it, so the drag went on following the pointer
+ with no button held)
+
+no-pointercancel
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/main.js b/src/main.js
+index ae0d979..f760477 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -632,6 +632,8 @@ overlay.addEventListener('pointerup', (e) => {
+     ui.updateHud();
+   }
+ });
++// a pointer the browser takes back (a touch or pen gesture, a system gesture) sends no pointerup: the drag ends there and does nothing
++overlay.addEventListener('pointercancel', () => { const d = app.drag; app.drag = null; if (d && d.kind === 'moveGroup' && d.moved) groupsChanged(false); });
+ overlay.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0014)); }, { passive: false });
+ 
+ const mmJump = (e) => { const r = mm.getBoundingClientRect(); app.cam.x = ((e.clientX - r.left) / r.width) * WORLD_W; app.cam.y = ((e.clientY - r.top) / r.height) * WORLD_H; clampCam(); };
+@@ -639,6 +641,7 @@ let mmDown = false;
+ mm.addEventListener('pointerdown', (e) => { mmDown = true; mm.setPointerCapture(e.pointerId); mmJump(e); });
+ mm.addEventListener('pointermove', (e) => { if (mmDown) mmJump(e); });
+ mm.addEventListener('pointerup', () => { mmDown = false; });
++mm.addEventListener('pointercancel', () => { mmDown = false; });
+ 
+ window.addEventListener('keydown', (e) => {
+   if (!ui) return; // still starting up
+-- 
+2.43.0
+
+
+From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:06:04 +0000
+Subject: [PATCH 3/4] The setup preview is rebuilt only in setup, and starting
+ a battle clears the pending rebuild: an edit committed in the same frame as
+ Begin battle replaced the battle with a preview sim (no effects, no sandbox
+ seed)
+
+preview-rebuild-mode-guard
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index f760477..a1858ed 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -273,6 +273,7 @@ app.startBattle = () => {
+   // the sandbox rolls its dice from the seed in Settings; a challenge keeps its own
+   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
+   app.fxq.clear();
++  app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
+   app.sim = new Sim(map, app.isSandbox() ? { ...app.setup, options: { ...app.setup.options, seed: Math.max(1, +app.settings.seed | 0 || 1) } } : app.setup, app.fxq);
+   fx.groundFn = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim.surfZ(x, y));
+   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
+@@ -1344,7 +1345,7 @@ function frame(now) {
+   }
+   // the view looks at whatever stands at its center: a wall walk, the court, the valley floor (eased, so crossing a parapet does not jolt)
+   { const tz = Math.max(0, Math.min(30, heightAt(cam.x, cam.y))); cam.z += (tz - cam.z) * Math.min(1, rdt * 6); if (Math.abs(tz - cam.z) < 0.01) cam.z = tz; }
+-  if (app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
++  if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
+ 
+   const sim = app.sim;
+   fx.view.x = cam.x; fx.view.y = cam.y; fx.view.zoom = cam.zoom; fx.view.cy = Math.cos(cam.yaw); fx.view.sy = Math.sin(cam.yaw);
+-- 
+2.43.0
+
+
+From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:06:16 +0000
+Subject: [PATCH 4/4] Load suggested garrison keeps the ids of the measured
+ build: renumbering them moved every formation's scatter off the layout the
+ challenge was measured with
+
+suggested-renumber
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index a1858ed..a4959ce 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -206,8 +206,7 @@ app.setTypeCount = (type, n) => {
+ /** A design challenge: replace the garrison with the one the challenge was measured with. */
+ app.useSuggested = () => {
+   const ref = buildPreset(map, app.presetKey, false, 'ref').groups.filter((g) => g.team === DEF);
+-  let id = 0; for (const g of app.setup.groups) if (g.id > id) id = g.id;
+-  for (const g of ref) g.id = ++id; // (a fresh build numbers its groups from 1 again)
++  // (the groups keep the ids the build gave them: an id seeds its formation's scatter, and the challenge was measured with these)
+   app.setup.groups = app.setup.groups.filter((g) => g.team !== DEF).concat(ref);
+   app.selGroup = null; groupsChanged(); ui.refreshPalette();
+ };
+-- 
+2.43.0
+

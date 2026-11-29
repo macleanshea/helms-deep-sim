@@ -1,7 +1,7 @@
 From 022f29ee71fa86365414574936eea2f3e3da9f71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:02 +0000
-Subject: [PATCH 01/14] The HDR fallback builds its 8-bit targets instead of
+Subject: [PATCH 01/15] The HDR fallback builds its 8-bit targets instead of
  throwing every frame: the half-built set it hands back for freeing has an
  (empty) bloom list, and a canvas of no area skips post-processing rather than
  turning HDR off for the session
@@ -43,7 +43,7 @@ index 7a1772f..0518222 100644
 From 363db449c82b6a7e093ca69a61c85fc5466ea8cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:23 +0000
-Subject: [PATCH 02/14] Dropping to Low gives back the post-processing targets
+Subject: [PATCH 02/15] Dropping to Low gives back the post-processing targets
  (they were kept, unused, at the old canvas size until quality went up again)
 
 render-low-quality-keeps-post-targets
@@ -98,7 +98,7 @@ index 0518222..3e93922 100644
 From 0a86f7e8ffba4e80f2c761966a5942132cb6f0d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:44 +0000
-Subject: [PATCH 03/14] Renderer: remove heroZoom (no caller), the write-only
+Subject: [PATCH 03/15] Renderer: remove heroZoom (no caller), the write-only
  camF, stats.parts, stats.dots and the assets' height, and reset the mesh
  counters in one loop
 
@@ -191,7 +191,7 @@ index 3e93922..faca175 100644
 From 10f2101f42edbdbb4e59b27d6786e7bb01c26c47 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:01 +0000
-Subject: [PATCH 04/14] The torch cap counts torch sprites, not every sprite:
+Subject: [PATCH 04/15] The torch cap counts torch sprites, not every sprite:
  in the far view, where each unit's dot shares the counter, a horde past some
  8,000 lost its torches part-way through
 
@@ -243,7 +243,7 @@ index faca175..a6a8247 100644
 From 74fdba9fa902713610582f50baddde7e9991dc20 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:15 +0000
-Subject: [PATCH 05/14] The minimap's ground snapshot is taken without the
+Subject: [PATCH 05/15] The minimap's ground snapshot is taken without the
  horde's torchlight of the moment (the torch map is blanked for it and put
  back)
 
@@ -284,7 +284,7 @@ index a6a8247..3202403 100644
 From 211d0506e3133fae6533f2ab350ff4d1b1a68ef3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:08 +0000
-Subject: [PATCH 06/14] The six scene lights are the strongest flashes alive
+Subject: [PATCH 06/15] The six scene lights are the strongest flashes alive
  (by reach and remaining life), as the comment said, not the six newest: a
  large blast no longer goes dark once six flickers of a fire have been lit
  after it. This changes how battles are lit, not how they play.
@@ -346,7 +346,7 @@ index 3202403..bf333db 100644
 From 0e47782c04ad4c46334f3d30bd12552f76e5545a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:31 +0000
-Subject: [PATCH 07/14] The decal queue's length, the particle instance's float
+Subject: [PATCH 07/15] The decal queue's length, the particle instance's float
  count and the torch cap are named once (DECAL_MAX and PART_FLOATS in fx.js,
  TORCH_MAX in renderer.js) where renderer.js and fx.js each carried the bare
  numbers
@@ -453,7 +453,7 @@ index bf333db..7877db1 100644
 From d500335ac26e6047b55a6f93f9aaa9f9fc2c7df8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:44 +0000
-Subject: [PATCH 08/14] camState's cache key includes the camera's dpr and
+Subject: [PATCH 08/15] camState's cache key includes the camera's dpr and
  ground function, which both change its result (latent: no caller reuses a
  camera across a change of either)
 
@@ -497,7 +497,7 @@ index db56df6..7c13cdb 100644
 From e265eeaa985b50795a4dfe4dea63e1e85b2a0f1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:21 +0000
-Subject: [PATCH 09/14] loadUnitPacks waits for the fortress pieces and the
+Subject: [PATCH 09/15] loadUnitPacks waits for the fortress pieces and the
  extra texture as well as the unit packs, so tools/shots.js (which waits on
  it) cannot take a picture before they are in
 
@@ -547,7 +547,7 @@ index 219c710..fe47a08 100644
 From f9b4da7904df7a6b580c0871c5d79ec8338c0885 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:22 +0000
-Subject: [PATCH 10/14] assets.js: loadUnitPacks' doc comment sits above
+Subject: [PATCH 10/15] assets.js: loadUnitPacks' doc comment sits above
  loadUnitPacks (it had drifted above parseProp) and covers onProp, onTexture
  and the return value
 
@@ -608,7 +608,7 @@ index fe47a08..011cb18 100644
 From fee40c0e878856b419691ef9b38d91086923f688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:18 +0000
-Subject: [PATCH 11/14] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
+Subject: [PATCH 11/15] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
  =?UTF-8?q?:=20the=20renderer=20stops=20drawing=20and=20tells=20the=20page?=
  =?UTF-8?q?,=20which=20pauses=20and=20shows=20"Graphics=20lost=20=C2=B7=20?=
  =?UTF-8?q?reload=20the=20page";=20the=20page=20reloads=20when=20the=20con?=
@@ -684,7 +684,7 @@ index 7877db1..55f50ae 100644
 From c3406bba7d19079157a0bb28d7057ce5ef6f3ad8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:30 +0000
-Subject: [PATCH 12/14] The performance overlay and benchmark record the real
+Subject: [PATCH 12/15] The performance overlay and benchmark record the real
  frame interval, not the step clamped to 100 ms for the battle: a long hitch
  showed as 100.0 ms
 
@@ -725,7 +725,7 @@ index 20e8c4c..faa9787 100644
 From ca9256b07cf48eb92dc75c387862a37b4101aa4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:24 +0000
-Subject: [PATCH 13/14] Wheel zoom with the cursor just under the horizon of a
+Subject: [PATCH 13/15] Wheel zoom with the cursor just under the horizon of a
  lowered view no longer throws the camera across the map: the shift that keeps
  the ground under the cursor is held to one camera distance
 
@@ -765,10 +765,10 @@ index faa9787..b60956c 100644
 2.43.0
 
 
-From a51d75c63c329c2d72858a3083dcd912c3230402 Mon Sep 17 00:00:00 2001
+From 6e3453da7ece0b2119b2b438eb2c3d20225fc426 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:04 +0000
-Subject: [PATCH 14/14] README: most units and the aircraft are drawn from
+Subject: [PATCH 14/15] README: most units and the aircraft are drawn from
  packs (it said only the Uruk-hai), and dots are one choice for the whole view
  at 1.3 times the table's figure (it said the far end of a horde in a closer
  view was dots)
@@ -778,11 +778,11 @@ readme-file-models-and-dots-stale
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
 ---
- README.md | 22 +++++++++++++---------
- 1 file changed, 13 insertions(+), 9 deletions(-)
+ README.md | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)
 
 diff --git a/README.md b/README.md
-index 2567012..9375b15 100644
+index 2567012..dc8fd9f 100644
 --- a/README.md
 +++ b/README.md
 @@ -271,18 +271,22 @@ log scale. In screen pixels per meter:
@@ -790,12 +790,11 @@ index 2567012..9375b15 100644
  
  The scale is measured where each unit stands, so in a low view the nearest
 -ranks are full models while the far end of the same host is boxes and dots; and if a view would
--still spend more than 2.5 million triangles on units, every level is pulled in closer until it
--does not.
 +ranks are full models while the far end of the same horde is boxes. Dots are one choice for the
 +whole view, taken from the zoom at its center: below 1.3 times the Dots figure every unit but
-+the largest engines is a dot, and above it none is. If a view would still spend more than
-+2.5 million triangles on units, every level is pulled in closer until it does not.
++the large ones (vehicles, trolls, siege engines) is a dot, and above it none is. If a view would
+ still spend more than 2.5 million triangles on units, every level is pulled in closer until it
+ does not.
  
  ### Unit models from files
  
@@ -809,14 +808,45 @@ index 2567012..9375b15 100644
 +animated mesh by Meshy) rather than built in code: every soldier and beast, vehicle and siege
 +engine, the scaling ladder and the four aircraft. `assets/game/` holds a pack (four levels of
 +detail and the clips baked to bone matrices) and a small texture for each, 25 at present, loaded
-+after start-up.
-+The Ammo Cache, the ammo crate and the field works (wire, obstacles, mines, claymores) use the
-+built-in models, and so does the whole game with `?assets=0`, or any unit whose pack fails to load.
-+`tools/assets/` is the pipeline that makes the packs (`import.js` from the generator's files,
-+`build.js` to the game's), and `docs/roadmap.md` describes it.
++after start-up. The Ammo Cache, the ammo crate and the field works (wire, obstacles, mines,
++claymores) use the built-in models, and so does the whole game with `?assets=0`, or any unit whose
++pack fails to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the
++generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it.
  
  ## How it works
  
+-- 
+2.43.0
+
+
+From ee3caa12371c63d485b19ec6062560f1598b2111 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:05:16 +0000
+Subject: [PATCH 15/15] The performance overlay's detail label says dots
+ whenever dots are drawn (it used the table's zoom, not the 1.3 times of it at
+ which the view switches)
+
+readme-file-models-and-dots-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 55f50ae..614605a 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -927,7 +927,7 @@ export class Renderer {
+       const L = this.lod(q);
+       // the level of detail at the middle of the view (props are drawn at it; each unit takes its own from its distance)
+       const tier = zc < L.dot ? 3 : zc < L.box ? 2 : zc < L.hero ? 1 : 0;
+-      st.tier = tier;
++      st.tier = zc < L.dot * this.lodBias * 1.3 ? 3 : tier; // (for the overlay: dots are drawn from 1.3 times their zoom, see dotsNow in _fillUnits)
+       for (const name in this.meshes) { const m = this.meshes[name], ls = m.lists; m.n = ls[0].n = ls[1].n = ls[2].n = 0; }
+       for (const name in this.assets) { const a = this.assets[name], ls = a.lists; a.n = ls[0].n = ls[1].n = ls[2].n = ls[3].n = 0; }
+       // how much battle time has passed since the last frame (none while paused, eightfold at 8x): strides advance by it
 -- 
 2.43.0
 

@@ -1085,7 +1085,7 @@
  {
   "key": "support-engines-misc",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "Area read in full (support.js, engines.js, fxqueue.js, rng.js, score.js, plus callers in sim.js, director.js, platoon.js, ui.js, main.js). The accounting is sound: in an instrumented siege-train battle (seed 1, stand-in commander, hash unchanged) the attacker and defender counts, tower passengers, command points, wall-section counters and aircraft list held every tick, with no NaN and no aircraft left over; rng.js and fxqueue.js are clean apart from an unread counter. The real defects are at the edges: Reinforce and Resupply accept targets nobody can use and charge for them, ladder carriers are pulled into wall cells, the crew draft reaches 16 to 32 m and not its stated 45 m, and a few numbers shown to the player disagree. Overlap: other reviewers' notes in docs/review already hold three of these (crew-into-wall, stale cache slot, off-map supply); I re-confirmed each with my own scripts and say so in the evidence. Nothing from memory was needed. Running notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-support-engines-misc.md; scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/fsem/.",
   "findings": [
    {
@@ -1099,7 +1099,19 @@
     "fix": "In callSupport, before charging, refuse a Reinforce with no landing ground: `if (kind === 'reinforce') { let ok = false; for (let n = 1; n <= 90 && !ok; n++) { const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4; ok = canPlace(this.map, UNITS[U.rifle], x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, null); } if (!ok) return false; }` (same spiral as line 183-184). Optionally a toast in main.js:438 on refusal, e.g. 'No landing ground there'. The stand-in commander lands at LAYOUT.posts.court, so recorded battles do not change.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "reinforce-unlandable-target-charged",
+     "title": "Reinforce aimed at ground nobody can stand on is charged in full and lands nobody",
+     "file": "src/sim/support.js",
+     "line": 87,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read support.js:82-133 and 178-191, scenarios.js:17-27 (canPlace), main.js:304/438. Ran a scratch script on first-night: callSupport('reinforce', 306, 10) returned true, cp 10.1 -> 6.1, cpStats.spent 4, cooldown set to time + 60; after the helicopter left, stats.reinforced was undefined and defCombat stayed 91. The same spiral evaluated on an 8 m grid over the world lands nobody at 35.9% of points and fewer than 30 at 3.7%. All four types in the landing mix are C.INF, so canPlace with the rifleman is the right test. No doc (README:126/160, engine-redesign.md:38/197) says a call may be wasted, and the cursor (main.js:1197) gives no cue. In the three commander-driven golden battles Reinforce is never called at all, and the stand-in aims at LAYOUT.posts.court, which is placeable.",
+     "fixPlan": "support.js callSupport, after `if (!this.canSupport(kind)) return false;` and before the charge on line 89, add: `if (kind === 'reinforce' && !this.canLand(x, y)) return false;` with a new method beside canSupport: `canLand(x, y) { for (let n = 1; n <= 90; n++) { const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4; if (canPlace(this.map, UNITS[U.rifle], x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, null)) return true; } return false; }` (the same spiral as lines 182-184; uses no RNG). main.js:438 already plays 'deny' and keeps the tool armed on false; add a toast there so the refusal is explained: `if (k === 'reinforce' && !sim.canLand(x0, y0)) ui.toast('No landing ground there', 'warn');` before the deny. Targets where only some of the 30 can land are still charged in full; that is left as it is.",
+     "changesBattles": false,
+     "risk": "Low. The pre-check must mirror the landing spiral exactly (n from 1 to 90) or a call could be refused that would have landed men. New toast text must be checked for wrapping in the browser."
+    }
    },
    {
     "id": "crew-pulled-into-wall-cells",
@@ -1112,7 +1124,19 @@
     "fix": "Move him only when the new point is not in a standing wall, keeping the crew count as it is: `const f = d2 > 0.04 ? 0.35 : 1, nx = x + dx * f, ny = y + dy * f; if (!this.elev[this.map.cellOf(nx, ny)]) { this.x[i] = nx; this.y[i] = ny; }` (or the canEnter test the other reviewer proposes). Golden hashes move.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "crew-pulled-into-wall-cells",
+     "title": "Ladder carriers are moved into standing-wall cells and come out on the wall walk without climbing",
+     "file": "src/sim/engines.js",
+     "line": 118,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read engines.js:95-126 and sim.js:864-880, 1097-1110, map.js:119 (s.ox is 3 m out from the wall face; front slots are 3.6 m ahead). Ran an instrumented siege-train seed 1 battle (no orders, hash e835e242): 8 carriers stood in cells with elev set while crewing (308 carrier-ticks); all 8 were released there when the ladder went S_DONE and had el = 1 at the end of the same _orc call, without ever being in S_CLIMB. Then ran the same battle on a copy of src (outside the repo) with the reviewer's guard: 0 carriers in wall cells, 0 released on the walk, 17 ladders raised (18 before), battle still ends (loss at 888.5 s against 829.5 s), hash 011fe7f5.",
+     "fixPlan": "engines.js:117-118, replace `const f = d2 > 0.04 ? 0.35 : 1; this.x[i] = x + dx * f; this.y[i] = y + dy * f;` with `const f = d2 > 0.04 ? 0.35 : 1, nx = x + dx * f, ny = y + dy * f; if (!this.elev[this.map.cellOf(nx, ny)]) { this.x[i] = nx; this.y[i] = ny; }`. The crew count (crewAcc on line 115) stays as it is: he stops within a meter of his slot, well inside the d2 < 20 test. The sim-setup-move review proposes a canEnter(c0, c1, d.sz, true, true) guard on the same line (also tested, 27 -> 0 in three-hundred); apply one of the two, not both, and re-record golden once together with that review's _move fixes.",
+     "changesBattles": true,
+     "risk": "Golden hashes move and must be re-recorded; the horde gets slightly fewer free men on the wall, so run npm run checks (ladder and foothold checks) after the change."
+    }
    },
    {
     "id": "drops-spawn-at-untested-point",
@@ -1125,7 +1149,19 @@
     "fix": "Keep the drop point unless a candidate passes, and keep it in the world: `let x = dr.x, y = dr.y; for (let a = 0; a < 12 && !canPlace(this.map, UNITS[U.crate], x, y); a++) { const tx = dr.x + Math.cos(a) * (6 + a * 2), ty = dr.y + Math.sin(a) * (6 + a * 2); if (canPlace(this.map, UNITS[U.crate], tx, ty)) { x = tx; y = ty; } } x = Math.max(4, Math.min(WORLD_W - 4, x)); y = Math.max(4, Math.min(WORLD_H - 4, y));`. Also in callSupport refuse 'supply' outside [4, WORLD_W - 4] x [4, WORLD_H - 4] before charging. A recorded battle changes only if one of its drops found no placeable point within 28 m (run golden to see).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "drops-spawn-at-untested-point",
+     "title": "A crate with no placeable spot is spawned at the last tried point, in the world or outside it",
+     "file": "src/sim/support.js",
+     "line": 213,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read support.js:120-125 and 207-219: the loop tests the drop point and candidates a = 0..10, then leaves x, y at candidate a = 11 without testing it. Scratch runs on first-night: Resupply at (968, 724) (inner court, canPlace false for a crate) spawned both crates on tier-1 cells where canPlace is false, 24.9 and 28.4 m from the aim. Resupply at (-60, 500) returned true, charged 4 CP and spawned crates at x = -68.9 and -50.9; map.cellOf wrapped to an unrelated cell and defBox[0] went from 884.2 to -68.9. Off-world Resupply at (1500, 500) and (700, -40) did the same; off-world Air Strike and Gunships are charged but put nothing outside the world. In the three commander-driven golden battles: 24 drops, 3 moved off the aim, 0 fell through to the untested candidate, 0 off-world.",
+     "fixPlan": "support.js:212-213, replace with: `let { x, y } = dr; const cr = UNITS[U.crate]; if (!canPlace(this.map, cr, x, y)) for (let a = 0; a < 12; a++) { const tx = dr.x + Math.cos(a) * (6 + a * 2), ty = dr.y + Math.sin(a) * (6 + a * 2); if (canPlace(this.map, cr, tx, ty)) { x = tx; y = ty; break; } } x = Math.max(4, Math.min(WORLD_W - 4, x)); y = Math.max(4, Math.min(WORLD_H - 4, y));` (same result as today whenever the drop point or candidates 0..10 pass). In callSupport, before the charge: `if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false;`. Know what the fallback is: when nothing passes, the crate lands on the aimed point, which canPlace refuses too (the inner court, a wall top, a cliff); the fix makes that the aimed point inside the world instead of an arbitrary one 28 m off. Whether crates may stand in the inner courts (canPlace line 25 excepts only key 'cache') is a separate rule for the owner.",
+     "changesBattles": false,
+     "risk": "A battle changes only if one of its drops finds no placeable point among the drop point and candidates 0..10; none of the recorded commander battles does. Run npm run golden to confirm."
+    }
    },
    {
     "id": "supply-stale-cache-slot",
@@ -1138,7 +1174,19 @@
     "fix": "`if (!this.alive[ci] || UNITS[this.type[ci]].cls !== C.CACHE || this.ammo[ci] <= 0) continue;` (C is already imported). Battles are unchanged except where the case occurs.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "supply-stale-cache-slot",
+     "title": "_supply treats whatever now occupies a dead cache's slot as the cache",
+     "file": "src/sim/support.js",
+     "line": 26,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read support.js:24-51, sim.js:224 (spawn pops the free list), :352 (kill pushes the slot), :673-690 (_buildAux), :737 and :757 (lists rebuilt on tick % 5 === 1, _supply on tick % 10 === 3). Scratch run on garrison: at tick 1, just after _buildAux, killed cache slot 392 and spawned a rifleman, which took slot 392 with 60 rounds; with the men around him dry, _supply at tick 3 drew on him, the slot was dead at tick 3 and the event 'Ammo cache empty' fired. It did not happen in siege-train (no orders) or in any of the three commander-driven golden battles (0 live non-cache slots in the list at a _supply tick). An attacker in the slot is skipped unless it is a siege tower (its ammo holds the men aboard).",
+     "fixPlan": "support.js:26: `if (!this.alive[ci] || UNITS[this.type[ci]].cls !== C.CACHE || this.ammo[ci] <= 0) continue;` (UNITS and C are already imported). The same list is read with only an alive test at sim.js:1279 (catapults aiming at the ammo) and platoon.js:385 (a platoon walking back to re-arm): add `UNITS[this.type[ci]].cls !== C.CACHE` there as well, or filter once in a small helper.",
+     "changesBattles": false,
+     "risk": "None for recorded battles (the case does not occur in them). The two extra guards touch targeting code: run golden after."
+    }
    },
    {
     "id": "draft-radius-never-applied",
@@ -1151,7 +1199,19 @@
     "fix": "Either make the constant true: scan `const R = Math.ceil(45 / OCS)` cells each way (cy - R .. cy + R, cx - R .. cx + R), which changes battles and wants a lab run since engines will find crews sooner; or, to keep today's behavior, delete DRAFT_R2 and its test and say in the comment that hands are drawn from the 3 x 3 block of 16 m cells round the engine. changesBattles is true for the first, false for the second.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "draft-radius-never-applied",
+     "title": "The crew draft reaches 16 to 32 m depending on where the engine stands in its cell, not the 45 m of DRAFT_R2",
+     "file": "src/sim/engines.js",
+     "line": 58,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read engines.js:18 and 52-75 and sim.js:25, 636-637 (the 16 m attacker grid). The scan is the 3 x 3 block of cells round the engine, so it reaches 16 m plus the engine's offset in its cell one way and 32 m minus it the other; 45 m is just the block's far-corner distance (32 * sqrt 2 = 45.25 m), so the radius test only trims a sliver. Instrumented siege-train seed 1: 2,276 drafts past the eNoDraft gate; in 722 there were eligible hands within 45 m outside the block; in 144 the draft returned at line 75 though enough hands stood within 45 m; the `d2 > DRAFT_R2` test rejected nobody in the whole battle. No doc gives a reach (README:217-220 says only 'others nearby step in'). So the facts stand, but this is how the game has been tuned: widening the scan makes engines find crews sooner, which is a balance change, not a cleanup.",
+     "fixPlan": "Do not change the scan. Make the code say what it does: at engines.js:18 replace the bare constant with `const DRAFT_R2 = 45 * 45; // hands are drawn from the 3 x 3 block of 16 m attacker cells round the engine (16 to 32 m each way); this only trims the block's far corners` and adjust the doc comment on _draft (line 51) to match. Keep the `d2 > DRAFT_R2` test: deleting it, as the reviewer's second option proposes, can change a battle when a man stands between 45 and 45.25 m off in a corner. If the owner wants a true 45 m reach, scan Math.ceil(45 / OCS) = 3 cells each way; that changes battles and wants a lab run.",
+     "changesBattles": false,
+     "risk": "None for the comment-only change. The widened scan would move every golden hash and the crews checks in tools/checks.js."
+    }
    },
    {
     "id": "bounty-at-cap-reported-in-full",
@@ -1164,7 +1224,19 @@
     "fix": "`const got = Math.min(amt, this.opt.cpCap - this.cp); this.cp += got; this.cpStats.bounty += got; this.cpStats.earned += got; if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });`. cp itself is unchanged, so no battle changes.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "bounty-at-cap-reported-in-full",
+     "title": "A bounty earned with the pool full is counted and shown in full though nothing is received",
+     "file": "src/sim/sim.js",
+     "line": 318,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:316-319 and :736 (the trickle clips its own count), main.js:1380, headless.js:87. Scratch run on garrison with cp at the cap of 20: killing a troll and a captain left cp at 20 while cpStats.bounty and cpStats.earned each rose 0.3627 and two 'cp' events carried 0.073 and 0.29 (the second draws '+0.3 CP' on the map). In a real battle (siege-train seed 1, no orders) 8 bounties were counted while clipped, 1.625 CP in all, 2 of them large enough to draw the marker; the battle ended with earned 21.625, spent 0, cp 20. It did not occur in the three commander-driven golden battles (the commander spends as it earns).",
+     "fixPlan": "sim.js:318-319: `const b = this.cp; this.cp = Math.min(this.opt.cpCap, b + amt); const got = this.cp - b; this.cpStats.bounty += got; this.cpStats.earned += got; if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });`. This keeps the cp arithmetic exactly as it is today (the reviewer's `this.cp += got` gives the same value in practice, but this form is identical by construction).",
+     "changesBattles": false,
+     "risk": "None to battles: cp is computed as before. headless's printed earned and bounty figures drop slightly in battles that sit at the cap."
+    }
    },
    {
     "id": "score-sections-breached-counts-gate",
@@ -1177,7 +1249,19 @@
     "fix": "Count the wall's own sections: `const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr;` and use wallBr in the detail string. Points are unchanged.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "score-sections-breached-counts-gate",
+     "title": "'N sections breached' under Wall held counts the gate, postern and wall door too",
+     "file": "src/score.js",
+     "line": 32,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read score.js:26-32, sim.js:1356-1362 (stats.breaches++ for every kind) and map.js:118/126 (kind 'wall' is the Deeping Wall only; the Hornburg's pieces are 'ring', 'gate', 'postern', 'door'). Seen in a recorded battle: garrison with the stand-in commander, seed 1 (hash 22e10e92, Victory) ends with stats.breaches 11 = 10 wall sections + the gate, so its report reads '11 sections breached' under Wall held. Golden compares only hash, result, time and head counts (golden.js:62), not score text.",
+     "fixPlan": "score.js:29: `const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr, gaveT = st.wallGivenT ?? -1;` and on line 32 use wallBr: `!wall ? `${wallBr} section${wallBr === 1 ? '' : 's'} breached` : ...`. Points are unchanged.",
+     "changesBattles": false,
+     "risk": "None. Display text only."
+    }
    },
    {
     "id": "hud-strength-ignores-reinforcements",
@@ -1190,7 +1274,19 @@
     "fix": "Use `sim.initial[0] + (sim.stats.reinforced || 0)` in ui.js:422, 424 and 705 (best as one getter on the sim that score.js:22 also uses).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "hud-strength-ignores-reinforcements",
+     "title": "HUD and report divide by the opening garrison, leaving out reinforcements the score counts",
+     "file": "src/ui/ui.js",
+     "line": 422,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read ui.js:422-424 and :705, sim.js:173 and :246, support.js:185, score.js:22. Scratch run on first-night with one Reinforce at LAYOUT.posts.court: 30 landed, defCombat 121, initial[0] 91, so the HUD reads '121 / 91' and the bar is set to 133%; the report's 'Defenders lost' sums stats.lostDef (which includes landed men) over the opening 91.",
+     "fixPlan": "Add a getter on Sim beside _per (sim.js:251): `get defTotal() { return this.initial[0] + this.stats.reinforced; }` (with `reinforced: 0` added to the stats literal, see stats-reinforced-uninitialised). Use `sim.defTotal` in ui.js:422, :424 and :705 and in score.js:22. Do not change sim.initial[0] itself: tools/autopilot.js:91 (the Reinforce threshold), tools/checks.js:364/377, tools/lab.js:167/309 and headless's def0 (part of each golden line) read it as the opening strength.",
+     "changesBattles": false,
+     "risk": "Low. If initial[0] were changed instead of adding a getter, the stand-in commander's Reinforce threshold and the golden lines would move."
+    }
    },
    {
     "id": "tower-falling-with-breach-pays-bounty",
@@ -1203,7 +1299,19 @@
     "fix": "If not wanted: skip the bounty when no weapon is given, `if (w && this.bountyUnit && BOUNTY[d.key])` at sim.js:316. cp is not part of the state hash but it changes what the stand-in commander can afford, so a recorded battle where this happens would move.",
     "changesBattles": true,
     "confidence": "low",
-    "verify": null
+    "verify": {
+     "id": "tower-falling-with-breach-pays-bounty",
+     "title": "A docked siege tower brought down by the horde's own breach pays the player a bounty",
+     "file": "src/sim/sim.js",
+     "line": 1367,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "uncertain",
+     "how": "The mechanism is established: sim.js:1367 is the only non-silent kill with no weapon; damageSeg/breachSeg are reached only from horde acts (sim.js:1029, 1043, 1151, 1324, 1783; only W.rock has sdmg). Scratch run on siege-train: a tower set to docked (S_DONE, aux2 = k) and breachSeg(k) called: cp 8.010 -> 8.510, a 'cp' event of 0.5, stats.kills.other 26 (the tower and 25 of the 50 aboard), lostOrc { tower 1, uruk 25 }. It did not occur in siege-train seed 1 or in any of the three commander-driven golden battles. What I could not settle is intent: README:68 says only 'Killing captains, trolls and siege engines pays a bounty', and no doc or comment covers a tower lost to the horde's own breach. The owner's ruling settles it.",
+     "fixPlan": "If the owner does not want the bounty: do not use the reviewer's `if (w && ...)` at sim.js:316, because sim.js:844 also kills with w = null (a captain who dies of the fall when defenders throw his ladder down would stop paying). Instead give kill a fourth argument used by this one call: `kill(i, w, silent, noBounty)`, line 316 `if (!noBounty && this.bountyUnit && BOUNTY[d.key])`, line 1367 `this.kill(i, null, false, true)`. The collapse, the loss counts and the death effect stay as they are.",
+     "changesBattles": true,
+     "risk": "cp is not in the state hash, but a commander with 0.5 CP less can call support later, so a battle where this happens could move; none of the recorded ones contains the case. tools/headless.js:40 wraps kill with three arguments and would need the fourth passed through."
+    }
    },
    {
     "id": "support-dead-fields",
@@ -1216,7 +1324,19 @@
     "fix": "Set `until` only for helicopters (`if (a.kind === 'helo') a.until = this.time + 40;`, drop `until: 0` from the transport); delete cpStats.calls, support[k].max and the `?? SUPPORT[k].def` fallbacks with the `def` fields in config.js; drop `win` from scoreBattle's return; either delete FxQueue.dropped or show it in the perf overlay.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "support-dead-fields",
+     "title": "Fields written and never read: transport `until`, cpStats.calls, support.max, FxQueue.dropped, score `win`",
+     "file": "src/sim/support.js",
+     "line": 157,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped src, tools, index.html and docs for every use. `until`: written at support.js:116/128/157, read only at :187 and only for kind 'helo'. cpStats.calls: sim.js:145 and support.js:90, no reader (headless.js:86 prints the autopilot's own tally). support[k].max: sim.js:143 only. `?? SUPPORT[k].def`: opt.support is always merged from DEFAULT_OPTIONS.support (sim.js:48, scenarios.js:526), the sandbox inputs always pass an integer (ui.js:274) and options are not persisted, so it cannot fire; sim.js:143 is the only reader of `def`. FxQueue.dropped: fxqueue.js:15/20/22/26, no reader in src/render or tools. scoreBattle().win: callers read total, medal, lines, best, newBest only (main.js:1383-1387, ui.js:692-695, headless.js:89).",
+     "fixPlan": "support.js:157: `{ a.st = 1; if (a.kind === 'helo') a.until = this.time + 40; }` and drop `until: 0` from the transport literal on :128. Delete `calls: 0` (sim.js:145) and support.js:90. sim.js:143: `left: this.opt.support[k]` and drop `max`. Delete `def: 4` from the four SUPPORT rows in config.js:173-176 and reword the comment on config.js:170-171, which names `def` (the uses now come from DEFAULT_OPTIONS.support). fxqueue.js: delete `this.dropped` on lines 15, 20, 22 and make line 26 `if (this.calls.length >= LIMIT) return;`. score.js:46: `return { total, medal, lines };`.",
+     "changesBattles": false,
+     "risk": "None to battles (none of these is read or hashed). Check that nothing outside the repo's own tools parses headless JSON for these fields; within the repo nothing does."
+    }
    },
    {
     "id": "stats-reinforced-uninitialised",
@@ -1229,7 +1349,19 @@
     "fix": "Add `reinforced: 0` to the stats literal in sim.js:140 and write `this.stats.reinforced++` and `st.reinforced` plainly.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "stats-reinforced-uninitialised",
+     "title": "stats.reinforced is created on first use, so every reader needs `|| 0`",
+     "file": "src/sim/support.js",
+     "line": 185,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read the stats literal at sim.js:139-140: every other counter is listed, reinforced is not. support.js:185 writes `(this.stats.reinforced || 0) + 1` and score.js:22 reads `(st.reinforced || 0)`; those are the only two uses. My scratch runs printed `reinforced undefined` after a Reinforce that landed nobody.",
+     "fixPlan": "sim.js:140: add `reinforced: 0` to the stats literal. support.js:185: `this.stats.reinforced++;`. score.js:22: `sim.initial[0] + st.reinforced` (or the defTotal getter from hud-strength-ignores-reinforcements).",
+     "changesBattles": false,
+     "risk": "None. headless's JSON `stats` gains a `reinforced: 0` field; golden does not compare stats."
+    }
    },
    {
     "id": "fxqueue-score-unneeded-exports",
@@ -1242,7 +1374,19 @@
     "fix": "Drop the two `export` keywords.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "fxqueue-score-unneeded-exports",
+     "title": "FX_CALLS and MEDALS are exported but used only in their own files",
+     "file": "src/sim/fxqueue.js",
+     "line": 10,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped every .js, .html and .md in the repo: FX_CALLS appears only at fxqueue.js:10 and :24, MEDALS only at score.js:5 and :45. The twelve names in FX_CALLS match the twelve fx methods the simulation calls (grep of this.fx.* over src/sim).",
+     "fixPlan": "fxqueue.js:10: `const FX_CALLS = [...]`. score.js:5: `const MEDALS = [...]`. Keep the doc comment above FX_CALLS: it is the statement of the sim-to-fx contract.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "engines-support-magic-numbers",
@@ -1255,7 +1399,19 @@
     "fix": "Export the shield pace factor (e.g. `SHIELD_PACE = 0.7` in sim.js) and write `UNITS[U.uruk].speed * SHIELD_PACE` in engines.js; export one `NIGHT = 1200` from config.js for the three fallbacks; export `DEF_CELL, DEF_W, DEF_H` from sim.js beside FINE_CELL and LOSS_CELL and import them in support.js, engines.js (and platoon.js). Values unchanged.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "engines-support-magic-numbers",
+     "title": "Literals that must match values elsewhere: 3.36, the 1200 s night, the defender grid",
+     "file": "src/sim/engines.js",
+     "line": 47,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read engines.js:47, config.js:120 (Uruk-hai speed 4.8), sim.js:917 (`speed *= 0.7` under locked shields); 4.8 * 0.7 === 3.36 exactly in doubles (checked in node), so writing it as a product keeps the value. The 1200 fallback is at score.js:20, sim.js:179 and director.js:38, and DEFAULT_OPTIONS.dawn is 1200 (config.js:191). The defender grid is redeclared at support.js:8 and engines.js:17, and also at company.js:32 and platoon.js:44 (with the attacker grid again at platoon.js:45), which the report did not list.",
+     "fixPlan": "config.js: add `export const SHIELD_PACE = 0.7;` and `export const NIGHT = 1200;` (config.js is a leaf module; a constant exported from sim.js cannot be used at the top level of engines.js, which is evaluated before sim.js's body because of the import cycle). sim.js:917 `speed *= SHIELD_PACE`; engines.js:47 `const cap = UNITS[U.uruk].speed * SHIELD_PACE; if (v > cap && !rush) v = cap;` (inside the function); use NIGHT at score.js:20, sim.js:179, director.js:38 and for `dawn:` in DEFAULT_OPTIONS. Grid: sim.js:31 add `export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;` and import them as `DEF_CELL as DCS, DEF_W as DW, DEF_H as DH` in support.js, engines.js, company.js and platoon.js (platoon.js also `LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH`), deleting the local declarations. Import the three values themselves; do not recompute DW or DH at module top level from an imported DCS.",
+     "changesBattles": false,
+     "risk": "Values are unchanged, so golden must stay identical: run it. support.js and company.js do not import sim.js today, so this adds two import cycles; they are safe only while the constants are used inside methods (as they are now) and sim.js is loaded before those modules, which holds for main.js and every tool."
+    }
    }
   ]
  },
@@ -1465,7 +1621,7 @@
  {
   "key": "data-tables",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "The data tables are internally consistent: every unit, weapon and wave key resolves, and the scenario briefs, README table, costs, budgets, dawn times and support descriptions agree with the data and with src/sim/support.js. Two real defects, both silent loss of attackers in the sandbox (confirmed with scratch scripts, no repo files touched): the horde generator fans sappers and captains off the map in a one-wave horde, and setup accepts attacker formations the battle then refuses to spawn. The rest is leftover fields and parameters with no reader, a few duplicated magic numbers, and three comments or docs that disagree with the code. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-data-tables.md; nothing from memory was needed beyond the conventions already in CLAUDE.md.",
   "findings": [
    {
@@ -1479,7 +1635,19 @@
     "fix": "Wrap both fans inside the lanes without adding depth. Tested on a scratch copy (nothing left out from 8,000 to 40,000, no two singles on one spot, every sandbox preset complete, and all eight presets' challenge-mode groups byte-identical to today):\nline 309: `singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })`\nline 311: `singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })`\nDo not push surplus figures further back instead: a first attempt (+24 m per lap) put the rear of a 40,000 horde off the west edge (1,007 warg riders left out). Golden hashes do not move (golden runs challenge mode only, where no wave has more than 9 captains or 8 sappers); what changes is sandbox one-wave battles with 14+ sappers or 19+ captains, which gain the figures they were missing. Run `npm run checks` afterwards.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "horde-singles-fan-off-map",
+     "title": "One-wave hordes lose sappers and captains: the single-figure fans run off the map",
+     "file": "src/scenarios.js",
+     "line": 311,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read src/scenarios.js:248-322, src/sim/sim.js:184-219 (_spawnGroup returns 0 silently when groupPositions finds no place), src/main.js:172 (raiseHorde -> horde(n, { waves: 1 })), src/ui/ui.js:160 (input max 40000). Ran a scratch script counting strict groupPositions per group: one-wave horde of 16000 loses 1 of 18 sappers; 20000 loses 1 of 25 captains and 4 of 22 sappers; 30000 loses 3/38 and 15/33; 40000 loses 6/50 and 26/44. Presets: only the sandbox build of 'garrison' (2 of 20 sappers, at y=29 and y=-17) and of the hidden 'benchmark' lose figures; every challenge-mode build loses none. Then applied the reviewer's two replacement lines to a scratch copy of src and compared the generated groups (ids stripped) before and after: all 8 presets in challenge mode identical, 5 of 7 sandbox builds identical; changed: garrison sandbox, benchmark sandbox, horde(n, {waves:1}) for n >= 16000, and also horde(40000) with its default 6 waves (a siege wave there gets 14 sappers, so the 14th moves from y=121 to y=466; the reviewer did not mention this one; reachable only through tools such as headless --horde 40000). After the fix nothing is left out from 8000 to 40000 and no two singles share a spot. singles() returns the same depth as before (max 'back' unchanged), so no other group shifts. tools/golden.js BATTLES are all challenge-mode presets, so golden hashes do not move.",
+     "fixPlan": "src/scenarios.js line 309, replace the chief fan by: `singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })` (identical for k < 18). Line 311, replace the sapper fan by: `singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })` (identical for k < 13). Then run `npm run golden` (expected unchanged) and `npm run checks` / `npm run maplint` (their 'layout' rows should now report 0 left out for 20000-40000). Optionally tighten the 0.5% allowance in the layout check so a dropped single is reported.",
+     "changesBattles": false,
+     "risk": "Golden battles do not move. What does change: sandbox one-wave battles with 14 or more sappers or 19 or more captains (The Hornburg Garrison in the sandbox, raised hordes of 16000+) gain the figures they were missing, and tool runs with horde(>= ~38000) in default waves place the 14th sapper of a siege wave elsewhere; any recorded lab/matrix numbers for those exact setups would shift. Beyond 52 sappers or 108 captains in one wave positions would repeat (not reachable from the UI: 40000 gives 44 and 50)."
+    }
    },
    {
     "id": "setup-placement-not-strict",
@@ -1492,7 +1660,19 @@
     "fix": "Pass `g.team === ORC` as the third argument at src/main.js:234, 588 and 961, so setup shows and accepts exactly what the battle will spawn (the existing toasts then say the formation can't be placed there, or that there is room for only n). If attackers behind the wall are meant to be allowed in the sandbox, the other way round is to seed walkable() from the Deep as well; that would change sandbox battles, so I would take the first.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "setup-placement-not-strict",
+     "title": "Setup accepts and draws attacker formations that the battle will not spawn",
+     "file": "src/main.js",
+     "line": 588,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read src/main.js:230-240 (groupExtent), :585-590 (placement accepted on loose groupPositions), :956-962 (ghost), src/scenarios.js:135-178 (strict only adds the walkable() test for ORC, line 151), src/sim/sim.js:186 (always strict), tools/maplint.js:35 (strict for ORC). Scratch script: makeGroup('uruk', 40, 1130, 520) gives 40 positions loose and 0 strict; a Sim with that group plus 40 Uruk-hai in the valley has 40 attackers, not 80. For defenders the flag is a no-op (80 = 80). NOTE: this duplicates finding 'orc-place-nonstrict' already confirmed for the main.js area (docs/review/notes/verify-main-1.md section 3; docs/review/notes/fix-main-1.md plans it through a fitCount helper in another worktree, branch part6-app). It must be fixed once, not twice.",
+     "fixPlan": "If the main-1 fix (fitCount helper using groupPositions(map, g, true)) is being merged, drop this one as covered and only check that all three sites are strict. Otherwise: src/main.js:234 `groupPositions(map, g)` -> `groupPositions(map, g, g.team === ORC)`; :588 `const n = groupPositions(map, g, g.team === ORC).length / 2;`; :961 `const pos = groupPositions(map, g, g.team === ORC), ...` (the ghost object carries `team: def.team`). ORC is already imported in main.js. Then load the sandbox and try to place attackers behind the Deeping Wall: the toast should read \"Uruk-hai can't be placed there\".",
+     "changesBattles": false,
+     "risk": "No battle change (the Sim already spawns strictly; golden and checks do not go through main.js). In the sandbox, ground behind the wall and on the valley shelves now refuses attackers outright, where before it accepted them and silently spawned none or few; if the owner wants attackers startable in the Deep that is a separate rule change in walkable(). Merge conflict with the main-1 fix at the same three lines."
+    }
    },
    {
     "id": "units-spr-turret-dead",
@@ -1505,7 +1685,19 @@
     "fix": "Delete `spr:` from all 27 unit entries and `turret:` from the ifv and tank entries.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "units-spr-turret-dead",
+     "title": "Unit fields `spr` and `turret` are sprite-atlas indexes nothing reads",
+     "file": "src/config.js",
+     "line": 87,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped `\\bspr\\b` over src, tools, index.html, *.py, *.md, *.json: outside config.js only src/render/fx.js's own particle array (this.spr, p(spr, ...), decal(spr, ...)). Grepped `turret`: src/render/renderer.js:171 builds its own `turret:` from `d.key === 'tank' / 'ifv'`, lines 1081/1131/1169 read a model clip or that object; tools/assets/rigid.js reads a recipe's opts.turret. Nothing reads UNITS[].spr or UNITS[].turret, and nothing iterates or serializes UNITS wholesale (no stringify/Object.entries of it). 27 entries carry `spr:`; ifv and tank carry `turret:`.",
+     "fixPlan": "src/config.js lines 87-153: delete `spr: N, ` from all 27 unit entries and `turret: 8, ` (line 101) and `turret: 10, ` (line 103). Run `npm run golden -- --quick` and load the page once (units and portraits still draw).",
+     "changesBattles": false,
+     "risk": "None found. A mechanical edit over 27 dense lines: take care not to remove a neighboring field; other reviewers may be editing the same lines (descriptions), so expect merge conflicts."
+    }
    },
    {
     "id": "crewed-armor-and-wood-column-dead",
@@ -1518,7 +1710,19 @@
     "fix": "Remove `armor:` from the ladder, ram, catapult and tower entries and note beside `A` (line 31) that WOOD is unused (or drop the class and its column, re-indexing A and the eight rows together). No behavior change either way.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "crewed-armor-and-wood-column-dead",
+     "title": "`armor` on the four crewed engines, and the WOOD column of ARMOR_MULT, are never used",
+     "file": "src/config.js",
+     "line": 138,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped `armor\\b`, `A\\.(WOOD|...)` and ARMOR_MULT over src and tools: the only reader is src/sim/sim.js:290 `dmg *= ARMOR_MULT[w.kind][d.crew ? A.ENGINE : d.armor]`. ladder (config.js:138-139), ram (142-143), catapult (149-150) and tower (153-154) all have `crew`, so they always take the ENGINE column. The other attackers are FLESH or HEAVY (troll); defenders are overwritten to INF/VEH/GUN at config.js:165. So column A.WOOD (index 2) is never indexed. README.md:217-220 describes the ENGINE behavior (small arms cannot hurt the timber, explosives destroy it), so the live behavior is the intended one and the WOOD numbers (HE x1.5 and so on) are a leftover.",
+     "fixPlan": "src/config.js: remove `armor: A.FLESH` from the ladder entry (line 138) and `armor: A.WOOD` from ram (142), catapult (149) and tower (153). Then either (a, smallest) add to the comment at line 30-31 that WOOD is no longer used, or (b, cleaner) drop the class: line 31 `export const A = { FLESH: 0, HEAVY: 1, INF: 2, VEH: 3, GUN: 4, ENGINE: 5 };` and delete the third number of each of the eight ARMOR_MULT rows (0.12, 0.6, 1.5, 0.45, 1, 1, 1, 1), keeping the comment header `[kind][armor]`. Run the full `npm run golden` after (b): it must be unchanged.",
+     "changesBattles": false,
+     "risk": "Option (b) re-indexes a table: one misaligned row changes every battle, which the full golden run would show. Option (a) has no risk. No code reads A by number, and armor is not stored in battle state."
+    }
    },
    {
     "id": "dead-group-options",
@@ -1531,7 +1735,19 @@
     "fix": "Drop `layout: true` at the three call sites and unwrap the block at line 297; replace `(g.spread || 1)` by nothing at lines 87 and 139 and remove it from the key at main.js:231; remove the `r` parameter of alongRing and use KEEP.r.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "dead-group-options",
+     "title": "Leftover options: `layout: true`, `g.spread`, alongRing's `r`",
+     "file": "src/scenarios.js",
+     "line": 297,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "(1) Grepped `layout` in src/scenarios.js, src/main.js and tools: `layout: true` is passed at tools/checks.js:327, 430 and tools/maplint.js:48; horde() (scenarios.js:248-322) reads only named keys of `mix` and never `layout`; the bare block at 297-313 is unconditional. (2) Grepped `spread` over src, tools and index.html: g.spread is read at scenarios.js:87 and 139, at src/main.js:221 (runBand; the reviewer missed this reader) and in the cache key at main.js:231; it is never written anywhere, and setups are not loaded from storage (localStorage holds only best scores and settings). (3) All nine alongRing call sites pass four arguments, so `r` is always KEEP.r.",
+     "fixPlan": "tools/checks.js:327, :430 and tools/maplint.js:48: remove `layout: true`. src/scenarios.js:297 and :313: remove the bare `{` / `}` and dedent the block (its `mid` and `order` do not clash with the loop body's names). scenarios.js:87 `Math.min(def.spacing, 1.5)`; :139 `const sp = def.spacing;`; src/main.js:221 `Math.min(d.spacing, 1.5)`; main.js:231 drop `${g.spread || 1},` from the key. scenarios.js:206 `function alongRing(type, count, a0, a1)`, :212 use `KEEP.r`, :214 `KEEP.cx + KEEP.r * Math.cos(a), KEEP.cy + KEEP.r * Math.sin(a)` and `twoDeep ? { parapet: ... } : {}`. Run `npm run golden`, `npm run checks`, `npm run maplint`.",
+     "changesBattles": false,
+     "risk": "None to behavior (every removed value was constant). The dedent touches lines 298-312, the same lines as the fan fix (horde-singles-fan-off-map): do both in one edit. main.js lines are also being edited by the main-area fixes."
+    }
    },
    {
     "id": "map-return-dead-fields",
@@ -1544,7 +1760,19 @@
     "fix": "Remove `posternHead: rear[2]` and `rampZ` from the returned object (the golden map hashes list their fields by name and include neither).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "map-return-dead-fields",
+     "title": "buildMap() returns `posternHead` and `rampZ`, which nothing reads",
+     "file": "src/map.js",
+     "line": 429,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped `posternHead|rampZ` over src, tools, index.html, README.md and docs/*.md: only src/map.js:153 (definition), :155 (causeZ/rearZ built from it) and the returned object at :429-430. tools/golden.js mapHashes() lists the hashed fields by name (causeZ, rearZ, streamY, ...) and includes neither.",
+     "fixPlan": "src/map.js:429: remove `posternHead: rear[2], `. Line 430: remove `rampZ, ` from the returned object (keep the local `const rampZ` at line 153, which causeZ and rearZ use). Run `npm run golden -- --quick`.",
+     "changesBattles": false,
+     "risk": "None found."
+    }
    },
    {
     "id": "support-drag-dead",
@@ -1557,7 +1785,19 @@
     "fix": "Either delete `drag: true`, or use it at src/main.js:308 (`SUPPORT[k].drag ? ... : ...`) so the table is the one place that says which call takes a direction.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "support-drag-dead",
+     "title": "SUPPORT.air `drag: true` is never read",
+     "file": "src/config.js",
+     "line": 173,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Grepped `\\.drag\\b` over src, tools and index.html: apart from `app.drag` (the pointer drag state) only the particle system's drag array in src/render/fx.js. src/sim/sim.js:143 copies only left/max/ready/cd/cost from SUPPORT. The air strike is special-cased by name at src/main.js:308, :440, :1198 and src/sim/support.js:93.",
+     "fixPlan": "src/config.js:173: delete `drag: true,  ` from the air entry. (Preferred over wiring it up at main.js:308: three other places would still test `k === 'air'`, so the flag would not become the single source.)",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "magic-numbers-duplicated",
@@ -1570,7 +1810,19 @@
     "fix": "scenarios.js: import GW, GH and STEP and use them at lines 35 and 46. map.js:390: `cz[c] > STEP`. layout.js:15: `import { PLATEAU_Z } from './config.js'` and use it for t1.z and t2.z. All values are numerically identical, so nothing moves.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "magic-numbers-duplicated",
+     "title": "Cell size, step height and plateau height are repeated as literals that must match config.js",
+     "file": "src/scenarios.js",
+     "line": 46,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read src/scenarios.js:3 (imports WAY_STEP but not GW, GH, STEP), :35 (`WORLD_W / 4, WORLD_H / 4`), :46 (`dz > 3.3` beside `dz > WAY_STEP`); src/map.js:10 (STEP imported, used at :368) and :390 (`cz[c] > 3.3`); src/layout.js:15 (`const PLATEAU = 12; // ... (config.js PLATEAU_Z must agree)`). config.js and layout.js have no imports, so layout.js can import config.js without a cycle. Also saw obstacleRow (scenarios.js:116-128) using literal 4 and 2 for the cell and half cell. map.js:390 is a height above the valley floor that equals STEP; treating it as STEP is a judgment call but matches line 368.",
+     "fixPlan": "src/scenarios.js:3 add GW, GH, STEP to the import; :35 `const gw = GW, gh = GH, ok = ...`; :46 `dz > STEP`. src/map.js:390 `if (cz[c] > STEP) s.valid = false;`. src/layout.js: add `import { PLATEAU_Z } from './config.js';` above line 15, delete the PLATEAU constant and use PLATEAU_Z at lines 24-25. Optional: CELL in obstacleRow. Run `npm run golden` (quick is enough for map/layout; full for scenarios).",
+     "changesBattles": false,
+     "risk": "All values are numerically identical, so nothing moves. layout.js gains its first import; its header calls it the one place for the map's numbers, which stays true."
+    }
    },
    {
     "id": "court-flood-seed-fragile",
@@ -1583,7 +1835,19 @@
     "fix": "Seed from the place the garrison musters: `const c0 = cellOf(L.posts.court[0], L.posts.court[1])` (type COURT, tier 0 today, so the result is the same and the map hashes do not move), falling back to the scan only if that cell is not court.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "court-flood-seed-fragile",
+     "title": "The reachable-court flood starts from whichever outer-court cell comes first in scan order",
+     "file": "src/map.js",
+     "line": 363,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read src/map.js:359-373: code as quoted. Scratch script on the built map: first tier-0 court cell in scan order is (235,161); there are 736 court cells (365 of tier 0); LAYOUT.posts.court falls in cell (234,169), type COURT, tier 0. Applied the proposed seed on a scratch copy and ran `node tools/golden.js --quick` there: all six map and fortress hashes identical. The danger is hypothetical: nothing is wrong today, and a mis-seeded flood would turn the court to rock, which maplint's 'every preset stands all its groups' would report at once. Worth doing only as cheap insurance (a court stair at bearing 248 does sit near the court's northern edge, where the scan starts).",
+     "fixPlan": "src/map.js:363, before the scan line, add: `const c0 = cellOf(L.posts.court[0], L.posts.court[1]); if (type[c0] === T.COURT && !tier[c0]) { q.push(c0); seen[c0] = 1; }` and leave the existing scan as the fallback (it already stops when q is not empty). `L` is LAYOUT (map.js:21) and cellOf is defined at line 358. Run `npm run golden -- --quick`. Optional: skipping this finding is acceptable.",
+     "changesBattles": false,
+     "risk": "None today (hashes identical). If posts.court is ever moved off the outer court the fallback keeps today's behavior."
+    }
    },
    {
     "id": "orphaned-grouppositions-doc",
@@ -1596,7 +1860,19 @@
     "fix": "Move the block at lines 106-109 to just above `export function groupPositions` (line 135).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "orphaned-grouppositions-doc",
+     "title": "groupPositions' doc comment sits above obstacleRow",
+     "file": "src/scenarios.js",
+     "line": 106,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read src/scenarios.js:104-135: the block at 106-109 (\"Positions for every unit of a group ... `strict`: attackers are not stood on ground they could never walk off.\") is followed directly by obstacleRow's own block (110-114) and function (115-133); `export function groupPositions` at 135 has no comment.",
+     "fixPlan": "src/scenarios.js: cut lines 106-109 and paste them directly above line 135 (`export function groupPositions(map, g, strict = false) {`).",
+     "changesBattles": false,
+     "risk": "None (comment only)."
+    }
    },
    {
     "id": "wire-cut-comment",
@@ -1609,7 +1885,19 @@
     "fix": "Reword: `A man held up at the wire cuts 1 on two ticks in five (ten ticks a second) and nothing while his company is pinned; a troll cuts 14 a tick, an engine's crew 40; ...`.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wire-cut-comment",
+     "title": "Comment gives a man's wire-cutting rate as 1 a tick; the code cuts on two ticks in five and not while pinned",
+     "file": "src/config.js",
+     "line": 26,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read src/config.js:26-27 and src/sim/sim.js:558-562: `_cut(i, sz) { return sz === 2 ? 40 : sz ? 14 : this.gPin[this.grp[i]] === 2 || (this.tick + i) % 5 > 1 ? 0 : 1; }`, whose own comment says \"a man on foot 1 two ticks in five (a section takes one man four minutes), and nothing at all while his company is pinned flat\"; docs/engine-redesign.md:209 records the same rule. The config.js comment is the stale one. The other figures match: 14, 40 (sim.js:562), 30 (sim.js:479), 6 (sim.js:506).",
+     "fixPlan": "src/config.js:26-27, reword to: `// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 on two ticks in five (ten` / `// ticks a second) and nothing while his company is pinned; a troll cuts 14 a tick, an engine's crew 40. At an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.`",
+     "changesBattles": false,
+     "risk": "None (comment only)."
+    }
    },
    {
     "id": "layout-centre-key-doc",
@@ -1622,7 +1910,19 @@
     "fix": "Rename the key to `center` in layout.js:97 and its seven readers (a pure rename), or put `centre` back in the comment; add a line for `alertX` (the x where such alerts are pinned).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "layout-centre-key-doc",
+     "title": "The approach's key list documents `center`; the key is `centre`, and `alertX` is not listed",
+     "file": "src/layout.js",
+     "line": 92,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read src/layout.js:83-102: line 92 documents `center`, line 97 defines `centre: 480, alertX: 40`. Grepped `centre` over src and tools: readers are src/sim/director.js:96, :108 and src/sim/warlord.js:292, :304, :320, :597, :637 (seven); no `AP.center` reader exists. `alertX` is read at director.js:96, :108 and warlord.js:292 and is not in the doc block (nor are open, captainY, wallLine, testRifles, testChiefs, testRank). The `centre` in tools/assets/prop.js:46 and two recipe JSON files is a different key and should stay.",
+     "fixPlan": "Rename (the house rule is American English): src/layout.js:97 `centre: 480` -> `center: 480`; `AP.centre` -> `AP.center` at src/sim/director.js:96, :108 and src/sim/warlord.js:292, :304, :320, :597, :637. In the doc block add e.g. ` *   alertX    the x where those alerts are pinned    open  a point in the open valley (the walkable flood starts here)` and ` *   captainY  the span of y a captain keeps within`. Run `npm run golden` (unchanged: same value) and `npm run checks`.",
+     "changesBattles": false,
+     "risk": "A missed reader would read undefined and pin an alert at NaN; grep `centre` under src/ afterwards (expect none). director.js and warlord.js are being edited by the sim reviewers, so apply as a search-and-replace on the current text rather than by line number."
+    }
    },
    {
     "id": "readme-omits-layout",
@@ -1635,7 +1935,19 @@
     "fix": "Add `src/layout.js` to that bullet: the battlefield's design (valley, Hornburg, wall, ramps, the horde's lanes and the garrison's posts), which `map.js` raises the map from; mention `npm run maplint` after changing it.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "readme-omits-layout",
+     "title": "README's file guide does not mention src/layout.js",
+     "file": "README.md",
+     "line": 319,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read README.md:312-322 and grepped `layout.js` in README.md: no hit (only docs/roadmap.md:66, 107, 207, 215 name it). src/layout.js:1-9 says every position on the map lives there and that map.js, the simulation, presets, tools and renderer read from it. README.md:386 already describes `npm run maplint`.",
+     "fixPlan": "README.md:319-322, reword the bullet to include it, e.g.: \"- `src/config.js`, `src/scenarios.js`, `src/layout.js`, `src/map.js`, `src/score.js` — unit, weapon, cost and support tables, the preset orders of battle and wave composition, the battlefield's design (valley, Hornburg, wall, ramps, the horde's lanes and the garrison's posts) and the geometry `map.js` raises from it, and the scoring rules. Tuning the game is mostly a matter of editing the tables in `config.js` and the presets in `scenarios.js`, then running `npm run matrix`; after reshaping the battlefield in `layout.js`, run `npm run maplint`.\" (The existing bullets use an em dash after the file names; keep the list's own style.)",
+     "changesBattles": false,
+     "risk": "None (documentation only)."
+    }
    }
   ]
  },
