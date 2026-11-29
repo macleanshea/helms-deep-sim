@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/39] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/45] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/39] The silence check sets aside a surge called in a
+Subject: [PATCH 02/45] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/39] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/45] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/39] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/45] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/39] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/45] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/39] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/45] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/39] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/45] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/39] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/45] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/39] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/45] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/39] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/45] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/39] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/45] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/39] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/45] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/39] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/45] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/39] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/45] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/39] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/45] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/39] golden reports a recorded line that is no longer
+Subject: [PATCH 16/45] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/39] golden's header says which battles are hashed: the
+Subject: [PATCH 17/45] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/39] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/45] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/39] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/45] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/39] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/45] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -1000,7 +1000,7 @@ index b1ecf6f..f2b902e 100644
 From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:39:11 +0000
-Subject: [PATCH 21/39] shots and uicheck stop their server when Chromium will
+Subject: [PATCH 21/45] shots and uicheck stop their server when Chromium will
  not start, and uicheck refuses a port that is already held instead of testing
  whatever holds it
 
@@ -1154,7 +1154,7 @@ index bd7a138..7c12d63 100644
 From 85112c664cb1244b3d233056682e5648188cfde0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:12 +0000
-Subject: [PATCH 22/39] The lab's worth figure divides the threat points
+Subject: [PATCH 22/45] The lab's worth figure divides the threat points
  stopped by the points fielded, both measured, instead of assuming 1,200 pts
  against 1,200 x k
 
@@ -1197,7 +1197,7 @@ index 16642cd..3c42d93 100644
 From cc5db1440f5f99af8ff2482c66a336fa956de21f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:34 +0000
-Subject: [PATCH 23/39] The lab's marginal table prints a dash for the change
+Subject: [PATCH 23/45] The lab's marginal table prints a dash for the change
  when the base rows were filtered out, not the value as a gain over zero
 
 lab-marginal-change-without-base
@@ -1232,7 +1232,7 @@ index 3c42d93..970639c 100644
 From c246f0c4340a9d66f1697e655137252feebfb022 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:54 +0000
-Subject: [PATCH 24/39] The lab stops when no experiment matches or a set is
+Subject: [PATCH 24/45] The lab stops when no experiment matches or a set is
  misnamed instead of overwriting lab-out/<tag>.json with nothing; --jobs with
  a non-number uses every core; --list counts a search by preset
 
@@ -1276,7 +1276,7 @@ index 970639c..edb6e3e 100644
 From 3022713df5f3d14ac7026c43cf1d1491570a4fc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:53:39 +0000
-Subject: [PATCH 25/39] A lab run survives a worker that dies: the others carry
+Subject: [PATCH 25/45] A lab run survives a worker that dies: the others carry
  on, the rows fought are written, and the run exits 1 when any experiment
  failed or was not run
 
@@ -1333,7 +1333,7 @@ index edb6e3e..54cddbd 100644
 From 9460e35b14fff2cddd617bf75c8b078f89ba9544 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:54:01 +0000
-Subject: [PATCH 26/39] plot refuses a preset it does not know and a run with
+Subject: [PATCH 26/45] plot refuses a preset it does not know and a run with
  no times to draw; the lab's --search refuses a preset that is not a Build
  challenge
 
@@ -1393,7 +1393,7 @@ index dbbad92..bbf9874 100644
 From 5d0980dabac4ae7d0a7bbfe1ef344c3d3dc3cab9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:55:06 +0000
-Subject: [PATCH 27/39] lab and plot: drop imports never read (workerData, ORC,
+Subject: [PATCH 27/45] lab and plot: drop imports never read (workerData, ORC,
  U), the unused pad helper, a second V and randomGarrison's unread first
  parameter
 
@@ -1488,7 +1488,7 @@ index bbf9874..592160f 100644
 From 7e96d37bd1699795ea980022c68ff9d05b673dec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:05 +0000
-Subject: [PATCH 28/39] lab, maplint and uicheck read the rifleman's cost,
+Subject: [PATCH 28/45] lab, maplint and uicheck read the rifleman's cost,
  S_FLEE, SANDBOX_OPTIONS, the heavy step limit and the keep's ring from where
  they are defined, and the lab's set steps are named once
 
@@ -1663,7 +1663,7 @@ index 7c12d63..dc4cea2 100644
 From fd85d878e4aa456b3706accc1565b18ed0a0dc49 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:16 +0000
-Subject: [PATCH 29/39] The lab works out the balanced garrison's cost for its
+Subject: [PATCH 29/45] The lab works out the balanced garrison's cost for its
  heading: it said 1,510 pts, and the comment 1,470, of a garrison that costs
  1,430
 
@@ -1705,7 +1705,7 @@ index 52c05bf..4cd6681 100644
 From 59ae9444c5dd764eb0689c43e2fcd0850778b25f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:28 +0000
-Subject: [PATCH 30/39] The lab's header gives the scale set's real odds (1.5
+Subject: [PATCH 30/45] The lab's header gives the scale set's real odds (1.5
  times the defenders' worth, not six times their number) and names --search,
  --n, --jobs, --every, --box and --by
 
@@ -1748,7 +1748,7 @@ index 4cd6681..7a15211 100644
 From 7ef5e5f11ab9140f9ae59da668876886f76de55a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:58 +0000
-Subject: [PATCH 31/39] maplint and the tanks and layout checks stop passing
+Subject: [PATCH 31/45] maplint and the tanks and layout checks stop passing
  horde() a `layout` option that nothing reads
 
 maplint-dead-layout-option
@@ -1802,7 +1802,7 @@ index 4908535..8a949f1 100644
 From b6e312d10c022ef2d99d1c9ab8080d4cb135d09b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:14 +0000
-Subject: [PATCH 32/39] maplint stands the Build challenges' suggested
+Subject: [PATCH 32/45] maplint stands the Build challenges' suggested
  garrisons: their defender posts were never checked, because the challenges
  were built empty
 
@@ -1836,7 +1836,7 @@ index 8a949f1..2eba9d6 100644
 From c9e52053a8b982008a81c9c77e13651b207c9fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:40 +0000
-Subject: [PATCH 33/39] package.json and the README state the Node the tools
+Subject: [PATCH 33/45] package.json and the README state the Node the tools
  need (22.2 or later): plot.js writes its PNGs with zlib.crc32, which older
  releases lack
 
@@ -1881,7 +1881,7 @@ index 9cb1b12..06d09ff 100644
 From a49a266188e5d324c55b4986163ecb9207b87d69 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:25 +0000
-Subject: [PATCH 34/39] The README's lab and plot examples write their pictures
+Subject: [PATCH 34/45] The README's lab and plot examples write their pictures
  under shots/, which git ignores, not into out/, which it does not
 
 The other half of the finding is left for the owner: docs/baseline/shots is still cited as the reference set by the README, the roadmap and the shots.js header, though it was never committed and .gitignore's `shots/` would keep it out.
@@ -1916,7 +1916,7 @@ index 44f523e..92c5f73 100644
 From f8dbb66e5e1911d101f55e5e2070d7aed92bab82 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:41 +0000
-Subject: [PATCH 35/39] shots --compare compares the views this run shot, not
+Subject: [PATCH 35/45] shots --compare compares the views this run shot, not
  every picture in the output directory, and fails when it compared nothing
 
 A missing reference directory stops the run before any shooting; a set with no matching picture printed "identical" and exited 0.
@@ -2001,7 +2001,7 @@ index cf1b1b3..0267583 100644
 From f7e754fed87e501a2b1fa72ee1f2d4ea1e1e1689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:41 +0000
-Subject: [PATCH 36/39] The headers of plot, shots and maplint name the options
+Subject: [PATCH 36/45] The headers of plot, shots and maplint name the options
  the code takes (--by state, --seed, --max, --sandbox, --garrison; --tolerance
  as a share, --port, --no-assets) and say the layout lives in src/layout.js
 
@@ -2064,7 +2064,7 @@ index 0267583..4f00171 100644
 From 0ebd9ce8d4a352b5bc8b15f345f395cb72e7e28a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:42:17 +0000
-Subject: [PATCH 37/39] A full asset build no longer skips the jet, the cargo
+Subject: [PATCH 37/45] A full asset build no longer skips the jet, the cargo
  aircraft and the gunship: their recipes lose the `prop` flag that marks
  fortress pieces and gear, and generate.js does not build a recipe that has it
  as a unit
@@ -2136,7 +2136,7 @@ index fb22296..7636200 100644
 From 38f1dd34df4027ed43d6ca6072b618206b94b8ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:42:46 +0000
-Subject: [PATCH 38/39] The service worker's prune keeps the fortress pieces
+Subject: [PATCH 38/45] The service worker's prune keeps the fortress pieces
  and the patina the manifest names: it kept only the units' files, so those
  four were dropped from the cache at every online visit and could be missing
  offline
@@ -2168,7 +2168,7 @@ index f9e314d..3ad284c 100644
 From 459f0a22513e32e34d8435b8ffb47a82b8e2ce71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:43:45 +0000
-Subject: [PATCH 39/39] build.js removes a unit's earlier files only after its
+Subject: [PATCH 39/45] build.js removes a unit's earlier files only after its
  new pack and texture are written, and writes the manifest after each unit: a
  build that failed part-way left the manifest naming files it had deleted
 
@@ -2208,6 +2208,432 @@ index 1db7a04..cfd073e 100644
 -fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
 +// (written after each unit: if a later one fails, the manifest still names the files that are there)
 +for (const n of names.length ? names : all) { manifest.units[n] = buildUnit(n); fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n'); }
+-- 
+2.43.0
+
+
+From c3daea04194573d18a729e384c190fad3e441b66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:46:07 +0000
+Subject: [PATCH 40/45] build.js keeps a texture coordinate of exactly 1 at the
+ far edge of its own part when a rider's or gear's picture is set beside the
+ figure's: it wrapped to 0, so a triangle read across the whole body picture
+ (one on the machine gunner; its pack is not rebuilt here)
+
+build-wrap-uv-one
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/build.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/assets/build.js b/tools/assets/build.js
+index cfd073e..3577131 100644
+--- a/tools/assets/build.js
++++ b/tools/assets/build.js
+@@ -101,7 +101,7 @@ function buildUnit(name) {
+     const bones = (R.bones || [['pelvis', 0.5], ['chest', 0.5]]).map(([b, w]) => [m.skin.names.indexOf(b), w]);
+     const pos = new Float32Array((n0 + n1) * 3), nrm = new Float32Array((n0 + n1) * 3), uv = new Float32Array((n0 + n1) * 2), joints = new Uint8Array((n0 + n1) * 4), weights = new Float32Array((n0 + n1) * 4);
+     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights);
+-    const wrap = (q) => q - Math.floor(q);
++    const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (a coordinate of exactly 1 is the picture's far edge, not its near one: squeezed into a part, 0 would land it a whole part away)
+     for (let v = 0; v < n0; v++) { uv[v * 2] = wrap(m.uv[v * 2]) * 0.5; uv[v * 2 + 1] = wrap(m.uv[v * 2 + 1]); }
+     for (let v = 0; v < n1; v++) {
+       const o = (n0 + v) * 3;
+@@ -315,7 +315,7 @@ function buildUnit(name) {
+     const parts = colour.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
+     const pos = new Float32Array((nv + add) * 3), nrm = new Float32Array((nv + add) * 3), uv = new Float32Array((nv + add) * 2), joints = new Uint8Array((nv + add) * 4), weights = new Float32Array((nv + add) * 4), index = new Uint32Array(m.index.length + addI);
+     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights); index.set(m.index);
+-    const wrap = (q) => q - Math.floor(q);
++    const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (1 stays at the far edge of its own part, as for a rider above)
+     for (let v = 0; v < nv; v++) { uv[v * 2] = (wrap(m.uv[v * 2]) * parts) / total; uv[v * 2 + 1] = wrap(m.uv[v * 2 + 1]); }
+     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((q) => q / l); };
+     let at = nv, ati = m.index.length;
+-- 
+2.43.0
+
+
+From 129ace1c47bdd2d53ff4c2976a531bfc629d4a00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:48:32 +0000
+Subject: [PATCH 41/45] build.js and texture.py lose the texture path from
+ before the levels were painted afresh, which nothing could reach: the else
+ branch, the swatch strip's constants and texture.py's default mode;
+ texture.py now refuses a mode it does not know
+
+legacy-unpainted-texture-path
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/build.js   | 23 ++++++++-----------
+ tools/assets/texture.py | 51 +++++++++++------------------------------
+ 2 files changed, 23 insertions(+), 51 deletions(-)
+
+diff --git a/tools/assets/build.js b/tools/assets/build.js
+index 3577131..58b1acb 100644
+--- a/tools/assets/build.js
++++ b/tools/assets/build.js
+@@ -175,8 +175,8 @@ function buildUnit(name) {
+   const clipRow = (cname, at) => { const c = clips.find((q) => q.name === cname); if (!c) throw new Error(`${name}: no clip "${cname}"`); return frames[c.start + Math.min(c.frames - 1, Math.floor(at * c.frames))]; };
+ 
+   // ---- gear: plain boxes that ride on one bone each (a blade in the hand, a shield on the forearm). They are added
+-  // to every level of detail after it is reduced, and colored from the swatch strip the texture step appends.
+-  const strip = (recipe.gear || []).length > 0, vScale = strip ? 16 / 17 : 1;
++  // to a level of detail after it is reduced (to every level, or to the coarsest alone where the gear has a model of
++  // its own: see below), and colored from the four swatches the texture step sets beside the lesser levels' pictures.
+   const restOf = (bone) => {
+     // where a bone sits in the rest pose: the inverse of its inverse-bind matrix carries the origin there
+     const b = m.skin.ibm.subarray(bone * 16, bone * 16 + 16), R = [b[0], b[1], b[2], b[4], b[5], b[6], b[8], b[9], b[10]], t = [b[12], b[13], b[14]];
+@@ -359,8 +359,8 @@ function buildUnit(name) {
+     swRect = [(TW * 7) / 8, size, TW / 8, q];
+     paint = rebake(m, reduced, src, TW, TH, [[0, 0, TW, size], [0, size, TW / 2, q], [TW / 2, size, TW / 4, q], [(TW * 3) / 4, size, TW / 8, q]], !!recipe.rigid, partOf);
+   }
+-  // (where a swatch sits in the image: the old strip under the picture, or the block of four beside the lesser levels)
+-  const swatchUV = (k) => paint ? [(swRect[0] + ((k % 2) + 0.5) * swRect[2] / 2) / TW, (swRect[1] + ((k >> 1) + 0.5) * swRect[3] / 2) / TH] : [(k + 0.5) / 4, 16.5 / 17];
++  // (where a swatch sits in the image: the block of four beside the lesser levels. A source with no picture has no swatches either)
++  const swatchUV = (k) => paint ? [(swRect[0] + ((k % 2) + 0.5) * swRect[2] / 2) / TW, (swRect[1] + ((k >> 1) + 0.5) * swRect[3] / 2) / TH] : [0, 0];
+   recipe.lods.forEach((target, level) => {
+     const kit = kitOf(level), gearVerts = kit.reduce((a, q) => a + q.verts.length, 0), gearTris = kit.reduce((a, q) => a + q.tris.length / 3, 0);
+     const idx = reduced[level];
+@@ -371,7 +371,7 @@ function buildUnit(name) {
+       const remap = new Int32Array(nv).fill(-1), list = [];
+       for (const v of idx) if (remap[v] < 0) { remap[v] = list.length; list.push(v); }
+       from = Int32Array.from(list); tri = Uint32Array.from(idx, (v) => remap[v]); uvs = new Float32Array(list.length * 2);
+-      list.forEach((v, k) => { uvs[k * 2] = m.uv[v * 2] - Math.floor(m.uv[v * 2]); uvs[k * 2 + 1] = (m.uv[v * 2 + 1] - Math.floor(m.uv[v * 2 + 1])) * vScale; });
++      list.forEach((v, k) => { uvs[k * 2] = m.uv[v * 2] - Math.floor(m.uv[v * 2]); uvs[k * 2 + 1] = m.uv[v * 2 + 1] - Math.floor(m.uv[v * 2 + 1]); });
+     }
+     const n = from.length;
+     if (n + gearVerts > 65535) throw new Error(`${name}: level ${level} has ${n + gearVerts} vertices (65535 at most)`);
+@@ -407,15 +407,12 @@ function buildUnit(name) {
+   fs.mkdirSync(OUT, { recursive: true });
+   let texFile = null;
+   if (colour) {
+-    const tmp = colour, outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`);
++    const outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`), raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
+     const sw = recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [];
+-    if (paint) {
+-      const raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
+-      fs.writeFileSync(raw, paint.px);
+-      execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'pack', raw, String(TW), String(TH), outTmp, swRect.join(','), ...sw], { stdio: ['ignore', 'inherit', 'inherit'] });
+-      fs.unlinkSync(raw);
+-      console.log(`${name}: painted afresh ${TW} x ${TH}: ${paint.levels.map((l, k) => `level ${k} ${l.charts} patches, ${(l.used * 100).toFixed(0)}% of its part used`).join('; ')}`);
+-    } else execFileSync('python3', ['-I', path.join(here, 'texture.py'), tmp, outTmp, String(recipe.texture || 512), strip ? 'swatches' : 'plain', ...(recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
++    fs.writeFileSync(raw, paint.px);
++    execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'pack', raw, String(TW), String(TH), outTmp, swRect.join(','), ...sw], { stdio: ['ignore', 'inherit', 'inherit'] });
++    fs.unlinkSync(raw);
++    console.log(`${name}: painted afresh ${TW} x ${TH}: ${paint.levels.map((l, k) => `level ${k} ${l.charts} patches, ${(l.used * 100).toFixed(0)}% of its part used`).join('; ')}`);
+     const bytes = fs.readFileSync(outTmp);
+     texFile = `${name}.${hash(bytes)}.webp`;
+     fs.writeFileSync(path.join(OUT, texFile), bytes);
+diff --git a/tools/assets/texture.py b/tools/assets/texture.py
+index 18d4cf5..d325c3f 100644
+--- a/tools/assets/texture.py
++++ b/tools/assets/texture.py
+@@ -1,17 +1,19 @@
+ #!/usr/bin/env python3
+-"""Shrink a model's colour texture to the size the game ships and write it as WebP.
++"""A model's color picture, to and from the bare bytes its levels of detail are painted in (tools/assets/rebake.js).
+ 
+-    python3 tools/assets/texture.py <image in> <webp out> <size> [swatches [colours]]
++    python3 tools/assets/texture.py raw <image in> <rgb out>
++        the source picture as bare RGB bytes (several joined by "+" are set side by side: a beast and its rider,
++        a figure and its gear); prints "width height"
++    python3 tools/assets/texture.py pack <rgb in> <w> <h> <webp out> <x,y,w,h> [colors]
++        bare RGB bytes to the WebP the game ships, the gear's four swatches set 2 x 2 in that rectangle
+ 
+-Called by tools/assets/build.js. Needs Pillow.
++Called by tools/assets/build.js (both) and tools/assets/prop.js (raw). Needs Pillow.
+ """
+ import sys
+ from PIL import Image
+ 
+-# Two more ways to call it, for the levels of detail that are painted afresh (tools/assets/rebake.js):
+-#   texture.py raw <image in> <rgb out>                      the source picture as bare RGB bytes; prints "width height"
+-#   texture.py pack <rgb in> <w> <h> <webp out> <x,y,w,h> [colours]   bare RGB bytes to WebP, the swatches set 2 x 2 in that rectangle
+-if sys.argv[1] == "raw":
++mode = sys.argv[1] if len(sys.argv) > 1 else ""
++if mode == "raw":
+     parts = [Image.open(p).convert("RGB") for p in sys.argv[2].split("+")]
+     side = min(2048, max(max(one.size) for one in parts))
+     parts = [one if one.size == (side, side) else one.resize((side, side), Image.LANCZOS) for one in parts]
+@@ -21,42 +23,15 @@ if sys.argv[1] == "raw":
+     open(sys.argv[3], "wb").write(im.tobytes())
+     print(im.width, im.height)
+     sys.exit(0)
+-if sys.argv[1] == "pack":
++if mode == "pack":
+     w, h = int(sys.argv[3]), int(sys.argv[4])
+     im = Image.frombytes("RGB", (w, h), open(sys.argv[2], "rb").read())
+     x, y, rw, rh = (int(v) for v in sys.argv[6].split(","))
+-    cols = [(112, 114, 120), (96, 66, 40), (66, 44, 30), (205, 198, 182)]
+-    if len(sys.argv) > 7:
++    cols = [(112, 114, 120), (96, 66, 40), (66, 44, 30), (205, 198, 182)]  # iron, wood, leather, pale paint: tools/assets/build.js knows the order
++    if len(sys.argv) > 7:  # a recipe's own colors for them: "r,g,b;r,g,b;r,g,b;r,g,b"
+         cols = [tuple(int(v) for v in c.split(",")) for c in sys.argv[7].split(";")]
+     for k, c in enumerate(cols):
+         im.paste(Image.new("RGB", (rw // 2, rh // 2), c), (x + (k % 2) * (rw // 2), y + (k // 2) * (rh // 2)))
+     im.save(sys.argv[5], "WEBP", quality=86, method=6)
+     sys.exit(0)
+-
+-src, dst, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+-# (several pictures joined by "+" are set side by side, each at the full size: a beast and its rider)
+-parts = []
+-for p in src.split("+"):
+-    one = Image.open(p).convert("RGB")
+-    parts.append(one if one.size == (size, size) else one.resize((size, size), Image.LANCZOS))
+-im = parts[0]
+-if len(parts) > 1:
+-    im = Image.new("RGB", (size * len(parts), size))
+-    for k, one in enumerate(parts):
+-        im.paste(one, (k * size, 0))
+-# A strip of plain swatches under the picture, a sixteenth of its height, for the gear the build adds
+-# (weapons, shields): iron, wood, leather, pale paint. tools/assets/build.js knows the order.
+-SWATCHES = [(112, 114, 120), (96, 66, 40), (66, 44, 30), (205, 198, 182)]
+-if len(sys.argv) > 5:  # a recipe's own colours for them: "r,g,b;r,g,b;r,g,b;r,g,b"
+-    SWATCHES = [tuple(int(v) for v in c.split(",")) for c in sys.argv[5].split(";")]
+-if len(sys.argv) > 4 and sys.argv[4] == "swatches":
+-    strip = size // 16
+-    out = Image.new("RGB", (size, size + strip))
+-    out.paste(im, (0, 0))
+-    out = Image.new("RGB", (im.width, size + strip))
+-    out.paste(im, (0, 0))
+-    w = im.width // len(SWATCHES)
+-    for k, c in enumerate(SWATCHES):
+-        out.paste(Image.new("RGB", (w, strip), c), (k * w, size))
+-    im = out
+-im.save(dst, "WEBP", quality=84, method=6)
++sys.exit(f'texture.py: "raw" or "pack" expected, not "{mode}"')
+-- 
+2.43.0
+
+
+From 98d8060f3918264367ae4f94844486397546c373 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:50:30 +0000
+Subject: [PATCH 42/45] The asset tools drop four values nothing reads:
+ build.js's first `meshed` and `saddleTop`, quadruped.js's first `up`, and the
+ `parents` skinnedMesh returned (its comment now lists what it does return)
+
+asset-tools-unread-values
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/build.js     | 4 ++--
+ tools/assets/glb.js       | 6 ++----
+ tools/assets/quadruped.js | 4 ++--
+ 3 files changed, 6 insertions(+), 8 deletions(-)
+
+diff --git a/tools/assets/build.js b/tools/assets/build.js
+index 58b1acb..0fd9f05 100644
+--- a/tools/assets/build.js
++++ b/tools/assets/build.js
+@@ -111,7 +111,7 @@ function buildUnit(name) {
+     }
+     const index = new Uint32Array(m.index.length + fig.index.length);
+     index.set(m.index); for (let q = 0; q < fig.index.length; q++) index[m.index.length + q] = fig.index[q] + n0;
+-    m = { ...m, pos, nrm, uv, joints, weights, index, saddleTop: top };
++    m = { ...m, pos, nrm, uv, joints, weights, index };
+     colour = `${S.colour}+${rs.colour}`;
+     // his sword hand and shield arm, in this model's space: he rides armed (see the gear, below)
+     const at = (n) => fig.joint(n).map((q, e) => (q - fig.hips[e]) * k + seat[e]);
+@@ -217,7 +217,7 @@ function buildUnit(name) {
+     tube: [['paint', 0.05, 0.14, 0.52, 0.055, 0.055, 1], ['iron', -0.5, 0.14, 0.05, 0.07, 0.07, 1], ['iron', 0.6, 0.14, 0.04, 0.065, 0.065, 1], ['iron', 0.05, 0.03, 0.03, 0.02, 0.07]],
+   };
+   for (const it of recipe.gear || []) {
+-    const g0 = gear.length; let meshed = false;
++    const g0 = gear.length; let meshed;
+     const bone = jointIndex(new RegExp(`^${it.bone}$`, 'i'));
+     if (bone < 0) throw new Error(`${name}: no bone "${it.bone}" for its ${it.kind}`);
+     const h = restOf(bone);
+diff --git a/tools/assets/glb.js b/tools/assets/glb.js
+index 57e7016..670b970 100644
+--- a/tools/assets/glb.js
++++ b/tools/assets/glb.js
+@@ -47,7 +47,7 @@ const slerp = (a, b, u) => {
+ };
+ 
+ /**
+- * The first skinned mesh of a file: { pos, nrm, uv, joints, weights, index, skin: { joints: [node...], ibm }, nodes, parents,
++ * The first skinned mesh of a file: { pos, nrm, uv, joints, weights, index, skin: { joints: [node...], ibm, names },
+  * baseColorImage } with flat arrays, all primitives of the mesh merged.
+  */
+ export function skinnedMesh(g) {
+@@ -65,12 +65,10 @@ export function skinnedMesh(g) {
+     for (const v of idx) I.push(v + base);
+     base += n; if (mat == null) mat = p.material;
+   }
+-  const parents = new Array(gltf.nodes.length).fill(-1);
+-  gltf.nodes.forEach((n, i) => (n.children || []).forEach((c) => { parents[c] = i; }));
+   const m = gltf.materials && gltf.materials[mat], tex = m && m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture;
+   return {
+     pos: Float32Array.from(P), nrm: Float32Array.from(N), uv: Float32Array.from(U), joints: Uint16Array.from(J), weights: Float32Array.from(W), index: Uint32Array.from(I),
+-    skin: { joints: skin.joints, ibm: accessor(skin.inverseBindMatrices), names: skin.joints.map((j) => gltf.nodes[j].name || `joint${j}`) }, parents,
++    skin: { joints: skin.joints, ibm: accessor(skin.inverseBindMatrices), names: skin.joints.map((j) => gltf.nodes[j].name || `joint${j}`) },
+     baseColorImage: tex ? gltf.textures[tex.index].source : null,
+   };
+ }
+diff --git a/tools/assets/quadruped.js b/tools/assets/quadruped.js
+index 56838cc..deed890 100644
+--- a/tools/assets/quadruped.js
++++ b/tools/assets/quadruped.js
+@@ -55,7 +55,7 @@ export function quadruped(g, opts = {}) {
+     const kHead = smooth(O.neck[0], O.neck[1], u), kChest = smooth(O.spine[0], O.spine[1], u) * (1 - kHead), kTail = 1 - smooth(O.tailEnd - 0.05, O.tailEnd, u);
+     let trunk = [[0, (1 - kChest - kHead) * (1 - kTail)], [1, kChest], [2, kHead], [3, kTail * (1 - kChest - kHead)]];
+     // a leg: below its hip, off the middle line, within its stretch of the body
+-    let leg = 0, up = -1;
++    let leg = 0;
+     const fore = u > O.foreLeg[0] && u < O.foreLeg[1], hind = u > O.hindLeg[0] && u < O.hindLeg[1];
+     if ((fore || hind) && Math.abs(x) > O.legIn) {
+       const hip = fore ? O.foreHip[1] : O.hindHip[1], knee = fore ? O.foreKnee[1] : O.hindKnee[1];
+@@ -63,7 +63,7 @@ export function quadruped(g, opts = {}) {
+       // (the legs fade out toward the ends of their stretch high up, where they join the body, so no seam shows)
+       const r = fore ? O.foreLeg : O.hindLeg, edge = Math.min(smooth(r[0], r[0] + 0.04, u), 1 - smooth(r[1] - 0.04, r[1], u));
+       leg *= w < hip - 0.1 ? 1 : edge;
+-      up = (fore ? 4 : 8) + (x > 0 ? 0 : 2);
++      const up = (fore ? 4 : 8) + (x > 0 ? 0 : 2);
+       const low = 1 - smooth(knee - 0.035, knee + 0.035, w);
+       add(up, leg * (1 - low)); add(up + 1, leg * low);
+     }
+-- 
+2.43.0
+
+
+From 4ea1bcb80407331532d3e32e14ec9b2ea9ebd84d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:51:12 +0000
+Subject: [PATCH 43/45] rigid.js hands the straddling triangles to the moving
+ part in one place: the same eleven lines stood once for an arm or a log and
+ once for a turret
+
+rigid-duplicated-skirt-block
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/rigid.js | 14 ++------------
+ 1 file changed, 2 insertions(+), 12 deletions(-)
+
+diff --git a/tools/assets/rigid.js b/tools/assets/rigid.js
+index ab972f3..53ab66f 100644
+--- a/tools/assets/rigid.js
++++ b/tools/assets/rigid.js
+@@ -128,8 +128,8 @@ export function rigid(g, opts = {}) {
+   // The shell is one piece, so some triangles have corners on both the hull and the turret, and would be stretched
+   // into sheets as it turns. They go with the turret, as a skirt round its foot: their hull corners are copied for it.
+   let { pos: P, nrm: N, uv: U, index: I } = M, J = joints, Wt = weights;
+-  if (part && !opts.turret) {
+-    // (the same for an arm or a log: a triangle with a corner on it goes with it whole)
++  if (names.length > 1) {
++    // (the same for an arm or a log, whichever second bone there is: a triangle with a corner on it goes with it whole)
+     const copy = new Map(), extra = [], idx = Uint32Array.from(I);
+     for (let t = 0; t < idx.length; t += 3) {
+       const a = J[idx[t] * 4], b = J[idx[t + 1] * 4], c = J[idx[t + 2] * 4];
+@@ -141,16 +141,6 @@ export function rigid(g, opts = {}) {
+     for (let q = nv; q < n2; q++) J[q * 4] = 1;
+   }
+   if (opts.turret) {
+-    const copy = new Map(), extra = [];
+-    const idx = Uint32Array.from(I);
+-    for (let t = 0; t < idx.length; t += 3) {
+-      const a = J[idx[t] * 4], b = J[idx[t + 1] * 4], c = J[idx[t + 2] * 4];
+-      if (a + b + c === 0 || a + b + c === 3) continue;
+-      for (let k = 0; k < 3; k++) { const v = idx[t + k]; if (J[v * 4]) continue; if (!copy.has(v)) { copy.set(v, nv + extra.length); extra.push(v); } idx[t + k] = copy.get(v); }
+-    }
+-    const n2 = nv + extra.length, grow = (A, w) => { const B = new A.constructor(n2 * w); B.set(A); extra.forEach((v, q) => B.set(A.subarray(v * w, v * w + w), (nv + q) * w)); return B; };
+-    P = grow(P, 3); N = grow(N, 3); U = grow(U, 2); J = grow(J, 4); Wt = grow(Wt, 4); I = idx;
+-    for (let q = nv; q < n2; q++) J[q * 4] = 1;
+     // The hull has no deck under the turret (the shell was one piece), and it shows when the turret turns. Lay one:
+     // a disc at the height of the cut, as wide as the turret's foot, in the color of the deck beside it.
+     const pv = pivots[1], cutY = pv[1];
+-- 
+2.43.0
+
+
+From d56b76ea94c04b16ad0074696a165e1e4befd543 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:51:53 +0000
+Subject: [PATCH 44/45] generate.js gives curl the image service's key on
+ standard input (-H @-), not as an argument, where it showed in the process
+ list for the length of the request
+
+generate-key-on-command-line
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/generate.js | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/assets/generate.js b/tools/assets/generate.js
+index a8d1346..7b5baa4 100644
+--- a/tools/assets/generate.js
++++ b/tools/assets/generate.js
+@@ -69,8 +69,10 @@ if (!fromText && !fs.existsSync(concept)) {
+   const portrait = path.join(root, recipe.portrait || `assets/units/${unit}.webp`), ref = path.join(work, 'portrait.png');
+   execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert("RGB").save(sys.argv[2])', portrait, ref]);
+   const out = path.join(work, 'concept.json');
+-  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}`,
+-    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out]);
++  // (the key goes to curl on its standard input, not among its arguments, where any user of the machine could read it for as long as the request lasts)
++  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', '@-',
++    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out],
++    { input: `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}\n` });
+   const d = JSON.parse(fs.readFileSync(out, 'utf8'));
+   if (!d.data) throw new Error(`concept: ${JSON.stringify(d).slice(0, 300)}`);
+   fs.writeFileSync(concept, Buffer.from(d.data[0].b64_json, 'base64')); fs.unlinkSync(out);
+-- 
+2.43.0
+
+
+From a7c1ae5466214a484011a52492f6202fe6bd5b50 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:52:00 +0000
+Subject: [PATCH 45/45] prop.js's comment names the recipe key the code reads
+ ("centre") and the band the axis is taken from (the top two fifths, not the
+ top fifth); patina.py's comments are in American spelling
+
+prop-comment-names-wrong-key
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/patina.py | 4 ++--
+ tools/assets/prop.js   | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tools/assets/patina.py b/tools/assets/patina.py
+index b6201aa..20b684a 100644
+--- a/tools/assets/patina.py
++++ b/tools/assets/patina.py
+@@ -5,8 +5,8 @@
+     python3 tools/assets/patina.py <image in> install [size]     into assets/game/, named by its contents, and the manifest
+ 
+ The picture is shrunk, made to tile (each edge cross-faded into the far side over a tenth of the width), and
+-levelled so that its average is mid grey in every channel and its darkest and lightest parts keep within a modest
+-range: the shader multiplies the built stone by twice its value, so mid grey leaves the stone as it is.
++leveled so that its average is mid gray in every channel and its darkest and lightest parts keep within a modest
++range: the shader multiplies the built stone by twice its value, so mid gray leaves the stone as it is.
+ Needs Pillow.
+ """
+ import sys
+diff --git a/tools/assets/prop.js b/tools/assets/prop.js
+index c998450..607a082 100644
+--- a/tools/assets/prop.js
++++ b/tools/assets/prop.js
+@@ -38,8 +38,8 @@ for (let v = 0; v < nv; v++) {
+ const np = P.length / 3;
+ let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], mean = 0;
+ for (let p = 0; p < np; p++) { for (let e = 0; e < 3; e++) { lo[e] = Math.min(lo[e], P[p * 3 + e]); hi[e] = Math.max(hi[e], P[p * 3 + e]); } L[p] /= C[p]; mean += L[p] / np; }
+-// the axis: the middle of the top fifth (a plinth or a buttress may be lopsided; the shaft is not), or for a piece that is
+-// no tower ("prop": { "center": "box" } in its recipe) the middle of its box
++// the axis: the middle of the top two fifths (a plinth or a buttress may be lopsided; the shaft is not), or for a piece that is
++// no tower ("prop": { "centre": "box" } in its recipe: the key keeps its old spelling) the middle of its box
+ const recipe = JSON.parse(fs.readFileSync(path.join(here, 'units', `${name}.json`), 'utf8'));
+ let ax = 0, az = 0, an = 0; for (let p = 0; p < np; p++) if (P[p * 3 + 1] > lo[1] + 0.6 * (hi[1] - lo[1])) { ax += P[p * 3]; az += P[p * 3 + 2]; an++; }
+ ax /= an; az /= an;
 -- 
 2.43.0
 

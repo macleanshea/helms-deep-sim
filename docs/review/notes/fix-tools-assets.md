@@ -31,3 +31,36 @@ Check (scratch trees made by scratchpad/bt-assets/mk.sh <name> [ref]; t-old = co
  - unchanged recipes, new code, `build.js mg warg tank`: diff -rq against committed assets/game clean.
 
 Next: build-wrap-uv-one.
+
+## build-wrap-uv-one: PARTLY FIXED (code fixed; mg's shipped pack not rebuilt)
+build.js: both `wrap` helpers (rider join, gear join) now `(q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q))`, with a why-comment.
+Check: full build with the new code in scratch tree t-wrap (25 units, exit 0, log bt-assets/wrap-all.log): every file byte-identical to the committed assets/game EXCEPT mg: mg.96aa01e7e1.bin -> mg.d806ec95fc.bin, mg.0f42075734.webp -> mg.eaf0891b39.webp. The pack's data section is byte-identical (451,432 bytes, 0 differ) and its header differs only in the texture name; the two WebPs differ by at most 22/255 in any channel (82,775 of 393,216 pixels differ at all: lossy coding spreads the repainted texels), none by more than 24.
+Not done: `node tools/assets/build.js mg` in the worktree and committing assets/game/mg.*.bin, mg.*.webp and manifest.json. Reason: packs are outside this team's file set ("scripts, not the model sources or packs") and a rebuild deletes two shipped files; the code fix does not need it. After this commit the committed mg pack is the one file set a full build would change.
+
+Next: legacy-unpainted-texture-path (build.js else branch, strip/vScale, texture.py default mode).
+
+## legacy-unpainted-texture-path: FIXED (commit "build.js and texture.py lose the texture path from before...")
+Re-derived: paint = rebake(...) whenever colour is set, so `if (paint) ... else execFileSync(texture.py <default mode>)` inside `if (colour)` never took the else; texture.py is called only with raw (build.js, prop.js) and pack (build.js); all 37 sources have colour.jpg.
+build.js: dropped `tmp`, the else branch, `strip`/`vScale` (and `* vScale` in the textureless branch); swatchUV's fallback is [0, 0]; comments on the gear boxes and swatches reworded. The textureless branch (no colour.jpg) is kept; the optional "throw when a source has no picture" was not added (a change in the tool's behavior).
+texture.py: default mode deleted (incl. the overwritten assignment), docstring rewritten for raw and pack in American spelling, swatch-order and recipe-color comments moved to the pack branch, any other mode exits 1 with a message.
+Check: full build (25 units) + prop.js horn/hallfront/gatehorse in scratch tree t-legacy: diff -rq against t-wrap's output clean (i.e. identical to the committed files but for mg, which the wrap fix moved). `texture.py x` prints the error and exits 1.
+
+Next: asset-tools-unread-values (build.js meshed/saddleTop, quadruped.js up, glb.js parents + doc).
+
+## asset-tools-unread-values: FIXED (commit "The asset tools drop four values nothing reads...")
+build.js: `let meshed;` (every branch assigns or throws), `saddleTop: top` dropped (grep: no other use in tools/src/docs). quadruped.js: `let leg = 0;` and `const up = ...` inside the block. glb.js skinnedMesh: `parents` and its two lines removed (the only caller, import.js, reads pos/nrm/uv/joints/weights/index/skin/baseColorImage; writeSource takes named parts only); doc comment lists skin.names and no longer nodes/parents. sampleClip's own `parents` untouched.
+Check: node --check on the three; full build in t-unread identical to t-legacy; both modules import.
+
+Next: rigid-duplicated-skirt-block. Plan: synthetic g = { gltf, accessor } for a turret recipe and an arm recipe, run old (git show cb4870c:tools/assets/rigid.js) and new rigid(), compare arrays byte for byte.
+
+## rigid-duplicated-skirt-block: FIXED (commit "rigid.js hands the straddling triangles to the moving part in one place...")
+rigid.js: the two identical blocks (under `part && !opts.turret` and under `opts.turret`) are one block under `if (names.length > 1)` (names gains its second entry under exactly those two conditions), followed by `if (opts.turret) {` with the deck code only.
+Check: scratchpad/rigid-test/test.js imports the old rigid.js (cb4870c) and the new one and runs both on a synthetic one-shell model (3 seeds) under every committed recipe's `rigid` options (24) plus plain / turret without pivot / turret+arm / arm / slide: sha256 over every returned array and field. "29 cases x 3 models: 0 differ; 33 runs added skirt or deck vertices". Real .glb inputs (assets-src/) are not committed, so import.js cannot be re-run.
+
+Next: generate-key-on-command-line (curl -H @- with the header on stdin; test against a local listener only, never the real service).
+
+## generate-key-on-command-line: FIXED (commit "generate.js gives curl the image service's key on standard input...")
+generate.js step 1: `'-H', '@-'` and execFileSync's third argument `{ input: 'Authorization: Bearer <key>\n' }`.
+Check (no external call): scratchpad/curl-test/test.js reads the curl call out of generate.js, swaps the URL for a 127.0.0.1 listener, runs curl 8.5.0 and reads /proc/<pid>/cmdline while the listener holds the request. Before: header and multipart form arrive, "key in curl's argument list while the request ran: YES". After: same header and form (model, image[], prompt intact, size, quality, file bytes), "...: no". The real request was not made (paid service); needs curl 7.55 or later.
+
+Next: prop-comment-names-wrong-key (prop.js comment, patina.py spelling; texture.py's spelling went with the legacy-path commit).
