@@ -273,7 +273,7 @@ export const lashedMethods = {
       const s = this.segs[k], ring = s.group === 1, f = ring ? this.ringFoot[k] : null;
       if (ring && !f) continue;
       const h = ring ? null : this._wallHead(k), hx = ring ? f.hx : h.x, hy = ring ? f.hy : h.y;
-      if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
+      if ((hx - x) ** 2 + (hy - y) ** 2 > (Math.sqrt(bd) + 10) ** 2) continue; // (a man up to 10 m from the head counts: see below)
       const cx = (hx / DCS) | 0, cy = (hy / DCS) | 0;
       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
         if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;
