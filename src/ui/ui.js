@@ -36,8 +36,8 @@ const ICONS = {
 
 /** `portraits`: { unit key: { img, x, y, size } }, tiles of the painted atlas (see portraits.js). It may fill in after the UI is built. */
 export function buildUI(app, portraits) {
-  /** What one unit counts for in its side's strength: with crewed engines on, an engine is timber, not troops. */
-  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0); // an engine is timber, not troops
+  /** What one unit counts for in its side's strength. A crewed engine is timber, not troops. (The same rule as Sim._per and waveSummary's crews: the roster must agree with the HUD.) */
+  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
   const ui = {};
   const icon = (d, px) => {
     const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), src = portraits[d.key];
