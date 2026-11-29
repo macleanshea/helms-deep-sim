@@ -227,20 +227,21 @@ const CHECKS = {
   captains: ['Captains can be killed by a commander who goes after them, and do not clump when placed in a heap', () => {
     // a hunter: marks any captain inside 300 m with focus fire, and spends air strikes on the nearest
     const hunt = (key) => {
-      let lastAir = -99, lastFocus = -99;
+      let lastAir = -99, lastFocus = -99, strikes = 0;
       const P = play(preset(key, 1), { policy: 'auto', each: (sim) => {
         let best = -1, bd = 400;
         for (const i of sim.cmds[ORC]) { if (!sim.alive[i]) continue; const d = sim._fortDist(sim.x[i], sim.y[i]); if (d < bd) { bd = d; best = i; } }
         if (best < 0) return;
-        if (sim.time - lastAir > 25 && sim.canSupport('air') && sim.callSupport('air', sim.x[best] + sim.vx[best] * 4, sim.y[best] + sim.vy[best] * 4)) lastAir = sim.time;
+        if (sim.time - lastAir > 25 && sim.canSupport('air') && sim.callSupport('air', sim.x[best] + sim.vx[best] * 4, sim.y[best] + sim.vy[best] * 4)) { lastAir = sim.time; strikes++; }
         if (bd < 300 && sim.time - lastFocus > 30) { sim.setFocus(sim.x[best], sim.y[best], 18); lastFocus = sim.time; }
       } });
+      P.hunterAir = strikes; // (his own calls: P.calls counts only the stand-in's)
       return P;
     };
     const key = 'garrison', base = battles().find((b) => b.key === key).P, H = hunt(key);
     const lost = (P) => P.sim.stats.lostOrc.chief || 0, n0 = base.sim.stats.startOrc.chief || 0;
     verdict('captains: can be hunted', lost(H) >= Math.max(2, n0 * 0.3) && lost(H) > lost(base), `a commander hunting them killed ${lost(H)} of ${n0} (the stand-in, not hunting, ${lost(base)}); wanted at least 30% and more than the stand-in`,
-      `killed by: ${JSON.stringify(H.capKilled)} · air strikes ${H.calls.air || 0} · the hunter ${H.sim.result && H.sim.result.win ? 'won' : 'lost'}`);
+      `killed by: ${JSON.stringify(H.capKilled)} · air strikes by the hunter ${H.hunterAir}, by the stand-in ${H.calls.air || 0} · the hunter ${H.sim.result && H.sim.result.win ? 'won' : 'lost'}`);
     // eight captains placed in one heap in a sandbox, with companies across the valley
     const s = preset('garrison', 1, true);
     s.groups = s.groups.filter((g) => g.team === DEF);
