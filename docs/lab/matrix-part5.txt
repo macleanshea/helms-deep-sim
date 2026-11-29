@@ -1,0 +1,51 @@
+....................................
+preset         policy  seed result end         defenders   horde left   gate   ammo  score  cp            ladders     wall  foothold on wall tick ms
+first-night    none    1    loss   547 (0.91)  0/91        2431/4165    489    0%    223    0/20          12/14 -2    220   447      227     3.26 / 48.2 / 219.9
+first-night    none    2    loss   584 (0.97)  0/91        2472/4165    —      3%    235    0/20          9/14 -0     265   457      151     4.05 / 65.3 / 178.9
+first-night    none    3    loss   572 (0.95)  0/91        2681/4165    520    20%   226    0/22.8        10/14 -0    195   450      122     3.45 / 53.9 / 175.3
+first-night    auto    1    WIN    600 (1.00)  64/91       1537/4165    —      37%   811    42/45.5       7/14 -1     210   461      105     3.11 / 47.1 / 159.2
+first-night    auto    2    WIN    600 (1.00)  77/91       1365/4165    —      55%   754    42/43.9       4/14 -0     270   485      59      2.57 / 46.3 / 140
+first-night    auto    3    WIN    600 (1.00)  54/91       1711/4165    —      50%   778    42/45         1/14 -0     190   586      24      2.86 / 39.5 / 129.2
+garrison       none    1    loss   1061 (0.88) 0/497       7622/18106   1039   24%   233    0/23.6        28/111 -0   540   838      260     6.24 / 117.4 / 362.1
+garrison       none    2    loss   1015 (0.85) 0/497       8473/18106   972    2%    221    0/23.8        30/111 -5   755   796      322     5.84 / 127.9 / 354.9
+garrison       none    3    loss   996 (0.83)  0/497       8684/18106   964    1%    217    0/23.6        25/111 -1   645   821      268     5.27 / 98.3 / 318.5
+garrison       auto    1    WIN    1200 (1.00) 179/497     5275/18106   1089   36%   508    48/51.9       38/111 -0   800   839      51      5.27 / 78.8 / 283.4
+garrison       auto    2    WIN    1200 (1.00) 206/497     4765/18106   —      45%   624    50/53.6       22/111 -0   795   835      206     5.25 / 81.5 / 307.3
+garrison       auto    3    WIN    1200 (1.00) 303/497     2575/18106   —      35%   683    54/55.2       14/111 -0   805   848      179     4.94 / 74.1 / 311.2
+three-hundred  none    1    loss   774 (0.86)  0/309       6345/10098   650    4%    208    0/20.5        49/59 -14   265   295      454     4.94 / 101.2 / 306.3
+three-hundred  none    2    loss   790 (0.88)  0/309       6558/10098   —      0%    209    0/20.7        35/59 -3    275   587      635     5.14 / 103.9 / 323.5
+three-hundred  none    3    loss   819 (0.91)  0/309       6457/10098   814    12%   217    0/20.9        30/59 -4    275   300      256     6.08 / 119.3 / 338
+three-hundred  auto    1    WIN    900 (1.00)  108/309     4490/10098   —      40%   605    38/41.3       19/59 -3    280   597      247     4.69 / 88.1 / 265.1
+three-hundred  auto    2    loss   737 (0.82)  0/309       5720/10098   —      44%   207    34/35.1       23/59 -0    545   591      332     4.27 / 117.7 / 251.9
+three-hundred  auto    3    loss   768 (0.85)  0/309       5770/10098   —      39%   213    34/35.7       9/59 -0     290   601      265     4.52 / 96.1 / 278.3
+escalade       none    1    loss   595 (0.83)  0/146       4674/7508    —      17%   202    0/20.2        13/30 -0    280   506      177     3.52 / 62.3 / 190
+escalade       none    2    loss   599 (0.83)  0/146       4763/7508    —      13%   202    0/20          13/30 -4    240   525      141     3.5 / 54.4 / 182
+escalade       none    3    loss   601 (0.83)  0/146       4742/7508    —      2%    203    0/20          7/30 -0     270   499      336     4.43 / 58.8 / 180.4
+escalade       auto    1    WIN    720 (1.00)  101/146     2621/7508    —      49%   830    30/32         6/30 -0     520   709      43      3.04 / 52 / 196
+escalade       auto    2    WIN    720 (1.00)  120/146     2174/7508    —      46%   869    34/36.2       4/30 -4     255   564      49      3.18 / 45.3 / 194.1
+escalade       auto    3    WIN    720 (1.00)  130/146     2452/7508    —      30%   889    34/34.8       4/30 -0     260   704      16      3.21 / 70.2 / 227
+siege-train    none    1    loss   830 (0.92)  0/157       4392/9140    —      1%    233    0/21.6        18/25 -0    565   600      75      3.79 / 63.5 / 288.2
+siege-train    none    2    loss   873 (0.97)  0/157       4473/9140    —      0%    242    0/21.6        17/25 -0    590   677      95      3.73 / 65.1 / 252.8
+siege-train    none    3    loss   787 (0.87)  0/157       4591/9140    —      0%    223    0/21.6        1/25 -0     570   601      75      3.76 / 94.7 / 330.3
+siege-train    auto    1    WIN    900 (1.00)  53/157      3754/9140    —      38%   612    42/43.4       13/25 -0    550   843      100     3.06 / 67.6 / 265.9
+siege-train    auto    2    WIN    900 (1.00)  91/157      2411/9140    —      30%   785    42/44.5       6/25 -0     590   883      54      3.56 / 51.2 / 277.2
+siege-train    auto    3    WIN    900 (1.00)  136/157     2436/9140    —      47%   871    42/43.7       3/25 -0     595   —        3       2.65 / 48.4 / 210.7
+flood          none    1    loss   794 (0.88)  0/206       6716/11574   735    0%    216    0/20.1        23/60 -0    480   532      396     5.58 / 91.2 / 385.6
+flood          none    2    loss   744 (0.83)  0/206       7217/11574   735    0%    202    0/20.7        22/60 -1    480   511      150     5.64 / 109 / 262.3
+flood          none    3    loss   707 (0.79)  0/206       7204/11574   —      2%    193    0/20.1        28/60 -0    495   542      339     5.06 / 87.4 / 247.9
+flood          auto    1    WIN    900 (1.00)  49/206      4730/11574   823    33%   507    38/39.4       29/60 -0    495   527      272     4.98 / 83.9 / 253
+flood          auto    2    WIN    900 (1.00)  82/206      5165/11574   —      43%   655    38/39.4       14/60 -0    470   552      277     4.42 / 66.9 / 275.9
+flood          auto    3    WIN    900 (1.00)  84/206      3635/11574   —      43%   658    36/38.9       14/60 -4    485   521      162     4.09 / 41.4 / 221.8
+
+first-night    none    wins 0/3   median end 572s (0.95 of dawn)   median survivors 0%   ladders raised 71%   first at the wall 0.37 of dawn
+first-night    auto    wins 3/3   median end 600s (1.00 of dawn)   median survivors 70%   ladders raised 29%   first at the wall 0.35 of dawn
+garrison       none    wins 0/3   median end 1015s (0.85 of dawn)   median survivors 0%   ladders raised 25%   first at the wall 0.54 of dawn
+garrison       auto    wins 3/3   median end 1200s (1.00 of dawn)   median survivors 41%   ladders raised 20%   first at the wall 0.67 of dawn
+three-hundred  none    wins 0/3   median end 790s (0.88 of dawn)   median survivors 0%   ladders raised 59%   first at the wall 0.31 of dawn
+three-hundred  auto    wins 1/3   median end 768s (0.85 of dawn)   median survivors 0%   ladders raised 32%   first at the wall 0.32 of dawn
+escalade       none    wins 0/3   median end 599s (0.83 of dawn)   median survivors 0%   ladders raised 43%   first at the wall 0.38 of dawn
+escalade       auto    wins 3/3   median end 720s (1.00 of dawn)   median survivors 82%   ladders raised 13%   first at the wall 0.36 of dawn
+siege-train    none    wins 0/3   median end 830s (0.92 of dawn)   median survivors 0%   ladders raised 68%   first at the wall 0.63 of dawn
+siege-train    auto    wins 3/3   median end 900s (1.00 of dawn)   median survivors 58%   ladders raised 24%   first at the wall 0.66 of dawn
+flood          none    wins 0/3   median end 744s (0.83 of dawn)   median survivors 0%   ladders raised 38%   first at the wall 0.53 of dawn
+flood          auto    wins 3/3   median end 900s (1.00 of dawn)   median survivors 40%   ladders raised 23%   first at the wall 0.54 of dawn
