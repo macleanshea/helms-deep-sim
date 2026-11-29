@@ -23,8 +23,9 @@ export const WAY_STEP = 0.9;  // and the largest between a built roadway (the ca
 
 // obstacle flags per nav cell
 export const OB = { WIRE: 1, AV: 2 };
-// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 a tick (ten
-// ticks a second), a troll 14, an engine's crew 40; at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
+// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 on two ticks in five (ten
+// ticks a second: four minutes a section alone) and nothing while his company is pinned flat, a troll 14 a tick, an engine's crew 40;
+// at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
 export const WIRE_HP = 1000, AV_HP = 1500;
 
 // armor classes
