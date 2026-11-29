@@ -58,3 +58,27 @@ Next: finding 3 (sim-tower-survivors-exempt-group), in kill.
    before (sim-setup-move's record at 4604b6b, same battles as b56d269): 192, 56, 253, 271, 208, 108 (6 of 6)
  Tools: so/one.mjs (one battle via runBattle), so/sweep.sh <worktree> <tag> <preset> <seeds>. Base copy for comparisons: so/at-b56d269 (git archive).
 Next: seeds 7-12 on base and fix to see whether the shift is a re-roll or a lean; then commit with the numbers.
+
+## Finding 3 COMMITTED (see git log: "The survivors of a siege tower destroyed or stuck ..."); golden-last.txt = golden-sim-orc-2.txt
+ Seeds 7-12 garrison auto (so/sweep-base-garrison.txt = b56d269; so/sweep-fix3b-garrison.txt = fix):
+   base: win 4; loss 1085.5 s; loss 1190 s; win 162; win 164; loss 1135 s   (3 of 6)
+   fix:  loss 1183 s; win 12; win 200; win 307; win 297; win 192            (5 of 6)
+ Twelve seeds: base 9 wins, mean 118 of 497 left; fix 10 wins, mean 145 left. => the golden's flip (seed 1: win 192 -> loss at 1196 s) is a re-roll,
+ not a lean toward the horde. LARGE SHIFT to report: garrison/auto/1 flips win -> loss.
+Next: finding 4 (sim-tower-foot-no-spill): the l < 2.5 wait in the ladder/tower case of _orc.
+
+## Finding 4 sim-tower-foot-no-spill: fix made (uncommitted while being checked)
+ sim.js _orc ladder/tower case, the `l < 2.5` block: `if (speed > 0) { ...S_ACT...; return; }` then `this.vx[i] = this.vy[i] = 0; if (!tower) return;`
+ so a tower set down at the foot falls through to the tower block's existing "cannot get forward" check (40 s without 1.5 m of movement and
+ speed <= 0 -> 'Siege tower abandoned' + _towerSpill). Chosen over the checker's second copy of the alert call so the string stays in ONE place
+ (the app team is rewording it: a second copy here would have merged cleanly and kept the old wording). Same effect: spill 40 s after it stopped.
+ Cure (so/foot.mjs <worktree>): base b56d269: tower A (1 m from its dock, no crew) 50 aboard, emptied never; worktree: emptied at 40.0, alert
+ 'Siege tower abandoned' at the tower; tower B (12 m short) emptied at 40.0 in both.
+Next: headless verify, golden run 3 against run 2, commit.
+
+## Finding 4 COMMITTED ("A siege tower left without a crew at the foot of the wall ..."). golden-last.txt = golden-sim-orc-3.txt
+ headless first-night 300 auto --verify: b05a942a reproduced. Golden run 3: identical to run 2 on every line.
+ Skipped by rule 3: sim-pickladderseg-stale-gate-bound (owner decides the section pick), sim-tower-stuck-alert-wording (app team's strings).
+ Merge note for the coordinator: the two tower alert strings ('Siege tower abandoned', 'Siege tower stuck ...') sit on lines next to ones changed in
+ a006cbe (`(crewed ? 40 : 9)` -> 40, `crewed &&` dropped): the app team's rewording of them will meet a textual conflict there.
+Next: rule 7: maplint, smoke test, uicheck; then a final look at git status.

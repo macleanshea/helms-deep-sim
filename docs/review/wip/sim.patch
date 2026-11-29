@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/14] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/16] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/14] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/16] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/14] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/16] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/14] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/16] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/14] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/16] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/14] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/16] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/14] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/16] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/14] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/16] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/14] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/16] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/14] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/16] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/14] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/16] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/14] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/16] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/14] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/16] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/14] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/16] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1132,6 +1132,90 @@ index cdfd77a..58b1b51 100644
  const FORM_OFF = 470;            // the forming-up line lies this far short of the works (m): beyond the machine guns' reach
  const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
  const SHIELD_FAR = 430;          // shields are locked this far out to begin with (m from the works)
+-- 
+2.43.0
+
+
+From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:54:04 +0000
+Subject: [PATCH 15/16] The survivors of a siege tower destroyed or stuck on
+ its way form a company of their own, not part of the misc group
+
+kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
+unlike the company of a tower that is abandoned (_towerSpill), which this now matches (a new group, gType uruk).
+The group is made only when somebody gets out.
+
+Golden battles, before -> after (the other four are identical):
+garrison, no orders: loss at 1074.5 s, 0/497 v 8015/18106 -> loss at 1091 s, 0/497 v 7789/18106
+garrison, stand-in commander: win at 1200 s, 192/497 v 4930/18106 -> loss at 1196 s, 0/497 v 5427/18106
+benchmark, first 400 s: 965/965 v 23639/30242 -> 965/965 v 23583/30242
+The flip is a re-roll, not a lean: garrison with the stand-in commander on seeds 1 to 12 was 9 wins (118 of 497
+left on average) and is 10 wins (145 left); in both sets six of the twelve end with under 20 or over 250 left.
+
+sim-tower-survivors-exempt-group
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index db66d1c..31b0bc1 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -334,7 +334,8 @@ export class Sim {
+           const aboard = this.ammo[i] | 0, out = silent ? aboard : Math.floor(aboard * 0.5);
+           this.count[ORC] -= aboard;
+           if (!silent && aboard - out > 0) { this.stats.kills[key] = (this.stats.kills[key] || 0) + aboard - out; this.stats.lostOrc.uruk = (this.stats.lostOrc.uruk || 0) + aboard - out; }
+-          const tg = this.target[i] >= 0 ? this.target[i] : this.miscGroup[ORC];
++          let tg = this.target[i];
++          if (tg < 0 && out > 0) { tg = this.newGroup(ORC); this.gType[tg] = U.uruk; } // a company of their own, as when a tower is abandoned (_towerSpill): the misc group never breaks
+           for (let k2 = 0; k2 < out; k2++) {
+             const a = this.rand() * 6.28, rr = 3 + this.rand() * 6;
+             let sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
+-- 
+2.43.0
+
+
+From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:57:11 +0000
+Subject: [PATCH 16/16] A siege tower left without a crew at the foot of the
+ wall lets its company out after 40 s, as one left short of it does
+
+The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
+out: a tower that lost its pushers within 2.5 m of its docking point kept its 50 inside, uncounted as targets,
+until new hands came or it was destroyed. It now goes on to that check (one alert, one place). In a test with a
+tower set down 1 m from its dock: 50 aboard after 100 s -> out at 40 s with "Siege tower abandoned".
+
+Golden battles: none moved (it does not happen in them).
+
+sim-tower-foot-no-spill
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 31b0bc1..238ea69 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -1139,8 +1139,9 @@ export class Sim {
+           else this._alert('ladIn' + this.segSector(k), 30, `Ladder crews approaching · ${where}`, 'warn', x, y);
+         }
+         if (l < 2.5) {
+-          if (speed <= 0) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
+-          this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return;
++          if (speed > 0) { this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return; }
++          // set down at the foot of the wall until there are hands to raise it (a tower goes on to the check below: left standing there, it too lets its company out)
++          this.vx[i] = this.vy[i] = 0; if (!tower) return;
+         }
+         let bc = -1;
+         if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
 -- 
 2.43.0
 
