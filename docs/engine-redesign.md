@@ -189,8 +189,9 @@ small probes of company state:
     post when above 80% (alert "Platoon going back for ammo");
   - keeps fire discipline by itself: holds to 150 m below 60% ammo and to 75 m below 30% (the player's
     own fire mode still applies, and the closer of the two wins);
-  - goes back to its post after 30 s with nothing to shoot.
-  Auto moves cost a path solve each, so the whole garrison is limited to two a second. On manual, a
+  - in reserve on the ground, goes back to its post after 30 s with nothing to shoot (a platoon that has
+    shifted along its wall stays on the stretch it went to).
+  Auto moves cost a path solve each, so the whole garrison is limited to two a look (2 s). On manual, a
   platoon holds the ground it was given.
 - **Remnants** of a platoon that has lost three men in four join the nearest platoon on their level
   within 30 m.
