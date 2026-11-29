@@ -171,6 +171,8 @@ function crowded(sim, i) {
   return full >= 2;
 }
 
+/** Number a hand-built scenario's groups from 1: formation jitter is seeded by group id, and the ids run on from whatever was built before. */
+const renumber = (groups) => { groups.forEach((g, k) => { g.id = k + 1; }); return groups; };
 const preset = (key, seed, sandbox = false) => { const s = buildPreset(map, key, sandbox, 'ref'); s.options.seed = seed; return s; }; // (a Build challenge with its suggested garrison)
 const results = [];
 /** `open`: a known, unsolved problem. It is reported as OPEN and does not fail the run. */
@@ -327,7 +329,7 @@ const CHECKS = {
     for (const t of [0.3, 0.5, 0.7]) { const p = map.wallAt(t); groups.push(makeGroup('rifle', 30, p.x, p.y, p.ang, 60)); }
     groups.push(makeGroup('tank', 2, mid.x - 200, mid.y - 40, Math.PI / 2, 40), makeGroup('ifv', 2, mid.x - 200, mid.y + 50, Math.PI / 2, 40));
     groups.push(...horde(3000, { waves: 1, layout: true, catapults: 0, rams: 0, towers: 0 }));
-    const P = play({ groups, options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
+    const P = play({ groups: renumber(groups), options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
     const dead = P.fwd.filter((f) => f.diedT >= 0), melee = P.fwd.reduce((a, f) => a + (f.hitsBy.smash || 0) + (f.hitsBy.melee || 0), 0);
     verdict('forward armor', melee >= 20, `four vehicles 200 m in front of the wall took ${melee} blows from the horde's blades and trolls (wanted 20 or more: they were attacked, not walked past)`,
       `${dead.length} of ${P.fwd.length} destroyed${dead.length ? ' (' + dead.map((f) => `${f.key} at ${Math.round(f.diedT)} s by ${f.by}`).join(', ') + ')' : ''} · attacker-seconds spent beyond them while they lived: ${P.past}`);
@@ -431,7 +433,7 @@ const CHECKS = {
     const rows = [];
     let ok = true;
     for (const n of [500, 2000, 8000, 20000, 30000, 40000]) {
-      const groups = [makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })];
+      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })]);
       const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
       let want = 0, engines = 0; for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
       let placedE = 0; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;
