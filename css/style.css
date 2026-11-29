@@ -89,7 +89,6 @@ h3 { margin: 0 0 8px; }
 .pips i.now { background: var(--orc); }
 .pips i.soon { background: var(--accent); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
-#btnSkip { color: var(--accent); border-color: rgba(240, 179, 74, 0.5); }
 .wrow { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; font-size: 11.5px; padding: 2px 0; align-items: baseline; }
 .wrow i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
 .wrow span { color: var(--dim); display: block; font-size: 10.5px; line-height: 1.25; }
@@ -223,7 +222,6 @@ button.mini.open .chev { transform: rotate(90deg); }
 #artyPanel { padding: 10px 12px; }
 .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ap-head b { font-size: 13px; letter-spacing: 0.04em; }
-.ap-head .dim { color: var(--dim); font-size: 11px; flex: 1; }
 .ap-head .x { padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
 .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .ap-row.all { border-top: 0; }
