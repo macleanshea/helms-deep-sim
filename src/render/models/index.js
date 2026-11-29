@@ -2,8 +2,9 @@
 //   full — the detailed model, used when a unit is large enough on screen for it to show
 //   mid  — a blocky stand-in of a few dozen triangles (also what casts the unit's shadow)
 //   lod  — one or two boxes of the right size and average color, for the far view
-// Model modules export { name: { build, mid?, anim? } }. Anything without a detailed model yet falls
-// back to its original blocky definition.
+// Model modules export { name: { build, mid?, anim?, big?, man? } } (big: false lets a tall model still reduce to a
+// box; man: the far box is a man's figure). Where a module gives no mid, the original blocky model in legacy.js is
+// the stand-in.
 
 import { MeshBuilder } from '../mesh.js';
 import { legacy } from './legacy.js';
