@@ -25,7 +25,7 @@
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
 import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
-import { S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
+import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
 import { SUPPLY_R } from './support.js';
 
 const MAXG = 4096;
@@ -260,6 +260,17 @@ export const platoonMethods = {
       // fire discipline: with pouches getting light, an auto platoon lets them come closer, where shots tell
       { let am = 0, mx = 0; for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); } const fr = mx ? am / mx : 1; this.gHoldA[g] = fr < 0.3 ? 75 : fr < 0.6 ? 150 : 0; }
       if (this.gState[g] >= 2 || !this.gAlive[g]) continue;
+      // a move that could not get through (a door held, a jam on a stair) leaves its men standing where they stopped,
+      // in a heap: they re-form there instead
+      {
+        let stuck = 0, sx = 0, sy = 0;
+        for (const i of ids) if (this.state[i] === S_IDLE && (this.tx[i] - this.x[i]) ** 2 + (this.ty[i] - this.y[i]) ** 2 > 100) { stuck++; sx += this.x[i]; sy += this.y[i]; }
+        if (stuck > ids.length / 2 && this._autoSolves < 2) {
+          this._autoSolves++;
+          if (this.orderMove(ids, sx / stuck, sy / stuck, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.gTask[g] = 0; this.gHomeX[g] = -1; }
+          continue;
+        }
+      }
       let moving = 0;
       for (const i of ids) if (this.state[i] === S_MOVE) moving++;
       if (moving > ids.length / 3) continue;
