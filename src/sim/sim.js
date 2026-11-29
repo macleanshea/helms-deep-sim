@@ -334,7 +334,8 @@ export class Sim {
           const aboard = this.ammo[i] | 0, out = silent ? aboard : Math.floor(aboard * 0.5);
           this.count[ORC] -= aboard;
           if (!silent && aboard - out > 0) { this.stats.kills[key] = (this.stats.kills[key] || 0) + aboard - out; this.stats.lostOrc.uruk = (this.stats.lostOrc.uruk || 0) + aboard - out; }
-          const tg = this.target[i] >= 0 ? this.target[i] : this.miscGroup[ORC];
+          let tg = this.target[i];
+          if (tg < 0 && out > 0) { tg = this.newGroup(ORC); this.gType[tg] = U.uruk; } // a company of their own, as when a tower is abandoned (_towerSpill): the misc group never breaks
           for (let k2 = 0; k2 < out; k2++) {
             const a = this.rand() * 6.28, rr = 3 + this.rand() * 6;
             let sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
