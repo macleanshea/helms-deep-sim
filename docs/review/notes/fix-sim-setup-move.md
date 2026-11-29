@@ -73,3 +73,48 @@ Judgment: the fix keeps men off the wall who had no ladder, so the garrison shou
 (two strongly), three-hundred none ends 56 s sooner: headless summary there shows a different flow (79 defenders lost to troll smash against 0,
 3 breaches against 9, most on the wall at once 365 against 454). Run time unchanged (1m19 against 1m23).
 Next: engines-crew-snap-through-wall.
+
+## npm run checks after the _move fix alone (commit c042db4; output scratchpad/fsm/checks-after-move.txt; 30 min under the cpu lock)
+22 of 25 passed; failed alerts, stuck; known and open: keep. Before the fixes (scratchpad/base/checks.txt): 25 of 25 with alerts 7 (limit 8), stuck 2 men / longest 90 s.
+ alerts: most banners in one minute 9 (limit 8). stuck: 4 men (limit 150), longest 130 s (limit 120): garrison/1 1, flood/1 2, garrison/2 1.
+Looked at the 130 s man (scratchpad/fsm/stuckwho.mjs, trace.mjs, trace3.mjs; worktree with _move + crew fixes, garrison seed 1 auto, hash f982bb79):
+ berserker 3308 at (122.6, 792.1), 762 m from the works, open ground, all 8 neighbor cells enterable, _move returns blocked -1 and _room true every tick;
+ he is held by separation (sep about -0.5, +0.4) among held wargs standing still (4229, 4232, 4233) and oscillates across y = 792. None of the changed
+ code paths is taken (no refused cell, no slide, no corner step). The same thing happens before the fixes (main checkout, flood seed 1: uruk 6057 stood
+ 90 s at (9.8, 142) with sep -0.51, -0.47). So the stuck figure moves with the battle's flow, not with the fix. To report as an observation.
+DO NOT run the whole of tools/checks.js again under the lock unless needed: it holds /tmp/hd-cpu.lock for half an hour.
+
+## engines-crew-snap-through-wall: FIXED (commit "A carrier in his place on an engine is no longer set down inside a wall face ...")
+engines.js _crewStep in-place branch: new point rounded to float32, taken only if in his own cell or canEnter(c0, c1, d.sz, true, true). CELL, GW imported.
+Cure (fsm/probe2.mjs, three-hundred none seed 1): crew refusedMoves 216 -> 0, ticksInWall 643 -> 0, releasedOnWall 16 -> 0 (27 before the _move fix);
+ leak 0; ladders up 44; loss at 798.5 s; hash 9ec5a9a2 (exactly the checker's result for the two fixes together).
+headless first-night 300 auto --verify: hash bea2e99e reproduced.
+Golden run 3 (notes/golden-sim-setup-move-3.txt, copied to golden-last.txt), against run 2:
+ first-night none: win 600 s 3/91 v 2350 -> loss 570.5 s 0/91 v 2446 (FLIP back to a loss; baseline was loss 546.5 s)
+ first-night auto: win 53/91 v 1727 -> win 81/91 v 1359
+ garrison none: loss 1094.5 s v 7559 -> loss 1100.5 s v 7927
+ garrison auto: win 312/497 v 3192 -> win 213/497 v 4398
+ three-hundred none: loss 718.5 s v 6436 -> loss 798.5 s v 6462
+ three-hundred auto s2: loss 757 s v 5569 -> WIN at 900 s 104/309 v 3923 (FLIP, large shift)
+ benchmark: same hash 2c4a302c
+Next: sim-ladder-head-outside-wall-cells (sim.js _wallHead + raise, _climb landing, _towerUnload; lashed.js _headTarget; platoon.js:316).
+
+## sim-ladder-head-outside-wall-cells: FIXED (commit "A ladder's head on the Deeping Wall is found in the stretch's own cells ...")
+sim.js: this.wallHead = [] in the constructor; _wallHead(k) (cached; _ringHeadAt(k) or the old point); the raise branch of _orc uses it for tx, ty;
+_climb landing: after the two rand() draws, if the point's cell has no elev he lands at tx, ty; _towerUnload: same guard on the +-1.5 m spread.
+lashed.js _headTarget and platoon.js ladder parties use _wallHead(k) in place of the old formula.
+Cure: scratchpad/fsm/heads.mjs: old head outside its stretch on 7 10 23 (and 54, a ring stretch, not used by this path); new: none.
+scratchpad/fsm/climbtest.mjs (one ladder raised and 10 Uruk-hai per valid stretch, 90 s; starts/men up):
+ before (main checkout): 7:0/0 10:0/0 23:0/0; 2:12/10 4:11/10 16:13/10 17:16/10 26:12/10 28:12/10 32:11/10 34:13/10 (repeat climbs after landing off the walk)
+ after: every valid stretch 10/10 (1: 7/7 and 35: 6/6 in both, the end stretches).
+probe2 three-hundred: stretches 7, 10, 23 now 9, 23, 32 climb starts; arriveOffWall 0 on every stretch; loss at 749 s, hash d2938c04.
+headless first-night 300 auto --verify: hash 7b9af524 reproduced.
+Golden run 4 (notes/golden-sim-setup-move-4.txt, copied to golden-last.txt), against run 3:
+ first-night none: loss 570.5 s v 2446 -> loss 588 s v 2392
+ first-night auto: win 81/91 v 1359 -> win 59/91 v 1184  (defenders' survivors down 27%)
+ garrison none: loss 1100.5 s v 7927 -> loss 1080.5 s v 7946
+ garrison auto: win 213/497 v 4398 -> win 188/497 v 4489
+ three-hundred none: loss 798.5 s v 6462 -> loss 749 s v 6415
+ three-hundred auto s2: win 104/309 v 3923 -> win 105/309 v 4618
+ benchmark: same. As expected the horde gets onto the wall a little faster; no flips.
+Next: sim-unlink-leaves-second-ladder-unregistered.
