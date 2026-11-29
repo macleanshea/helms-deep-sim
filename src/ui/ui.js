@@ -330,7 +330,7 @@ export function buildUI(app, portraits) {
 
   // ------------------------------------------------------ artillery panel
   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');
-  let artyRows = null, artyKey = '';
+  let artyRows = null, artyList = null; // (rows hold the battle's battery objects: rebuilt per Sim, since group ids repeat when the same setup is fought again)
   const MODES = [['free', 'Auto'], ['target', 'Target'], ['hold', 'Hold']];
   const modeSeg = (onPick) => {
     const seg = el('div', 'mseg');
@@ -359,8 +359,7 @@ export function buildUI(app, portraits) {
     const sim = app.sim;
     if (!sim || app.mode !== 'battle' || !app.artyPanel) { artyPanel.hidden = true; return; }
     const list = sim.arty;
-    const key = list.map((a) => a.g).join(',');
-    if (key !== artyKey || !artyRows) { artyKey = key; buildArty(list); }
+    if (list !== artyList) { artyList = list; buildArty(list); }
     artyPanel.hidden = false;
     const armed = app.tool && app.tool.kind === 'fire' ? app.tool.groups : undefined;
     // what each section is doing, as one choice: a section armed to fire counts as Target
