@@ -288,7 +288,7 @@ export const companyMethods = {
       this._companyAim(g, d);
       if (this._groundDefNear(cx, cy, 70) < 1e11) return;
       if (this.gAimX[g] >= 0 && Math.hypot(this.gAimX[g] - cx, this.gAimY[g] - cy) < this.gStand[g] + 110) return;
-      this.gForm[g] = F_MARCH; this._reanchor(g);
+      this.gForm[g] = F_MARCH; this._reanchor(g); this.aimDirty = true; // (loose, it had no part in the last share-out of the frontage)
       return;
     }
     this._companyAim(g, d);
