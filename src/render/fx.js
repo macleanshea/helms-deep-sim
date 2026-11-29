@@ -283,7 +283,7 @@ export class Fx {
   death(type, x, y, z, rot, bx, by, bp) {
     const d = UNITS[type];
     const a = rot + (this.rnd() - 0.5) * 2.5;
-    const blast = bx === bx; // not NaN
+    const blast = !Number.isNaN(bx); // a blast killed it: bx, by is where it went off
     if (d.team === ORC && d.sz === 0 || d.team === DEF && d.cls === C.INF) {
       const orc = d.team === ORC;
       if (blast && this.chunks.length < 260 && this.inView(x, y)) {
