@@ -291,7 +291,7 @@ app.startBattle = () => {
   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
   app.overlay.zones = false; app.overlay.ranges = false; app.artyPanel = false; rangeCache.t = -1; rangeCache.keyStr = ''; ui.setOverlayKey(null);
   app.tool = null; app.selGroup = null; app.selection = []; app.markers = []; app.drag = null; app.bolt = -1; app.nextBolt = 10;
-  app.alerts = []; app.alertIdx = 0; app.groups = {};
+  app.alerts = []; app.alertIdx = 0; app.groups = {}; app.reportFor = null;
   ui.setMode('battle'); ui.clearFeed(); ui.hint(null); ui.hideModal();
   fitCamera();
   ui.banner(app.sim.opt.dawn > 0 ? 'Hold until dawn' : app.sim.opt.rout > 0 ? 'Rout the horde' : 'Destroy the horde', 'warn');
@@ -300,7 +300,7 @@ app.startBattle = () => {
   ui.updateHud();
 };
 app.backToSetup = () => {
-  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false;
+  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false; app.reportFor = null;
   app.artyPanel = false; rangeCache.keyStr = ''; ui.setOverlayKey(null); ui.refreshArty();
   fx.reset(); renderer.clearDecals(); audio.setRoar(0);
   ui.setMode('setup'); ui.clearFeed(); ui.hint(null); ui.hideModal();
@@ -1410,7 +1410,7 @@ function frame(now) {
           if (!old || sc.total > old.score) { sc.newBest = true; best[app.presetKey] = { score: sc.total, medal: sc.medal ? sc.medal.key : null }; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch { /* private mode */ } ui.refreshPresets(best); }
         }
         app.lastScore = sc;
-        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle') ui.showEnd(sim); }, 2600); ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
+        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle' && app.reportFor !== sim) ui.showEnd(sim); }, 2600); /* (not again, if Result or Enter has shown it already) */ ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
       }
     }
     sim.events.length = 0;

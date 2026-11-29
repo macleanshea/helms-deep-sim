@@ -679,6 +679,7 @@ export function buildUI(app, portraits) {
   ui.closePopups = () => { const was = !menu.hidden || !coach.hidden; ui.toggleSettings(false); ui.hideCoach(); return was; };
 
   ui.showEnd = (sim) => {
+    app.reportFor = sim; // (seen: the loop's delayed opening of it stands down)
     const r = sim.result, st = sim.stats;
     onModalClose = null;
     modal.dataset.dismiss = '0';
