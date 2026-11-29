@@ -105,3 +105,19 @@
 2. flock ... smoke.js /home/user/hd-wt/tools 5380 $S/smoke-tools ; look at the three screenshots
 3. flock ... env NODE_PATH=/opt/node-tools/node_modules node tools/uicheck.js
 If the page breaks under the content policy: revert the server-no-csp-parity commit and report it.
+
+## Final browser pass: done, all clean (one hold of /tmp/hd-browser.lock, 21:13-21:31; outputs in $S/fix-site/after-*.out)
+- swvisits after, at / : visit 1 = 55 server hits (manifest 1, props 4, units 50); visits 2-3 = 1 hit (manifest); visit 4 (?sw=0) controller=true registrations=0;
+  visit 5 (?sw=0 again) controller=false, 55 hits (worker out of the path), cache intact (55 entries); visits 6-7 plain: registered again, controller=true, 1 hit. Console warnings/errors: none.
+  (Before, same script on the old worker and main.js: both ?sw=0 visits controller=true registrations=1.)
+- swvisits after, under /sub/ : the same seven lines (cache fills, 1 hit a visit, ?sw=0 as above). The checker measured 0 cache entries and 55 hits a visit there with the old worker.
+- csp-check on the real server.js: headers = the policy without frame-ancestors, permissions-policy, referrer-policy strict-origin-when-cross-origin, nosniff, no x-frame-options;
+  title "Helm’s Deep · Modern Defense Simulator"; injected style applies (as shots.js needs); a battle starts and runs; second load through the worker fine; a deliberately injected inline
+  script is refused (the policy bites); the only violation and console error is that deliberate one. No model warning, so every pack loaded with the manifest stripped of "bytes".
+  (app.assetsReady resolves 0: loadUnitPacks only counts when given a progress callback and main.js passes null. Not on this list, src/render is the render team's; noted for the report.)
+- smoke.js: {"started":true,"t":120.3,"def":501,"orc":16766}, "no page errors"; the three screenshots look right (welcome dialog; setup with portraits from atlas.webp and the map; battle with both sides, HUD, minimap).
+- uicheck: 9 PASS lines, the last "PASS  no errors on the page / none", exit 0.
+- node tools/golden.js --quick after the last commit: all 6 identical. No commit touched src/sim, config, scenarios, score or rng, so the full golden was not needed.
+
+## Result: 13 findings: 12 fixed here or already fixed (prune: 38f1dd3), assets-support partly (kept off the deployment; the art itself is the owner's to wire in or delete). Nothing skipped.
+Worktree clean, nothing pushed.
