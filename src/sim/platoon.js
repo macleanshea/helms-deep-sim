@@ -322,7 +322,7 @@ export const platoonMethods = {
       // the nearest man of an auto platoon on that wall, standing at his post
       let bi = -1, bd = PARTY_R * PARTY_R;
       for (let j = 0; j < this.n; j++) {
-        if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE) continue;
+        if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE || !this._platoonable(UNITS[this.type[j]])) continue; // (a mortar battery sends no party)
         const g = this.grp[j];
         if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
         if (this.time - this.gFireT[g] < IDLE) continue; // (men busy holding their own stretch are not sent away from it)
