@@ -307,10 +307,10 @@ export function buildUI(app, portraits) {
     group = el('div', 'cg-btns'); g.append(group);
     cmdbar.append(g);
   };
-  const addCmd = (id, name, key, svg, title, body, fn) => {
+  const addCmd = (id, name, key, svg, body, fn) => {
     const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${svg}<span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
-    bindTip(b, `${title} <kbd>${key}</kbd>`, body);
+    bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
     cmds[id] = { b, uses: b.querySelector('.uses'), cool: b.querySelector('.cool') };
   };
@@ -319,18 +319,18 @@ export function buildUI(app, portraits) {
   bindTip(cpBox, 'Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.');
   cmdbar.append(cpBox);
   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
-  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], SUPPORT[k].name, supTip(k), () => app.armSupport(k));
+  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
   addGroup('Fire');
   sup('air'); sup('gunship');
-  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Target Artillery', 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
-  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Focus Fire', 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
+  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
+  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Fall Back', 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
   addGroup('Overlays');
-  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Artillery Range', 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Weapon Range', 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
-  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Losses', 'Shows where troops on both sides have died.', () => app.toggleLosses());
+  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
+  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
+  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
 
   // ------------------------------------------------------ artillery panel
   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');
