@@ -58,6 +58,32 @@ I read src/main.js lines 1-750 in full, picking up the earlier thread's leads (t
 | preview-rebuild-mode-guard | `src/main.js:1342` | debt | low | confirmed | Preview rebuild is not limited to setup mode, and startBattle does not clear previewDirty |
 | wall-range-bonus-dup | `src/main.js:725` | debt | low | confirmed | Wall range bonus (1.2 / 1.12 above or below 15 m) is copied from the sim as magic numbers |
 
+## xcut-determinism
+
+Review: done (reported in prose; see notes). Check: done.
+
+
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| F1 | `src/sim/support.js:86` | bug | medium | confirmed | Support calls are accepted at any coordinates: an off-map Resupply spawns crates outside the world and corrupts defBox; an off-map Reinforce is charged for nothing |
+| F2 | `src/sim/support.js:25` | bug | low | confirmed | Stale `caches` list plus slot reuse: _supply drains and can silently kill a soldier standing in a dead cache's slot (same pattern in _catTarget, _autoThink and the `heavy` cover loop) |
+| F3 | `src/sim/sim.js:1246` | bug | low | confirmed | _pickLadderSeg samples section indices up to map.GATE (57), not N_WALL (38): a third of its tries are thrown away |
+| F4 | `src/sim/warlord.js:757` | debt | low | confirmed | Path-cost numbers that must match are repeated as literals (door 310, wire 70, the per-cell cost expression three times) |
+| F5 | `src/sim/company.js:32` | debt | low | confirmed | Grid cell sizes redefined in five files with 'must match sim.js' comments |
+| F6 | `src/sim/company.js:314` | debt | low | confirmed | Unit-state numbers and field-slot numbers written as literals or defined twice |
+| F7 | `src/sim/sim.js:1138` | dead | low | confirmed | Branches for siege engines without a crew can never run |
+| F8 | `src/sim/warlord.js:34` | dead | low | confirmed | Dead code: warlord.js travel(), `tot`, company.js `tg`, a dead store in the archer case, an unused sixth argument to _ringLadder |
+| F9 | `src/sim/sim.js:1797` | bug | low | confirmed | Grid chains read without an alive or team test after a slot changed hands in the same tick (claymores, troll sweep, _defNear) |
+| F10 | `src/sim/sim.js:222` | debt | low | confirmed | spawn() does not reset tx/ty, and _captain uses tx === 0 as 'not yet set' |
+| F11 | `src/sim/sim.js:1223` | debt | low | confirmed | _towerUnload creates its company without a type (gType stays 0 = rifleman), unlike _towerSpill |
+| X1 | `src/sim/sim.js:157` | dead | low | confirmed | The long sector names ('the wall by the keep', ...) are read nowhere |
+| X2 | `src/layout.js:97` | doc | low | confirmed | layout.js documents the key as `center` but the key is `centre` |
+| X3 | `src/scenarios.js:106` | doc | low | confirmed | Misplaced doc comments: groupPositions' block sits above obstacleRow's, and `ring` in layout.js has two consecutive doc blocks |
+| X4 | `src/scenarios.js:46` | debt | low | confirmed | Literals that must agree with a named constant: 3.3 for STEP, the shield-wall pace 3.3 / 3.36, PLATEAU = 12 |
+| X5 | `src/sim/director.js:12` | dead | low | confirmed | Static leads confirmed: unused import, write-only fields, an unused exported helper, exports used only in their own file |
+| X6 | `README.md:326` | doc | low | uncertain | Note: golden hashes are a V8 fingerprint; transcendental Math functions are not guaranteed bit-identical across JS engines |
+
 ## sim-orc
 
 Review: done. Check: running or queued.
@@ -263,6 +289,36 @@ The tools are mostly sound: every wrapper in checks.js and headless.js now passe
 | checks-comment-three-or-four-battles | `tools/checks.js:179` | doc | low | confirmed | Comment says three or four shared battles; there are seven, and the recorded baseline predates that |
 | matrix-header-example-recon | `tools/matrix.js:4` | doc | low | confirmed | Usage example names a preset that does not exist, and the default list is a hand copy of PRESETS |
 | headless-header-omits-garrison | `tools/headless.js:6` | doc | low | confirmed | Flag list in the header leaves out --garrison |
+
+## xcut-sim-contract
+
+Review: done. Check: running or queued.
+
+The names line up: every sim field, method, constant, event type, alert class, fx call and sound key a consumer uses exists with that meaning today, and every DOM id and HUD css class resolves. The defects are in when and how consumers read sim state: the artillery panel (two bugs), the losses overlay, the report's breach count, mine props, and the start-of-battle check, plus a float-time bug that blinds the "stuck" check for most of a battle. The first eight findings were reproduced by running the page in headless Chromium or small node battles from scratch scripts outside the repo; none of the fixes moves a golden hash. Running notes are in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-xcut-sim-contract.md; no memory notes were used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| arty-panel-rows-bound-to-old-sim | `src/ui/ui.js:363` | bug | high | not yet checked | Artillery panel rows stay bound to the previous battle's battery objects |
+| arty-summary-never-refreshed | `src/ui/ui.js:361` | bug | medium | not yet checked | Artillery panel, T button state and 'No artillery left' read a summary that is only refreshed while an overlay is drawn |
+| losses-overlay-zero-after-reinforce | `src/main.js:1032` | bug | medium | not yet checked | Losses overlay shows 'Defenders lost 0' once reinforcements outnumber the dead |
+| mine-props-never-removed | `src/sim/sim.js:524` | bug | medium | not yet checked | A mine that has gone off stays drawn for the rest of the battle |
+| checks-stuck-float-modulo | `tools/checks.js:125` | bug | medium | not yet checked | The 'stuck' check samples on accumulated float time and skips 60% of its ten-second marks |
+| report-breaches-count-gates | `src/ui/ui.js:710` | bug | low | not yet checked | 'Wall breaches' and 'N sections breached' count the gate, postern and wall door too |
+| start-check-ignores-strength | `src/main.js:267` | bug | low | not yet checked | A battle can start with nothing that counts as a defender or an attacker, and ends at 0.5 s |
+| rout-hud-next-wave | `src/sim/director.js:195` | bug | low | not yet checked | During a rout the HUD still counts down to a wave that has melted away |
+| selection-no-generation | `src/main.js:1422` | bug | low | not yet checked | The selection is pruned by alive and team only; a reused slot keeps a stranger selected |
+| fx-death-warg-branch-dead | `src/render/fx.js:310` | dead | low | not yet checked | The warg half of the beast branch in Fx.death can never run |
+| audio-incoming-unused | `src/audio.js:27` | dead | low | not yet checked | Sound definition `incoming` is never played |
+| waveinfo-unread-fields | `src/sim/director.js:193` | dead | low | not yet checked | waveInfo() returns fields no consumer reads, and its doc comment lists a different shape |
+| sim-fields-for-consumers-unread | `src/sim/sim.js:139` | dead | low | not yet checked | Stats and support fields kept for consumers that nothing reads |
+| main-unused-locals | `src/main.js:907` | dead | low | not yet checked | Unused locals in main.js (lint leads confirmed), one a wasted call per formation per frame |
+| tools-unused-imports | `tools/lab.js:22` | dead | low | not yet checked | Unused imports and locals in the tools (lint leads confirmed; one dismissed) |
+| tools-enum-literals | `tools/autopilot.js:62` | debt | low | not yet checked | Tools test sim states and roles by bare number where the sim exports the name |
+| wall-reach-factor-duplicated | `src/main.js:779` | debt | low | not yet checked | The wall's range bonus (1.2 / 1.12) is written out in three places |
+| fx-nan-test-and-extra-arg | `src/render/fx.js:289` | debt | low | not yet checked | NaN is tested by self-comparison, and the renderer passes fx.fill an argument it does not take |
+| report-rounds-fired-vocabulary | `src/ui/ui.js:710` | debt | low | not yet checked | Battle report label 'Rounds fired' uses a word the UI vocabulary rules out |
+| lab-base-garrison-cost-doc | `tools/lab.js:212` | doc | low | not yet checked | The lab's base garrison is called 1,470 pts in a comment and 1,510 pt in the report; it costs 1,430 |
+| matrix-usage-unknown-preset | `tools/matrix.js:4` | doc | low | not yet checked | Usage example names a preset that does not exist |
 
 ## tools-lab-misc
 

@@ -46,3 +46,26 @@ Next: lab.js findings (run scripts), plot.js, maplint.js.
   (module load failure) done never reaches jobs.length -> still exit 13. Corrected: resolve when every worker has exited (count live in 'exit' handler), 'error' handler logs,
   missing = jobs.length - rows.length, write rows anyway, process.exitCode = missing ? 1 : 0.
 Next: tools-preset-not-validated, unused names, copied constants, headers, maplint ref garrisons, plot node version.
+
+## plot.js, maplint.js, remaining lab findings
+- tools-preset-not-validated: CONFIRMED by run. `plot.js --preset nosuch --at 1` writes nosuch-0001.png "def 91 orc 4165", identical to first-night. plot.js with no --at/--every: exit 0, 0 files.
+  search1.mjs: buildPreset(map,'garrison',false,'empty') -> design false, budget 9,571 = stock defenders; randomGarrison adds 9,569 more -> 19,140 pts fielded (double garrison).
+  'nosuch' -> first-night doubled (1,724 + 1,722). Fix: validate in the CLI blocks (plot.js: import PRESETS, exit 1 on unknown preset and on empty `at`; lab.js: each --search
+  name must be a PRESETS entry with design). Keep buildPreset's fallback (the app relies on it). No battle change.
+- lab-plot-unused-names: CONFIRMED by grep. workerData only at import (22) and as an option key (368); PRESETS only at 28; ORC only at 33; pad only at 175;
+  `key` param unread in randomGarrison (249-298), sole caller lab.js:304; inner V at 251 shadows equal module V at 38; plot.js U only in import (17).
+  No other file imports lab.js or plot.js except lab.js's own dynamic import of plot.js (drawSim, png). If PRESETS gets used for validation keep that import.
+- maplint-build-garrisons-unchecked: CONFIRMED by script ml.mjs. Without the 4th arg escalade/siege-train/flood have 0 defender groups (2240/2572/2664 placed = horde only);
+  with 'ref' 35/52/54 groups, 2387/2387, 2737/2737, 3018/3018, none short. Fix: maplint.js:31 pass 'ref'. docs/baseline/maplint.txt is already stale (from 7dc5db1: no Build presets,
+  older check names) and read by nothing, so re-recording is optional. Line counts in maplint output for the three presets change. No battle change.
+- tools-copied-constants: CONFIRMED each by reading/import: rifle cost 10 (lab.js:292 x2); S_FLEE = 4 exported (sim.js:33); colsFor private at scenarios.js:104 (lab copy lacks Math.max(1,..));
+  SANDBOX_OPTIONS = {sandbox:true,dawn:0,rout:0.01} (scenarios.js:532) equals maplint.js:49 literal; navHeavy.step 1.6 (sim.js:124) vs maplint.js:136; LAYOUT.keep cx 960 cy 710 r 72 = uicheck.js:78 K.
+  Correction to fix: maplint.js already has module-level `sim` at line 61, before line 136, so `sim.navHeavy.step` works directly (use it in the message too; prints 1.6 as before).
+- plot-node-version: CONFIRMED. /opt/node22/CHANGELOG.md: "zlib: expose zlib.crc32()" under Version 22.2.0. package.json has no engines; README names no Node version. Low value.
+- lab-header-stale: CONFIRMED. lab.js:18 "six times their number" vs :78 tp = n*cost*1.5 -> 5 / 15 / 12.5 Uruk-hai per rifle / mg / grenadier; heading :224 says 1.5 times their worth.
+  Usage block 3-7 lacks --search/--n/--jobs/--every/--box/--by (parsed at 352-364).
+- plot-shots-maplint-headers: CONFIRMED by reading. plot.js:8 only --by company; :65 has state; :76-83 parse --seed --max --sandbox --garrison --policy --fall. shots.js: --tolerance :190,
+  --port :32, --no-assets :27 unmentioned; tolerance compared as a share (0-1) while the table prints percent. maplint.js:7 names src/map.js; layout lives in src/layout.js.
+- shots-baseline-dir-missing: CONFIRMED. docs/baseline has 4 files, no shots; git log --all -- docs/baseline/shots empty; check-ignore: .gitignore:4 `shots/` matches docs/baseline/shots/*;
+  `out/` not ignored (README:381-382 examples write there). Owner decision which way; see verdict.
+All 18 settled: 18 confirmed (two with corrected fixes: lab-worker-failures, tools-copied-constants). Checkout left unmodified (git status clean).
