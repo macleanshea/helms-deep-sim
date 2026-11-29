@@ -44,3 +44,6 @@ Next: roadmap-stale-references: :5 branch sentence; :298 anim.js; status rows 3,
 
 Step 5. b87bed4 readme-how-it-works-gaps (+ sw.js / ?sw=0 of readme-unit-models-stale). 1aa9cb8 roadmap-stale-references: :5 'The work so far is merged to main' (6cd6f8c, the old branch's tip, is contained in main); status rows 3, 6, 9; the '3b, to come' paragraph now 'done since' (HDR :321, Auto quality :330); section 6 names renderer.js, shaders.js skinVS, assets.js instead of anim.js. Left: ':469 the Advanced button' (a dated progress entry).
 All list items handled. Next: smoke test (port 5380, output scratchpad/smoke-tools), look at its screenshots, then tools/uicheck.js; final merge-tree check; report.
+
+Step 6. Proofread the README diff. Follow-up commit (see git log, after 1aa9cb8) on readme-fallback-paragraph-stale: took out 'No challenge is free by that rule' (worklog Next item 2 and part 5: the Siege Train fall-back is free on a run where it wins all three; accepted by the owner).
+Smoke test started 21:37 as a background command, queued on /tmp/hd-browser.lock behind other agents (its log: scratchpad/smoke-tools-docs.log; screenshots go to scratchpad/smoke-tools, where 1-welcome/2-setup/3-battle.png dated 21:21-21:23 are an EARLIER stage's). Then uicheck.

@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/16] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/27] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/16] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/27] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/16] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/27] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/16] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/27] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/16] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/27] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/16] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/27] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/16] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/27] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/16] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/27] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/16] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/27] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/16] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/27] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/16] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/27] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/16] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/27] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/16] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/27] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/16] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/27] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1139,7 +1139,7 @@ index cdfd77a..58b1b51 100644
 From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:54:04 +0000
-Subject: [PATCH 15/16] The survivors of a siege tower destroyed or stuck on
+Subject: [PATCH 15/27] The survivors of a siege tower destroyed or stuck on
  its way form a company of their own, not part of the misc group
 
 kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
@@ -1182,7 +1182,7 @@ index db66d1c..31b0bc1 100644
 From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:57:11 +0000
-Subject: [PATCH 16/16] A siege tower left without a crew at the foot of the
+Subject: [PATCH 16/27] A siege tower left without a crew at the foot of the
  wall lets its company out after 40 s, as one left short of it does
 
 The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
@@ -1216,6 +1216,662 @@ index 31b0bc1..238ea69 100644
          }
          let bc = -1;
          if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
+-- 
+2.43.0
+
+
+From bfe820f768327534dc4a74101739d978076e2d5b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:49:58 +0000
+Subject: [PATCH 17/27] The price of a shut door in a path is DOOR_COST,
+ exported from sim.js, in warlord.js's field solve too (it wrote 310)
+
+cfl-f1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js     | 3 ++-
+ src/sim/warlord.js | 4 ++--
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 238ea69..7dd77f3 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -26,7 +26,7 @@ const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS;   // coarse grid of atta
+ const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;    // coarse grid of defenders
+ const BCS = 8, BW = WORLD_W / BCS, BH = WORLD_H / BCS;    // grid of big bodies (trolls, engines)
+ export const CAP = 4;     // most foot soldiers that fit in one fine cell (about one a square meter)
+-const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300, DOOR_COST = 310; // the Hornburg's doors and the crossing price of the door in a path (map.js holds the stone defaults)
++const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300; // the Hornburg's doors (map.js holds the stone defaults)
+ export const FINE_CELL = FINE, FINE_W = FW, FINE_H = FH;
+ export const LOSS_CELL = OCS, LOSS_W = OW, LOSS_H = OH;
+ export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;
+@@ -34,6 +34,7 @@ export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;
+ export const S_IDLE = 0, S_MOVE = 1, S_ACT = 2, S_DONE = 3, S_FLEE = 4, S_WAIT = 5, S_CLIMB = 6;
+ export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to climb a ladder, a siege tower, a lashed ladder up the Hornburg's ring
+ export const WIRE_COST = 70; // what a section of standing wire adds to the cost of a path through its cell (open ground is 10)
++export const DOOR_COST = 310; // the cost of a shut door's cell in a path: a way through at a price, the time it takes to batter down
+ // direction index for a (dy+1)*3+(dx+1) neighbor offset
+ const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
+ 
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 58b1b51..049793a 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -12,7 +12,7 @@
+ 
+ import { CELL, GW, GH, DEF, ORC, T, OB, UNITS, U, C } from '../config.js';
+ import { KEEP } from '../map.js';
+-import { S_MOVE, S_WAIT, S_DONE, WIRE_COST } from './sim.js';
++import { S_MOVE, S_WAIT, S_DONE, WIRE_COST, DOOR_COST } from './sim.js';
+ import { LAYOUT } from '../layout.js';
+ 
+ const HOLD = 1, BACK = 2;        // company orders
+@@ -754,7 +754,7 @@ export const warlordMethods = {
+     const NC = GW * GH, cost = this.fCost || (this.fCost = new Uint16Array(NC)), mt = this.mtype, ob = this.ob, elev = this.elev;
+     for (let c = 0; c < NC; c++) {
+       const t = mt[c];
+-      if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? 310 : 0; continue; } // (as in _nav)
++      if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? DOOR_COST : 0; continue; } // (as in _nav)
+       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
+       const o = ob[c];
+       if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
+-- 
+2.43.0
+
+
+From 0ee1ae0afb7f88035429e9dbf4866c1c70b5bc8d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:50:52 +0000
+Subject: [PATCH 18/27] The field slots F_RING and F_POSTG are defined once, in
+ warlord.js, and lashed.js imports them; sim.js tests a field past the back
+ doors as > F_POST, not >= 6
+
+cfl-f2
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js  | 4 +---
+ src/sim/sim.js     | 4 ++--
+ src/sim/warlord.js | 4 ++--
+ 3 files changed, 5 insertions(+), 7 deletions(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index ca7c0e1..fa66b4c 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -18,6 +18,7 @@
+ 
+ import { GW, GH, T, OB, U } from '../config.js';
+ import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
++import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slots; it imports sim.js: use these inside functions only)
+ 
+ const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
+ const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
+@@ -360,9 +361,6 @@ export const lashedMethods = {
+   },
+ };
+ 
+-/** The warlord's path field to the feet of the rock below the ring, and its ground path to the back doors (see warlord.js `fields`). */
+-export const F_RING = 7, F_POSTG = 6;
+-
+ /** Hands needed to heave a lashed ladder up (a ladder's crew is six), and how long it takes (a ladder takes 4 s). */
+ export const LASHED_HANDS = 5, LASHED_RAISE = 14;
+ 
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 7dd77f3..089eb3f 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -10,7 +10,7 @@ import { KEEP, N_WALL } from '../map.js';
+ import { supportMethods } from './support.js';
+ import { moraleMethods } from './morale.js';
+ import { directorMethods } from './director.js';
+-import { warlordMethods, SEC_RING } from './warlord.js';
++import { warlordMethods, SEC_RING, F_POST } from './warlord.js';
+ import { engineMethods } from './engines.js';
+ import { postMethods } from './posts.js';
+ import { companyMethods } from './company.js';
+@@ -1021,7 +1021,7 @@ export class Sim {
+           }
+         }
+         // at the foot of a lashed ladder standing against the ring: up it, if the way he is going lies up it
+-        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] >= 6) && this._footClimb(i, c)) return;
++        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] > F_POST) && this._footClimb(i, c)) return;
+         if (fm && !direct && this.snagT[i] <= this.time) { this._formStep(i, d, g, x, y, speed); return; }
+         if (!el && !d.sz && ((this.tick + i) & 63) === 0) {
+           // a man who has got nowhere in six seconds, with nobody to fight, has lost the way: for a while
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 049793a..58e23f1 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -23,8 +23,8 @@ const ALLIN = 240;               // the final effort begins this long before daw
+ const NATURAL = [2, 1, 0];       // the sector each lane faces: low y is the cliff end
+ const OBSERVE = 450;             // how far off the horde can count heads on a wall (m)
+ const F_CULVERT = 3, F_HUNT = 4, F_GATE = 9; // field slots (0-2 are the three sectors); F_GATE is the ram's own field
+-const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
+-const F_RING = 7;              // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
++export const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
++export const F_RING = 7;       // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
+ export const SEC_RING = 5;     // a force's objective: the valley side of the Hornburg's ring, by lashed ladders
+ const FORM_OFF = 470;            // the forming-up line lies this far short of the works (m): beyond the machine guns' reach
+ const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
+-- 
+2.43.0
+
+
+From 5e55c69fb9822f7e2e6bd5d54194e55f60f6da61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:51:08 +0000
+Subject: [PATCH 19/27] sim.js names the company modes F_MARCH, F_LOOSE and
+ F_STAND, imported from company.js, where it compared gForm with 1, 2 and 3
+
+The state numbers in company.js and lashed.js were named by 3e1884d.
+
+cfl-f6
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 089eb3f..3b5dcc5 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -13,7 +13,7 @@ import { directorMethods } from './director.js';
+ import { warlordMethods, SEC_RING, F_POST } from './warlord.js';
+ import { engineMethods } from './engines.js';
+ import { postMethods } from './posts.js';
+-import { companyMethods } from './company.js';
++import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
+ import { platoonMethods } from './platoon.js';
+ import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
+ import { LAYOUT } from '../layout.js';
+@@ -954,19 +954,19 @@ export class Sim {
+     if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
+     // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)
+     const fld = this.gField[g] && (!el || this._viaDeep(g)) ? this._fieldFor(g, c, d.sz > 0) : this.orcDir;
+-    // in ranks: 1 on the march, 3 halted at a stand-off (see company.js); 0 when every man acts for himself
+-    const fm = el || this.gFree[g] || this.gForm[g] === 2 ? 0 : this.gForm[g];
++    // in ranks: F_MARCH on the march, F_STAND halted at a stand-off (see company.js); 0 when every man acts for himself
++    const fm = el || this.gFree[g] || this.gForm[g] === F_LOOSE ? 0 : this.gForm[g];
+     switch (d.role) {
+       case R.ARCHER: {
+         let t = this.target[i];
+         const w = d.wdef;
+-        if (fm === 1) t = this.target[i] = -1; // on the march nobody stops to shoot
++        if (fm === F_MARCH) t = this.target[i] = -1; // on the march nobody stops to shoot
+         if (t >= 0) {
+           if (this.alive[t] && this.team[t] === DEF) {
+             const dx = this.x[t] - x, dy = this.y[t] - y, d2 = dx * dx + dy * dy;
+             if (d2 <= w.range * w.range) {
+               this.vx[i] *= 0.5; this.vy[i] *= 0.5;
+-              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== 3 || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
++              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== F_STAND || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
+                 this.cd[i] = w.reload * (0.8 + 0.4 * this.rand()); this.fireT[i] = this.time; this.gFireT[g] = this.time;
+                 this.rot[i] = Math.atan2(dy, dx);
+                 let acc = w.acc; if (this.el[t] && !el) acc *= 0.22;
+@@ -982,10 +982,10 @@ export class Sim {
+           }
+           this.target[i] = -1;
+         }
+-        if (fm !== 1 && (this.tick + i) % 12 === 0) {
++        if (fm !== F_MARCH && (this.tick + i) % 12 === 0) {
+           const b = this.defBox, rg = w.range;
+           if (x > b[0] - rg && x < b[2] + rg && y > b[1] - rg && y < b[3] + rg) {
+-            t = (this.gForm[g] === 3 && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
++            t = (this.gForm[g] === F_STAND && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
+             if (t < 0) t = this._findDefInRange(x, y, rg * 0.92, el);
+             if (t >= 0) { this.target[i] = t; return; }
+           }
+-- 
+2.43.0
+
+
+From 1ce38d33155012817e060922d57c33ec8a55d031 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:51:16 +0000
+Subject: [PATCH 20/27] DX and DY in flow.js and LASHED_COST in lashed.js are
+ no longer exported: no other file uses them
+
+company.js keeps F_MARCH, F_LOOSE and F_STAND exported, as sim.js now imports them.
+
+cfl-x1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/flow.js   | 4 ++--
+ src/sim/lashed.js | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/flow.js b/src/sim/flow.js
+index 12f480a..61342e8 100644
+--- a/src/sim/flow.js
++++ b/src/sim/flow.js
+@@ -14,8 +14,8 @@
+ 
+ import { WAY_STEP } from '../config.js';
+ 
+-export const DX = [1, 1, 0, -1, -1, -1, 0, 1];
+-export const DY = [0, 1, 1, 1, 0, -1, -1, -1];
++const DX = [1, 1, 0, -1, -1, -1, 0, 1];
++const DY = [0, 1, 1, 1, 0, -1, -1, -1];
+ const S2 = Math.SQRT1_2;
+ export const DXN = [1, S2, 0, -S2, -1, -S2, 0, S2];
+ export const DYN = [0, S2, 1, S2, 0, -S2, -1, -S2];
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index fa66b4c..b6c4442 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -374,4 +374,4 @@ export const LASHED_SLIP = 0.03;
+ export const LASHED_GAP = 2;
+ 
+ /** What the climb adds to a path, over and above the cells walked: a lashed ladder is a slow, exposed way in. */
+-export const LASHED_COST = 160;
++const LASHED_COST = 160;
+-- 
+2.43.0
+
+
+From 6465220a28b2da685f9ab745edc2be2b083fa656 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:51:38 +0000
+Subject: [PATCH 21/27] Dead code in company.js removed: an unused tg kept
+ quiet with void, a min that never bit, a test that was always true, a branch
+ whose result was overwritten, _gapSeek's unread return value and
+ _groundDefNear's unread _ndx/_ndy
+
+cfl-f3, cfl-f10
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/company.js | 21 ++++++++-------------
+ 1 file changed, 8 insertions(+), 13 deletions(-)
+
+diff --git a/src/sim/company.js b/src/sim/company.js
+index 84f7a7d..e1eaedd 100644
+--- a/src/sim/company.js
++++ b/src/sim/company.js
+@@ -53,11 +53,8 @@ export const companyMethods = {
+   /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
+   _trailAt(g, b) {
+     const T = this.gTrail[g], n = this.gTrN[g];
++    if (!T || !n) { const hx = this.gHx[g], hy = this.gHy[g]; this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
+     let px, py, hx, hy;
+-    if (!T || !n || b <= 0) {
+-      hx = this.gHx[g]; hy = this.gHy[g];
+-      if (!T || !n) { this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
+-    }
+     const H = this.gTrH[g], s0 = this.gTrS[g];
+     if (b <= s0) {
+       // between the front rank now and the last point it left
+@@ -106,7 +103,7 @@ export const companyMethods = {
+     const a = new Float32Array(n), p = new Float32Array(n);
+     let a0 = 1e9, a1 = -1e9;
+     for (let k = 0; k < n; k++) { const dx = pos[k * 2] - cx, dy = pos[k * 2 + 1] - cy; a[k] = dx * ux + dy * uy; p[k] = -dx * uy + dy * ux; if (a[k] < a0) a0 = a[k]; if (a[k] > a1) a1 = a[k]; }
+-    const nc = Math.ceil(n / max), front = Math.min(max, 110) / 5 * d.spacing;
++    const nc = Math.ceil(n / max), front = max / 5 * d.spacing;
+     const across = Math.max(1, Math.min(nc, Math.round((a1 - a0) / front))), deep = Math.ceil(nc / across);
+     ids.sort((i, j) => a[i] - a[j] || i - j);
+     const out = [];
+@@ -174,7 +171,7 @@ export const companyMethods = {
+     return true;
+   },
+ 
+-  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. Result point in _ndx/_ndy. */
++  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. */
+   _groundDefNear(x, y, r) {
+     const b = this.defBox;
+     if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return 1e12;
+@@ -187,7 +184,7 @@ export const companyMethods = {
+       for (let q = j; q >= 0; q = this.cnext[q]) {
+         if (this.el[q] || !this.alive[q]) continue;
+         const dx = this.x[q] - x, dy = this.y[q] - y, d2 = dx * dx + dy * dy;
+-        if (d2 < bd) { bd = d2; this._ndx = this.x[q]; this._ndy = this.y[q]; found = true; }
++        if (d2 < bd) { bd = d2; found = true; }
+         break; // one man of a cell stands for the rest of it
+       }
+     }
+@@ -342,7 +339,7 @@ export const companyMethods = {
+     // keeps the leader's pace; it never stops dead behind a company that is moving. Crossbows and berserkers, who are
+     // told to keep behind the leading shields, never hold up the companies that lead them.
+     let pace = 1;
+-    const Hx = this.gHx[g], Hy = this.gHy[g], tg = this.gType[g], myV = Math.max(1, d.speed);
++    const Hx = this.gHx[g], Hy = this.gHy[g], myV = Math.max(1, d.speed);
+     for (let h = 0; h < this.ng; h++) {
+       if (h === g || this.gForm[h] !== F_MARCH || !this.gAlive[h] || this.gFree[h]) continue;
+       if (this.gCapX[h] < 1e8 && this.gCapX[g] > 1e8) continue;
+@@ -360,7 +357,6 @@ export const companyMethods = {
+       const p = gap < 1 ? Math.min(lead, 0.2) : lead;
+       if (p < pace) pace = p;
+     }
+-    void tg;
+     this.gPace[g] = pace;
+   },
+ 
+@@ -536,13 +532,12 @@ export const companyMethods = {
+       const px = gx * CELL + 2, py = gy * CELL + 2, fx = px - x, fy = py - y;
+       if (fx * hx + fy * hy < -1) continue; // not behind him
+       const dd = fx * fx + fy * fy;
+-      if (dd < bd && ((ox * ox + oy * oy) > 0)) { bd = dd; best = c; }
++      if (dd < bd) { bd = dd; best = c; }
+     }
+-    if (best < 0) return false;
++    if (best < 0) return;
+     // (it must lead on: the cell beyond it, the way he is going, is open too)
+     const gx = best % GW, gy = (best / GW) | 0, qx = gx + Math.round(hx), qy = gy + Math.round(hy), q = qy * GW + qx;
+-    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return false;
++    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return;
+     this.gapX[i] = gx * CELL + 2 + hx * 3; this.gapY[i] = gy * CELL + 2 + hy * 3; this.gapT[i] = this.time + 7;
+-    return true;
+   },
+ };
+-- 
+2.43.0
+
+
+From 93ded57ad76f52a65a88beae45381f88c6138e60 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:51:47 +0000
+Subject: [PATCH 22/27] Comments corrected: mode 3 is also the halt at the
+ forming-up line; _gapSeek takes any open cell beside the wire; MATE_WAIT
+ counts from when the pair was made, not from when the mate stopped closing
+
+docs/engine-redesign.md says the same things and is left to the docs team.
+
+cfl-d1, cfl-d2, cfl-f17
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/company.js | 4 ++--
+ src/sim/lashed.js  | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/company.js b/src/sim/company.js
+index e1eaedd..a2f45a1 100644
+--- a/src/sim/company.js
++++ b/src/sim/company.js
+@@ -15,7 +15,7 @@
+ // fights for himself (the press at a ladder's foot is a crowd, as it should be).
+ //
+ // Modes: 0 no formation (singles, engines, trolls, captains), 1 marching, 2 loose (every man for
+-// himself), 3 standing (halted in ranks at a stand-off: crossbows at volley range).
++// himself), 3 standing (halted in ranks: crossbows at volley range, or any company held at its wave's forming-up line).
+ //
+ // Why: a path field sends every man down the one cheapest path, and a company following it collapses
+ // into a single file within a hundred meters. That is not how a host crosses a field, and it makes
+@@ -526,7 +526,7 @@ export const companyMethods = {
+       if (gx < 1 || gy < 1 || gx >= GW - 1 || gy >= GH - 1) continue;
+       const c = gy * GW + gx;
+       if ((this.ob[c] & OB.WIRE) || this.mtype[c] === T.CLIFF || this.elev[c]) continue;
+-      // a cell of the belt's own line that stands open: wire on both sides of it along the belt, or cut wire's place
++      // an open cell beside the belt's wire (a cell of its line that stands open, or the place of wire already cut)
+       const n = ((this.ob[c - 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c + 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c - GW] & OB.WIRE) ? 1 : 0) + ((this.ob[c + GW] & OB.WIRE) ? 1 : 0);
+       if (!n) continue;
+       const px = gx * CELL + 2, py = gy * CELL + 2, fx = px - x, fy = py - y;
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index b6c4442..b62a2c7 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -23,7 +23,7 @@ import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slot
+ const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
+ const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
+ const MAXJ = 64;                    // most lashed ladders standing at once
+-const MATE_WAIT = 45;               // seconds a ladder at its foot waits for a mate that is not closing before it looks for another
++const MATE_WAIT = 45;               // seconds after a pair is made before a ladder waiting at its foot gives up a mate that has not come up, and looks for another
+ 
+ export const lashedMethods = {
+   _initLashed() {
+-- 
+2.43.0
+
+
+From eeba74da4f2749c80eaefcb00e049a6d47e642c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:52:02 +0000
+Subject: [PATCH 23/27] navGround is built once in the constructor beside
+ navOrc, not lazily by the same expression in lashed.js and warlord.js
+
+cfl-f11
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js  | 2 +-
+ src/sim/sim.js     | 1 +
+ src/sim/warlord.js | 2 +-
+ 3 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index b62a2c7..4c0d931 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -306,7 +306,7 @@ export const lashedMethods = {
+       cost[c] = v;
+     }
+     this.srcBuf[0] = this.ringFoot[k].c;
+-    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null }));
++    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround);
+     ff.ver = this.structVersion; ff.t = this.time;
+     return ff.dir;
+   },
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 3b5dcc5..c8bf355 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -126,6 +126,7 @@ export class Sim {
+     this.gateDir = new Uint8Array(NC).fill(255);
+     this.srcBuf = new Int32Array(8192); this.srcMark = new Uint8Array(NC);
+     this.navOrc = { cz: this.cz, elev: this.elev, portal: this.portal, step: STEP, ladder: this.lad, virt: this.virt, way: this.way };
++    this.navGround = { ...this.navOrc, ladder: null, jump: null }; // the same rules for those who cannot climb
+     this.navHeavy = { cz: this.cz, elev: this.elev, portal: this.portal, step: 1.6, way: this.way };
+     this.navDef = { cz: this.cz, elev: this.elevD, portal: this.portal, step: STEP, way: this.way };
+     this.navVeh = { cz: this.cz, elev: this.elevD, portal: this.portal, step: 1.6, way: this.way };
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 58e23f1..c4c5d06 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -797,7 +797,7 @@ export const warlordMethods = {
+     if (!ok) { fl.ready = false; fl.t = this.time; return; }
+     // (the ground path to the postern knows no ladders: it goes through a breach, the culvert first of all)
+     const ground = k === F_POSTG || (k === F_RING && !this.lashed.length);
+-    this.solver.solve(cost, src, ok, fl.dir, ground ? (this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null })) : this.navOrc);
++    this.solver.solve(cost, src, ok, fl.dir, ground ? this.navGround : this.navOrc);
+     // close to the postern the fight itself leads, straight in at the door
+     const dist = this.solver.dist, close = fl.close, lim = k === F_HUNT ? 0 : k >= F_POST ? 40 : 150;
+     for (let c = 0; c < NC; c++) close[c] = dist[c] < lim ? 1 : 0;
+-- 
+2.43.0
+
+
+From 9fd165a73b8601d864b3868db09c0e652238e443 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:52:08 +0000
+Subject: [PATCH 24/27] _ringHeadAt tests mseg once: it is map.seg, so the
+ second test was the same one
+
+cfl-f5
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index 4c0d931..eed1a96 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -71,7 +71,7 @@ export const lashedMethods = {
+    */
+   _ringHeadAt(k) {
+     const s = this.segs[k];
+-    const on = (x, y) => { const c = this.map.cellOf(x, y); return this.mseg[c] === k && this.map.seg[c] === k; };
++    const on = (x, y) => this.mseg[this.map.cellOf(x, y)] === k; // (mseg is map.seg)
+     for (let o = s.half - 1.6; o > -s.half + 0.6; o -= 0.25) {
+       const x = s.x + s.nx * o, y = s.y + s.ny * o;
+       if (on(x, y) && on(x + 0.6, y) && on(x - 0.6, y) && on(x, y + 0.6) && on(x, y - 0.6)) return { x, y };
+-- 
+2.43.0
+
+
+From fcff4e33fc4be585c1c3f95ac8aad677d3e6f8ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:52:12 +0000
+Subject: [PATCH 25/27] lashed.js reads a ladder crew's least from the unit
+ table, as sim.js and company.js do, in place of a literal 2
+
+cfl-f12
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index eed1a96..a48dba5 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -16,7 +16,7 @@
+ // ladder's foot to the wall walk it leans on (src/sim/flow.js `jump`). Raising, climbing and throwing down share the
+ // ladder code in sim.js and engines.js.
+ 
+-import { GW, GH, T, OB, U } from '../config.js';
++import { GW, GH, T, OB, U, UNITS } from '../config.js';
+ import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
+ import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slots; it imports sim.js: use these inside functions only)
+ 
+@@ -117,7 +117,7 @@ export const lashedMethods = {
+    * Returns true if it let go.
+    */
+   _ringRelease(i) {
+-    const min = 2;
++    const min = UNITS[this.type[i]].crew.min;
+     if (this.crewPts[i] >= min || !(this.eIdle[i] > 0) || this.time - this.eIdle[i] < 20) return false;
+     this._unpair(i);
+     const k = this.aux2[i];
+@@ -129,7 +129,7 @@ export const lashedMethods = {
+   _findMate(L) {
+     this.lashT[L] = this.time;
+     let best = -1, bd = 90 * 90; // (close by: the two carried in together, not one waiting alone at the foot for the other)
+-    const min = 2; // (hands enough to carry it: a ladder crew's least)
++    const min = UNITS[this.type[L]].crew.min; // (hands enough to carry it: a ladder crew's least)
+     for (const e of this.engines) {
+       if (e === L || this.type[e] !== this.type[L] || !this.alive[e] || this.lashMate[e] >= 0 || this.isLashed[e]) continue;
+       const st = this.state[e];
+-- 
+2.43.0
+
+
+From 1bebc373ad6e6301915cefeeca7b919e34fb547e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:52:19 +0000
+Subject: [PATCH 26/27] FlowSolver ignores a source on an impassable cell:
+ seeded, its neighbors came out 8192 too far and the field led away from it
+
+cfl-f13
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/flow.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/flow.js b/src/sim/flow.js
+index 61342e8..18dc9d3 100644
+--- a/src/sim/flow.js
++++ b/src/sim/flow.js
+@@ -32,7 +32,8 @@ export class FlowSolver {
+ 
+   /**
+    * @param cost    Uint16Array, 0 = impassable, otherwise cost of entering the cell
+-   * @param sources Int32Array of source cells
++   * @param sources Int32Array of source cells; a source on an impassable cell is ignored (seeded, it would hand its
++   *                neighbors distance 0 in a bucket already emptied, and they would wait a whole lap of the ring)
+    * @param dirOut  Uint8Array receiving direction index 0..7 (255 = none)
+    * @param nav     { cz, elev, portal, step, ladder?, virt?, way?, jump? }
+    *                cz Float32 walking height, elev Uint8 (0 ground, else wall group + 1),
+@@ -53,7 +54,7 @@ export class FlowSolver {
+     let ec = 0, pending = 0;
+     for (let i = 0; i < nsrc; i++) {
+       const s = sources[i];
+-      if (dist[s] !== 0) { dist[s] = 0; enode[ec] = s; edist[ec] = 0; enext[ec] = bhead[0]; bhead[0] = ec++; pending++; }
++      if (cost[s] !== 0 && dist[s] !== 0) { dist[s] = 0; enode[ec] = s; edist[ec] = 0; enext[ec] = bhead[0]; bhead[0] = ec++; pending++; }
+     }
+     for (let cur = 0; pending > 0; cur++) {
+       const b = cur & MASK;
+-- 
+2.43.0
+
+
+From 1f07b4b7eabb32b964fc507fbe2b6a1f97c9d441 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:52:34 +0000
+Subject: [PATCH 27/27] MAXG is defined once, in morale.js, which hands out the
+ group numbers; company.js and platoon.js import it
+
+The defender-grid part of the finding was done in 3e1884d.
+
+cfl-f7
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/company.js | 2 +-
+ src/sim/morale.js  | 2 +-
+ src/sim/platoon.js | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/company.js b/src/sim/company.js
+index a2f45a1..592c65f 100644
+--- a/src/sim/company.js
++++ b/src/sim/company.js
+@@ -23,9 +23,9 @@
+ 
+ import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
+ import { N_WALL } from '../map.js';
++import { MAXG } from './morale.js';
+ import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+ 
+-const MAXG = 4096;
+ export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
+ const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
+ const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
+diff --git a/src/sim/morale.js b/src/sim/morale.js
+index 54d8c62..afb5156 100644
+--- a/src/sim/morale.js
++++ b/src/sim/morale.js
+@@ -10,7 +10,7 @@
+ import { ORC, UNITS, C, CAPTAIN_REACH } from '../config.js';
+ import { KEEP } from '../map.js';
+ 
+-const MAXG = 4096;
++export const MAXG = 4096; // most groups: the size of every per-group array (company.js and platoon.js size theirs by it too)
+ export const G_OK = 0, G_SHAKEN = 1, G_ROUT = 2, G_GONE = 3;
+ const HALF_LIFE = 0.5 ** (0.5 / 12); // per 0.5 s update
+ const SUP_FADE = 0.5 ** (0.5 / 4);   // suppression halves every 4 s
+diff --git a/src/sim/platoon.js b/src/sim/platoon.js
+index f3e0f02..38bfb39 100644
+--- a/src/sim/platoon.js
++++ b/src/sim/platoon.js
+@@ -28,8 +28,8 @@ import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
+ import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
+ import { SUPPLY_R } from './support.js';
+ import { KEEP } from '../map.js';
++import { MAXG } from './morale.js';
+ 
+-const MAXG = 4096;
+ const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
+ const RANK = 1.7;          // between ranks
+ const JOIN = 4;            // formations this close (between the nearest men) on one level are one platoon
 -- 
 2.43.0
 

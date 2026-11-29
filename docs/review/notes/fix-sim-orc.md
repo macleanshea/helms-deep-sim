@@ -95,3 +95,14 @@ Next: rule 7: maplint, smoke test, uicheck; then a final look at git status.
  tools/checks.js stuck (so/checks-stuck.txt), for information: fails as it did before this agent's commits (sim-setup-move's notes: 6 men, longest 180 s
  against a 120 s limit, cause in formation/separation, not on this list). Figures now: see the grep below in the notes' next line.
 8:FAIL  stuck: foot soldiers with a clear way and room to move who stood still a minute or more: 6 across the battles (limit 150); the longest 140 s (limit 120)
+ uicheck (so/uicheck.txt, finished 21:47): 9 of 9 PASS, "no errors on the page: none", exit 0.
+
+## DONE. HEAD 12707c3, 5 commits by this agent on part6-sim after 4604b6b. Worktree clean. golden-last.txt = golden-sim-orc-3.txt (HEAD).
+ fixed: sim-ladder-stacked-head-cell (already, d0ea24a), sim-orc-uncrewed-engine-remnants + sim-ladder-foot-gshield-never-true (a006cbe),
+        sim-orc-small-dead-bits (4d29197, third part in a006cbe), sim-ladder-sec-ring-magic (b56d269), sim-tower-survivors-exempt-group (430e885),
+        sim-tower-foot-no-spill (12707c3).
+ skipped: sim-pickladderseg-stale-gate-bound (owner's decision), sim-tower-stuck-alert-wording (app team's strings).
+ large shift: 430e885 flips golden garrison/auto/1 win 192/497 -> loss at 1196 s; twelve-seed sweep shows a re-roll (9 wins, mean 118 -> 10 wins, mean 145).
+ For the coordinator: golden.json not re-recorded; the tower alert strings sit next to lines changed in a006cbe (textual merge conflict with the app
+ team's rewording is likely); _towerUnload's group still has gType 0 (left as the checker advised); stuck check still fails (6 men, longest 140 s).
+ No memory notes were used.

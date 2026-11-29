@@ -84,3 +84,7 @@
 - '?' focused: tooltip stays hidden.
 - Sound click then Enter: active btnSound, mode battle, 'off' false (sound back on). Help, Esc, Enter: mode battle with the help dialog open.
 - brand width 0 at 1280 px wide (a media query hides the brand text at that width), so the brand needs a wider viewport to compare.
+
+## Step 4 (new thread, after a stop): after.json compared with before.json
+- after.json (c923851): title with " · " and curly apostrophe; welcome role dialog + label; #loading.done visibility hidden; brand text "Helm’s Deep" with uppercase transform; feed polite; card .nm rgb(230,233,236), heights unchanged; 0 unnamed controls in challenge/settings/sandbox; btnSettings aria-expanded false/true/false/false; '?' tip shown on focus, hidden on blur; Sound+Enter and Help+Esc+Enter leave focus on BODY, sound stays off, no Help over the battle. No page errors.
+- smoke.out was empty: the earlier background smoke/uicheck job died with the thread. Rerunning now in background: smoke (5340) -> fixhc/smoke.out, then uicheck -> fixhc/uicheck.out.
