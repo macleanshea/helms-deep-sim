@@ -6,6 +6,26 @@ from **Next**.
 
 ## Next
 
+Part 6 (review and fixes) is in progress; its steps come first. The three older items follow.
+
+0. **Part 6.** State and files: the review is `docs/review/part6-findings.md` (table) and `part6-findings.json` (evidence, the
+   checker's verdict and fix plan for every finding); reviewers' and fixers' running notes are in `docs/review/notes/`.
+   Fixes are made by three teams in git worktrees on local branches (`part6-render`, `part6-app`, `part6-tools`); until
+   merged, their commits are kept as patches in `docs/review/wip/` (restore with `git am docs/review/wip/<team>.patch`
+   on a branch cut from cb4870c). Steps, in order:
+   1. Finish checking the last sim areas (warlord-director, platoon-posts-morale, support-engines-misc, data-tables).
+   2. Merge the three teams' branches into the working branch; run `npm run golden` (only the two "fortress mesh" lines
+      may move, from the geometry fixes: re-record those after looking at the fortress with `?assets=0`),
+      `npm run maplint`, `npm run uicheck` (needs `NODE_PATH` to reach Playwright), and look at the game in the browser.
+   3. Sim fixes that do not change battles (dead code, shared constants, comments): one team, golden must stay identical.
+   4. Sim fixes that change battles, one commit each, golden and `npm run checks` after each group; re-record golden
+      with the reason in the commit. The fire-control part of `src/sim/sim.js` (lines 1373 on) trips the model's safety
+      filter: give that part to another model.
+   5. Owner's decisions, not made by the fixers: the Fall Back button against its tooltip; the ladder parties' section
+      pick (`_pickLadderSeg` samples past the wall: fixing it makes First Night last about 50 s longer); unused asset
+      files that ship (`assets/support/*.webp`, `assets/splash/loading-source.webp`); adding the Build challenges to golden.
+   6. CLAUDE.md: fold its two sections on session continuity into one (they disagree on where the log lives).
+
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
    If that is too hard, trim its horde in `src/scenarios.js` (preset `three-hundred`) and rerun
