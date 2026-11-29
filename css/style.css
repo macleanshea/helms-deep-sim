@@ -51,7 +51,7 @@ h3 { margin: 0 0 8px; }
 /* ---------- top bar ---------- */
 #topbar { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: linear-gradient(rgba(10, 13, 16, 0.95), rgba(10, 13, 16, 0.78)); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); z-index: 5; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
-.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; color: var(--text); line-height: 1.1; }
+.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); line-height: 1.1; }
 .brand small { display: block; }
 .tb-group { display: flex; align-items: center; gap: 8px; }
 .spacer { flex: 1; }
