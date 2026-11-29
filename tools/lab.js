@@ -370,20 +370,27 @@ if (!isMainThread) {
     if (args.includes('--list')) { const c = {}; for (const e of jobs) { const k = e.set || e.preset; c[k] = (c[k] || 0) + 1; } console.log(c, 'total', jobs.length); process.exit(0); }
     if (!jobs.length) { console.error('tools/lab.js: no experiments match'); process.exit(1); } // before lab-out/<tag>.json is overwritten with nothing
     const N = Math.max(1, Math.min(+get('jobs', 0) || os.cpus().length, jobs.length)), rows = [], t0 = Date.now();
-    let next = 0, done = 0, failed = 0;
+    let next = 0, done = 0, live = N;
     await new Promise((resolve) => {
       for (let w = 0; w < N; w++) {
         const wk = new Worker(new URL(import.meta.url), { workerData: {} });
-        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else { wk.terminate(); if (done === jobs.length) resolve(); } };
-        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else { failed++; console.error(m.err, JSON.stringify(m.e)); } if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
+        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
+        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else console.error(m.err, JSON.stringify(m.e)); if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
+        // a worker that dies (out of memory, a module that will not load) takes the experiment it held with it and the
+        // others carry on; the run ends when every worker has gone, so what was fought is still written
+        wk.on('error', (err) => console.error(err));
+        wk.on('exit', () => { if (--live === 0) resolve(); });
         feed();
       }
     });
     process.stderr.write('\n');
+    if (!rows.length) { console.error('tools/lab.js: no experiment finished, nothing written'); process.exit(1); }
     rows.sort((a, b) => JSON.stringify([a.set, a.setting, a.key, a.pack, a.k, a.n, a.tp, a.preset, a.g, a.seed]).localeCompare(JSON.stringify([b.set, b.setting, b.key, b.pack, b.k, b.n, b.tp, b.preset, b.g, b.seed])));
     fs.mkdirSync('lab-out', { recursive: true });
     fs.writeFileSync(path.join('lab-out', `${tag}.json`), JSON.stringify(rows));
-    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${failed} failed) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
+    const missing = jobs.length - rows.length;
+    process.exitCode = missing ? 1 : 0;
+    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${missing} failed or not run) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
     const mdFile = get('md', null);
     if (mdFile) { fs.mkdirSync(path.dirname(mdFile), { recursive: true }); fs.writeFileSync(mdFile, md + '\n'); }
     console.log(md);
