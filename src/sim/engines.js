@@ -9,7 +9,7 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { DT, ORC, UNITS, U, R, C, T } from '../config.js';
+import { CELL, GW, DT, ORC, UNITS, U, R, C, T } from '../config.js';
 import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
@@ -114,7 +114,9 @@ export const engineMethods = {
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      this.x[i] = x + dx * f; this.y[i] = y + dy * f;
+      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place)
+      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, true)) { this.x[i] = qx; this.y[i] = qy; }
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }
