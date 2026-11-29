@@ -3,9 +3,10 @@
 //   node tools/headless.js [preset] [maxSeconds] [none|auto]        positional form
 //   node tools/headless.js --preset garrison --seed 3 --policy auto --opt dawn=900 --json
 //
-// Flags: --preset, --seed, --max (seconds), --policy none|auto|dump, --horde n, --opt key=value (repeatable;
-// support.<kind>=n reaches the support table), --json (one summary line, nothing else), --quiet,
-// --verify (run twice and compare state hashes). HORDE=n in the environment still works.
+// Flags: --preset, --seed, --max (seconds), --policy none|auto|dump, --horde n, --garrison ref|rifles|empty
+// (Build challenges; default ref), --opt key=value (repeatable; support.<kind>=n reaches the support table),
+// --json (one summary line, nothing else), --quiet, --verify (run twice and compare state hashes).
+// HORDE=n in the environment still works.
 import { pathToFileURL } from 'node:url';
 import { buildMap } from '../src/map.js';
 import { buildPreset, horde, forceCost, PRESETS } from '../src/scenarios.js';
