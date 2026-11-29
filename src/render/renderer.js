@@ -927,7 +927,7 @@ export class Renderer {
       const L = this.lod(q);
       // the level of detail at the middle of the view (props are drawn at it; each unit takes its own from its distance)
       const tier = zc < L.dot ? 3 : zc < L.box ? 2 : zc < L.hero ? 1 : 0;
-      st.tier = tier;
+      st.tier = zc < L.dot * this.lodBias * 1.3 ? 3 : tier; // (for the overlay: dots are drawn from 1.3 times their zoom, see dotsNow in _fillUnits)
       for (const name in this.meshes) { const m = this.meshes[name], ls = m.lists; m.n = ls[0].n = ls[1].n = ls[2].n = 0; }
       for (const name in this.assets) { const a = this.assets[name], ls = a.lists; a.n = ls[0].n = ls[1].n = ls[2].n = ls[3].n = 0; }
       // how much battle time has passed since the last frame (none while paused, eightfold at 8x): strides advance by it
