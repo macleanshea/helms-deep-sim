@@ -181,7 +181,7 @@ export const directorMethods = {
 
   /**
    * What the HUD needs to know about the assault:
-   *   { W, k, name, phase: 'approach'|'engaged'|'lull'|'last', eta, reserve, next: { name, note, in, forming } | null }
+   *   { W, k, name, phase: 'approach'|'engaged'|'lull'|'last', reserve, sector, next: { in, forming, sector } | null }
    */
   waveInfo() {
     const d = this.dir;
@@ -190,9 +190,9 @@ export const directorMethods = {
     const approaching = this.time < w.contactT && (w.k > 0 || !d.contact); // stragglers of the last wave do not count as contact
     const phase = approaching ? 'approach' : d.lull ? 'lull' : !nx && w.state === COMMITTED && !d.contact ? 'last' : 'engaged';
     return {
-      W: d.W, k: w.k, name: w.name, phase, eta: Math.max(0, w.contactT - this.time), reserve: d.reserveN, lullS: d.lullS,
+      W: d.W, k: w.k, name: w.name, phase, reserve: d.reserveN,
       sector: w.sector >= 0 ? this.sectors[w.sector] : null,
-      next: nx ? { name: nx.name, note: nx.note, forming: nx.state === FORMING, sector: nx.sector >= 0 ? this.sectors[nx.sector] : null, in: Math.max(0, (nx.state === FORMING ? nx.relT : nx.rel) - this.time) } : null,
+      next: nx ? { forming: nx.state === FORMING, sector: nx.sector >= 0 ? this.sectors[nx.sector] : null, in: Math.max(0, (nx.state === FORMING ? nx.relT : nx.rel) - this.time) } : null,
     };
   },
 };
