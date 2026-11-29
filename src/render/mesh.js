@@ -358,7 +358,7 @@ export class MeshBuilder {
     }
     const packed = new ArrayBuffer(uniq * 20), pw = new Uint32Array(packed);
     for (let k = 0; k < uniq; k++) { const s = keep[k] * 5, d = k * 5; pw[d] = w[s]; pw[d + 1] = w[s + 1]; pw[d + 2] = w[s + 2]; pw[d + 3] = w[s + 3]; pw[d + 4] = w[s + 4]; }
-    out.data = packed; out.nverts = uniq; out.index = uniq > 65535 ? idx : new Uint16Array(idx);
+    out.data = packed; out.nverts = uniq; out.index = uniq > 65535 || idx instanceof Uint16Array ? idx : new Uint16Array(idx);   // (copied only to narrow it)
     return out;
   }
 }
