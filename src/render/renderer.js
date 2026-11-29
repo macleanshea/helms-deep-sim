@@ -640,7 +640,7 @@ export class Renderer {
       for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
     }
     const samples = Math.min(want, gl.getParameter(gl.MAX_SAMPLES));
-    const p = { w, h, want, hdr };
+    const p = { w, h, want, hdr, bloom: [] }; // (bloom from the start: the fallback below frees a half-built set)
     p.msFbo = gl.createFramebuffer(); p.msColor = gl.createRenderbuffer(); p.msDepth = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msColor); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, hdr ? gl.RGBA16F : gl.RGBA8, w, h);
     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msDepth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
@@ -875,7 +875,7 @@ export class Renderer {
     }
 
     const q = this.quality;
-    const post = q === 'low' ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2);
+    const post = q === 'low' || !vw || !vh ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2); // (a canvas of no area has no complete target: it would turn HDR off for good)
     this._setHDR(!!(post && post.hdr));
     gl.bindFramebuffer(gl.FRAMEBUFFER, post ? post.msFbo : null);
     gl.viewport(0, 0, vw, vh);
