@@ -11,7 +11,7 @@ import { MeshBuilder } from './mesh.js';
 import { dim } from './models/figure.js';
 import { MAT } from './materials.js';
 import { KEEP, N_WALL, N_RING, WALL_HALF } from '../map.js';
-import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP } from '../config.js';
+import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP, T } from '../config.js';
 
 const STONE = [0.56, 0.55, 0.52], STONE_LT = [0.66, 0.65, 0.61], STONE_DK = [0.42, 0.41, 0.39], PAVE = [0.5, 0.48, 0.44];
 const CORE = [0.31, 0.29, 0.27]; // rubble core exposed where masonry has been torn away
@@ -616,11 +616,11 @@ export function torchSites(map) {
   for (const [t, step, tier] of [[KEEP.t1, 36, 1], [KEEP.t2, 60, 2]]) {
     for (let a = 10; a < 360; a += step) {
       const x = t.x + Math.cos(a * DEG) * (t.r - 1.6), y = t.y + Math.sin(a * DEG) * (t.r - 1.6);
-      if (map.tierAt(x, y) === tier && map.type[map.cellOf(x, y)] !== 1) out.push({ x, y, z: t.z });
+      if (map.tierAt(x, y) === tier) out.push({ x, y, z: t.z });
     }
   }
   for (const st of map.stairs) { const px = -st.dy, py = st.dx; out.push({ x: st.x - st.dx * 1.5 + px * (st.half + 1), y: st.y - st.dy * 1.5 + py * (st.half + 1), z: st.z0 }); }
-  return out.filter((t) => map.type[map.cellOf(t.x, t.y)] !== 1);
+  return out.filter((t) => map.type[map.cellOf(t.x, t.y)] !== T.CLIFF);   // (none stands in the rock)
 }
 
 const GREEN = [0.13, 0.27, 0.16], CREAM = [0.72, 0.68, 0.56];
