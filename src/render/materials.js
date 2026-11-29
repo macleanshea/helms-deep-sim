@@ -11,9 +11,9 @@ export const MAT = {
   EMIT: 16,      // unlit and bright (tracers, flames)
   TIMBER_V: 17,  // timber with the planks running the other way
 };
-export const LAYERS = 16;
+const LAYERS = 16;
 /** Meters covered by one repeat of each layer. */
-export const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
+const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
 /** How strongly each layer's height field turns into a normal map. */
 const BUMP = [0, 3.2, 2.6, 4.2, 1.6, 2.2, 3.0, 2.2, 2.6, 1.1, 0.5, 0.9, 0.9, 1.5, 0.3, 0];
 
@@ -243,7 +243,8 @@ const FS_TAIL = `void main(){
 
 
 /**
- * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating).
+ * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating), with each layer's
+ * average color (`mean`) and repeats per meter (`scale`) for the shaders.
  * `compile` and `vaoFull` come from the renderer: a program builder and a full-screen quad.
  */
 export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
@@ -293,5 +294,5 @@ export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
   for (const pr of progs) gl.deleteProgram(pr.p);
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
   gl.enable(gl.DEPTH_TEST);
-  return { a, b, res, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
+  return { a, b, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
 }
