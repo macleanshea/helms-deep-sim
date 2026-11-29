@@ -28,6 +28,7 @@ import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from
 
 export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
 const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
+const ROLL_MAX = 20;        // the most one man counts for in the roll-call, however far behind his place he is (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
 const SIGHT = 420;          // how far off a company makes out troops standing in the open
 const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
@@ -42,7 +43,8 @@ export const companyMethods = {
     this.gHalfW = f(); this.gHalfW0 = f(); this.gDepth = f(); this.gDepth0 = f(); this.gWLim = f().fill(1e9); this.gShift = f();
     this.gAimX = f().fill(-1); this.gAimY = f(); this.gAimU = f().fill(-1); this.gStand = f(); this.gSpd = f(); this.gPace = f().fill(1); this.gDress = f().fill(1); this.gSeenD = f().fill(1e9);
     this.gWaitT = f(); this.gFormT = f(); this.gFireT = f(); this.gSeenT = f().fill(-100); this.gHold = new Uint8Array(MAXG); this.gStallT = f().fill(-1);
-    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick)
+    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick); one man's
+    // share is at most ROLL_MAX, so that a straggler far behind (boxed in, or cut off) does not halt his whole company
     this.fAcc = f(); this.fN = new Int32Array(MAXG); this.fAccF = f(); this.fNF = new Int32Array(MAXG); this.gLag = f();
     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
@@ -484,8 +486,9 @@ export const companyMethods = {
     const hx = this._thx, hy = this._thy;
     const ex = this._tpx - hy * u - x, ey = this._tpy + hx * u - y;
     const along = ex * hx + ey * hy;
-    this.fAcc[g] += along; this.fN[g]++;
-    if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }
+    const roll = along > ROLL_MAX ? ROLL_MAX : along;
+    this.fAcc[g] += roll; this.fN[g]++;
+    if (this.fv[i] < 0.34) { this.fAccF[g] += roll; this.fNF[g]++; }
     const av = this.gSpd[g];
     let vx = hx * av + ex * 0.8, vy = hy * av + ey * 0.8;
     const vm = Math.sqrt(vx * vx + vy * vy), lim = vmax * 1.22;
@@ -503,7 +506,7 @@ export const companyMethods = {
       // (he is still on the roll: counted as behind his place by as much as he is)
       const u = this.fu[i] * this.gHalfW[g], v = this.fv[i] * this.gDepth[g];
       const al = (this.gAx[g] - hy * u - hx * v - x) * hx + (this.gAy[g] + hx * u - hy * v - y) * hy;
-      this.fAcc[g] += al; this.fN[g]++;
+      this.fAcc[g] += al > ROLL_MAX ? ROLL_MAX : al; this.fN[g]++;
     } else this._formDir(i, g, x, y, vmax);
     const blk = this._move(i, this.fdx, this.fdy, this.fsp, d.sz, 0);
     if (this.fsp === 0 && ((this.tick + i) & 7) === 0) {
