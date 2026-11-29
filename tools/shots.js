@@ -12,11 +12,11 @@
 // machine: the pictures say nothing about speed. The game's clock is held still while shooting, the
 // quality level is pinned, and the battle views are reached by stepping the seeded simulation, so
 // two runs of the same code agree pixel for pixel in the 3D scene.
-import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
+import { serve, LAUNCH_ARGS } from './browser.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -76,26 +76,16 @@ const BATTLE = { preset: 'garrison', t: 420, views: [
 
 const HIDE_UI = '#topbar,#left,#right,#minimap,#feed,#banner,#hint,#cmdbar,#leftHud,#selinfo,#grpbar,#tooltip,#vignette,#coach,#modal,#perf,#perfCopy,#settingsMenu{display:none!important}';
 
-function serve() {
-  return new Promise((resolve, reject) => {
-    const ch = spawn(process.execPath, [path.join(root, 'server.js'), String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
-    let seen = '';
-    const done = (d) => { seen += d; if (/http:\/\//.test(seen)) resolve(ch); };
-    ch.stdout.on('data', done); ch.stderr.on('data', done);
-    ch.on('exit', (c) => reject(new Error(`server.js exited (${c}): ${seen.trim()}`)));
-    setTimeout(() => resolve(ch), 1500); // it may not announce itself; the page load will say if it is not there
-  });
-}
-
 async function main() {
   let chromium;
   try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
   catch { console.error('tools/shots.js needs Playwright where Node can find it (npm i -g playwright, or set NODE_PATH).'); process.exit(2); }
   fs.mkdirSync(out, { recursive: true });
-  const server = await serve();
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const server = await serve(root, port);
   const fails = [];
+  let browser;
   try {
+    browser = await chromium.launch({ args: LAUNCH_ARGS }); // inside the try: a browser that will not start must not leave the server running
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -192,7 +182,7 @@ async function main() {
       console.log(fails.length ? `\nDIFFERENT: ${fails.join(', ')}` : '\nidentical');
     }
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
     server.kill();
   }
   process.exit(fails.length ? 1 : 0);
