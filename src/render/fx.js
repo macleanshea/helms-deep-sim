@@ -300,21 +300,20 @@ export class Fx {
       if (this.rnd() < 0.45) this.decal(SPR.blood, x, y, 2.2 + this.rnd() * 2, a, orc ? 26 : 110, orc ? 8 : 14, orc ? 8 : 12, 150);
       const v = orc ? 150 + (this.rnd() * 70) | 0 : 235;
       if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) {
-        // a kind with a model that can fall: he drops where he stood and lies there. The oldest of the fallen become marks on the ground
-        this.fallen.push({ type, x, y, z, rot, t: this.now, v, s: 0.96 + this.rnd() * 0.08 });
-        if (this.fallen.length > FALLEN_MAX) { const c = this.fallen.shift(), cd = UNITS[c.type]; this.decal(cd.team === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, cd.size * 0.9, c.rot, c.v, c.v, c.v, 255); }
+        // a kind with a model that can fall: he drops where he stood and lies there
+        this._fall(type, x, y, z, rot, v, 0.96 + this.rnd() * 0.08);
       } else
       this.decal(orc ? SPR.corpseOrc : SPR.corpseMan, x, y, d.size * 0.9, a, v, v, v, 255);
       if (this.budget > 0 && this.inView(x, y)) { this.budget -= 0.4; const i = this.p(SPR.blood, x, y, z + 1, 0, 0, 1, 1.2, 1.2, 0.3, orc ? 50 : 120, 10, 10, 0.8, 0); this.gw[i] = this.gh[i] = 5; }
       return;
     }
     if (d.team === ORC) {
-      if (d.role === R.TROLL || d.key === 'warg') {
+      if (d.role === R.TROLL) { // (a warg is of the foot's size and has gone the way of the soldiers above)
         this.decal(SPR.blood, x, y, d.size, a, 30, 8, 8, 170);
         // (a beast with a model that can fall lies where it dropped, like the soldiers; otherwise its mark on the ground)
-        if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) this.fallen.push({ type, x, y, z, rot, t: this.now, v: 200, s: 1 });
-        else this.decal(d.role === R.TROLL ? SPR.corpseTroll : SPR.corpseOrc, x, y, d.size * (d.role === R.TROLL ? 0.95 : 0.8), a, 255, 255, 255, 255);
-        this.dust(x, y, z, 5); if (d.role === R.TROLL) { this.addShake(x, y, 0.2); this.sound('thud', x, y, 0.9); } return; }
+        if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) this._fall(type, x, y, z, rot, 200, 1);
+        else this.decal(SPR.corpseTroll, x, y, d.size * 0.95, a, 255, 255, 255, 255);
+        this.dust(x, y, z, 5); this.addShake(x, y, 0.2); this.sound('thud', x, y, 0.9); return; }
       // siege engines come apart
       const n = d.role === R.TOWER ? 34 : d.role === R.LADDER ? 8 : 14, hgt = d.role === R.TOWER ? 13 : 2;
       for (let k = 0; k < n; k++) { const an = this.rnd() * 6.28, sp = 2 + this.rnd() * (blast ? 11 : 5); this.chunk('plank', x + (this.rnd() - 0.5) * 3, y + (this.rnd() - 0.5) * 3, z + this.rnd() * hgt, Math.cos(an) * sp, Math.sin(an) * sp, 2 + this.rnd() * 7, 0.8 + this.rnd() * 0.9, 200, 200, 200, 8 + this.rnd() * 20, { flat: 1 }); }
@@ -333,6 +332,14 @@ export class Fx {
     }
     this.dust(x, y, z, 3);
     for (let k = 0; k < 4; k++) { const an = this.rnd() * 6.28; this.chunk('plank', x, y, z + 0.5, Math.cos(an) * 4, Math.sin(an) * 4, 5, 0.7, 200, 200, 200, 10, { flat: 1 }); }
+  }
+
+  /** One more of the dead lies as a model; past the cap the oldest becomes the mark on the ground its kind leaves. */
+  _fall(type, x, y, z, rot, v, s) {
+    this.fallen.push({ type, x, y, z, rot, t: this.now, v, s });
+    if (this.fallen.length <= FALLEN_MAX) return;
+    const c = this.fallen.shift(), cd = UNITS[c.type], troll = cd.role === R.TROLL, w = troll ? 255 : c.v;
+    this.decal(troll ? SPR.corpseTroll : cd.team === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, cd.size * (troll ? 0.95 : 0.9), c.rot, w, w, w, 255);
   }
 
   dust(x, y, z, size) {
