@@ -65,3 +65,75 @@ under-read by 25/463 here. Fix as proposed. Risk: the far share goes up a little
 t=0: first-night "captains alive 1/3", garrison "5/23". director.js:50-52 puts reserve captains in dir.cmdReserve and in stats.startOrc.chief; _arrive (121)
 moves them out as they spawn; morale.js:147 counts them as alive. Fix `captains += sim.dir ? sim.dir.cmdReserve : 0` (sim.dir can be null: headless.js:88 guards it).
 Note _dropReserves (director.js:175) zeroes cmdReserve on a rout, so after a rout they read as gone, which matches fled.
+
+garrison/1 patched run: hash 22e10e92 (= golden), rifle open 30910 / near 3921 / far 55, dead-far 11, dead-near 252 (exactly the reviewer's numbers), stuck old and
+tick-test both n60 0 worst 30, surges at 928.6 and 1123.6 (log 1200 long: fine). Background job playing three-hundred/1, escalade/1, siege-train/1, flood/1,
+garrison/2 the same way -> scratch vts.jLkM/rest.out (to see whether the stuck fix moves n60/worst on the other shared battles).
+
+### checks-dead-bits (checks.js:103, 147, 309) -- CONFIRMED (grep)
+`x0` in checks.js: line 41 (array), 103 (record field), 147 (array). No `.x0` read anywhere; the crews check reads only r.crewed, r.life, r.idleEdge, r.idle
+(so `key: d.key` in the same record is unread too; harmless label, may stay). x0 = Float32Array.from(sim.x), sim.x is MAX_UNITS long (sim.js:56-59), spawn caps
+n at MAX_UNITS (sim.js:224) -> `i < x0.length` always true. Line 309 `(p, w)`: w unused. Fix as proposed. No battle change.
+
+### checks-keep-replays-shared-battles (checks.js:362, 391) -- CONFIRMED by reading
+Hold loop: play(preset(p.key, seed), { policy: 'auto' }) for the six visible presets x seeds 1-3; battles() plays the same call for seed 1 of each and garrison/2
+(line 185/188), no hooks in either -> 7 of 18 are repeats (preset() resets group ids via buildPreset, so they are the same battle). keep does not memoize and deep
+calls CHECKS.keep[1]() when keepDoors is null, so `checks.js deep keep` runs keep twice and pushes two 'keep' verdicts. Fix as proposed (battles() adds no cost to
+`checks.js keep` alone: all 7 shared battles are among the 18). No battle change.
+
+### checks-stated-limits-differ (checks.js:340, 342) -- CONFIRMED by reading
+`wander <= 31` vs "(limit 30)"; `offArc <= shots * 0.001` vs "(wanted none)". Recorded runs show 6 m and 0, so nothing is near either limit. Prefer changing the
+TEXT to what is tested ("limit 31", "along a wall (limit 0.1%)") over tightening the tests: text only, no verdict can move.
+
+### golden-stale-keys-never-reported (golden.js:80, 87) -- CONFIRMED by reading
+Update merges {...old, ...now}; compare iterates Object.keys(now) only. golden.json has 13 keys today, all live. Fix as proposed; keep the merge for --quick --update.
+
+### headless-error-path-drops-stack (headless.js:133; golden.js:63; matrix.js:27) -- CONFIRMED, fix needs a correction
+catch prints err.message only. Seen in my own run: an UNCAUGHT error (trailing `--opt`) prints "file:///...:111 / source line / ^ / blank / TypeError... / at ... /
+blank / Node.js vNN" so `.pop()` in golden/matrix would give "Node.js v..." for any uncaught crash, and for a printed stack the last frame. "First non-empty line"
+(the reviewer's fix) is right for a printed err.stack but still wrong for an uncaught one (first line is the file:// location). Better: pick the first line matching
+/^\w*Error\b|^Error:/ and append the first "    at " frame; fall back to the first non-empty line.
+
+### tools-magic-numbers-match-sim (checks.js:146, 168; autopilot.js:14, 62) -- CONFIRMED
+sim.js:23-33: FINE = 2 exported as FINE_CELL, OCS = 16 exported as LOSS_CELL, S_DONE = 3. checks.js imports FINE_W/FINE_H and S_DONE but divides by literal 2;
+autopilot.js imports LOSS_CELL as OCS and writes `+ 8` and `!== 3`. Same values after the change, so the stand-in's calls and the golden hashes cannot move.
+
+### doc findings -- all CONFIRMED by reading
+golden-header-each-challenge (golden.js:9 vs BATTLES 23-28: three of six challenges, three-hundred auto on seed 2).
+checks-comment-three-or-four-battles (checks.js:179 vs 188: seven battles). CORRECTION to the fix: do not delete docs/baseline/checks.txt; docs/roadmap.md:98 cites
+  docs/baseline/ as the milestone-1 starting record ("behavior checks (24 of 25 pass ...)"). It is a dated snapshot, not a current reference: leave it, or add a dated
+  note; regenerating it would overwrite the starting point the roadmap compares against. Only package.json scripts and tools were grepped: nothing reads the file.
+matrix-header-example-recon (matrix.js:4, 11): no `recon` in PRESETS (keys: first-night garrison three-hundred escalade siege-train flood benchmark empty); the
+  hard-coded default equals PRESETS.filter(!hidden && key !== 'empty') in order today.
+headless-header-omits-garrison (headless.js:6-8 vs 119; README:338, engine-redesign.md:231 document ref|rifles|empty).
+
+Extra demonstrations (all in scratch, repo untouched):
+- golden: scratch copy (golden_scratch.mjs, writes golden_scratch.json) with BATTLES = one unknown preset: `--update` prints "recorded 7 hashes", exit 0, the file holds
+  "ERROR unknown preset ..." as the reference, and the next compare prints "same ... all 7 identical", exit 0. golden-update-records-errors demonstrated.
+- uncaught error in headless ends stderr with "Node.js v22.23.5": that is what `.pop()` in golden.js:63 / matrix.js:27 would show.
+- silence arithmetic: log of X+1 entries, at = X+1 -> "Cannot read properties of undefined (reading '2')"; with X+2 entries -> NaN.
+- three-hundred/1 patched: hash 13328136, stuck old = tick-test = n60 0 / worst 50; rifle far 138 (+13 dead-far), near 1264 (+95 dead-near); one surge at 315.6.
+- group ids are consumed only at scenarios.js:149 (jitter in groupPositions, called at spawn, sim.js:186), so resetGroupIds() (or renumbering ids in the check) is safe.
+Waiting on: escalade/1, siege-train/1, flood/1, garrison/2 patched runs (stuck old vs tick-test).
+
+## All seven shared battles measured with the patched scratch instruments (one at a time; each hash printed)
+battle            hash      stuck old (n60/worst)  stuck tick-test  rifle far / dead-far / total rounds
+first-night/1     a2c92072  0/30                   0/30             438 / 25 / 9515
+garrison/1        22e10e92  0/30                   0/30             55 / 11 / 34886
+three-hundred/1   13328136  0/50                   0/50             138 / 13 / 24621
+escalade/1        89f7b017  0/10                   0/20             39 / 6 / 13477
+siege-train/1     d8972b60  0/10                   0/10             53 / 6 / 6424
+flood/1           857d1469  1/90                   1/90             185 / 10 / 20599
+garrison/2        f4d3758b  1/90                   1/90             163 / 11 / 36445
+Stuck fix: totals stay n60 2 (limit 150), worst 90 (limit 120); only escalade's worst reads 10 -> 20. Verdict does not move.
+Rifle fix: far share 1071/145967 = 0.73% -> 1153/145967 = 0.79% (limit 2%). Verdict does not move.
+Surges in these battles: 928.6, 1123.6, 315.6, 641.6, 711.6, 624.6, 827.6 s, all far from the end of their logs: the silence crash is not hit today.
+
+## Final verdicts: 20 of 20 confirmed (none refuted, none uncertain). Corrections to proposed fixes:
+- headless-error-path-drops-stack: pick the "Error" line (+ first frame), not just the first non-empty line; uncaught errors end with "Node.js vNN".
+- checks-comment-three-or-four-battles: do not delete docs/baseline/checks.txt (roadmap.md:98 cites it as the milestone-1 record); comment fix only.
+- checks-stated-limits-differ: change the text, not the test.
+- headless-garrison-opt-unvalidated: validate inside runBattle; exclude bare `support` from the allowed keys.
+- headless-args-nan-and-missing: also HORDE env NaN.
+No fix changes battle outcomes; golden hashes cannot move (only tools/ plus one new export in src/scenarios.js).
+Nothing from memory was used. Repo left untouched (git status clean after all runs).

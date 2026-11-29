@@ -35,3 +35,60 @@ Fix: delete siege.ladder, siege.ram, crewman, legacy.ladder, legacy.ram; MESH_OF
 
 ### FINDING F3 (dead): `bolt` model never drawn
 props.js:29-35 and legacy.js:186. renderer.js:1153 maps projectile vis to rocket/rockm/bombm/round/shell only (sim.js:1729 vis 0..6 has no bolt; crossbows are tracers, config.js:71 TR.ARROW). No other reference to meshes.bolt / 'bolt'. Fix: delete both entries. No battle change. High.
+
+## Step 4: checks by script (scratch check2.mjs, check3.mjs beside survey.mjs)
+
+### FINDING F4 (dead, high confidence): eleven legacy builders and their two helpers are never called
+index.js:51 `const mid = h && h.mid ? make(h.mid) : h && legacy[name] ? make(legacy[name]) : null;` Every infantry.js and horde.js entry that has a legacy namesake carries an explicit `mid` (blockFigure). Instrumented run (wrap each legacy[k], call buildModels): never called = rifle mg marksman grenadier at cmd uruk archer berserker sapper chief. So legacy.js:12-21 `soldier`, :22-31 `orcBody`, :34-39 and :68-77 are dead (about 30 lines); C.white is then used only by them (check before removing).
+Fix: delete those entries and the two helpers. buildModels output is unchanged (name set is the union and the hero modules have the names). No battle change.
+
+### FINDING F5 (dead, high): 14 of the 18 named rows of index.js ANIM are shadowed by the modules' own `anim`
+index.js:53 `const anim = (h && h.anim) || ANIM[name] || ANIM.default;`. Modules give anim for uruk, archer, berserker, chief, sapper (horde.js ANIM()), warg (horde.js:200), troll (:232), ladder (siege.js:80), ram (:123), ramBare (:129), catapult (:132), tower (:160), helo (aircraft.js:45), transport (:68). Live rows: default, tankTurret, ifvTurret, howitzer, mortar, ladderBare (survey: animSrc=table/default). The dead rows disagree with the live values (catapult swing -1.5 vs 1.35, tower pivot 2.5/-1.5708 vs 2.72/+1.5708, warg hip 0.6 vs 0.86, helo/transport tail rotor 0,0 vs -7.6,1.5 / -9.6,2.3), so anyone tuning there changes nothing.
+Fix: delete index.js:24 (uruk..sapper), the warg/troll/ladder/ram/ramBare/catapult entries of :25, tower of :26, and :27; or move the four live rows into vehicles.js as `anim` on tankTurret/ifvTurret/howitzer/mortar and keep only `default`. No battle change.
+
+### FINDING F6 (bug, low; cosmetic): figure() ignores `col.arms` when `bareArms` is set, so the warg rider's arms are human flesh colour
+figure.js:54 `ac = o.bareArms ? c.skin : c.arms` and :33 default `skin: [0.72, 0.56, 0.44]`. horde.js:222 (warg rider) `col: { legs: C.iron, torso: C.iron, arms: SKIN, boots: [...] }, ..., bareArms: true` gives arms but no skin; same in siege.js:22 crewman (dead model). Script: warg full mesh has 270 vertices coloured exactly [0.72,0.56,0.44] (240 on MAT.SKIN arms, 30 at the torso's neck ring) and 0 in the Uruk SKIN colour; uruk has 0 pink / 408 SKIN.
+Fix: horde.js:222 add `skin: SKIN` (and siege.js:22 if crewman is kept); `arms: SKIN` there can go. Seen only when the warg pack is not loaded and the full model shows. No battle change. High confidence on mechanism.
+
+### FINDING F7 (bug, low): boxLod's "standing figure" test misclassifies four models
+index.js:37 `tall = b[4] > 1.2 && b[4] < 3.2 && b[1] - b[0] < 3` on the stand-in's bbox. check2.mjs:
+ - urukB (pike; `big: false` at horde.js:120 so that it does reduce to a box): mid bbox top 3.71 -> tall=false -> ONE box 1.15 x 0.5 x 3.71 m. uruk/urukC get the two-box figure 0.32 x 0.45 x 2.07. A third of the Uruk-hai (MESH_OF variants uruk/urukB/urukC) stand as 3.7 m slabs at box tier.
+ - crate (legacy crate top 1.24 > 1.2, length 1.84 < 3): tall=true -> two-box "man" 0.56 x 0.8 x 1.24 with a head, for a 1.8 x 1.4 x 1.2 crate. The crate has no file pack, so this is the live path at box tier.
+ - warg (mid 2.68 long, 2.02 high): tall=true -> a 0.32 x 0.45 x 2.02 standing figure for a three-metre mount.
+ - mortar (mid 2.0 long, 1.4 high): tall=true -> a single standing man for the team.
+ (hedgehog also tests tall, but props never draw `lod`: _geo props branch.)
+urukB/warg/mortar only on the built-in fallback (packs replace them); crate always.
+Fix: do not infer it. Let the module say so: e.g. `man: true` on the infantry.js / horde.js entries whose mid is blockFigure, and in index.js `boxLod(ref, h && h.man)` with `tall = man` and the body height `Math.min(b[4], 2.1)`; everything else takes the single box. No battle change. Confidence high on the numbers, medium on how visible (box tier is a few pixels a metre).
+
+### Minor dead items (to fold into one finding)
+- index.js:55 record fields `name` and `bbox`: no reader outside index.js (grep `.bbox` / `.name` on mesh records: none in renderer.js).
+- figure.js:71 blockFigure `tall` option: no caller passes it.
+- horde.js:34 inHand `yaw` param: no caller passes it. horde.js:26 blade `col`, :49 cap `col`, vehicles.js:20 hatch `col`: never passed.
+- horde.js:88 uruk options `o.legs`, `o.sleeves`: never passed.
+- siege.js:148 `MAT.ROCK || MAT.PLAIN`: MAT.ROCK is 3 (materials.js), the fallback never applies.
+- legacy.js:9 C.water, C.earth: unused anywhere in src/render.
+- siege.js:32 and aircraft.js:98: `for (let k = 0; k < 4; k++) { ...; if (k === 1) break; }` runs only k = 0, 1.
+- lod geometry is built and uploaded for every model, but only unit models that are not `big` can ever be queued at tier 2 (aircraft, ordnance, props, debris, lashed ladder never).
+
+## Step 5: remaining suspicions settled
+
+### FINDING F8 (bug, low; fallback only): troll and warg stand-ins carry the weapon in the other hand from the full model
+legacy.js:88-89 troll: `m.box(0.3, 1.0, 2.1, 0.5, 0.45, 1.5, C.troll, 3); ... m.beam([0.5, 1.0, 1.5], [1.6, 1.0, 3.3], 0.3, C.woodDk, 3); m.ball(1.65, 1.0, 3.4, ...3)` = club arm at y=+1.0 (left). horde.js:237 hero troll: `elbowR: [0.55, -0.86, 2.2], handR: [1.0, -0.8, 2.05]` with the club in handR (y<0). legacy.js:82 warg: blade `m.beam([0.1, 0.3, 1.4], [0.7, 0.3, 2.0], ..., 3)` at y=+0.3; horde.js:221 rider `handR: [0.32, -0.3, 1.68]`. Survey: troll full part 3/10 y in [-1.22,-0.34], mid part 3 y in [0.69,1.31]; warg full part 3 y [-0.38,-0.18], mid [0.27,0.33]. The stand-in is also the shadow at full detail (_geo tier 0 shadow), so a troll drawn in full casts a shadow with the club on the opposite side, and the club changes hands as the level of detail changes. Only when troll/warg packs are not loaded.
+Fix: negate y on legacy.js:88-89 (swap the two arm boxes' y and put the club beam/ball at y=-1.0) and legacy.js:82 (blade y -0.3). No battle change. High on the facts.
+
+### FINDING F9 (bug, low; fallback only): berserker's forearm pivot is at the sword-arm elbow, not at its raised elbows
+horde.js:22 `const ANIM = (swing, recoil = 0) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, 1.2];` (elbow x 0.2, z 1.2 = SWORD_ARM elbowR [0.2,-0.36,1.2]). berserker / berserkerB (horde.js:153,161) pose `elbowR: [0.2, -0.38, 1.52], elbowL: [0.2, 0.38, 1.52]` with foreL/foreR and the blade on part FOREARM. Shader part 10 turns the forearm about (a[7], a[8]) by atk*swing*0.45 before the shoulder turn (shaders.js:342). check4.mjs: gap between upper arm and forearm at the elbow = 0.107 m at atk 0.5, 0.212 m at atk 1 (x1.4 drawing scale). Fix: give ANIM a third argument for elbow z (default 1.2) and pass 1.52 for the two berserkers. No battle change. High on mechanism.
+
+### Dismissed / not reported
+- Part ids vs shader: all ids 1..10 used by models are handled (shaders.js:333-349); VS_UNIT header comment matches. No finding.
+- Registry vs renderer lookups: MESH_OF names (renderer.js:46-48), PROP_MESH, _fillDynamic names (rocket rockm bombm round shell chute jet cargo helo transport), fx chunk names (cube, plank), tankTurret/ifvTurret, ladderUp/ladderBare/ramBare/ladderLashed all exist in buildModels(). Config unit keys with no MESH_OF entry (wire, hedgehog, mine, claymore) never become sim units (sim.js:189 lays them as works), so unitMesh null is not dereferenced. No finding.
+- Every hero has a stand-in (explicit or legacy); none has mid null.
+- cmd is `big` (aerial 3.3 m in its mid) so it never drops to a box: left alone, plausibly wanted (the pennant marks the team).
+- No NaN vertices in any model (survey).
+- Siege tower banner (siege.js:201-202) hangs at x -3.85..-2.35; the shader's banner weight clamp(-p.x-0.2,0,1) (shaders.js:346) assumes a pole at a figure's back, so the hoist edge swings 0.16 m off the pole. Cosmetic, fallback only: not reported.
+- README.md:280-285 ("The Uruk-hai are drawn from a model made outside the game ... Everything else still uses the built-in models") is stale (manifest has 25 units), but docs/review/part6-findings.json already holds it three times (readme-unit-models-stale): not repeated.
+- Renderer quirk outside my area, noted for whoever has renderer.js/shaders.js: the unit shadow pass flattens each instance onto its own base height (shaders.js:359 `w.z = iPosYaw.z + 0.07`), so aircraft "shadows" are drawn in the air at the aircraft's altitude, not on the ground.
+- House rule (CLAUDE.md: American English in code comments and docs): identifiers `armour` (horde.js:52, 93) and `tyre` (vehicles.js:14, 16) are British; comments beside them say "armor"/"tire". Low, reported as debt.
+- Doc: index.js:5 says modules export `{ build, mid?, anim? }`; `big?` is also read (index.js:58, horde.js:120). index.js:5-6 "Anything without a detailed model yet falls back to its original blocky definition": no such model exists now (every legacy name has a hero).
+
+DONE: all nine model files read in full; findings F1-F9 plus the minor dead bundle, spelling and doc items go to the structured report.

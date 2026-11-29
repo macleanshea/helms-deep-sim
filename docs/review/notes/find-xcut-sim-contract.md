@@ -48,3 +48,33 @@ Verified OK: event types log/banner/cp/end all handled; alert cls values '', goo
  SUPPLY_R=60 matches "60 m" literals in ui.js:561 help and config.js:175 SUPPORT.supply.desc (hard-coded text, debt). Gunship: orbit 85, reach 150, 40 s == main.js:1195 rings, config desc.
  Air strike footprint main.js:1199-1203 (L=230 default, min 170, <20 => north) mirrors support.js:95.
 Next: tools/*.js.
+
+## Read: tools/headless.js, autopilot.js, golden.js, checks.js (all)
+All sim members referenced by tools exist (scripted name check + reading).
+FINDING F10 (bug in a tool, high confidence, confirmed by node): tools/checks.js:125 `if (t % 10 < 0.05 && FOOT(d))` with t = sim.time, which is accumulated `time += DT` (sim.js:735).
+  Float drift: at tick 100 time = 9.99999999999998 so t % 10 = 9.99.. and the sample is skipped. Ran the sum in node: of the 240 ten-second marks in 2400 s only 96 pass;
+  sampled 20-70 s and 310-1200 s; skipped 10 s, 80-300 s, 1210-2400 s. In the skipped stretches P.stuck.run is not advanced, and on resuming `moved` spans the gap so runs are deleted:
+  the "stuck" check is blind for the opening contact (80-300 s) and for anything after 1200 s. Fix: `sim.tick % 100 === 0` (tick is an integer). No battle change; the check's numbers may move.
+Lint leads: tools/checks.js:309 `(p, w) =>` w unused (true, trivial). tools/headless.js:139 `const { stats, ...line } = res` is the drop-a-key idiom, not dead (dismiss).
+Debt: autopilot.js:62 `sim.state[i] !== 3` (S_DONE literal); checks.js:129 `d.role !== 1` (R.ARCHER), :170 `>= 4` (CAP), :95 sector 4/5, :160 f.state === 2 literals of sim enums.
+Next: lab.js, matrix.js, plot.js, maplint.js, shots.js, uicheck.js; then remaining main/ui cross-checks (S5, S7), index.html ids vs ui.js.
+
+## Read: tools/lab.js, matrix.js, plot.js, maplint.js, shots.js, uicheck.js (all); scenarios.js 318-532; camera.toScreen
+FINDING F11 (bug, medium-high confidence, no battle change): sim.arty entries (n, ammo, cx, cy, mode) are only refreshed by sim.updateArtillery() (sim.js:2024, "cheap enough to call a few times a second").
+  ui.js:361 refreshArty reads `sim.arty` without calling it; ui.js:477-480 (fire button on/spent) and main.js:321 liveArty() likewise.
+  Only callers in the page: main.js:770 refreshRangeCache (runs only while zones overlay / fire tool / a 'target' mission / ranges overlay is drawn), main.js:343 artyOrder, main.js:432 fireTool.
+  Path: press T (panel opens, tool armed), right-click to cancel the cursor (main.js:579: tool=null, panel stays), batteries on Auto: nothing calls updateArtillery any more ->
+  the panel's "N guns · X% ammo" stays frozen while mortars fire and die; fire button never turns 'spent'. Fix: `const list = sim.updateArtillery();` in ui.refreshArty (HUD rate) or at the top of the battle branch of updateHud.
+Lint leads confirmed dead in tools/lab.js: workerData (:22, only used as an option key), PRESETS (:28), ORC (:33), pad (:175); `key` param of randomGarrison (:249) unused. tools/plot.js:17 U unused.
+Doc: lab.js:58 comment "// 1,470 pts" and :212 header "a balanced 1,510 pt garrison": BASE at current costs = 60*10+6*30+6*25+4*30+4*30+3*60+80 = 1,430. lab.js:18 "against six times their number": code sizes the horde at 1.5x cost in TP (tp = n*cost*1.5, uruk TP 3) = 5x for rifles, 15x mg, 12.5x grenadier; summary header at :224 says it right.
+Doc: tools/matrix.js:4 usage example `--presets recon,garrison`: no preset 'recon' (keys: first-night garrison three-hundred escalade siege-train flood benchmark empty) -> headless exits "unknown preset".
+Debt: lab.js:161 `sim.state[i] !== 4` (S_FLEE literal).
+index.html ids vs scripts: every $('id') exists; ids brushTip and oobSec are referenced nowhere in src/css/tools (checked next).
+
+## Confirmations run (scratch scripts in scratchpad/x, nothing written to the repo)
+F2 CONFIRMED (node, x/mines.mjs: 10 rifles, 60 mines, 300 uruks, sandbox): at t=120 s 24 live mines left in sim.mines, but 60 mine props still alive and propVersion still 0 (171 kills by mine).
+F1 CONFIRMED (Playwright, x/page.mjs, real page ?q=low&assets=0&sw=0): battle 1: first battery killed -> row "Destroyed", buttons disabled. app.startBattle() again: new sim.arty[0] n=5 mode=free,
+   panel row still "Mortars · Hornburg Destroyed", disabled; after app.artyOrder([g],'hold') sim mode = hold, panel row unchanged.
+F11 CONFIRMED (same run): panel open, no tool/overlay; battery's ammo set to 0; 40 frames + ui.updateHud(): row still "5 guns · 100% ammo"; after sim.updateArtillery(): "0% ammo".
+F6 CONFIRMED (same run): 5 defenders killed, 30 spawned (initial 497, defCombat 522, lostDef sum 5): overlay text "● Defenders lost  0".
+Still to do: remaining lint leads in my area (fx.js:289, sim.js:948), dead exports list, quick look at perf.js bench use of sim, README/docs claims about tools.

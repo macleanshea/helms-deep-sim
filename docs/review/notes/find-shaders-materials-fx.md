@@ -93,3 +93,8 @@
 
 ### Next
 - Final sanity on anything unread in my area (none: fx.js, shaders.js, materials.js, fxqueue.js read in full). Hand back.
+
+## Progress 4 (final)
+- tools/shots.js:150-156 (outside my area, note only): comment says "the ground keeps the dead and the craters of the battle so far" but `window.__fx.reset()` at :154 clears `fallen` (the newest 2500 bodies) and any decals not yet flushed by a rendered frame.
+- Shared magic numbers that must agree: decal cap 16384 (fx.js:23, :50, renderer.js:124), particle instance 13 floats (fx.js:163 `k * 13`, renderer.js:24 PF), uLPos[6]/uLCol[6] (shaders.js:46,70) vs renderer.js:198 (24/18 floats) and :870 `k < 6`, uMatScale[16] (shaders.js:104) vs materials.js LAYERS.
+- Review complete. Order of findings for the handback: A (defender thrown bodies vanish), B (fallen float after breach), C (warg branch dead + troll cap), then dead items, then debt items. No src/sim change proposed; no golden movement from any fix.

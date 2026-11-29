@@ -3,6 +3,28 @@
 Written by the review run (see `docs/worklog.md`, part 6). One section per area reviewed; each finding was then checked by a second,
 independent reviewer. The evidence, the fix and the checker's notes for each are in `part6-findings.json`, under the same id.
 
+## structures-mesh-atlas
+
+Review: done (reported in prose; see notes). Check: done.
+
+
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| F1 | `src/render/structures.js:615` | bug | medium | confirmed | Braziers on the wall walk stay floating at wall height after their section is breached |
+| F4 | `src/render/structures.js:480` | bug | low | confirmed | Angle passed in lathe's `part` slot: the built-in horn tower is never turned, so its loop slits are buried in the shaft |
+| F5 | `src/render/mesh.js:68` | bug | low | confirmed | MeshBuilder._n transforms normals by the matrix itself, wrong under non-uniform scale (hall rock lumps) |
+| F2 | `src/render/atlas.js:104` | dead | low | confirmed | Most of the sprite atlas is drawn at startup and never sampled (unit, siege, aircraft, projectile and icon cells and their helpers) |
+| F3 | `src/render/mesh.js:218` | doc | low | confirmed | loft() doc comment names the partial-sweep options n0 / n1; the code reads a0 / a1 |
+| D1 | `src/render/structures.js:619` | debt | low | confirmed | torchSites tests the cliff cell type as the literal 1, and tests it twice |
+| D2 | `src/render/structures.js:516` | debt | low | confirmed | hallArcade's scan for the buried arc does not close a run still open at 360 degrees nor join one that wraps through 0 |
+| D3a | `src/render/mesh.js:361` | debt | low | confirmed | build() copies an index array that is already Uint16 |
+| D3b | `src/render/structures.js:580` | debt | low | confirmed | hallArcade defines HR, a duplicate of HR0 |
+| D3c | `src/render/structures.js:572` | debt | low | confirmed | Leftover arithmetic `H - 6.6 - 1.0 + 1.0` in the hall's lower arcade |
+| D3d | `src/render/structures.js:712` | debt | low | confirmed | ramp() takes `base` and `rail` parameters that are always -3 and true |
+| D4 | `src/config.js:87` | dead | low | confirmed | config.js `spr: N` on every unit row has no reader |
+| L1 | `src/render/atlas.js:3` | debt | low | confirmed | Exports used only inside their own file: ringY (mesh.js), ATLAS_SIZE and CELLPX (atlas.js) |
+
 ## sim-def-fire
 
 Review: done (carried on with Opus 5.5). Check: done (carried on with Opus 5.5).
@@ -98,29 +120,50 @@ The horde's plan (src/sim/warlord.js) and wave pacing (src/sim/director.js) hold
 
 ## main-2
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 I read all of src/main.js, because the orders, hotkeys and control groups named in the brief sit at lines 264-687, not inside 750-1506. The frame loop's time stepping is sound; the defects are in the state around it: Auto quality reads a stale sim cost and has a dead gap guard, a pending setup rebuild can replace a running battle, and the artillery figures are only refreshed as a side effect of drawing overlays. Three findings were confirmed in headless Chromium and two with a replica of the Auto state machine (scratch scripts outside the repo, nothing in the checkout touched); none of the fixes changes battle outcomes.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| main-auto-stale-simms | `/home/user/helms-deep-sim/src/main.js:1366` | bug | medium | not yet checked | Auto quality reads a stale app.simMs whenever the battle is not stepping, so it goes blind to slow frames and steps up |
-| main-preview-rebuild-in-battle | `/home/user/helms-deep-sim/src/main.js:1342` | bug | medium | not yet checked | A pending preview rebuild replaces the running battle's sim (startBattle does not clear previewDirty, and frame() rebuilds in any mode) |
-| main-arty-cache-stale | `/home/user/helms-deep-sim/src/main.js:770` | bug | medium | not yet checked | Artillery panel, the T button's state and "No artillery left" read a cache that is only refreshed while an overlay happens to be drawn |
-| main-auto-gap-guard-dead | `/home/user/helms-deep-sim/src/main.js:1301` | bug | low | not yet checked | The Auto switcher's long-gap guard can never be false, and time spent hidden is credited as clean running |
-| main-losses-legend-zero | `/home/user/helms-deep-sim/src/main.js:1032` | bug | low | not yet checked | Losses overlay shows "Defenders lost 0" once reinforcements outnumber the dead |
-| main-tool-drag-null | `/home/user/helms-deep-sim/src/main.js:600` | bug | low | not yet checked | pointerup throws when the tool was cleared during the drag (Esc, the tool's own hotkey, or the battle ending) |
-| main-selection-slot-reuse | `/home/user/helms-deep-sim/src/main.js:1422` | bug | low | not yet checked | The selection keeps a unit id whose slot was refilled by another defender in the same frame's ticks |
-| ui-fallback-button-everyone | `/home/user/helms-deep-sim/src/ui/ui.js:325` | bug | low | not yet checked | The Fall Back button sends the whole garrison back even with troops selected, against its own tooltip |
-| main-end-report-reopens | `/home/user/helms-deep-sim/src/main.js:1390` | bug | low | not yet checked | The delayed battle report reopens after the player has already seen and closed it |
-| main-rain-reads-flash | `/home/user/helms-deep-sim/src/main.js:1214` | bug | low | not yet checked | Rain is computed from the lit ambient including the lightning flash, so it blinks out during every bolt; the same formula is written three times |
-| main-focus-ring-nan | `/home/user/helms-deep-sim/src/main.js:1194` | bug | low | not yet checked | Focus Fire cursor ring gets a NaN radius while panning or rotating with the tool armed |
-| main-alert-hint-stuck | `/home/user/helms-deep-sim/src/main.js:419` | bug | low | not yet checked | G with a tool armed overwrites the tool's hint with the alert text and never restores it |
-| main-auto-30hz-start | `/home/user/helms-deep-sim/src/main.js:1451` | doc | low | not yet checked | On a display or power mode capped at 30 fps, Auto steps down once at every start, against README's "a 30 Hz screen is not taken for a slow machine" |
-| main-dialog-clocks | `/home/user/helms-deep-sim/src/main.js:1042` | debt | low | not yet checked | Map markers, slow motion and rain keep their own clocks and run on while a dialog holds the battle |
-| main-dead-leftovers | `/home/user/helms-deep-sim/src/main.js:813` | dead | low | not yet checked | Unused locals and fields in the overlay and loop (static-analysis leads confirmed, plus a few more) |
-| main-wall-reach-duplicated | `/home/user/helms-deep-sim/src/main.js:779` | debt | low | not yet checked | The wall's range bonus (x1.12, x1.2 above 15 m) is hard-coded in three places that must agree |
-| main-toast-separators | `/home/user/helms-deep-sim/src/main.js:369` | doc | low | not yet checked | A few toasts and map labels do not use the " · " separator CLAUDE.md prescribes |
+| main-auto-stale-simms | `/home/user/helms-deep-sim/src/main.js:1366` | bug | medium | confirmed | Auto quality reads a stale app.simMs whenever the battle is not stepping, so it goes blind to slow frames and steps up |
+| main-preview-rebuild-in-battle | `/home/user/helms-deep-sim/src/main.js:1342` | bug | medium | confirmed | A pending preview rebuild replaces the running battle's sim (startBattle does not clear previewDirty, and frame() rebuilds in any mode) |
+| main-arty-cache-stale | `/home/user/helms-deep-sim/src/main.js:770` | bug | medium | confirmed | Artillery panel, the T button's state and "No artillery left" read a cache that is only refreshed while an overlay happens to be drawn |
+| main-auto-gap-guard-dead | `/home/user/helms-deep-sim/src/main.js:1301` | bug | low | confirmed | The Auto switcher's long-gap guard can never be false, and time spent hidden is credited as clean running |
+| main-losses-legend-zero | `/home/user/helms-deep-sim/src/main.js:1032` | bug | low | confirmed | Losses overlay shows "Defenders lost 0" once reinforcements outnumber the dead |
+| main-tool-drag-null | `/home/user/helms-deep-sim/src/main.js:600` | bug | low | confirmed | pointerup throws when the tool was cleared during the drag (Esc, the tool's own hotkey, or the battle ending) |
+| main-selection-slot-reuse | `/home/user/helms-deep-sim/src/main.js:1422` | bug | low | confirmed | The selection keeps a unit id whose slot was refilled by another defender in the same frame's ticks |
+| ui-fallback-button-everyone | `/home/user/helms-deep-sim/src/ui/ui.js:325` | bug | low | confirmed | The Fall Back button sends the whole garrison back even with troops selected, against its own tooltip |
+| main-end-report-reopens | `/home/user/helms-deep-sim/src/main.js:1390` | bug | low | confirmed | The delayed battle report reopens after the player has already seen and closed it |
+| main-rain-reads-flash | `/home/user/helms-deep-sim/src/main.js:1214` | bug | low | confirmed | Rain is computed from the lit ambient including the lightning flash, so it blinks out during every bolt; the same formula is written three times |
+| main-focus-ring-nan | `/home/user/helms-deep-sim/src/main.js:1194` | bug | low | confirmed | Focus Fire cursor ring gets a NaN radius while panning or rotating with the tool armed |
+| main-alert-hint-stuck | `/home/user/helms-deep-sim/src/main.js:419` | bug | low | confirmed | G with a tool armed overwrites the tool's hint with the alert text and never restores it |
+| main-auto-30hz-start | `/home/user/helms-deep-sim/src/main.js:1451` | doc | low | confirmed | On a display or power mode capped at 30 fps, Auto steps down once at every start, against README's "a 30 Hz screen is not taken for a slow machine" |
+| main-dialog-clocks | `/home/user/helms-deep-sim/src/main.js:1042` | debt | low | confirmed | Map markers, slow motion and rain keep their own clocks and run on while a dialog holds the battle |
+| main-dead-leftovers | `/home/user/helms-deep-sim/src/main.js:813` | dead | low | confirmed | Unused locals and fields in the overlay and loop (static-analysis leads confirmed, plus a few more) |
+| main-wall-reach-duplicated | `/home/user/helms-deep-sim/src/main.js:779` | debt | low | confirmed | The wall's range bonus (x1.12, x1.2 above 15 m) is hard-coded in three places that must agree |
+| main-toast-separators | `/home/user/helms-deep-sim/src/main.js:369` | doc | low | confirmed | A few toasts and map labels do not use the " · " separator CLAUDE.md prescribes |
+
+## models
+
+Review: done. Check: running or queued.
+
+The registry is sound: every name the renderer looks up exists, every model has a stand-in, the shader handles every part id the models use, and no model has NaN vertices. The built-in unit and aircraft models are now only the fallback (assets/game/manifest.json has packs for all 25), so the five visual bugs found are low severity; only the crate's far-view box and the always-built-in props are live in normal play. The main cleanup is dead code: the crewed ladder and ram models, the bolt model, eleven legacy builders with their two helpers, and 14 of 18 rows of the index.js ANIM table can never be used. Not repeated here: README.md:280 on file models is stale but already recorded; outside my area, shaders.js:359 flattens aircraft shadows onto the aircraft's own altitude. Notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-models.md; scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/models/. Nothing from memory was used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| models-legacy-cargo-props-orbit | `src/render/models/legacy.js:167` | bug | low | not yet checked | Legacy cargo stand-in tags its propellers as main rotor, so they orbit the aircraft |
+| models-boxlod-tall-misfires | `src/render/models/index.js:37` | bug | low | not yet checked | boxLod's standing-figure test misclassifies urukB, crate, warg and mortar |
+| models-warg-rider-human-skin | `src/render/models/horde.js:222` | bug | low | not yet checked | Warg rider's bare arms are drawn in human flesh color: figure() ignores col.arms when bareArms is set |
+| models-troll-warg-standin-mirrored | `src/render/models/legacy.js:88` | bug | low | not yet checked | Troll and warg stand-ins hold the weapon in the opposite hand from the full model |
+| models-berserker-elbow-pivot | `src/render/models/horde.js:22` | bug | low | not yet checked | Berserker forearms pivot 0.32 m below their elbows, so they slide off the upper arms on each strike |
+| models-crewed-ladder-ram-dead | `src/render/models/siege.js:78` | dead | medium | not yet checked | Crewed `ladder` and `ram` models (and crewman) are built at start-up but can never be drawn |
+| models-legacy-figure-builders-dead | `src/render/models/legacy.js:12` | dead | medium | not yet checked | Eleven legacy figure builders and their helpers soldier() and orcBody() are never called |
+| models-anim-table-shadowed | `src/render/models/index.js:24` | dead | medium | not yet checked | 14 of the 18 named rows in index.js ANIM are shadowed by the modules' own anim, and hold different values |
+| models-bolt-never-drawn | `src/render/models/props.js:29` | dead | low | not yet checked | `bolt` model is built but nothing draws it |
+| models-minor-dead-params-fields | `src/render/models/index.js:55` | dead | low | not yet checked | Unused record fields, builder options and unreachable loop iterations across the model files |
+| models-british-identifiers | `src/render/models/horde.js:52` | debt | low | not yet checked | British spellings in identifiers against the house rule: `armour`, `tyre` |
+| models-index-header-doc | `src/render/models/index.js:5` | doc | low | not yet checked | index.js header omits the `big` field and describes a fallback that no model uses |
 
 ## ui
 
@@ -192,6 +235,35 @@ The four files are in good shape overall: the level-of-detail ladder matches REA
 | camera-cache-key-incomplete | `src/render/camera.js:40` | debt | low | not yet checked | camState's cache key leaves out cam.dpr and cam.ground, which change its result |
 | render-fx-shared-magic-numbers | `src/render/renderer.js:124` | debt | low | not yet checked | Decal and particle layouts are repeated as bare numbers in renderer.js and fx.js |
 
+## tools-sim
+
+Review: done. Check: done.
+
+The tools are mostly sound: every wrapper in checks.js and headless.js now passes its arguments and return values through, the stand-in commander calls the sim's API correctly (stale hvt slots are filtered by type, the danger map is read as built), and an instrumented checks battle reproduces the golden hashes (a2c92072, 22e10e92), so the instruments do not disturb play. The real defects are in measurement and plumbing: the stuck check samples only 96 of 240 ten-second marks because it tests accumulated float time, golden --update will record a crashed battle as the reference, headless and matrix argument parsing turn typos into silently different runs, and two hand-built check scenarios play differently depending on which checks ran before them. No fix proposed here touches src/ or changes what the autopilot does, so no golden hash should move. Leads dismissed: headless.js:139 'stats' is a deliberate rest-omit, and the runBattle export is harmless (the file has a main guard so it can be imported).
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| checks-stuck-sample-float-time | `tools/checks.js:125` | bug | medium | confirmed | Stuck check samples on accumulated float time and skips 60% of its ten-second marks |
+| golden-update-records-errors | `tools/golden.js:63` | bug | medium | confirmed | golden --update records a crashed battle as the reference and exits 0 |
+| headless-args-nan-and-missing | `tools/headless.js:108` | bug | medium | confirmed | headless turns bad or missing numeric arguments into a silently different run |
+| headless-garrison-opt-unvalidated | `tools/headless.js:119` | bug | medium | confirmed | --garrison and --opt accept any spelling, so a typo plays a different battle without a word |
+| matrix-args-silently-ignored | `tools/matrix.js:10` | bug | medium | confirmed | matrix ignores unknown flags, runs zero jobs on a bad --seeds, drops --horde, and always exits 0 |
+| checks-tanks-layout-depend-on-order | `tools/checks.js:325` | bug | medium | confirmed | The tanks and layout checks play a different battle depending on which checks ran before them |
+| checks-silence-index-past-log | `tools/checks.js:295` | bug | low | confirmed | Silence check throws when a surge is called in the last half-second of a battle |
+| checks-hunter-air-count | `tools/checks.js:243` | bug | low | confirmed | The captains check reports the stand-in's air strikes, not the hunter's |
+| checks-rifles-killed-target-counted-open | `tools/checks.js:75` | bug | low | confirmed | A rifle shot that kills a shielded target is filed as fired at an exposed one |
+| headless-captains-in-reserve-not-counted | `tools/headless.js:81` | bug | low | confirmed | "captains alive n/m" counts captains still waiting in reserve as dead |
+| checks-dead-bits | `tools/checks.js:103` | dead | low | confirmed | A field written and never read, a condition that is always true, an unused parameter |
+| checks-keep-replays-shared-battles | `tools/checks.js:362` | debt | low | confirmed | The keep check replays seven battles the shared set already holds, and is replayed whole by `deep keep` |
+| checks-stated-limits-differ | `tools/checks.js:342` | debt | low | confirmed | Two verdicts print a limit stricter than the one tested |
+| golden-stale-keys-never-reported | `tools/golden.js:80` | debt | low | confirmed | A battle removed or renamed in BATTLES stays in golden.json and is never compared or reported |
+| headless-error-path-drops-stack | `tools/headless.js:133` | debt | low | confirmed | Any exception inside a battle is reduced to its message, so a sim crash under golden or matrix has no location |
+| tools-magic-numbers-match-sim | `tools/checks.js:168` | debt | low | confirmed | Grid sizes and a state code written as literals where the sim's constants are exported |
+| golden-header-each-challenge | `tools/golden.js:9` | doc | low | confirmed | Header says each challenge is hashed; only three of the six are |
+| checks-comment-three-or-four-battles | `tools/checks.js:179` | doc | low | confirmed | Comment says three or four shared battles; there are seven, and the recorded baseline predates that |
+| matrix-header-example-recon | `tools/matrix.js:4` | doc | low | confirmed | Usage example names a preset that does not exist, and the default list is a hand copy of PRESETS |
+| headless-header-omits-garrison | `tools/headless.js:6` | doc | low | confirmed | Flag list in the header leaves out --garrison |
+
 ## tools-lab-misc
 
 Review: done. Check: running or queued.
@@ -218,35 +290,6 @@ The five tools work on the happy path (maplint 8 of 8, a small lab run and plot 
 | lab-header-stale | `tools/lab.js:18` | doc | low | not yet checked | Header says scale runs against "six times their number" and omits --search, --n, --jobs, --every, --box and --by |
 | shots-baseline-dir-missing | `tools/shots.js:4` | doc | low | not yet checked | docs/baseline/shots is cited as the reference set but has never been in the repository, and .gitignore's `shots/` would ignore it |
 | plot-shots-maplint-headers | `tools/plot.js:8` | doc | low | not yet checked | Header comments of plot.js, shots.js and maplint.js lag the code |
-
-## tools-sim
-
-Review: done. Check: running or queued.
-
-The tools are mostly sound: every wrapper in checks.js and headless.js now passes its arguments and return values through, the stand-in commander calls the sim's API correctly (stale hvt slots are filtered by type, the danger map is read as built), and an instrumented checks battle reproduces the golden hashes (a2c92072, 22e10e92), so the instruments do not disturb play. The real defects are in measurement and plumbing: the stuck check samples only 96 of 240 ten-second marks because it tests accumulated float time, golden --update will record a crashed battle as the reference, headless and matrix argument parsing turn typos into silently different runs, and two hand-built check scenarios play differently depending on which checks ran before them. No fix proposed here touches src/ or changes what the autopilot does, so no golden hash should move. Leads dismissed: headless.js:139 'stats' is a deliberate rest-omit, and the runBattle export is harmless (the file has a main guard so it can be imported).
-
-| id | where | kind | severity | check | finding |
-| --- | --- | --- | --- | --- | --- |
-| checks-stuck-sample-float-time | `tools/checks.js:125` | bug | medium | not yet checked | Stuck check samples on accumulated float time and skips 60% of its ten-second marks |
-| golden-update-records-errors | `tools/golden.js:63` | bug | medium | not yet checked | golden --update records a crashed battle as the reference and exits 0 |
-| headless-args-nan-and-missing | `tools/headless.js:108` | bug | medium | not yet checked | headless turns bad or missing numeric arguments into a silently different run |
-| headless-garrison-opt-unvalidated | `tools/headless.js:119` | bug | medium | not yet checked | --garrison and --opt accept any spelling, so a typo plays a different battle without a word |
-| matrix-args-silently-ignored | `tools/matrix.js:10` | bug | medium | not yet checked | matrix ignores unknown flags, runs zero jobs on a bad --seeds, drops --horde, and always exits 0 |
-| checks-tanks-layout-depend-on-order | `tools/checks.js:325` | bug | medium | not yet checked | The tanks and layout checks play a different battle depending on which checks ran before them |
-| checks-silence-index-past-log | `tools/checks.js:295` | bug | low | not yet checked | Silence check throws when a surge is called in the last half-second of a battle |
-| checks-hunter-air-count | `tools/checks.js:243` | bug | low | not yet checked | The captains check reports the stand-in's air strikes, not the hunter's |
-| checks-rifles-killed-target-counted-open | `tools/checks.js:75` | bug | low | not yet checked | A rifle shot that kills a shielded target is filed as fired at an exposed one |
-| headless-captains-in-reserve-not-counted | `tools/headless.js:81` | bug | low | not yet checked | "captains alive n/m" counts captains still waiting in reserve as dead |
-| checks-dead-bits | `tools/checks.js:103` | dead | low | not yet checked | A field written and never read, a condition that is always true, an unused parameter |
-| checks-keep-replays-shared-battles | `tools/checks.js:362` | debt | low | not yet checked | The keep check replays seven battles the shared set already holds, and is replayed whole by `deep keep` |
-| checks-stated-limits-differ | `tools/checks.js:342` | debt | low | not yet checked | Two verdicts print a limit stricter than the one tested |
-| golden-stale-keys-never-reported | `tools/golden.js:80` | debt | low | not yet checked | A battle removed or renamed in BATTLES stays in golden.json and is never compared or reported |
-| headless-error-path-drops-stack | `tools/headless.js:133` | debt | low | not yet checked | Any exception inside a battle is reduced to its message, so a sim crash under golden or matrix has no location |
-| tools-magic-numbers-match-sim | `tools/checks.js:168` | debt | low | not yet checked | Grid sizes and a state code written as literals where the sim's constants are exported |
-| golden-header-each-challenge | `tools/golden.js:9` | doc | low | not yet checked | Header says each challenge is hashed; only three of the six are |
-| checks-comment-three-or-four-battles | `tools/checks.js:179` | doc | low | not yet checked | Comment says three or four shared battles; there are seven, and the recorded baseline predates that |
-| matrix-header-example-recon | `tools/matrix.js:4` | doc | low | not yet checked | Usage example names a preset that does not exist, and the default list is a hand copy of PRESETS |
-| headless-header-omits-garrison | `tools/headless.js:6` | doc | low | not yet checked | Flag list in the header leaves out --garrison |
 
 ## tools-assets
 

@@ -109,3 +109,43 @@ closeArtyPanel, loadPreset): remember the tool in the drag and compare.
 (identity works: every arm creates a new tool object, so a toggle off and on, or another tool, cancels the drag.)
 The ghost at main.js:957 should then also test `app.drag.tool === app.tool`. Risk: none found; a drag whose tool
 was canceled now does nothing, which is what Escape means. Battles: no change.
+
+## 7. preview-rebuild-mode-guard: CONFIRMED, and it is a reachable bug, not only a missing guard
+
+Read: main.js:134-138 (rebuildPreview: app.sim = new Sim(map, app.setup, null)), :139-143, :169, :265-288
+(startBattle sets app.drag = null but never previewDirty), :1342 (rebuild in every mode, deferred while a moveGroup
+drag is held), :662-666 (in setup the keys [ ] Delete edit the selected formation; Enter starts the battle).
+A path the first reviewer did not find, with no frame timing in it: press on a formation (pointerdown selects it and
+starts a moveGroup drag), press ] (editGroup -> groupsChanged -> previewDirty = true; the frame loop defers the
+rebuild because the drag is held), press Enter (startBattle: new Sim with the fx queue, mode 'battle', drag = null,
+previewDirty still true). The next frame runs rebuildPreview and replaces the battle.
+Ran sk/b3.mjs (Playwright, Hornburg Garrison challenge, the 54-man rifle reserve at (1030,460), real mouse and keys;
+app.startBattle wrapped to record the Sim it made):
+  held: drag 'moveGroup', previewDirty false; after ] and 3 frames: previewDirty true, mode 'setup'
+  inside startBattle: mode 'battle', previewDirty true, app.sim.fx === app.fxq true
+  by the next read: mode 'battle', previewDirty false, app.sim.fx === app.fxq false, app.sim is not the Sim startBattle made
+  6 s later: the replacement Sim is running (time 1.0), the Sim startBattle made is still at time 0
+  control (Enter with nothing held): app.sim.fx === app.fxq true
+So the battle is fought on a preview Sim built with fx = null: no effects or sounds from the simulation for the whole
+battle, and in the sandbox the seed from Settings is not applied (startBattle passes it only to its own Sim).
+Delete or [ in place of ] does the same. Category should be bug (low: an odd key sequence), not debt.
+Fix plan (as proposed, both parts): `app.previewDirty = false;` in startBattle (beside app.drag = null, line 280), and
+`if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();` at
+line 1342. backToSetup already calls rebuildPreview itself, so nothing is left stale. Battles: no change to golden;
+in the app it stops a battle being silently replaced.
+
+## 5. fallback-button-tooltip: CONFIRMED (run in headless Chromium); which side to change is a choice
+
+Read: ui.js:325, main.js:347-360, :679, README.md:161, ui.js:501, :542.
+Ran sk/b3.mjs: garrison challenge, battle paused, box-select 46 of 501 defenders, sim.orderRetreat wrapped:
+  click on the Fall Back button: orderRetreat(undefined) -> 331 men ordered (everyone outside the Hornburg)
+  R key with the same selection: orderRetreat(46 ids) -> 46 ordered
+History: commit 2691a18 wired the button to app.retreat(false) on purpose, and its tooltip then said so ("With troops
+selected, <b>R</b> pulls back only those; <b>Shift+R</b> is always the general retreat": the button was the general
+retreat, the key the selective one). Commit 2270deb (the text rewrite) shortened it to "With troops selected, only
+they retreat", which now describes the button wrongly. So the mismatch is real; the behavior was once intended.
+Fix plan: `() => app.retreat(true)` at ui.js:325 (the button then does what R does, as every other command button
+does what its key does; with nothing selected it is still the general retreat; Shift+R stays the way to send
+everyone while troops are selected). If the owner prefers the button to stay the general retreat, the other fix is
+the tooltip: "Infantry outside the Hornburg retreat into it. <b>R</b> sends only the selected troops; the button and
+<b>Shift+R</b> send everyone." Do one, not both. Battles: no change.
