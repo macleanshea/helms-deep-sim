@@ -178,3 +178,13 @@ Who they are (fsm/stuckwho.mjs with neighbors; fsm/stuck2-*.txt; fsm/trace3.mjs,
  None of them goes through code these fixes changed; the figure wobbles round its 120 s limit as the battles are re-rolled. Cause lies in
  formation/separation (company.js _formStep/_formDir, _move's step-round). NOT fixed here (not on this list): to report.
 Page check of the mine props and the shared wire/obstacle cell (fsm/minepage.js): queued behind the browser lock, results in fsm/minepage-after.txt / -before.txt.
+
+## Page check of two neutral fixes (scratchpad/fsm/minepage.js, Playwright, garrison challenge with 161 mines laid across the valley and wire + obstacle in one cell)
+ before (main checkout, fsm/minepage-before.txt): at t = 400 armed 90, mine props alive 161; after the wire is cut: "wire:1 av:0" (the obstacle's prop retired instead); no page errors.
+ after  (worktree,     fsm/minepage-after.txt):  at t = 400 armed 90, mine props alive 90;  after the wire is cut: "wire:0 av:1"; renderer.propVersion in step; no page errors.
+ Screenshot fsm/minepage-after.png looked at: sane.
+
+## DONE. HEAD 4604b6b, 11 commits on part6-sim after cb4870c. Worktree clean. golden-last.txt = golden run 7 (HEAD).
+All 11 findings fixed (sim-grid-constants: support.js keeps its own copy, reason above; slot reuse: by the deferral, guards not added).
+Not done / for others: golden.json not re-recorded (coordinator); stuck check (tools/checks.js) fails at HEAD on its 120 s limit (180 s), see above;
+tools/checks.js:130 changed by one argument (tools team's file); no memory notes used.
