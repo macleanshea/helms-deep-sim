@@ -90,7 +90,7 @@ export function buildUI(app, portraits) {
     }
     preset.value = cur;
     ui.showBest();
-    preset.title = sb ? 'Replaces both armies on the map' : '';
+    preset.title = sb ? 'Replaces both armies on the map.' : '';
     for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && (b.dataset.mode === 'sandbox') === sb);
   };
   /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
@@ -436,7 +436,7 @@ export function buildUI(app, portraits) {
     orcRes.style.width = (100 * res / o0) + '%';
     orcRout.hidden = !(sim.opt.rout > 0); orcRout.style.left = (100 * sim.opt.rout) + '%';
     orcLbl.textContent = res > 0 ? `Attackers · ${fmt(res)} to come` : 'Attackers';
-    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark)` : '';
+    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark).` : '';
     waveBox.hidden = !wi || !!sim.result;
     if (wi) {
       if (wavePips.children.length !== wi.W) { wavePips.innerHTML = ''; for (let k = 0; k < wi.W; k++) wavePips.append(el('i')); }
@@ -649,7 +649,7 @@ export function buildUI(app, portraits) {
 
   // --------------------------------------------------------------- settings
   const menu = $('settingsMenu'), btnSettings = $('btnSettings');
-  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest. No anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
+  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest · no anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
     ['high', 'High', 'Full anti-aliasing and resolution'], ['ultra', 'Ultra', 'High, with detailed soldiers at any distance']];
   const renderSettings = () => {
     const cur = app.settings.quality, now = app.gfx.level, fixed = !app.gfx.auto && cur === 'auto'; // (fixed: a test address is holding the quality)
