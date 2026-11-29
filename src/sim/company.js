@@ -23,9 +23,9 @@
 
 import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
 import { N_WALL } from '../map.js';
+import { MAXG } from './morale.js';
 import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 
-const MAXG = 4096;
 export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
 const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at

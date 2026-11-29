@@ -28,8 +28,8 @@ import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
 import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';
+import { MAXG } from './morale.js';
 
-const MAXG = 4096;
 const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
 const RANK = 1.7;          // between ranks
 const JOIN = 4;            // formations this close (between the nearest men) on one level are one platoon

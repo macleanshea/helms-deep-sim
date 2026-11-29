@@ -10,7 +10,7 @@
 import { ORC, UNITS, C, CAPTAIN_REACH } from '../config.js';
 import { KEEP } from '../map.js';
 
-const MAXG = 4096;
+export const MAXG = 4096; // most groups: the size of every per-group array (company.js and platoon.js size theirs by it too)
 export const G_OK = 0, G_SHAKEN = 1, G_ROUT = 2, G_GONE = 3;
 const HALF_LIFE = 0.5 ** (0.5 / 12); // per 0.5 s update
 const SUP_FADE = 0.5 ** (0.5 / 4);   // suppression halves every 4 s
