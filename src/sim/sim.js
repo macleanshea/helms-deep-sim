@@ -1139,8 +1139,9 @@ export class Sim {
           else this._alert('ladIn' + this.segSector(k), 30, `Ladder crews approaching · ${where}`, 'warn', x, y);
         }
         if (l < 2.5) {
-          if (speed <= 0) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
-          this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return;
+          if (speed > 0) { this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return; }
+          // set down at the foot of the wall until there are hands to raise it (a tower goes on to the check below: left standing there, it too lets its company out)
+          this.vx[i] = this.vy[i] = 0; if (!tower) return;
         }
         let bc = -1;
         if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
