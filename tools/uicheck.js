@@ -1,26 +1,25 @@
 // Does pointing at the picture still find the right place and the right soldiers?
 //
-//   node tools/uicheck.js
+//   node tools/uicheck.js [--port 5193]
 //
 // Loads the game in headless Chromium (Playwright, software rendering) and checks, at a spread of
 // zooms, headings and tilts: that a ground point projected to the screen and picked again comes back
 // to itself; that the pointer's world position (what orders and placement use) follows; and that a
 // box drawn round defenders in battle selects them. Exits 1 on any failure.
-import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import path from 'node:path';
+import { serve, LAUNCH_ARGS } from './browser.js';
+import { LAYOUT } from '../src/layout.js';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), port = 5193;
+const root = fileURLToPath(new URL('..', import.meta.url)), pi = process.argv.indexOf('--port'), port = pi > 0 ? +process.argv[pi + 1] : 5193;
 let chromium;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 catch { console.error('tools/uicheck.js needs Playwright where Node can find it.'); process.exit(2); }
-const server = spawn(process.execPath, [path.join(root, 'server.js'), String(port)], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 700));
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let failed = 0;
+const server = await serve(root, port).catch((e) => { console.error(e.message); process.exit(2); });
+let browser, failed = 0;
 const verdict = (name, ok, detail) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}\n      ${detail}`); };
 try {
+  browser = await chromium.launch({ args: LAUNCH_ARGS }); // inside the try: a browser that will not start must not leave the server running
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/?q=low`, { waitUntil: 'load' });
@@ -75,7 +74,7 @@ try {
       });
       verdict(name, !!res && test(res), res ? `${res.units.length} of 40 placed${res.run ? ', along the wall' : ''}: ` + test.say(res) : 'nothing was placed');
     };
-    const K = { cx: 960, cy: 710, r: 72 }, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
+    const K = LAYOUT.keep, ring = (deg) => [K.cx + K.r * Math.cos(deg * Math.PI / 180), K.cy + K.r * Math.sin(deg * Math.PI / 180), 21];
     const onWall = (lo) => { const t = (r) => r.units.length >= lo && r.units.every((u) => u.el === 1 && u.sg >= 0 && u.face > 0.8); t.say = (r) => `${r.units.filter((u) => u.el === 1).length} on the walk, ${r.units.filter((u) => u.face > 0.8).length} facing out, spread over ${Math.round(Math.max(...r.units.map((u) => u.x)) - Math.min(...r.units.map((u) => u.x)))} x ${Math.round(Math.max(...r.units.map((u) => u.y)) - Math.min(...r.units.map((u) => u.y)))} m`; return t; };
     const onTier = (tier) => { const t = (r) => r.units.length >= 30 && r.units.every((u) => u.el === 0 && u.tier === tier); t.say = (r) => `tiers ${[0, 1, 2].map((q) => r.units.filter((u) => u.tier === q && !u.el).length).join('/')} (outer/inner/upper), ${r.units.filter((u) => u.el).length} on a wall, heights ${Math.round(Math.min(...r.units.map((u) => u.z)))} to ${Math.round(Math.max(...r.units.map((u) => u.z)))} m`; return t; };
     await place('a drag along the ring wall that strays 70 px past it keeps every man on the walk, facing out', [905, 690, 9, 1.2], ring(215), ring(250), 70, onWall(36));
@@ -116,6 +115,7 @@ try {
   verdict('a box drawn in battle selects the defenders inside it', res.got >= 3 && res.missed <= Math.max(3, res.want * 0.1) && res.extra <= 3, `${res.got} selected; ${res.want} defenders stand inside the box; ${res.missed} of those not selected, ${res.extra} selected from outside it`);
   verdict('no errors on the page', !errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
 } finally {
-  await browser.close(); server.kill();
+  if (browser) await browser.close();
+  server.kill();
 }
 process.exit(failed ? 1 : 0);

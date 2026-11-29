@@ -9,7 +9,6 @@
   ],
   "conceptSize": "1536x1024",
   "portrait": "assets/units/tank.webp",
-  "prop": true,
   "rigid": {
     "nose": "-x",
     "file": "assets-src/cargo/model.glb"

@@ -2,7 +2,7 @@
 
 The plan for making the game look far better without losing frame rate: detailed, animated units
 and vehicles, and a fortress and valley rebuilt to the proportions of the film-style Helm's Deep.
-Work happens on `claude/stoic-ride-l8ozy6`; each milestone ends pushed, with screenshots and a
+The work so far is merged to main; each milestone ends pushed, with screenshots and a
 benchmark run on a real machine. Tick the status column as milestones land.
 
 ## What decides things
@@ -78,13 +78,13 @@ where troops stand), nor a whole valley. Those are code and texture work.
 | --- | --- | --- |
 | 1 | Sync with main, baseline and guard rails | done, bar the owner's benchmark table |
 | 2 | Layout extraction (no visible change) | 2a done; 2b (shapes instead of numbers) still to come: the redesign kept the round Hornburg and the north-south wall, so it was not needed yet |
-| 3 | Perspective camera and engine foundation | camera, per-unit detail, haze and sky done; HDR, depth pre-pass and the frame governor to come |
+| 3 | Perspective camera and engine foundation | camera, per-unit detail, haze, sky and the depth pre-pass done; HDR and a quality setting that moves both ways by the frame rate done since (see 8) |
 | 4 | Simulation decoupled from rendering (still on the main thread) | effects queue done; render records and the order host to come |
 | 5 | Map redesign in graybox, owner signs off | redesigned, lint and balance on target; **the owner's sign-off against the references is wanted** before the layout is frozen |
-| 6 | One animated path for every unit | the skinned path exists and the Uruk-hai use it; the built-in models still have their own |
+| 6 | One animated path for every unit | the skinned path exists and draws everything that has a pack (25 packs); the built-in models, now the fallback, still have their own |
 | 7 | Simulation in a worker | |
 | 8 | Lighting and atmosphere | |
-| 9 | Asset pipeline and unit production | pipeline done; every soldier, beast and vehicle in the game has a model (seven kinds of the horde, ten of the garrison); siege engines and aircraft to come |
+| 9 | Asset pipeline and unit production | pipeline done; every soldier, beast and vehicle in the game has a model (seven kinds of the horde, ten of the garrison), and so have the siege engines, the scaling ladder and the four aircraft |
 | 10 | Fortress art pass | |
 | 11 | Cliffs, ground, backdrop | the mountainsides are cut into ledges, sheer rises and gullies; the ground is stonier; scanned surfaces and distant mountains to come |
 | 12 | Caching and polish | models are kept on the device (`sw.js`) and load with no connection; the rest to come |
@@ -143,11 +143,11 @@ the defenders inside it. Still wanted: the owner's `?bench` table for this stage
 The draw order now lays down the depth of the ground and fortress first, then draws units, then
 shades the ground and fortress only where they still show, so the terrain's costly shader never
 runs under a soldier, behind a wall or beyond a ridge. Pictures of this stage are in
-`docs/progress/m3-camera/`, beside the starting point in `docs/baseline/shots/`.
+`docs/progress/m3-camera/`.
 
-**3b, to come.** An HDR scene target with the tonemap moved to the composite (with the lighting
-work, where it pays), and a frame governor that scales resolution and detail to hold 60 fps and
-recovers upward. Both want the owner's benchmark numbers first: the baseline, and this stage.
+**3b, done since** (both under 8, below): the HDR scene target with the tone curve in the last pass,
+and in place of a frame governor one quality setting whose Auto moves both ways by the frame rate.
+Still wanted: the owner's benchmark numbers, the baseline and this stage.
 
 Perspective camera with zoom-linked pitch, ray picking and a boom that cannot pass through rock;
 selection, ground rings, health pips, labels and the minimap footprint reworked. In the renderer: an
@@ -295,7 +295,8 @@ taken out: the game's camera never lifts far enough to show sky.
 
 ### 6. One animated path for every unit
 
-`src/render/anim.js` and a new unit vertex shader play clips from a baked bone texture. Walking stays
+The skinned path in `src/render/renderer.js` and its vertex shader (`skinVS` in `shaders.js`) play
+clips from a baked bone texture, which `assets.js` reads from a unit's pack. Walking stays
 locked to distance traveled; other clips are timed from sim time. Clips: idle, walk, attack, climb,
 die, kneel and prone with getting up, shield-wall advance and hold, carry a ladder, push an engine,
 batter a door, rout. Today's models are ported first (their part ids are already single bones) with
@@ -514,11 +515,12 @@ scene GPU ≤ 3.5 ms.
 
 ### 12. Caching and polish
 
-**Done:** `sw.js`, a service worker that touches only `/assets/game/`. A model's files carry a hash of
+**Done:** `sw.js`, a service worker that touches only `assets/game/`. A model's files carry a hash of
 their contents in their names, so once fetched they are kept and never asked for again; the manifest is
 asked of the network each time (and kept as a fallback for when there is none), and files it no longer
 names are dropped. The page and the code never pass through it, so a new version of the game is never held
-back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` leaves it off.
+back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` removes the
+worker (from the next load; the files it kept stay on the device), and a visit without it puts it back.
 The models are 12 MB in all today; they load after the game has started, the built-in ones standing in
 until each arrives.
 
@@ -537,9 +539,10 @@ npm run uicheck     # does pointing at the picture still find the right place an
 npm run shots -- --out /tmp/after --compare /tmp/before   # does it still look the same? (software rendering; several minutes a set)
 ```
 
-`docs/baseline/shots/` holds JPEGs of each milestone's starting point, for the eye. For an exact
-comparison shoot a PNG set from the commit before the change and compare the new set with that:
-two runs of the same code agree pixel for pixel.
+No reference set is kept in the repository (each milestone's pictures are in `docs/progress/`, for
+the eye). For an exact comparison shoot a PNG set from the commit before the change and compare the
+new set with that: two runs of the same code agree pixel for pixel. `--compare` fails when the
+reference folder is missing or no view was compared.
 
 A change that is meant to alter the map or the rules re-records the references
 (`npm run golden -- --update`) in the same commit and says so.

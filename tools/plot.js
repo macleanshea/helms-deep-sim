@@ -3,18 +3,19 @@
 //   node tools/plot.js --preset garrison --at 120,240,360 --out shots/plot
 //   node tools/plot.js --preset first-night --policy auto --every 60 --box 500,150,1150,860 --scale 2
 //   node tools/plot.js --preset siege-train --policy auto --fall 1 --at 300,450   (the garrison in the Hornburg at 1 s)
+//   --seed 1 · --max 2400 (no picture after this time) · --sandbox 1 · --garrison ref|rifles|empty (a Build challenge's garrison)
 //
 // One PNG per time asked for: the ground by kind, wire and obstacles, every unit as a dot colored by
-// what it is (and, for the horde, by company where --by company is given), ladders and breaches. No
+// what it is (and, for the horde, by company or morale state where --by company|state is given), ladders and breaches. No
 // browser and no dependencies: it steps the simulation and writes the pixels itself.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { buildMap } from '../src/map.js';
-import { buildPreset } from '../src/scenarios.js';
+import { buildPreset, PRESETS } from '../src/scenarios.js';
 import { Sim } from '../src/sim/sim.js';
-import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, U, C, R } from '../src/config.js';
+import { WORLD_W, WORLD_H, CELL, GW, DEF, ORC, T, OB, UNITS, C, R } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 
 /** Encode an RGB buffer (w*h*3) as a PNG file. */
@@ -80,6 +81,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let at = get('at', '') ? get('at').split(',').map(Number) : [];
   if (every) for (let t = every; t <= max; t += every) at.push(t);
   at = [...new Set(at)].sort((a, b) => a - b);
+  // (buildPreset falls back to the first preset for a name it does not know: say so here, not in a picture under the wrong name)
+  if (!PRESETS.some((p) => p.key === preset)) { console.error(`tools/plot.js: no preset named ${preset} (the presets: ${PRESETS.map((p) => p.key).join(', ')})`); process.exit(1); }
+  if (!at.length) { console.error('tools/plot.js: no times to draw: give --at t1,t2 or --every n'); process.exit(1); }
   const map = buildMap(), setup = buildPreset(map, preset, get('sandbox', '') === '1', get('garrison', 'ref')); // (a Build challenge with its suggested garrison)
   setup.options.seed = seed;
   const sim = new Sim(map, setup, null), pilot = policy === 'none' ? null : autopilot(sim, policy);

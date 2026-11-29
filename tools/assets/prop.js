@@ -38,8 +38,8 @@ for (let v = 0; v < nv; v++) {
 const np = P.length / 3;
 let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], mean = 0;
 for (let p = 0; p < np; p++) { for (let e = 0; e < 3; e++) { lo[e] = Math.min(lo[e], P[p * 3 + e]); hi[e] = Math.max(hi[e], P[p * 3 + e]); } L[p] /= C[p]; mean += L[p] / np; }
-// the axis: the middle of the top fifth (a plinth or a buttress may be lopsided; the shaft is not), or for a piece that is
-// no tower ("prop": { "center": "box" } in its recipe) the middle of its box
+// the axis: the middle of the top two fifths (a plinth or a buttress may be lopsided; the shaft is not), or for a piece that is
+// no tower ("prop": { "centre": "box" } in its recipe: the key keeps its old spelling) the middle of its box
 const recipe = JSON.parse(fs.readFileSync(path.join(here, 'units', `${name}.json`), 'utf8'));
 let ax = 0, az = 0, an = 0; for (let p = 0; p < np; p++) if (P[p * 3 + 1] > lo[1] + 0.6 * (hi[1] - lo[1])) { ax += P[p * 3]; az += P[p * 3 + 2]; an++; }
 ax /= an; az /= an;
@@ -66,6 +66,6 @@ const bin = Buffer.concat(parts), file = `${name}-prop.${crypto.createHash('sha2
 for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}-prop.`)) fs.unlinkSync(path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, file), bin);
 const mf = path.join(OUT, 'manifest.json'), manifest = JSON.parse(fs.readFileSync(mf, 'utf8'));
-manifest.props = manifest.props || {}; manifest.props[name] = { file, bytes: bin.length };
+manifest.props = manifest.props || {}; manifest.props[name] = { file };
 fs.writeFileSync(mf, JSON.stringify(manifest, null, 2) + '\n');
 console.log(`${name}: ${file} ${(bin.length / 1024).toFixed(0)} KB (${np} places, ${tris.length / 3} triangles; stands out ${reach.toFixed(3)} of its height at most, ${foot.toFixed(3)} at its foot)`);

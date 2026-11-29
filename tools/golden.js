@@ -6,9 +6,10 @@
 //
 // Three things are hashed: everything buildMap() returns that the game reads (nav grid, heights,
 // wall sections, stairs, ramps, fall-back places), the fortress mesh the renderer raises from it,
-// and the state of whole battles (each challenge with and without the stand-in commander, and the
-// opening of the benchmark). The simulation is deterministic, so identical hashes mean an identical
-// battle, tick for tick. A change that is meant to alter the map or the rules must re-record them.
+// and the state of whole battles (the three laid-out challenges with and without the stand-in
+// commander, and the opening of the benchmark; the Build challenges are not covered). The simulation
+// is deterministic, so identical hashes mean an identical battle, tick for tick. A change that is
+// meant to alter the map or the rules must re-record them.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildMap } from '../src/map.js';
 import { buildStructures } from '../src/render/structures.js';
+import { errorLine } from './headless.js';
 
 const args = process.argv.slice(2);
 const file = fileURLToPath(new URL('../docs/baseline/golden.json', import.meta.url));
@@ -58,9 +60,9 @@ function battle([preset, policy, seed, max]) {
     const ch = spawn(process.execPath, [fileURLToPath(new URL('./headless.js', import.meta.url)), '--preset', preset, '--policy', policy, '--seed', String(seed), '--max', String(max), '--json']);
     let out = '', err = '';
     ch.stdout.on('data', (d) => { out += d; }); ch.stderr.on('data', (d) => { err += d; });
-    ch.on('close', () => {
-      try { const r = JSON.parse(out.trim().split('\n').pop()); resolve(`${r.hash} ${r.win === null ? 'unfinished' : r.win ? 'win' : 'loss'} at ${r.t} s, ${r.defEnd}/${r.def0} v ${r.orcEnd}/${r.orc0}`); }
-      catch { resolve(`ERROR ${err.trim().split('\n').pop() || 'no output'}`); }
+    ch.on('close', (code) => {
+      try { if (code !== 0) throw new Error(); const r = JSON.parse(out.trim().split('\n').pop()); resolve(`${r.hash} ${r.win === null ? 'unfinished' : r.win ? 'win' : 'loss'} at ${r.t} s, ${r.defEnd}/${r.def0} v ${r.orcEnd}/${r.orc0}`); }
+      catch { resolve(`ERROR ${errorLine(err)}`); }
     });
   });
 }
@@ -75,19 +77,25 @@ if (!args.includes('--quick')) {
 }
 
 if (args.includes('--update')) {
+  // a battle that failed is not a reference: recorded, it would compare as 'same' for as long as it failed the same way
+  const failed = Object.keys(now).filter((k) => String(now[k]).startsWith('ERROR'));
+  if (failed.length) { for (const k of failed) console.error(`${k}: ${now[k]}`); console.error('not recorded: a battle failed'); process.exit(1); }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  fs.writeFileSync(file, JSON.stringify({ ...old, ...now }, null, 2) + '\n');
+  // (a map-only re-record keeps the battles it did not play; a full one drops whatever is no longer produced)
+  fs.writeFileSync(file, JSON.stringify(args.includes('--quick') ? { ...old, ...now } : now, null, 2) + '\n');
   console.log(`recorded ${Object.keys(now).length} hashes in docs/baseline/golden.json`);
   process.exit(0);
 }
 if (!fs.existsSync(file)) { console.error('no docs/baseline/golden.json yet: run with --update'); process.exit(1); }
 const ref = JSON.parse(fs.readFileSync(file, 'utf8'));
-let bad = 0;
+let bad = 0, stale = 0;
 for (const k of Object.keys(now)) {
   const same = ref[k] === now[k];
   if (!same) bad++;
   console.log(`${same ? 'same     ' : 'DIFFERENT'}  ${k}${same ? '' : `\n             was ${ref[k]}\n             now ${now[k]}`}`);
 }
-console.log(bad ? `\n${bad} of ${Object.keys(now).length} differ` : `\nall ${Object.keys(now).length} identical`);
-process.exit(bad ? 1 : 0);
+// a line recorded for a battle since removed or renamed proves nothing: say so (--quick plays no battles, so it cannot tell)
+if (!args.includes('--quick')) for (const k of Object.keys(ref)) if (!(k in now)) { stale++; console.log(`STALE      ${k}`); }
+console.log(bad || stale ? `\n${bad} of ${Object.keys(now).length} differ${stale ? `; ${stale} recorded but no longer produced` : ''}` : `\nall ${Object.keys(now).length} identical`);
+process.exit(bad || stale ? 1 : 0);

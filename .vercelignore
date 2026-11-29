@@ -4,3 +4,7 @@ tools
 README.md
 docs
 CLAUDE.md
+# Art the site never loads: the loading picture's source and the unused support art. (The full-size paintings in assets/units
+# are not loaded either, only atlas.webp. They stay on the deployment, reachable by URL, until the owner says otherwise.)
+assets/splash/loading-source.webp
+assets/support

@@ -55,7 +55,7 @@ export function quadruped(g, opts = {}) {
     const kHead = smooth(O.neck[0], O.neck[1], u), kChest = smooth(O.spine[0], O.spine[1], u) * (1 - kHead), kTail = 1 - smooth(O.tailEnd - 0.05, O.tailEnd, u);
     let trunk = [[0, (1 - kChest - kHead) * (1 - kTail)], [1, kChest], [2, kHead], [3, kTail * (1 - kChest - kHead)]];
     // a leg: below its hip, off the middle line, within its stretch of the body
-    let leg = 0, up = -1;
+    let leg = 0;
     const fore = u > O.foreLeg[0] && u < O.foreLeg[1], hind = u > O.hindLeg[0] && u < O.hindLeg[1];
     if ((fore || hind) && Math.abs(x) > O.legIn) {
       const hip = fore ? O.foreHip[1] : O.hindHip[1], knee = fore ? O.foreKnee[1] : O.hindKnee[1];
@@ -63,7 +63,7 @@ export function quadruped(g, opts = {}) {
       // (the legs fade out toward the ends of their stretch high up, where they join the body, so no seam shows)
       const r = fore ? O.foreLeg : O.hindLeg, edge = Math.min(smooth(r[0], r[0] + 0.04, u), 1 - smooth(r[1] - 0.04, r[1], u));
       leg *= w < hip - 0.1 ? 1 : edge;
-      up = (fore ? 4 : 8) + (x > 0 ? 0 : 2);
+      const up = (fore ? 4 : 8) + (x > 0 ? 0 : 2);
       const low = 1 - smooth(knee - 0.035, knee + 0.035, w);
       add(up, leg * (1 - low)); add(up + 1, leg * low);
     }

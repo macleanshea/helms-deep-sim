@@ -10,7 +10,7 @@
 import { pathToFileURL } from 'node:url';
 import { buildMap, KEEP } from '../src/map.js';
 import { buildPreset, horde, makeGroup, PRESETS } from '../src/scenarios.js';
-import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_W, FINE_H } from '../src/sim/sim.js';
+import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
 import { DEF, ORC, UNITS, U, C, T } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
@@ -72,7 +72,7 @@ function play(setup, opts = {}) {
     }
     if (w.key !== 'rifle') return;
     const t = sim.target[i];
-    if (t < 0 || !sim.alive[t]) { P.rifle.open++; return; }
+    if (t < 0) { P.rifle.open++; return; } // (a target this round killed is still filed by what it was: its group and place outlive it)
     if (!sim.gShield[sim.grp[t]] || sim.crewOf[t] >= 0) P.rifle.open++;
     else if (Math.hypot(sim.x[t] - x, sim.y[t] - y) <= 121) P.rifle.shieldNear++; else P.rifle.shieldFar++;
   };
@@ -100,7 +100,7 @@ function play(setup, opts = {}) {
       if (!d.crew) continue;
       const k = e * 65536 + sim.gen[e];
       let r = P.engines.get(k);
-      if (!r) P.engines.set(k, (r = { key: d.key, life: 0, idle: 0, idleEdge: 0, crewed: false, x0: sim.x[e] }));
+      if (!r) P.engines.set(k, (r = { key: d.key, life: 0, idle: 0, idleEdge: 0, crewed: false }));
       const st = sim.state[e];
       if (st === S_DONE || st === S_WAIT) continue;
       r.life++;
@@ -122,7 +122,7 @@ function play(setup, opts = {}) {
         if (P.contactT < 0 && sim.x[i] > AP.mid && sim._fortDist(sim.x[i], sim.y[i]) < 150) P.contactT = t;
         if (sim.gState[g] >= 2 && !sim.el[i] && sim.state[i] === S_MOVE) { P.routers.n++; P.routers.ratio += Math.hypot(sim.vx[i], sim.vy[i]) / (d.speed * 1.15); }
         // foot soldiers going nowhere with nothing in their way to explain it
-        if (t % 10 < 0.05 && FOOT(d)) {
+        if (sim.tick % 100 === 0 && FOOT(d)) { // (by tick: sim.time is a float sum that lands just short of most ten-second marks)
           const k = i, moved = pg[i] === sim.gen[i] ? Math.hypot(sim.x[i] - px[i], sim.y[i] - py[i]) : 99;
           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
@@ -143,8 +143,8 @@ function play(setup, opts = {}) {
         if (!sim.alive[i] || sim.team[i] !== DEF) continue;
         const d = UNITS[sim.type[i]];
         if (d.cls !== C.INF) continue;
-        if (sim.state[i] !== S_MOVE) { const k = (((sim.y[i] / 2) | 0) * FINE_W + ((sim.x[i] / 2) | 0)) * 2 + sim.el[i], v = (cells.get(k) || 0) + 1; cells.set(k, v); if (v > P.lanes.maxCell) P.lanes.maxCell = v; }
-        if (!moved[i] && sim.gen[i] === g0[i] && i < x0.length) { const w = Math.hypot(sim.x[i] - x0[i], sim.y[i] - y0[i]); if (w > P.lanes.wander) P.lanes.wander = w; }
+        if (sim.state[i] !== S_MOVE) { const k = (((sim.y[i] / FINE_CELL) | 0) * FINE_W + ((sim.x[i] / FINE_CELL) | 0)) * 2 + sim.el[i], v = (cells.get(k) || 0) + 1; cells.set(k, v); if (v > P.lanes.maxCell) P.lanes.maxCell = v; }
+        if (!moved[i] && sim.gen[i] === g0[i]) { const w = Math.hypot(sim.x[i] - x0[i], sim.y[i] - y0[i]); if (w > P.lanes.wander) P.lanes.wander = w; }
         const w = d.wdef;
         if (!w || w.arc || w.key === 'gl' || sim.ammo[i] < 1 || sim.state[i] === S_MOVE) continue;
         if (sim.x[i] - sim.orcMaxX < w.range) { if (P.lanes.firstContact < 0) P.lanes.firstContact = t; if (t > P.lanes.firstContact + 30) { P.lanes.inReach++; if (sim.rank[i] > 2) P.lanes.blocked++; } }
@@ -165,18 +165,20 @@ function play(setup, opts = {}) {
 
 /** Is the ground round soldier i packed (so that he is waiting his turn, not stuck)? */
 function crowded(sim, i) {
-  const fx = (sim.x[i] / 2) | 0, fy = (sim.y[i] / 2) | 0;
+  const fx = (sim.x[i] / FINE_CELL) | 0, fy = (sim.y[i] / FINE_CELL) | 0;
   let full = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= 4 || sim.blk[y * FINE_W + x])) full++; }
   return full >= 2;
 }
 
+/** Number a hand-built scenario's groups from 1: formation jitter is seeded by group id, and the ids run on from whatever was built before. */
+const renumber = (groups) => { groups.forEach((g, k) => { g.id = k + 1; }); return groups; };
 const preset = (key, seed, sandbox = false) => { const s = buildPreset(map, key, sandbox, 'ref'); s.options.seed = seed; return s; }; // (a Build challenge with its suggested garrison)
 const results = [];
 /** `open`: a known, unsolved problem. It is reported as OPEN and does not fail the run. */
 function verdict(name, ok, what, detail, open = false) { results.push({ name, ok, open }); console.log(`${ok ? 'PASS' : open ? 'OPEN' : 'FAIL'}  ${name}: ${what}\n      ${detail}`); }
 
-// The three or four full battles most checks read from, played once and shared.
+// Every challenge on seed 1, and the garrison again on seed 2: the battles most checks read from, played once and shared.
 let shared = null;
 let keepDoors = null; // what the keep check saw of the doors, for the deep check
 function battles() {
@@ -227,20 +229,21 @@ const CHECKS = {
   captains: ['Captains can be killed by a commander who goes after them, and do not clump when placed in a heap', () => {
     // a hunter: marks any captain inside 300 m with focus fire, and spends air strikes on the nearest
     const hunt = (key) => {
-      let lastAir = -99, lastFocus = -99;
+      let lastAir = -99, lastFocus = -99, strikes = 0;
       const P = play(preset(key, 1), { policy: 'auto', each: (sim) => {
         let best = -1, bd = 400;
         for (const i of sim.cmds[ORC]) { if (!sim.alive[i]) continue; const d = sim._fortDist(sim.x[i], sim.y[i]); if (d < bd) { bd = d; best = i; } }
         if (best < 0) return;
-        if (sim.time - lastAir > 25 && sim.canSupport('air') && sim.callSupport('air', sim.x[best] + sim.vx[best] * 4, sim.y[best] + sim.vy[best] * 4)) lastAir = sim.time;
+        if (sim.time - lastAir > 25 && sim.canSupport('air') && sim.callSupport('air', sim.x[best] + sim.vx[best] * 4, sim.y[best] + sim.vy[best] * 4)) { lastAir = sim.time; strikes++; }
         if (bd < 300 && sim.time - lastFocus > 30) { sim.setFocus(sim.x[best], sim.y[best], 18); lastFocus = sim.time; }
       } });
+      P.hunterAir = strikes; // (his own calls: P.calls counts only the stand-in's)
       return P;
     };
     const key = 'garrison', base = battles().find((b) => b.key === key).P, H = hunt(key);
     const lost = (P) => P.sim.stats.lostOrc.chief || 0, n0 = base.sim.stats.startOrc.chief || 0;
     verdict('captains: can be hunted', lost(H) >= Math.max(2, n0 * 0.3) && lost(H) > lost(base), `a commander hunting them killed ${lost(H)} of ${n0} (the stand-in, not hunting, ${lost(base)}); wanted at least 30% and more than the stand-in`,
-      `killed by: ${JSON.stringify(H.capKilled)} · air strikes ${H.calls.air || 0} · the hunter ${H.sim.result && H.sim.result.win ? 'won' : 'lost'}`);
+      `killed by: ${JSON.stringify(H.capKilled)} · air strikes by the hunter ${H.hunterAir}, by the stand-in ${H.calls.air || 0} · the hunter ${H.sim.result && H.sim.result.win ? 'won' : 'lost'}`);
     // eight captains placed in one heap in a sandbox, with companies across the valley
     const s = preset('garrison', 1, true);
     s.groups = s.groups.filter((g) => g.team === DEF);
@@ -287,15 +290,16 @@ const CHECKS = {
     verdict('alerts', worstMin <= 8 && worstRep <= 25, `most banners in any one minute: ${worstMin} (limit 8); most repeats of one message in a battle: ${worstRep} (limit 25)`, `banners per battle: ${per.join(', ')} · most repeated: "${worstText}"`);
   }],
   silence: ['A surge at a "silent" sector is only called when that sector really has stopped firing', () => {
-    let n = 0, bad = 0; const notes = [];
+    let n = 0, bad = 0, late = 0; const notes = [];
     for (const { key, seed, P } of battles()) for (const s of P.surges) {
-      n++;
       const k = s.sec, at = Math.round(s.t), log = P.shotLog, rate = (a, b) => (a < 0 || b >= log.length ? 0 : (log[b][k] - log[a][k]) / (b - a));
+      if (at >= log.length - 1) { late++; continue; } // called in the battle's last second: nothing after it to measure
+      n++;
       let peak = 0; for (let a = 0; a + 15 < at; a += 5) peak = Math.max(peak, rate(a, a + 15));
       const after = rate(at, Math.min(log.length - 1, at + 15));
       if (after > 0.4 * peak) { bad++; notes.push(`${key}/${seed} at ${at} s: still firing at ${pct(after / peak)} of its peak`); }
     }
-    verdict('silence', bad === 0, `${n} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s`, notes.join(' · ') || (n ? 'each was followed by quiet' : 'none called in these battles'));
+    verdict('silence', bad === 0, `${n + late} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s${late ? `; ${late} too late in the battle to judge` : ''}`, notes.join(' · ') || (n ? 'each was followed by quiet' : late ? 'none could be judged' : 'none called in these battles'));
   }],
   intel: ['The horde finds a stretch of wall left empty', () => {
     // strip every defender off the cliff end of the Deeping Wall and see where the main effort goes
@@ -306,7 +310,7 @@ const CHECKS = {
         const probe = new Sim(map, s, null);
         s.groups = s.groups.filter((g) => !(g.team === DEF && UNITS[U[g.type]].cls === C.INF && map.seg[map.cellOf(g.x, g.y)] >= 0 && probe.sectorAt(g.x, g.y) === 2));
         const P = play(s, { policy: 'auto', max: 700 });
-        P.sim.wl.plans.forEach((p, w) => { if (p && p.main >= 0) picks.push(p.main); });
+        P.sim.wl.plans.forEach((p) => { if (p && p.main >= 0) picks.push(p.main); });
       }
       return picks;
     };
@@ -324,8 +328,8 @@ const CHECKS = {
     const mid = map.wallAt(0.5), groups = [];
     for (const t of [0.3, 0.5, 0.7]) { const p = map.wallAt(t); groups.push(makeGroup('rifle', 30, p.x, p.y, p.ang, 60)); }
     groups.push(makeGroup('tank', 2, mid.x - 200, mid.y - 40, Math.PI / 2, 40), makeGroup('ifv', 2, mid.x - 200, mid.y + 50, Math.PI / 2, 40));
-    groups.push(...horde(3000, { waves: 1, layout: true, catapults: 0, rams: 0, towers: 0 }));
-    const P = play({ groups, options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
+    groups.push(...horde(3000, { waves: 1, catapults: 0, rams: 0, towers: 0 }));
+    const P = play({ groups: renumber(groups), options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
     const dead = P.fwd.filter((f) => f.diedT >= 0), melee = P.fwd.reduce((a, f) => a + (f.hitsBy.smash || 0) + (f.hitsBy.melee || 0), 0);
     verdict('forward armor', melee >= 20, `four vehicles 200 m in front of the wall took ${melee} blows from the horde's blades and trolls (wanted 20 or more: they were attacked, not walked past)`,
       `${dead.length} of ${P.fwd.length} destroyed${dead.length ? ' (' + dead.map((f) => `${f.key} at ${Math.round(f.diedT)} s by ${f.by}`).join(', ') + ')' : ''} · attacker-seconds spent beyond them while they lived: ${P.past}`);
@@ -337,9 +341,9 @@ const CHECKS = {
       if (L.maxCell > maxCell) maxCell = L.maxCell; if (L.wander > wander) wander = L.wander;
       rate.push(P.sim.stats.reposts / Math.max(1, L.def0) / Math.max(1, (P.sim.result ? P.sim.result.time : P.sim.time) / 60));
     }
-    verdict('lanes: no shot without a line', noLane === 0 && offArc <= shots * 0.001, `of ${shots} direct shots by defenders on foot, ${noLane} were fired with no line of fire and ${offArc} along a wall (wanted none)`, '');
+    verdict('lanes: no shot without a line', noLane === 0 && offArc <= shots * 0.001, `of ${shots} direct shots by defenders on foot, ${noLane} were fired with no line of fire (wanted none) and ${offArc} along a wall (limit 0.1%)`, '');
     verdict('lanes: men find places', blocked <= inReach * 0.15, `of defender-seconds with an enemy in reach (after the first half-minute of contact), ${pct(blocked / Math.max(1, inReach))} were spent with no line of fire (limit 15%)`, '');
-    verdict('lanes: no wandering or fidgeting', wander <= 31 && Math.max(...rate) <= 2, `furthest anyone strayed from his post without an order: ${Math.round(wander)} m (limit 30); moves to a new firing place per man per minute: ${rate.map((v) => v.toFixed(2)).join(', ')} (limit 2)`, '');
+    verdict('lanes: no wandering or fidgeting', wander <= 31 && Math.max(...rate) <= 2, `furthest anyone strayed from his post without an order: ${Math.round(wander)} m (limit 31); moves to a new firing place per man per minute: ${rate.map((v) => v.toFixed(2)).join(', ')} (limit 2)`, '');
     verdict('lanes: room for everyone', maxCell <= 5, `most standing defenders in one 2 m cell: ${maxCell} (limit 5)`, '');
     // three hundred rifles ordered onto one third of the wall: frontage, not numbers, decides how many can fire
     const s = preset('garrison', 1);
@@ -354,12 +358,14 @@ const CHECKS = {
     // the stand-in commander, who also orders everyone into the keep in the first second, against the same commander
     // holding the wall as laid out, on the same seeds. Falling back is a free win where it is clearly better: it wins
     // every night, at least as often as holding the wall, and with a quarter or more of the garrison more left.
+    if (keepDoors) return; // (already played for the deep check)
     const rows = [], doors = [];
     let free = 0;
     for (const p of PRESETS.filter((q) => q.key !== 'empty' && !q.hidden)) {
       let wins = 0, held = 0; const left = [], heldLeft = [];
       for (const seed of [1, 2, 3]) {
-        const H = play(preset(p.key, seed), { policy: 'auto' });
+        // (seven of these eighteen are the shared battles: read, not played again)
+        const b = battles().find((q) => q.key === p.key && q.seed === seed), H = b ? b.P : play(preset(p.key, seed), { policy: 'auto' });
         if (H.sim.result && H.sim.result.win) held++;
         heldLeft.push(H.sim.defCombat / H.sim.initial[0]);
       }
@@ -427,7 +433,7 @@ const CHECKS = {
     const rows = [];
     let ok = true;
     for (const n of [500, 2000, 8000, 20000, 30000, 40000]) {
-      const groups = [makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })];
+      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1 })]);
       const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
       let want = 0, engines = 0; for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
       let placedE = 0; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;

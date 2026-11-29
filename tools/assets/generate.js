@@ -69,8 +69,10 @@ if (!fromText && !fs.existsSync(concept)) {
   const portrait = path.join(root, recipe.portrait || `assets/units/${unit}.webp`), ref = path.join(work, 'portrait.png');
   execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert("RGB").save(sys.argv[2])', portrait, ref]);
   const out = path.join(work, 'concept.json');
-  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}`,
-    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out]);
+  // (the key goes to curl on its standard input, not among its arguments, where any user of the machine could read it for as long as the request lasts)
+  execFileSync('curl', ['-sS', '-m', '400', 'https://api.openai.com/v1/images/edits', '-H', '@-',
+    '-F', `model=${recipe.conceptModel || 'gpt-image-2'}`, '-F', `image[]=@${ref}`, '--form-string', `prompt=${prompt}`, '-F', `size=${recipe.conceptSize || '1024x1536'}`, '-F', 'quality=high', '-o', out],
+    { input: `Authorization: Bearer ${process.env.OPENAI_API_KEY || 'proxy-injected'}\n` });
   const d = JSON.parse(fs.readFileSync(out, 'utf8'));
   if (!d.data) throw new Error(`concept: ${JSON.stringify(d).slice(0, 300)}`);
   fs.writeFileSync(concept, Buffer.from(d.data[0].b64_json, 'base64')); fs.unlinkSync(out);
@@ -108,7 +110,7 @@ if (fixed) {
   recipe.source = fromText ? { generator: 'meshy', prompt: `tools/assets/concepts/${unit}.text.txt`, tasks: { 'text-to-3d': model, remesh } } : { generator: 'meshy', concept: path.relative(root, keep), prompt: `tools/assets/concepts/${unit}.prompt.txt`, tasks: { 'image-to-3d': model, remesh } };
   fs.writeFileSync(recipeFile, JSON.stringify(recipe, null, 2) + '\n');
   execFileSync(process.execPath, [path.join(here, 'import.js'), unit], { stdio: 'inherit' });
-  if (!process.argv.includes('--no-build')) execFileSync(process.execPath, [path.join(here, 'build.js'), unit], { stdio: 'inherit' });
+  if (!recipe.prop && !process.argv.includes('--no-build')) execFileSync(process.execPath, [path.join(here, 'build.js'), unit], { stdio: 'inherit' }); // (a fortress piece or a piece of gear is no unit: prop.js, or the build of whoever carries it, takes it from its source)
   log(`finished: ${Object.values(state.done).reduce((a, d) => a + (d.credits || 0), 0)} Meshy credits in all`);
   process.exit(0);
 }

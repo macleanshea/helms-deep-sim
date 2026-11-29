@@ -2,8 +2,8 @@
 
 An RTS-style battle simulator for the browser: the Battle of the Hornburg, except the
 garrison is a modern combined-arms force. Garrison the fortress within your budget, press
-**Begin battle**, and hold the Deep until dawn against a horde that comes on in waves — with
-air strikes, artillery, resupply drops and direct orders — in a challenge the support is paid
+**Begin battle**, and hold the Deep until dawn against a horde that comes on in waves, with
+air strikes, artillery, resupply drops and direct orders. In a challenge the support is paid
 for from a limited pool of Command Points.
 
 It comfortably runs a thousand defenders against tens of thousands of attackers.
@@ -59,6 +59,7 @@ is measured, not guessed: see *Headless runs and balance* below. A Build challen
 its suggested garrison holds with a careful commander about half the nights or more, while the
 same points spent on riflemen alone do not.
 
+In a challenge:
 
 - The enemy and the battle options are fixed. The garrison is issued at its full
   **requisition**; open **Edit garrison** under Forces on the right to see the requisition
@@ -220,6 +221,9 @@ Orders can be given while paused. The battle waits while a dialog is open.
   out the carriers. Grenades, mortars, rockets and air strikes destroy the engine itself.
 - **Ladders can be thrown down.** Defenders at a ladder head, with no attacker yet on the wall
   beside them, heave it off; it lies at the foot until it is raised again.
+- **Lashed ladders.** Once the Deeping Wall is given up, the horde lashes scaling ladders together
+  in pairs to reach the Hornburg's own wall, 21 m up on its rock. They are slow to raise and to
+  climb, the lashing can give way with four or more men on it, and one heaved off breaks apart.
 - **Shield walls.** Inside the reach of the garrison's small arms the Uruk-hai lock shields:
   slower, but most bullets from the front are stopped. Riflemen hold their fire on a distant shield
   wall rather than waste it (machine guns keep it pinned). Mortars, grenades and fire from the
@@ -243,6 +247,7 @@ last settled and moves by the frame rate: one level down when a third of recent 
 for a slow machine), one level back up after twenty clean seconds. A level that fails is not tried
 again for a minute, and for twice as long each time it fails again. The choice is kept in the browser.
 Add `?q=low`, `?q=medium` or `?q=high` to the URL to hold the rendering quality for a test.
+`?hdr=0` turns HDR off at every level.
 
 ### Performance
 
@@ -257,8 +262,11 @@ resolution it was measured on. GPU timings need a browser that exposes
 
 Each unit is drawn at one of four levels of detail chosen from its size on screen (so the far
 ranks of a host cost little while the near ones are drawn in full): dots, then boxes, then
-blocky stand-ins of about seventy triangles, and the full models (about a thousand triangles for
-a soldier, several thousand for a vehicle). The **Graphics quality** level places the ladder:
+blocky stand-ins of about seventy triangles, and the full models. A unit drawn from a pack (see
+Unit models from files) takes its pack's four levels on the same ladder: for a soldier about 60
+triangles where a built-in model is a box, 250 as a stand-in, 900 as a full model and, once he
+stands some sixty pixels tall, 4,000; for a vehicle, an engine or an aircraft about 120, 600, 2,500
+and 10,000. The **Graphics quality** level places the ladder:
 full models take over at a zoom proportional to its detail step, dots give way at that step's square
 root (so the whole valley stays cheap), and boxes give way to stand-ins midway between the two on a
 log scale. In screen pixels per meter:
@@ -277,27 +285,34 @@ does not.
 
 ### Unit models from files
 
-The Uruk-hai are drawn from a model made outside the game (a painted concept, turned into a rigged,
-animated mesh by Meshy) rather than built in code: `assets/game/` holds its pack (four levels of
-detail and its clips baked to bone matrices) and a small texture, loaded after start-up. Everything
-else still uses the built-in models, and so does the whole game with `?assets=0` or if a pack fails
-to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the generator's
-files, `build.js` to the game's), and `docs/roadmap.md` describes it.
+Most units are drawn from models made outside the game (a painted concept, turned into a rigged,
+animated mesh by Meshy) rather than built in code: every soldier and beast, vehicle and siege
+engine, the scaling ladder and the four aircraft. `assets/game/` holds a pack (four levels of
+detail and the clips baked to bone matrices) and a small texture for each, 25 at present, loaded
+after start-up. The Ammo Cache, the ammo crate and the field works (wire, obstacles, mines,
+claymores) use the built-in models, and so does the whole game with `?assets=0`, or any unit whose
+pack fails to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the
+generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it.
 
 ## How it works
 
-- `src/sim/` — the simulation, with no DOM dependencies (`morale.js` holds morale and
-  suppression, `support.js` the support calls and Command Points, `director.js` the pacing of
-  the horde's waves, `warlord.js` the horde's battle plan, `engines.js` crewed siege engines and
-  ladder throw-down). Units live in typed arrays, find each
+- `src/sim/` — the simulation, with no DOM dependencies. `sim.js` is the battle itself; beside it
+  `morale.js` holds morale and suppression, `support.js` the support calls and Command Points,
+  `director.js` the pacing of the horde's waves, `warlord.js` the horde's battle plan,
+  `company.js` the march of its companies in formation, `engines.js` crewed siege engines and
+  ladder throw-down, `lashed.js` the lashed ladders up the Hornburg's wall, `platoon.js` the
+  garrison's platoons, `posts.js` each man's line of fire, `flow.js` the flow-field solver, and
+  `fxqueue.js` the record of the effects a battle asks for, which the renderer plays back. Units
+  live in typed arrays, find each
   other through uniform grids, and the horde navigates with a congestion-aware flow field that
   is re-solved as walls are laddered or breached. It advances in fixed 0.1 s steps and the
   renderer interpolates between them.
 - `src/render/` — a WebGL2 renderer: a perspective camera whose pitch follows the zoom, a height-field terrain
   mesh, a static shadow map, 3D particles and short-lived lights, a persistent ground decal
-  layer, and bloom post-processing. The terrain, the fortress, the materials and most
-  units are generated in code; unit models that come from files are described under Unit models
-  from files above (`assets.js` loads them, and the skinned path in `renderer.js` draws them).
+  layer, and bloom post-processing. The terrain, the fortress and the materials are generated
+  in code; most units are drawn from files, as described under Unit models from files above
+  (`assets.js` loads them, and the skinned path in `renderer.js` draws them;
+  `tools/assets/generate.js` makes a new one, from its concept prompt to its pack).
   - `materials.js` generates the surface textures on the GPU at start-up: sixteen tiling
     materials (dressed stone, flagstones, rock, grass, mud, timber, slate, iron, painted steel,
     cloth, camouflage, hide and so on), each with color detail, a normal map, roughness and
@@ -305,12 +320,17 @@ files, `build.js` to the game's), and `docs/roadmap.md` describes it.
   - `mesh.js` is the model-building kit: boxes and beams, chamfered boxes, extruded outlines,
     and smooth lofted shapes (tubes, limbs, spheres, lathed profiles), with a transform stack
     and welded, indexed output.
-  - `models/` holds the units: a jointed figure builder (`figure.js`) and the soldiers, the
-    horde, vehicles, siege engines, aircraft and props built with it. Limbs and moving parts
-    are animated in the vertex shader. `legacy.js` keeps the original blocky models as the
+  - `models/` holds the built-in units, which stand until a unit's pack has loaded and for
+    whatever has none: a jointed figure builder (`figure.js`) and the soldiers, the horde,
+    vehicles, siege engines, aircraft and props built with it. Limbs and moving parts are
+    animated in the vertex shader. `legacy.js` keeps the original blocky models as the
     mid-distance stand-ins.
   - `structures.js` builds the fortress from cached pieces, so a breach rebuilds only the
-    section that fell.
+    section that fell. Three pieces are sculpted shapes that load with the unit packs from
+    `assets/game/` (the horn tower, the hall front and the gatehouse's horse heads, made by
+    `tools/assets/prop.js`), and the stone's patina is a painted texture from the same folder
+    (`tools/assets/patina.py`). Until they load, and with `?assets=0`, the built pieces and
+    plain stone stand.
   - `shaders.js` lights everything in linear light: sky and ground ambient, sun or moon with a
     soft shadow, specular highlights from the material, flash lights, and rain-wet ground at
     night.
@@ -320,11 +340,16 @@ files, `build.js` to the game's), and `docs/roadmap.md` describes it.
   support tables, the preset orders of battle and wave composition, the battlefield geometry,
   and the scoring rules. Tuning the game is mostly a matter of editing the tables in
   `config.js` and the presets in `scenarios.js`, then running `npm run matrix`.
+- `src/layout.js`, `src/rng.js` — every position on this map in one file, which `map.js` raises
+  the battlefield from, and the seeded random numbers that make a battle replayable.
+- `sw.js` — a service worker that keeps the files in `assets/game/` on the device, so the models
+  are downloaded once and load with no connection. The page and the code never pass through it.
+  `?sw=0` removes it (from the next load).
 
 ### Headless runs and balance
 
 The simulation runs without a browser, and a given setup, seed and sequence of orders always
-plays out the same way:
+plays out the same way. The tools need Node 22.2 or later.
 
 ```bash
 node tools/headless.js garrison                       # preset, nobody giving orders
@@ -360,12 +385,18 @@ seeds:
 
 Hard is meant to need more than the stand-in gives.
 
-**Falling back at once.** Ordering the whole garrison into the Hornburg in the first second is no
-longer a free win on Medium or Hard: the horde comes round through the Deep and over the empty wall,
-breaks the postern and the door from the wall, and pours into the court from two sides. In the check
-battles it loses Medium two nights in three and wins Hard with only a twentieth of the garrison
-left. Easy is still won with nearly everyone alive (its horde is too small to force the doors in
-time), so `npm run checks` still reports this as OPEN.
+**Falling back at once.** Ordering the whole garrison into the Hornburg in the first second is not a
+free win: the horde comes round through the Deep and over the empty wall, breaks the postern and the
+door from the wall, and a large horde lashes ladders together and scales the Hornburg's own wall as
+well. `npm run checks keep` plays every challenge on three seeds with the stand-in commander falling
+back at once, against the same commander holding the wall, and calls the fall-back free where it wins
+every night, at least as often as holding the wall, with a quarter or more of the garrison more left.
+Against the large hordes (the Hornburg Garrison, Three Hundred Rifles) falling back loses; on First
+Night it still keeps more men alive than the wall does, by less than the margin. The Siege Train is
+the open case: falling back there wins outright or loses outright from night to night and pays when
+it wins, so a run in which it wins all three reads as free. That is accepted: its cost there is the
+score's "Wall held". The figures are in section 9 of `docs/engine-redesign.md` and in
+`docs/worklog.md`.
 
 **The lab.** `tools/lab.js` runs many small battles in parallel, each on the real map with nobody
 giving orders, to learn what each unit is worth against what and where: one kind of defender against
@@ -378,8 +409,8 @@ morale state, which is the quickest way to see how the two sides move.
 
 ```bash
 node tools/lab.js --sets duel,marginal --seeds 3 --md docs/lab/run.md
-node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot out --by company
-node tools/plot.js --preset garrison --at 60,120,240 --out out --by state
+node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot shots/lab --by company
+node tools/plot.js --preset garrison --at 60,120,240 --out shots/plot --by state
 node tools/headless.js --preset siege-train --garrison rifles --policy auto   # a Build challenge with the budget all in riflemen
 ```
 
@@ -390,7 +421,11 @@ then prints the map's measurements; `npm run golden` hashes the map, the fortres
 battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
 meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
 fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
-earlier set (`-- --compare docs/baseline/shots`). `docs/roadmap.md` is the plan these guard.
+earlier set (`-- --out /tmp/after --compare /tmp/before`). A fourth, `npm run uicheck`, checks in
+the same headless browser that pointing at the picture still finds the right place and the right
+soldiers: a ground point projected to the screen and picked again, and a box drawn round
+defenders in battle. `npm test` runs the two that take seconds: the map and
+mesh hashes (`golden --quick`) and `maplint`. `docs/roadmap.md` is the plan these guard.
 
 `tools/checks.js` (`npm run checks`) is the other half: it plays instrumented battles and gives a
 pass or fail, with the numbers, for each way the siege rules could look wrong. Engines left
