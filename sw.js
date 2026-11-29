@@ -14,6 +14,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 async function prune(cache, manifest) {
   const keep = new Set();
   for (const u of Object.values(manifest.units || {})) { if (u.pack) keep.add(DIR + u.pack); if (u.texture) keep.add(DIR + u.texture); }
+  for (const p of [...Object.values(manifest.props || {}), ...Object.values(manifest.textures || {})]) if (p.file) keep.add(DIR + p.file); // (the fortress pieces and the patina are named by their contents too)
   for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (HASHED.test(p) && !keep.has(p)) await cache.delete(req); }
 }
 
