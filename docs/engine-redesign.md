@@ -61,7 +61,7 @@ giving orders.
 ```bash
 node tools/lab.js                                   # every set, 3 seeds (1,320 experiments, about 8 minutes on 4 cores)
 node tools/lab.js --sets duel --filter wall --md docs/lab/duel.md
-node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot out/dir --by company
+node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot shots/lab --by company
 ```
 
 A new option `aimSector` (in `src/sim/director.js`) pins the horde's main effort so a wall experiment
