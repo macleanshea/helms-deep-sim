@@ -4,3 +4,8 @@ tools
 README.md
 docs
 CLAUDE.md
+# Art the site never loads: the full-size paintings (the menus use atlas.webp), the loading picture's source, the unused support art.
+assets/units/*
+!assets/units/atlas.webp
+assets/splash/loading-source.webp
+assets/support
