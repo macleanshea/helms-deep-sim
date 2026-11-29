@@ -18,3 +18,4 @@ Next: 10 minor dead params (several files; verify byte-identical dump), 11 briti
 11 models-british-identifiers: horde.js armour -> armor (def + call); vehicles.js wheel param tyre -> tire. Dump identical. Committed. (tools/assets/concepts/*.prompt.txt say "armour" in image prompts: tools team's files, not identifiers; left.)
 12 models-index-header-doc: index.js header lists { build, mid?, anim?, big?, man? } and legacy.js's role. Committed.
 All 12 committed. Next: browser checks (smoke.js default and assets=0, uicheck.js).
+smoke (assets): no page errors; battle t 120 def 501 orc 16766; 3-battle.png sane.

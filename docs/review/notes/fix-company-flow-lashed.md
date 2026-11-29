@@ -43,3 +43,12 @@ probe.mjs at HEAD 2530000 saw no halted->dissolved-in-one-tick event any more (f
 holding a stall clock while halted or loose: before garrison auto 16586 (20 companies), garrison none 6483, three-hundred auto 10071, first-night none 1894;
 after: garrison auto 0, three-hundred auto 0 (hashes of both unchanged: 6cc27eaa, fdd04dcd). headless verify 14f97c15 reproduced.
 Golden run 5: only garrison no orders hash moves (same outcome). Committed. Next: cfl-f9 (aimDirty on re-form).
+
+## cfl-f9: company.js _companyThink sets aimDirty when a loose company re-forms
+fcfl/f9.mjs (2 s after each re-form, compare the company's gAimU with a fresh _assignAims, state restored): before garrison auto 3 of 6 stale (worst 44% of the sector), garrison none 1 of 4;
+after 0 of 4, 0 of 3. headless verify 14f97c15 reproduced.
+Golden run 6: 5 move; LARGE SHIFT three-hundred no orders loss -> win (95/309). Committed, golden-last updated. Next: cfl-f8 (_headTarget prefilter).
+
+## cfl-f8: lashed.js _headTarget prefilter is (sqrt(bd) + 10)^2
+Stub fcfl/f8.mjs (head 105 m off, defender 99 m off and 6 m from the head, range 100): before target -1, after target 2. headless verify 14f97c15 reproduced.
+Golden run 7: only garrison no orders moves (loss 996 -> 1005 s). Committed, golden-last updated. All findings done. Next: smoke.js, uicheck, maplint.

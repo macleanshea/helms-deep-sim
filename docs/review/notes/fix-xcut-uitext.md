@@ -25,3 +25,11 @@ Next: full golden in background; meanwhile ui.js/main.js/index.html edits.
 - UT-06 (commit after 53379de): index.html #btnResult label 'View report', title 'Battle report (Enter)'.
 Working tree, uncommitted: sim.js + warlord.js (UT-07/08/09, UT-10), config.js + ui.js Target Artillery 'Free' on the cost line (UT-18). Waiting for golden (notes/golden-xcut-uitext-1.txt).
 Next: when golden is identical, commit A (git apply --cached scratchpad/ut-A.patch), then UT-10 (rest of sim.js), then UT-18 (config.js + ui.js). Then browser: smoke.js, uicheck, and a Playwright look at the top bar with View report, the Help rows and the Air Strike / Target Artillery tooltips.
+
+## Golden and the sim/config commits
+Full golden on the combined tree (HEAD 7e9631e + sim.js, warlord.js, config.js, ui.js edits): "all 13 identical", exit 0 (notes/golden-xcut-uitext-1.txt).
+- UT-07/08/09 708e9c8 (sim.js, warlord.js alert texts).
+- UT-10 e15f04a (sim.js sectors: { short, x, y }).
+- UT-18 be37bb8 (config.js SUPPORT.air.desc; ui.js Target Artillery body ends '<i class="cost">Free</i>').
+Working tree clean at be37bb8. Every finding on the list is now either committed or was already fixed.
+Next: browser. (1) scratchpad/fix-ut/ut-check.js <dir> <port> <out> (help rows and line counts, tooltips, top bar at 1280/1100/1024) on the worktree (port 5341) and on the original checkout for the "before" (port 5342, read-only serve); (2) smoke.js on port 5340; (3) tools/uicheck.js.

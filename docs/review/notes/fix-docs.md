@@ -49,3 +49,4 @@ Step 6. Proofread the README diff. Follow-up commit (see git log, after 1aa9cb8)
 Smoke test started 21:37 as a background command, queued on /tmp/hd-browser.lock behind other agents (its log: scratchpad/smoke-tools-docs.log; screenshots go to scratchpad/smoke-tools, where 1-welcome/2-setup/3-battle.png dated 21:21-21:23 are an EARLIER stage's). Then uicheck.
 
 Step 7. Thread resumed by a new agent. Smoke test finished: "no page errors" (log scratchpad/smoke-tools-docs.log; t=120 s, def 501, orc 16766); screenshots 21:55-21:57 viewed: setup and battle views sane. Running uicheck now (log scratchpad/uicheck-docs.log).
+uicheck (worktree, HEAD 5b1b502): rc=0, 9 PASS, no FAIL, "no errors on the page". Trial merges with part6-render/app/sim: rc 0, no CONFLICT. Task done; final report sent.
