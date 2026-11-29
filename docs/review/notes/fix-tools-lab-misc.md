@@ -156,3 +156,13 @@ Worktree clean at f7e754f. Nothing pushed.
 Next (final checks): node tools/golden.js --quick; browser smoke (port 5380) -> scratchpad/smoke-tools, read the
 screenshots; `flock /tmp/hd-browser.lock env NODE_PATH=/opt/node-tools/node_modules node tools/uicheck.js`
 (uicheck.js changed: serve() from browser.js, launch inside the try, K = LAYOUT.keep).
+
+FINAL CHECKS (HEAD f7e754f, worktree clean, nothing pushed):
+- node --check on every tools/*.js and server.js: clean. `node tools/golden.js --quick`: all 6 identical. Full golden
+  not run: no commit touches src/.
+- Browser smoke (port 5380): {"started":true,"t":120.2,"def":501,"orc":16766}, no page errors, exit 0; screenshots
+  2-setup.png and 3-battle.png in scratchpad/smoke-tools look right (setup panels and map; night battle at 02:00).
+- tools/uicheck.js (with serve() from tools/browser.js, launch inside the try, K = LAYOUT.keep): all 9 lines PASS,
+  "no errors on the page", exit 0; no server of this worktree left running afterwards.
+- tools/shots.js real runs: cases A-H above.
+Done: 17 fixed, 1 partly fixed, 0 skipped.

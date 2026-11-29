@@ -136,3 +136,26 @@ Cure: scratchpad/fsm/lash.mjs (the checker's, with _climb called only for a man 
  after:  _startClimb false, lashClimbed 0, man not climbing, 1 rand draw; hp stays 130.
 headless verify 7b9af524 reproduced. Golden run 6 (notes/golden-sim-setup-move-6.txt -> golden-last.txt): identical to run 5 on all 7 battles.
 Next: sim-slot-reused-in-tick-of-death part 2 (kill pushes to this.freed; released at the top of _buildAux).
+
+## sim-slot-reused-in-tick-of-death: FIXED by part 2 (commit "A dead unit's slot is not given out again ...")
+sim.js: this.freed = [] in the constructor; kill pushes to freed; _buildAux begins by moving freed into free. Part 1 guards not added (not needed:
+no list or grid can now name a reused slot; _buildAux is called only from step, tick % 5 === 1, just before _buildGrids, and once from _initMorale).
+Cure: fsm/probe2.mjs three-hundred: reuse n 44 / cross 8 (run before) -> 0 / 0; fsm/stale.mjs (the checker's): 0 stale entries on heavy, caches, hvt, cmds, engines
+(base: hvt 68 units, 142 list-ticks). Peak n 7007 (7153 at base): no growth in slots used.
+headless first-night 300 auto --verify: b05a942a reproduced.
+Golden run 7 (notes/golden-sim-setup-move-7.txt -> golden-last.txt), against run 6: every battle moves (re-rolled):
+ first-night none: loss 588 s v 2392 -> loss 562 s v 2216
+ first-night auto: win 59/91 v 1184 -> win 28/91 v 1420   (defenders' survivors halved: LARGE SHIFT, a re-roll, not a cause)
+ garrison none: loss 1080.5 s v 7946 -> loss 1074.5 s v 8015
+ garrison auto: win 189/497 v 4490 -> win 192/497 v 4930
+ three-hundred none: loss 749 s v 6415 -> loss 732 s v 6562
+ three-hundred auto s2: win 105/309 v 4618 -> win 128/309 v 4017
+ benchmark 400 s: v 23810 -> v 23639
+
+## Balance across seeds 1-6, stand-in commander (headless --json; scratch copies of intermediate commits in scratchpad/fsm/at-<commit>)
+first-night: before the fixes 5 wins of 6 (54-77 of 91 left; one loss at 593 s); now 6 of 6 (28, 51, 63, 72, 65, 70 left).
+garrison:    before 5 of 6 (133-310 of 497; one loss at 1103 s); now 6 of 6 (192, 56, 253, 271, 208, 108).
+three-hundred: before 1 of 6 (115 left; losses at 741-865 s); after the _move fix 2 of 6; after the carrier fix 3 of 6; after head/unlink/lashed 3 of 6;
+               now 4 of 6 (105, 128, 15, loss 837.5 s, loss 894.5 s, 97).
+=> the two fixes that keep attackers off the wall without a climb make Three Hundred Rifles easier for the garrison. For the owner.
+Next: rule 7: smoke test in the browser, uicheck, maplint; then a subset of tools/checks.js (stuck alerts crews throw-down) if the lock is free.
