@@ -260,7 +260,7 @@ export const platoonMethods = {
       if (!this.gAuto[g]) { this.gHoldA[g] = 0; continue; }
       // fire discipline: with pouches getting light, an auto platoon lets them come closer, where shots tell
       { let am = 0, mx = 0; for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); } const fr = mx ? am / mx : 1; this.gHoldA[g] = fr < 0.3 ? 75 : fr < 0.6 ? 150 : 0; }
-      if (this.gState[g] >= 2 || !this.gAlive[g]) continue;
+      if (!this.gAlive[g]) continue; // (the remnant just joined another platoon)
       // a move that could not get through (a door held, a jam on a stair) leaves its men standing where they stopped,
       // in a heap: after a move of its own, five or more of a platoon stopped short in one 2 m square re-form round it
       if (this.gMoveT[g] > 0 && this._autoSolves < 2) {
@@ -320,7 +320,7 @@ export const platoonMethods = {
       for (let j = 0; j < this.n; j++) {
         if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE) continue;
         const g = this.grp[j];
-        if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gState[g] >= 2 || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
+        if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
         if (this.time - this.gFireT[g] < IDLE) continue; // (men busy holding their own stretch are not sent away from it)
         const d2 = (this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2;
         if (d2 >= bd) continue;
@@ -357,7 +357,7 @@ export const platoonMethods = {
     const i0 = ids[0], lv = this.el[i0], cx = this.gCx[g], cy = this.gCy[g];
     let best = -1, bd = 900;
     for (const [h, hs] of mem) {
-      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || !this._platoonable(UNITS[this.type[hs[0]]]) || this.gState[h] >= 2) continue;
+      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || !this._platoonable(UNITS[this.type[hs[0]]])) continue;
       const d2 = (this.gCx[h] - cx) ** 2 + (this.gCy[h] - cy) ** 2;
       if (d2 < bd) { bd = d2; best = h; }
     }
@@ -440,7 +440,7 @@ export const platoonMethods = {
     const w = UNITS[this.type[ids[0]]].wdef;
     if (w) {
       const f = this._threatDir(ids);
-      const near = this._orcMassNear(cx, cy, w ? w.range : 200);
+      const near = this._orcMassNear(cx, cy, w.range);
       if (near && f[0] * this.gFaceX[g] + f[1] * this.gFaceY[g] < 0.5) { this._deploy(g, ids, f[0], f[1], null, null, false); this.gMoveT[g] = this.time; }
     }
     // --- nothing doing, and away from its post: go back to it
