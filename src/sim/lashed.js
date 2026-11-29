@@ -23,7 +23,7 @@ import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slot
 const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
 const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
 const MAXJ = 64;                    // most lashed ladders standing at once
-const MATE_WAIT = 45;               // seconds a ladder at its foot waits for a mate that is not closing before it looks for another
+const MATE_WAIT = 45;               // seconds after a pair is made before a ladder waiting at its foot gives up a mate that has not come up, and looks for another
 
 export const lashedMethods = {
   _initLashed() {

@@ -15,7 +15,7 @@
 // fights for himself (the press at a ladder's foot is a crowd, as it should be).
 //
 // Modes: 0 no formation (singles, engines, trolls, captains), 1 marching, 2 loose (every man for
-// himself), 3 standing (halted in ranks at a stand-off: crossbows at volley range).
+// himself), 3 standing (halted in ranks: crossbows at volley range, or any company held at its wave's forming-up line).
 //
 // Why: a path field sends every man down the one cheapest path, and a company following it collapses
 // into a single file within a hundred meters. That is not how a host crosses a field, and it makes
@@ -526,7 +526,7 @@ export const companyMethods = {
       if (gx < 1 || gy < 1 || gx >= GW - 1 || gy >= GH - 1) continue;
       const c = gy * GW + gx;
       if ((this.ob[c] & OB.WIRE) || this.mtype[c] === T.CLIFF || this.elev[c]) continue;
-      // a cell of the belt's own line that stands open: wire on both sides of it along the belt, or cut wire's place
+      // an open cell beside the belt's wire (a cell of its line that stands open, or the place of wire already cut)
       const n = ((this.ob[c - 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c + 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c - GW] & OB.WIRE) ? 1 : 0) + ((this.ob[c + GW] & OB.WIRE) ? 1 : 0);
       if (!n) continue;
       const px = gx * CELL + 2, py = gy * CELL + 2, fx = px - x, fy = py - y;
