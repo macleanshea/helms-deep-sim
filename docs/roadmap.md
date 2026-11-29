@@ -143,7 +143,7 @@ the defenders inside it. Still wanted: the owner's `?bench` table for this stage
 The draw order now lays down the depth of the ground and fortress first, then draws units, then
 shades the ground and fortress only where they still show, so the terrain's costly shader never
 runs under a soldier, behind a wall or beyond a ridge. Pictures of this stage are in
-`docs/progress/m3-camera/`, beside the starting point in `docs/baseline/shots/`.
+`docs/progress/m3-camera/`.
 
 **3b, to come.** An HDR scene target with the tonemap moved to the composite (with the lighting
 work, where it pays), and a frame governor that scales resolution and detail to hold 60 fps and
@@ -538,9 +538,10 @@ npm run uicheck     # does pointing at the picture still find the right place an
 npm run shots -- --out /tmp/after --compare /tmp/before   # does it still look the same? (software rendering; several minutes a set)
 ```
 
-`docs/baseline/shots/` holds JPEGs of each milestone's starting point, for the eye. For an exact
-comparison shoot a PNG set from the commit before the change and compare the new set with that:
-two runs of the same code agree pixel for pixel.
+No reference set is kept in the repository (each milestone's pictures are in `docs/progress/`, for
+the eye). For an exact comparison shoot a PNG set from the commit before the change and compare the
+new set with that: two runs of the same code agree pixel for pixel. `--compare` fails when the
+reference folder is missing or no view was compared.
 
 A change that is meant to alter the map or the rules re-records the references
 (`npm run golden -- --update`) in the same commit and says so.

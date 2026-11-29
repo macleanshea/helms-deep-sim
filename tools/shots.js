@@ -1,9 +1,9 @@
 // Fixed-camera screenshots of the game, for comparing one version's picture with another's.
 //
 //   node tools/shots.js                         every view, PNG, into ./shots
-//   node tools/shots.js --out docs/baseline/shots --jpeg 80 --size 1600x900 --quality high
+//   node tools/shots.js --out shots/before --jpeg 80 --size 1600x900 --quality high
 //   node tools/shots.js --only keep-z9,battle-*  these views only (a trailing * matches the rest of a name)
-//   node tools/shots.js --compare docs/baseline/shots     shoot, then report how far each view differs
+//   node tools/shots.js --out shots/after --compare shots/before     shoot, then report how far each view differs
 //   node tools/shots.js --no-battle             setup views only (much quicker)
 //   --tolerance 0.001   with --compare: the share of pixels (0 to 1, not percent) a view may differ by and still pass
 //   --port 5187 · --no-assets (the built-in models only)

@@ -396,7 +396,7 @@ then prints the map's measurements; `npm run golden` hashes the map, the fortres
 battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
 meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
 fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
-earlier set (`-- --compare docs/baseline/shots`). `npm test` runs the two that take seconds: the map and
+earlier set (`-- --out /tmp/after --compare /tmp/before`). `npm test` runs the two that take seconds: the map and
 mesh hashes (`golden --quick`) and `maplint`. `docs/roadmap.md` is the plan these guard.
 
 `tools/checks.js` (`npm run checks`) is the other half: it plays instrumented battles and gives a
