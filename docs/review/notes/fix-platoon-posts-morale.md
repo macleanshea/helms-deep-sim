@@ -38,3 +38,14 @@ Step 6: party-recall-stale. platoon.js _ladderParties: `live` filter keeps only 
  siege-train s1 no orders, unmodified battle: before 3 recalls took 5 men posted elsewhere since (80/79, 320/294, 43 m from the head); after 0.
  Places of party men when sent are at most 7.1 m from the head (flood s2), so the 20 m bound holds no valid recall back.
 Next: verify, golden run 4, commit.
+ verify: 14f97c15 reproduced. golden run 4 v run 3: only first-night none s1 moved: win 600 s 1/91 v 2318 -> win 600 s 10/91 v 2343 (cause: the stale recall at t=355.1 in the before tree, 3 men whose platoon had shifted 67 m; gone after). Survivors 1 -> 10: list under large shifts (9 men of 91). COMMITTED; golden-last.txt = run 4.
+Next: merged-platoon-exempt (platoon.js _platoonsStart).
+Step 7: merged-platoon-exempt. platoon.js _platoonsStart: after the join loop, gExempt of every platoon in `list` set from its size (< 5). UNCOMMITTED at this point.
+ fpm/before re-made at b5a51d8. fpm/exempt.mjs <rows-file>: before: exempt platoons of 5+: first-night 18,19; siege-train 70,73,76,77; benchmark 16,18,20,24,25,36,29,31,69,67. after: none. diff of all 145 defender group rows: exactly those 16 flip 1 -> 0.
+ synthetic: ten singles exempt 1 -> 0 (and with gSup 500: pin 0 morale 100 -> pin 2 morale 11); 3 then 20: 1 -> 0; 20 then 3: 0; 2 and 2 (4 men): stays 1; 3 alone: stays 1.
+Next: verify, golden run 5 (first-night x2 and benchmark expected to move), commit.
+ verify: hash 96a7c00f reproduced (first-night hash moves with this fix, as it must). golden run 5 v run 4: first-night none s1 win 10/91 v 2343 -> win 4/91 v 2382; first-night auto s1 win 58/91 v 1354 -> win 80/91 v 1415 (survivors +38%: large shifts); benchmark 400 s 965/965 v 23680 -> v 23660. COMMITTED; golden-last.txt = run 5.
+Next: post-is-centroid (platoon.js _anchor; three home assignments and the mseg lookup).
+Step 8: post-is-centroid. platoon.js: new _anchor(g, ids) (member nearest the centroid) and _markPost(g, ids) (sets gHomeX/Y from the anchor unless a post is remembered); the three `gHomeX = cx` sites call _markPost; the wall branch's mseg lookup uses the anchor. UNCOMMITTED at this point.
+ fpm/before re-made at 88e4172. fpm/post.mjs: 4 of 78 wall platoons have a centroid off the walk (three-hundred g36, escalade g58, g59, siege-train g60). before: post not on wall level, no wall section for the shift search, return puts 0 of 12/27/17/7 on a walk. after: post on wall level, section found, 12/12, 27/27, 17/17, 7/7 on a walk.
+Next: verify, golden run 6, commit.

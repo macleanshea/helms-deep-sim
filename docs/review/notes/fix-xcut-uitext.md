@@ -47,3 +47,8 @@ Still queued: smoke.js then uicheck (browser lock, ~9 waiters), checks.js alerts
 smoke.js (port 5340): {"started":true,"t":120.2,"def":501,"orc":16766}, "no page errors", exit 0. Looked at smoke-app/2-setup.png and 3-battle.png: setup panels and battle HUD draw normally.
 tools/checks.js alerts (fix-ut/checks-alerts.txt): PASS, most banners in a minute 7 (limit 8), most repeats 18 (limit 25), 1 of 1 passed.
 Waiting: tools/uicheck.js (fix-ut/uicheck.txt).
+
+tools/uicheck.js (fix-ut/uicheck.txt): every line PASS, "no errors on the page: none", exit 0.
+DONE. HEAD be37bb8, working tree clean. Commits of this stage: ca94700 (UT-12), 59e2dcf (UT-16), 8d478af (UT-19), 2fda826 (UT-20), b16bc1b (UT-24), 53379de (UT-25), 7e9631e (UT-06), 708e9c8 (UT-07/08/09), e15f04a (UT-10), be37bb8 (UT-18).
+Already fixed before this stage: UT-01 c923851, UT-11/13/14 24fd358, UT-21 4d0a225, UT-22 82d953a, UT-23/27 23fbaef.
+Left for the owner/coordinator: Controls rows of one phrase have no period (UT-16 risk note); Help > Tips > Lashed ladders wraps to 3 lines; Fall Back tooltip 3 lines (owner's choice per the brief); config.js still quotes 60 m, 40 s and ui.js 30 s, 150 m, 75 m as typed numbers (UT-21, checker: leave).

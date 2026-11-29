@@ -27,3 +27,12 @@ Task: read every commit cb4870cf..HEAD, try to show each broke something. Change
 - 0001944: add is 0/1 at all 36 p() calls (rr-scripts/padd.mjs). live/lift/dropped/heroZoom/camF/stats.parts/dots: no readers.
 - 3575dab: FN_PLAIN fallback in buildMaterials; shaders sample layers 3,4,5 and vertex ids; no MAT.GRAVEL user. 3dc1feb/a851d05: no importer of LAYERS/TILE/ATLAS_SIZE/CELLPX/res.
 Next: renderer items 8-12 of the list above.
+- golden --quick at HEAD (a7a094f): map lines same; fortress mesh 147090 403a8ef8a4ba8348 and breached 151596 087fff598f12025f, both the values 7d58142 + cf05af1 say they produce. rr-scripts/pieces-diff.mjs: of 80/84 pieces only `ward` differs from base (and `fires` when a brazier section 1/5/9 is breached: 3 braziers fewer); torch site list identical (42), fires piece rebuilt only when a brazier section falls. rr-scripts/ward-diff.mjs: 528 vertices moved, all inside the horn tower's box; 3532 normal-only changes, all material ROCK (lumps), none flipped against the winding, no zero normal. Horn tower's loops (apothem at 45k deg), belfry piers (corner radius at 22.5+45k) and haunches all agree with the turned shaft and cap.
+- 0396a09: idx is a fresh typed array of exactly n entries; no aliasing.
+- 74fdba9: _bakeHordeTorches early-outs unless n or _htDirty; blank then restore is consistent. 10f2101: torch write guarded by dots + 2 <= partMax; dot write already guarded.
+- 022f29e/363db44: fallback path re-enters with hdr false, frees the half-built set; _freePost before bindFramebuffer. OK by reading; exercised in the browser next.
+- c3406bb: Perf.frame only records and throttles the overlay text; no governor reads it. d500335: cam.ground is set once (map.terrZ). ca9256b: camState imported in main.js.
+- e265eea: only waiter on the promise is tools/shots.js; each extra has its own catch.
+- 2dfd866 ramBare anim: ramBody/legacy ramBare have only part ARM; shader uses uPivot.x/uPivot2.x/uLegX for legs and kneel only. No visible change.
+- f11bf9d: the 14 SPR names used in src are exactly the 14 kept; no sprite by bare number.
+Next: browser script rr-scripts/page.cjs on port 5310 (atlas pixels base vs HEAD, quality switch, breach with a body on the walk, defender blast chunk, context loss), then smoke (assets and assets=0) and uicheck.
