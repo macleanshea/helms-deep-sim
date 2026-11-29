@@ -391,7 +391,7 @@ export const platoonMethods = {
       for (const c of this.caches) { if (!this.alive[c] || this.ammo[c] < 5) continue; const d2 = (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2; if (d2 < bd) { bd = d2; best = c; } }
       if (best >= 0 && bd > (SUPPLY_R - 10) ** 2) {
         const dx = cx - this.x[best], dy = cy - this.y[best], l = Math.sqrt(dx * dx + dy * dy) || 1;
-        if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; }
+        this._markPost(g, ids);
         if (this._autoMove(g, ids, this.x[best] + (dx / l) * 18, this.y[best] + (dy / l) * 18, 3)) this._alert('rearm' + g, 60, 'Platoon going back for ammo', '', cx, cy);
         return;
       }
@@ -399,7 +399,7 @@ export const platoonMethods = {
     if (!idle) return;
     if (lv) {
       // --- on a wall: shift along it to a stretch under attack nearby
-      const c0 = this.map.cellOf(cx, cy), k0 = this.mseg[c0];
+      const a0 = this._anchor(g, ids), c0 = this.map.cellOf(this.x[a0], this.y[a0]), k0 = this.mseg[c0];
       if (k0 < 0) return;
       const wg = this.segs[k0].group;
       let best = -1, bs = 12;
@@ -416,7 +416,7 @@ export const platoonMethods = {
         const sc = n / (1 + def * 0.5) - d * 0.05;
         if (sc > bs) { bs = sc; best = k; }
       }
-      if (best >= 0) { const s = this.segs[best]; if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; } this._autoMove(g, ids, s.x, s.y, 1); }
+      if (best >= 0) { const s = this.segs[best]; this._markPost(g, ids); this._autoMove(g, ids, s.x, s.y, 1); }
       return;
     }
     // --- on the ground: attackers inside the works (on a wall walk, or come through into the Deep or a court) within 250 m
@@ -441,7 +441,7 @@ export const platoonMethods = {
         // reverse; the way there jams on the stairs)
         const inK = (px, py) => (px - KEEP.cx) ** 2 + (py - KEEP.cy) ** 2 < (KEEP.r + 10) ** 2;
         if (inK(cx, cy) !== inK(tx, ty)) return;
-        if (this._groundOk(tx, ty, tier)) { if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; } if (this._autoMove(g, ids, tx, ty, 2, -dx / l, -dy / l)) this._alert('counter' + g, 60, 'Reserve moving to engage', '', tx, ty); }
+        if (this._groundOk(tx, ty, tier)) { this._markPost(g, ids); if (this._autoMove(g, ids, tx, ty, 2, -dx / l, -dy / l)) this._alert('counter' + g, 60, 'Reserve moving to engage', '', tx, ty); }
         return;
       }
     }
@@ -455,6 +455,16 @@ export const platoonMethods = {
     // --- nothing doing, and away from its post: go back to it
     if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) this._goHome(g, ids);
   },
+
+  /** The man who stands for his platoon's place: the one nearest its centroid, which for a platoon along a bowed wall is off the walk. */
+  _anchor(g, ids) {
+    const cx = this.gCx[g], cy = this.gCy[g];
+    let b = ids[0], bd = 1e12;
+    for (const i of ids) { const d2 = (this.x[i] - cx) ** 2 + (this.y[i] - cy) ** 2; if (d2 < bd) { bd = d2; b = i; } }
+    return b;
+  },
+  /** Remember where the platoon stands as its post, unless it is away from one already. */
+  _markPost(g, ids) { if (this.gHomeX[g] >= 0) return; const a = this._anchor(g, ids); this.gHomeX[g] = this.x[a]; this.gHomeY[g] = this.y[a]; },
 
   /** Back to the post it left. With no path to spare this look it tries at the next; with no way there, where it stands is its post. */
   _goHome(g, ids) {
