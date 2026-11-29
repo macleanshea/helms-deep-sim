@@ -371,7 +371,7 @@ export function buildUI(app, portraits) {
     for (const r of artyRows) {
       const a = r.a, dead = !a.n;
       r.row.classList.toggle('dead', dead);
-      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${a.key === 'howitzer' ? 'map-wide' : a.w.range + ' m'}`;
+      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${reachOf(UNITS[U[a.key]]).text.toLowerCase()}`;
       for (const b of r.seg.children) {
         const m = b.dataset.mode;
         b.classList.toggle('active', !dead && modeOf(a) === m);
