@@ -197,13 +197,15 @@ export function summarize(rows) {
           const best = Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
           return `${best} ${pct(mean(q.map((r) => r.stop))).trim()}/${pct(mean(q.map((r) => r.surv))).trim()}`;
         }).join(' · '));
-        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => r.stop * r.k)), sv = mean(q.map((r) => r.surv));
+        // worth from what stood on the field, not the nominal sizes: whole units cost from 8% under BUDGET to 13% over,
+        // and a tower's load and the ladders added at the wall make a pack up to 38% larger than BUDGET * k
+        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => (r.tp0 - r.tpEnd) / Math.max(1, r.defPts0))), sv = mean(q.map((r) => r.surv));
         (value.get(t) || value.set(t, []).get(t)).push({ setting, ms, sv, win: mean(q.map((r) => (r.out === 'L' ? 0 : 1))) });
         L.push(`| ${t} | ${cells.join(' | ')} | ${ms.toFixed(2)} | ${pct(sv).trim()}% |`);
       }
       L.push('');
     }
-    L.push('### Worth by defender', '', 'Threat points stopped per requisition point (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
+    L.push('### Worth by defender', '', 'Threat points stopped per requisition point, both as fielded (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
     for (const [t, v] of value) { const g = (s) => { const q = v.find((x) => x.setting === s); return q ? q.ms.toFixed(2) : '—'; }; L.push(`| ${t} | ${g('open')} | ${g('wire')} | ${g('ramp')} | ${g('wall')} | ${pct(mean(v.map((x) => x.win))).trim()}% |`); }
     L.push('');
   }
