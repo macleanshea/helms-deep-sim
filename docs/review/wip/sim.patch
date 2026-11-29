@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 1/5] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 1/6] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 2/5] orderSeq removed (never read); _nearDef loses its unused
+Subject: [PATCH 2/6] orderSeq removed (never read); _nearDef loses its unused
  first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 3/5] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 3/6] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 4/5] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 4/6] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 5/5] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 5/6] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -489,6 +489,77 @@ index 4e00bf0..cdfd77a 100644
        cost[c] = v;
      }
      const src = this.srcBuf;
+-- 
+2.43.0
+
+
+From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:38:48 +0000
+Subject: [PATCH 6/6] _move no longer puts a man into a cell canEnter refused:
+ crowd slides, the corner step and float32 rounding
+
+A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
+on it inside his own cell where the straight line would cross the cell beside it; the new position is rounded to
+float32 before the cell tests, as it is stored. In three-hundred (no orders, seed 1) 204 moves ended in a refused
+cell (117 from the ground onto a standing wall, no ladder); now 0.
+
+Golden battles, before -> after (the hashes all move):
+first-night, no orders: loss at 546.5 s, 0/91 v 2431/4165 -> win at 600 s, 3/91 v 2350/4165
+first-night, stand-in commander: win at 600 s, 64/91 v 1537/4165 -> win at 600 s, 53/91 v 1727/4165
+garrison, no orders: loss at 1073.5 s, 0/497 v 7585/18106 -> loss at 1094.5 s, 0/497 v 7559/18106
+garrison, stand-in commander: win at 1200 s, 220/497 v 5427/18106 -> win at 1200 s, 312/497 v 3192/18106
+three-hundred, no orders: loss at 774 s, 0/309 v 6345/10098 -> loss at 718.5 s, 0/309 v 6436/10098
+three-hundred, stand-in commander, seed 2: loss at 764 s, 0/309 v 5468/10098 -> loss at 757 s, 0/309 v 5569/10098
+benchmark, first 400 s: 965/965 v 23663/30242 -> 965/965 v 23810/30242
+
+sim-move-enters-refused-cells
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 33ef084..ff76a73 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -494,6 +494,7 @@ export class Sim {
+     let nx = x + vx * DT, ny = y + vy * DT;
+     if (nx < 2) nx = 2; else if (nx > WORLD_W - 2) nx = WORLD_W - 2;
+     if (ny < 2) ny = 2; else if (ny > WORLD_H - 2) ny = WORLD_H - 2;
++    nx = Math.fround(nx); ny = Math.fround(ny); // (as it will be stored: a double a hair short of a cell line rounds onto it, into a cell not tested below)
+     let blocked = -1;
+     const c1 = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
+     if (c1 !== c0) {
+@@ -518,7 +519,12 @@ export class Sim {
+             const gx0 = (x / CELL) | 0, gy0 = (y / CELL) | 0, qx = dirx > 0.2 ? 1 : dirx < -0.2 ? -1 : 0, qy = diry > 0.2 ? 1 : diry < -0.2 ? -1 : 0;
+             if (orc && qx && qy && gx0 + qx >= 0 && gx0 + qx < GW && gy0 + qy >= 0 && gy0 + qy < GH && this.canEnter(c0, (gy0 + qy) * GW + gx0 + qx, sz, true)) {
+               const ex = (gx0 + (qx > 0 ? 1 : 0)) * CELL + qx * 0.2 - x, ey = (gy0 + (qy > 0 ? 1 : 0)) * CELL + qy * 0.2 - y, el2 = Math.sqrt(ex * ex + ey * ey) || 1, stp = Math.min(el2, speed * DT + 0.05);
+-              nx = x + (ex / el2) * stp; ny = y + (ey / el2) * stp; blocked = -1;
++              nx = Math.fround(x + (ex / el2) * stp); ny = Math.fround(y + (ey / el2) * stp); blocked = -1;
++              // (standing nearer one edge, the line to the corner crosses the cell beside it first: then close on the corner along one axis, inside his own cell)
++              const cc = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
++              if (cc !== c0 && cc !== (gy0 + qy) * GW + gx0 + qx) {
++                if (((y / CELL) | 0) * GW + ((nx / CELL) | 0) === c0) ny = y; else if (((ny / CELL) | 0) * GW + ((x / CELL) | 0) === c0) nx = x; else { nx = x; ny = y; }
++              }
+             } else { vx = 0; vy = 0; }
+           }
+         }
+@@ -538,8 +544,10 @@ export class Sim {
+         let to = f1;
+         if (!free && !this._room(f1, lt, i)) {
+           const fa = fy * FW + ((nx / FINE) | 0), fb = ((ny / FINE) | 0) * FW + fx;
+-          if (fa !== f0 && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
+-          else if (fb !== f0 && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
++          // (a slide may end in the cell beside the one tested above: it has to be one he may enter too, or the press carries him through a wall face)
++          const cN = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0), cA = ((y / CELL) | 0) * GW + ((nx / CELL) | 0), cB = ((ny / CELL) | 0) * GW + ((x / CELL) | 0);
++          if (fa !== f0 && (cA === c0 || cA === cN || this.canEnter(c0, cA, 0, true)) && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
++          else if (fb !== f0 && (cB === c0 || cB === cN || this.canEnter(c0, cB, 0, true)) && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
+           else { nx = x; ny = y; vx *= 0.25; vy *= 0.25; to = f0; if (this.stuck[i] < 250) this.stuck[i]++; }
+         }
+         if (to !== f0) {
 -- 
 2.43.0
 

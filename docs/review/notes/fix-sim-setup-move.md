@@ -53,3 +53,23 @@ so part 1 (per-reader guards) is not added. Part 2 changes battles: done last of
 
 Order of battle-changing fixes: (1) sim-move-enters-refused-cells, (2) engines-crew-snap-through-wall, (3) sim-ladder-head-outside-wall-cells,
 (4) sim-unlink-leaves-second-ladder-unregistered, (5) sim-startclimb-ignores-lashed-collapse, (6) sim-slot-reused-in-tick-of-death part 2.
+
+## sim-move-enters-refused-cells: FIXED (commit "_move no longer puts a man into a cell canEnter refused ...")
+sim.js _move: (a) nx, ny rounded with Math.fround after the world clamps; (b) corner step rounded and kept in c0 or the diagonal cell
+(else one axis only, else stay); (c) crowd slide to fa/fb only if its coarse cell is c0, cN (cell of nx,ny) or canEnter(c0, cell, 0, true).
+Cure: scratchpad/fsm/probe2.mjs (the checker's probe.mjs without string patches, wrapping the worktree's own methods), three-hundred none seed 1:
+ before: leak total 204 (groundToWall 117, wallToGround 23, cliff 15, wire 10, other 39), hash 972723ea
+ after:  leak total 0, battle ends (loss at 718.5 s), ladders up 35, hash 7e8f5456
+headless first-night 300 auto --verify: hash f6142004 reproduced.
+Golden run 2 (notes/golden-sim-setup-move-2.txt; copied to golden-last.txt): all 7 battles moved:
+ first-night none: loss 546.5 s 0/91 v 2431 -> WIN at 600 s 3/91 v 2350   (FLIP, large shift)
+ first-night auto: win 64/91 v 1537 -> win 53/91 v 1727
+ garrison none: loss 1073.5 s v 7585 -> loss 1094.5 s v 7559
+ garrison auto: win 220/497 v 5427 -> win 312/497 v 3192   (survivors move by more than a quarter)
+ three-hundred none: loss 774 s v 6345 -> loss 718.5 s v 6436
+ three-hundred auto s2: loss 764 s v 5468 -> loss 757 s v 5569
+ benchmark 400 s: 965/965 v 23663 -> v 23810
+Judgment: the fix keeps men off the wall who had no ladder, so the garrison should hold somewhat better: 4 of 6 finished battles go that way
+(two strongly), three-hundred none ends 56 s sooner: headless summary there shows a different flow (79 defenders lost to troll smash against 0,
+3 breaches against 9, most on the wall at once 365 against 454). Run time unchanged (1m19 against 1m23).
+Next: engines-crew-snap-through-wall.

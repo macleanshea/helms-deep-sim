@@ -66,3 +66,14 @@ Full golden (`flock /tmp/hd-cpu.lock node tools/golden.js`, 2 m 19 s): "all 13 i
 Step 10. fallback-button-tooltip: SKIPPED, owner's choice (task rule 3 names it). Nothing changed in src/ui/ui.js.
 The two ways out are in the checker's plan: button to app.retreat(true), or tooltip to say R sends the selection.
 Next: smoke.js on port 5340, look at its screenshots, then tools/uicheck.js, then the final report.
+
+Step 11. Browser checks from the worktree at 9190186, all passed:
+ smoke.js (port 5340): `{"started":true,"t":120.2,"def":501,"orc":16766}` / "no page errors"; looked at
+   smoke-app/2-setup.png and 3-battle.png: setup and battle pictures are sane.
+ tools/uicheck.js: every line PASS (see fix-main-1/uicheck.out), last line "PASS  no errors on the page / none", exit 0.
+Done. Commits: e51129d drag-tool-canceled-throws; 8aff383 no-pointercancel; dad4da0 preview-rebuild-mode-guard;
+31c3137 suggested-renumber; 20b8bf2 edit-count-unclamped + orc-place-nonstrict; 9190186 wall-range-bonus-dup.
+Skipped: fallback-button-tooltip (owner's choice). Golden: all 13 identical after the one sim.js change. Nothing pushed.
+For the owner: (1) Fall Back button versus its tooltip; (2) the fit refuses most partial placements near blocked
+ground (the checker's option B, a remembered laid-out count in scenarios.js, would keep them); (3) moving or rotating
+a formation onto ground with less room still leaves its count above what spawns.

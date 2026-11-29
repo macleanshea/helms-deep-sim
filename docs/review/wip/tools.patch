@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/20] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/21] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/20] The silence check sets aside a surge called in a
+Subject: [PATCH 02/21] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/20] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/21] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/20] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/21] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/20] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/21] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/20] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/21] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/20] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/21] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/20] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/21] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/20] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/21] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/20] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/21] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/20] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/21] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/20] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/21] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/20] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/21] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/20] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/21] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/20] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/21] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/20] golden reports a recorded line that is no longer
+Subject: [PATCH 16/21] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/20] golden's header says which battles are hashed: the
+Subject: [PATCH 17/21] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/20] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/21] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/20] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/21] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/20] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/21] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -993,6 +993,160 @@ index b1ecf6f..f2b902e 100644
  const policies = get('policies', 'none,auto').split(',');
  const nSeeds = Number(get('seeds', 3));
  if (!Number.isInteger(nSeeds) || nSeeds < 1) stop('--seeds wants a count (seeds 1 to n)');
+-- 
+2.43.0
+
+
+From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:39:11 +0000
+Subject: [PATCH 21/21] shots and uicheck stop their server when Chromium will
+ not start, and uicheck refuses a port that is already held instead of testing
+ whatever holds it
+
+Both now take serve() and the launch arguments from tools/browser.js; uicheck reads --port.
+
+shots-server-orphaned-on-launch-failure, uicheck-server-orphan-and-unverified
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/browser.js | 22 ++++++++++++++++++++++
+ tools/shots.js   | 20 +++++---------------
+ tools/uicheck.js | 17 ++++++++---------
+ 3 files changed, 35 insertions(+), 24 deletions(-)
+ create mode 100644 tools/browser.js
+
+diff --git a/tools/browser.js b/tools/browser.js
+new file mode 100644
+index 0000000..36ce22e
+--- /dev/null
++++ b/tools/browser.js
+@@ -0,0 +1,22 @@
++// What the browser tools (shots.js, uicheck.js) share: this checkout served on a port, and how Chromium is launched.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++
++/** Chromium on the software rasterizer, so the same code gives the same pixels on any machine. */
++export const LAUNCH_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
++
++/**
++ * Start `root`'s server.js on `port`. Resolves with the child process once it has announced itself, and rejects if
++ * it exits first: with the port already held, the page would otherwise load from whatever holds it (another
++ * checkout's server, say) and the tool would test that code without a word. The caller kills the child when done.
++ */
++export function serve(root, port) {
++  return new Promise((resolve, reject) => {
++    const ch = spawn(process.execPath, [path.join(root, 'server.js'), String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
++    let seen = '';
++    const done = (d) => { seen += d; if (/http:\/\//.test(seen)) resolve(ch); };
++    ch.stdout.on('data', done); ch.stderr.on('data', done);
++    ch.on('exit', (c) => reject(new Error(`server.js exited (${c}): ${/EADDRINUSE/.test(seen) ? `port ${port} is in use (give another with --port)` : seen.trim()}`)));
++    setTimeout(() => resolve(ch), 1500); // it may not announce itself; the page load will say if it is not there
++  });
++}
+diff --git a/tools/shots.js b/tools/shots.js
+index 12e3301..cf1b1b3 100644
+--- a/tools/shots.js
++++ b/tools/shots.js
+@@ -12,11 +12,11 @@
+ // machine: the pictures say nothing about speed. The game's clock is held still while shooting, the
+ // quality level is pinned, and the battle views are reached by stepping the seeded simulation, so
+ // two runs of the same code agree pixel for pixel in the 3D scene.
+-import { spawn } from 'node:child_process';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ import fs from 'node:fs';
+ import path from 'node:path';
++import { serve, LAUNCH_ARGS } from './browser.js';
+ 
+ const root = fileURLToPath(new URL('..', import.meta.url));
+ const args = process.argv.slice(2);
+@@ -76,26 +76,16 @@ const BATTLE = { preset: 'garrison', t: 420, views: [
+ 
+ const HIDE_UI = '#topbar,#left,#right,#minimap,#feed,#banner,#hint,#cmdbar,#leftHud,#selinfo,#grpbar,#tooltip,#vignette,#coach,#modal,#perf,#perfCopy,#settingsMenu{display:none!important}';
+ 
+-function serve() {
+-  return new Promise((resolve, reject) => {
+-    const ch = spawn(process.execPath, [path.join(root, 'server.js'), String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
+-    let seen = '';
+-    const done = (d) => { seen += d; if (/http:\/\//.test(seen)) resolve(ch); };
+-    ch.stdout.on('data', done); ch.stderr.on('data', done);
+-    ch.on('exit', (c) => reject(new Error(`server.js exited (${c}): ${seen.trim()}`)));
+-    setTimeout(() => resolve(ch), 1500); // it may not announce itself; the page load will say if it is not there
+-  });
+-}
+-
+ async function main() {
+   let chromium;
+   try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
+   catch { console.error('tools/shots.js needs Playwright where Node can find it (npm i -g playwright, or set NODE_PATH).'); process.exit(2); }
+   fs.mkdirSync(out, { recursive: true });
+-  const server = await serve();
+-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
++  const server = await serve(root, port);
+   const fails = [];
++  let browser;
+   try {
++    browser = await chromium.launch({ args: LAUNCH_ARGS }); // inside the try: a browser that will not start must not leave the server running
+     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+     const errors = [];
+     page.on('pageerror', (e) => errors.push(String(e)));
+@@ -192,7 +182,7 @@ async function main() {
+       console.log(fails.length ? `\nDIFFERENT: ${fails.join(', ')}` : '\nidentical');
+     }
+   } finally {
+-    await browser.close();
++    if (browser) await browser.close();
+     server.kill();
+   }
+   process.exit(fails.length ? 1 : 0);
+diff --git a/tools/uicheck.js b/tools/uicheck.js
+index bd7a138..7c12d63 100644
+--- a/tools/uicheck.js
++++ b/tools/uicheck.js
+@@ -1,26 +1,24 @@
+ // Does pointing at the picture still find the right place and the right soldiers?
+ //
+-//   node tools/uicheck.js
++//   node tools/uicheck.js [--port 5193]
+ //
+ // Loads the game in headless Chromium (Playwright, software rendering) and checks, at a spread of
+ // zooms, headings and tilts: that a ground point projected to the screen and picked again comes back
+ // to itself; that the pointer's world position (what orders and placement use) follows; and that a
+ // box drawn round defenders in battle selects them. Exits 1 on any failure.
+-import { spawn } from 'node:child_process';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+-import path from 'node:path';
++import { serve, LAUNCH_ARGS } from './browser.js';
+ 
+-const root = fileURLToPath(new URL('..', import.meta.url)), port = 5193;
++const root = fileURLToPath(new URL('..', import.meta.url)), pi = process.argv.indexOf('--port'), port = pi > 0 ? +process.argv[pi + 1] : 5193;
+ let chromium;
+ try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
+ catch { console.error('tools/uicheck.js needs Playwright where Node can find it.'); process.exit(2); }
+-const server = spawn(process.execPath, [path.join(root, 'server.js'), String(port)], { stdio: 'ignore' });
+-await new Promise((r) => setTimeout(r, 700));
+-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+-let failed = 0;
++const server = await serve(root, port).catch((e) => { console.error(e.message); process.exit(2); });
++let browser, failed = 0;
+ const verdict = (name, ok, detail) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}\n      ${detail}`); };
+ try {
++  browser = await chromium.launch({ args: LAUNCH_ARGS }); // inside the try: a browser that will not start must not leave the server running
+   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+   await page.goto(`http://127.0.0.1:${port}/?q=low`, { waitUntil: 'load' });
+@@ -116,6 +114,7 @@ try {
+   verdict('a box drawn in battle selects the defenders inside it', res.got >= 3 && res.missed <= Math.max(3, res.want * 0.1) && res.extra <= 3, `${res.got} selected; ${res.want} defenders stand inside the box; ${res.missed} of those not selected, ${res.extra} selected from outside it`);
+   verdict('no errors on the page', !errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
+ } finally {
+-  await browser.close(); server.kill();
++  if (browser) await browser.close();
++  server.kill();
+ }
+ process.exit(failed ? 1 : 0);
 -- 
 2.43.0
 
