@@ -598,8 +598,9 @@ function hallArcade(m, map, t, front = null) {
 
 /**
  * Where the watch fires burn: braziers along the wall walks, on the bastions and gatehouse, round the rims of the
- * inner courts, and at the feet of the stairs. [{ x, y, z }] with z the height of the floor each stands on. The
- * renderer lights the stone, the ground and the men round them from the same list.
+ * inner courts, and at the feet of the stairs. [{ x, y, z }] with z the height of the floor each stands on, and `seg`
+ * on those of the Deeping Wall's walk: the wall section each stands on and falls with. The renderer lights the stone,
+ * the ground and the men round them from the same list.
  */
 export function torchSites(map) {
   const out = [], R = KEEP.r, segs = map.segments;
@@ -612,7 +613,7 @@ export function torchSites(map) {
   const g = segs[map.GATE];
   for (const f of map.flanks) { const u = (f.u0 + f.u1) / 2 + 1, v = ((f.v0 + f.v1) / 2) * f.sd; out.push({ x: g.x + g.nx * u + g.tx * v, y: g.y + g.ny * u + g.ty * v, z: RING_TOP }); }
   for (const sd of [-1, 1]) out.push({ x: g.x - g.nx * 9 + g.tx * 6 * sd, y: g.y - g.ny * 9 + g.ty * 6 * sd, z: PLATEAU_Z });   // inside the gate
-  for (let k = 1; k < N_WALL; k += 4) { const sg = segs[k]; if (sg.valid) out.push({ x: sg.x - sg.nx * (WALL_HALF - 0.9), y: sg.y - sg.ny * (WALL_HALF - 0.9), z: WALL_H }); }
+  for (let k = 1; k < N_WALL; k += 4) { const sg = segs[k]; if (sg.valid) out.push({ x: sg.x - sg.nx * (WALL_HALF - 0.9), y: sg.y - sg.ny * (WALL_HALF - 0.9), z: WALL_H, seg: k }); }
   for (const [t, step, tier] of [[KEEP.t1, 36, 1], [KEEP.t2, 60, 2]]) {
     for (let a = 10; a < 360; a += step) {
       const x = t.x + Math.cos(a * DEG) * (t.r - 1.6), y = t.y + Math.sin(a * DEG) * (t.r - 1.6);
@@ -706,7 +707,9 @@ export function buildStructures(map, segs, cache = new Map(), props = null) {
   for (let k = 0; k < N_RING; k++) piece('r' + k, (segs[N_WALL + k].breached ? '1' : '0') + (segs[N_WALL + k].leaves ? 'L' : ''), (m) => ringSection(m, map, segs, k));
   piece('platforms', '', (m) => platforms(m, map));
   piece('dressing', props && props.gatehorse ? 'horses' : '', (m) => dressing(m, map, props));
-  piece('fires', '', (m) => { for (const t of torchSites(map)) brazier(m, t); });
+  // (a brazier on the Deeping Wall goes with its section: the key lists the sections that have taken theirs down)
+  const sites = torchSites(map), fallen = (t) => t.seg != null && segs[t.seg].breached;
+  piece('fires', sites.filter(fallen).map((t) => t.seg).join(), (m) => { for (const t of sites) if (!fallen(t)) brazier(m, t); });
   piece('stairs', '', (m) => stairs(m, map));
   piece('ward', (props && props.horn ? 'tower' : '') + (props && props.hallfront ? 'hall' : ''), (m) => innerWard(m, map, props));
   piece('ramps', '', (m) => { ramp(m, map, map.causeway, map.causeHalf, map.causeZ); ramp(m, map, map.rear, map.rearHalf, map.rearZ); });
