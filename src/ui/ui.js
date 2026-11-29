@@ -125,6 +125,9 @@ export function buildUI(app, portraits) {
 
   // ---------------------------------------------------- palette & brush
   const palette = $('palette');
+  // the generated horde's size, as the Raise box last showed it: the roster re-renders the palette when it moves
+  const hordeSize = () => app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
+  let raiseCur = -1;
   function renderPalette() {
     palette.innerHTML = '';
     const sandbox = !app.setup || app.isSandbox();
@@ -154,7 +157,7 @@ export function buildUI(app, portraits) {
       section('Obstacles and supply', mine.filter((d) => d.cls === C.OBST || d.cls === C.CACHE));
     } else {
       // a whole host in waves, without laying out each one by hand
-      const cur = app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
+      const cur = raiseCur = hordeSize();
       const box = el('div', 'raise', `<b>Raise a horde</b><span>Fills the valley with a mixed horde of this size.${cur ? ` Replaces the current ${fmt(cur)}.` : ''}</span>`);
       const row = el('div', 'row'), inp = el('input'), go = el('button', 'primary', cur ? 'Replace' : 'Raise');
       inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000;
@@ -185,6 +188,7 @@ export function buildUI(app, portraits) {
   ui.refreshRoster = () => {
     const sandbox = app.isSandbox(), open = sandbox || app.oobOpen;
     ui.refreshBegin();
+    if (tab === ORC && sandbox && hordeSize() !== raiseCur) renderPalette(); // (only when it moved: a re-render rebuilds every card and drops a size typed into the box)
     // a challenge's order of attack: what comes when (below the order of battle)
     const ws = sandbox ? [] : waveSummary(app.setup.groups, true).filter((w) => w.size > 0);
     attackSec.hidden = ws.length < 2;
