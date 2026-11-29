@@ -56,7 +56,8 @@ function pack(name, tp) {
   return out;
 }
 
-const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]]; // 1,470 pts
+const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]];
+const BASE_COST = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0); // (worked out, not written down: the figure went stale each time a cost moved)
 const ADD = ['rifle', 'mg', 'marksman', 'grenadier', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cmd', 'cache', 'wire', 'mine', 'claymore', 'hedgehog'];
 
 /** Every experiment of the named sets. */
@@ -211,7 +212,7 @@ export function summarize(rows) {
   }
   const marg = rows.filter((r) => r.set === 'marginal');
   if (marg.length) {
-    L.push('## Marginal: a balanced 1,510 pt garrison on the wall, plus 400 pts of one thing', '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
+    L.push(`## Marginal: a balanced ${BASE_COST.toLocaleString('en-US')} pt garrison on the wall, plus 400 pts of one thing`, '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const p of [...new Set(marg.map((r) => r.pack))]) {
       const base = marg.filter((r) => r.pack === p && r.key === 'base'), b0 = mean(base.map((r) => r.stop)), s0 = mean(base.map((r) => r.surv));
       // (with the base rows filtered out there is nothing to measure a change from: a dash, not the value against zero)
