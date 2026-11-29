@@ -186,3 +186,16 @@ F16 bug, high confidence (measured). The roll-call that makes a company wait is 
 
 ## Next
 - Short run to 600 s: what unit 7932 is pressed against; how many attackers stand still like him. Then final report.
+
+## Entry 8 - the straggler named; last checks; review complete
+
+Script: .../rev-cfl/straggler2.mjs (battle 2 to 600 s).
+- Unit 7932 (berserker of company 324, wave 2) stands at (11.58, 133.02) inside the block of the warg reserve (groups 331 and 252, some 30 wargs within 8 m, all with v = 0: held in reserve where they came on at the valley mouth). His separation term (sep -0.659, 0.286) cancels his drive exactly; _move returns "not blocked", `stuck` stays 0. So: a foot soldier boxed in by standing cavalry never gets out. That is _move/separation (other reviewer's area); it is the trigger seen for F16, not part of it.
+- sim.lad readers: sim.js:961, :1032 (start a climb), flow via navOrc.ladder, tools/plot.js:56 (colors the cell). STEP = 3.3 m (config.js:20). For F14 the test at sim.js:500 is better `this.cz[c1] <= this.cz[c0]` (down or level only): ledge entries were seen with dz 1.5-2.3 from the upper rock row as well as 6-7 m from the lower.
+- Latent, not seen: company.js:461 gStallT is cleared only by the stall rule itself or by lag <= 4 while marching; _reanchor (company.js:154) and _formCompany do not clear it. A company that leaves F_MARCH with the clock running and re-forms later would dissolve on its first tick over 4 m. 0 of 51 re-forms in battle 2 had it set. Fix: `this.gStallT[g] = -1` in _reanchor.
+- F17 doc/low: lashed.js:25 `MATE_WAIT = 45; // seconds a ladder at its foot waits for a mate that is not closing` and engine-redesign.md ("a mate that is not closing is given up after 45 s"), against lashed.js:194 `if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT)`: lashT[i] is when the pair was made (set in _findMate, lashed.js:129/149), usually at the moment the stretch is claimed (sim.js:1087), far from the foot. A lead that needs more than 45 s to reach its foot (175 m at 3.9 m/s) gives up any mate not within 8 m the tick it arrives; "closing" is not looked at. The same call then re-pairs with the nearest ladder with hands within 90 m (often the same one, clock restarted), so the effect is small. By reading only, not measured.
+- F8 kept as a low-confidence nit (lashed.js:275, `bd + 400`).
+
+Final list for the report, in order: F16 (straggler halts company), F14 (men climb the rock, ledge, jump to the foot), F15 (trail spacing), F9 (stale aim slot on re-form), F13 (cost-0 source), then dead: F3 F4 F5 F10 (+ sim.js:948), debt: F1 F2 F6 F7 F11 F12 gStallT, doc: F17, company.js header modes, _gapSeek comment, F8.
+Battles run in total: 3 full (1 fall-back twice with different probes, hold three times) - actually: battle.mjs retreat, battle2.mjs retreat, battle.mjs hold, battle3.mjs hold, battle4.mjs hold, plus two partial holds (640 s, 600 s). All one at a time. Hashes 5ac373ab (fall back) and 22e10e92 (hold) reproduced under every probe.
+Repo untouched (git status clean).

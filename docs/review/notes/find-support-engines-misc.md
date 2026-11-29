@@ -70,3 +70,21 @@ Next: L10 (draft reach), L6 (bounty at cap), dead fields (support.max, cpStats.c
 - `const cx = (x / OCS) | 0, cy = (y / OCS) | 0;` `for (yy = max(0, cy - 1); yy <= min(OH - 1, cy + 1) ...) for (xx = cx - 1 .. cx + 1)`: reach along each axis is 16 m + offset in cell one way and 32 m - offset the other: 16 to 32 m, never 45 except toward a corner. `if (d2 > DRAFT_R2) continue;` hardly ever rejects.
 - Measured (d.mjs): of 2,932 draft calls, 905 had eligible hands within 45 m that the scan could not see; in 145 the scan found too few to shift the engine (line 75 return) though enough stood within 45 m.
 - Fix A (makes the constant true; CHANGES BATTLES, needs the lab): scan Math.ceil(45 / OCS) = 3 cells each way. Fix B (no battle change): keep the scan, delete DRAFT_R2 and say in the comment that hands are drawn from the 3x3 block of 16 m cells. Confidence: high on the fact, medium on which the owner wants.
+
+## Pass 5: script e.mjs (no battle) + last reads (golden.js compares state hash + result line only, so cpStats/score text fixes cannot move golden; main.js pointer coords m.wx/m.wy are not clamped: line 506, 529, 600)
+### FINDING L1 -> S3 (bug, low, CONFIRMED by my own script e.mjs) support.js:25-26 stale caches list
+- e.mjs: garrison preset, cache slot 392 killed just after _buildAux, a rifleman spawned next took slot 392 (free is LIFO, sim.js:224/352); two steps later _supply treated him as the cache: ammo 60 -> 0, killed silently, alert "Ammo cache empty". In the instrumented siege-train battle the list held a non-cache live slot on 2 tick-samples, never on a _supply tick: rare.
+- Fix: support.js:26 `if (!this.alive[ci] || UNITS[this.type[ci]].cls !== C.CACHE || this.ammo[ci] <= 0) continue;`. Battles: unchanged unless the case occurs.
+### FINDING L6 -> C1 (bug, low, CONFIRMED e.mjs) sim.js:318 bounty at the cap
+- With cp = cpCap, killing a troll: cp stays 20, cpStats.bounty += 0.073, cpStats.earned += 0.073, event {type:'cp', amt:0.073} pushed (main.js:1380 draws "+N CP" for amt >= 0.15, e.g. a captain's 0.29 on garrison). headless `cp.earned`/`cp.bounty` overstate what was received.
+- Fix: `const got = Math.min(amt, this.opt.cpCap - this.cp); this.cp += got; cpStats.bounty += got; cpStats.earned += got; if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });`. No battle change.
+### FINDING H1 (bug, low, CONFIRMED e.mjs) reinforcements missing from the strength the HUD and report divide by
+- first-night, one Reinforce: 30 landed, defCombat 121, initial[0] 91 -> ui.js:422 shows "121 / 91", :424 bar > 100% (clipped), :705 "Defenders lost N / 91" can exceed its total. score.js:22 already uses initial[0] + stats.reinforced.
+- Fix: use `sim.initial[0] + (sim.stats.reinforced || 0)` in ui.js:422, 424, 705 (or a sim getter shared with score.js). No battle change.
+### Other verdicts
+- score.js:32 "N sections breached" uses stats.breaches which breachSeg (sim.js:1362) bumps for gate/postern/door too. Fix: count wall segs. (UI reviewer has the ui.js:710 side.) No battle change. High confidence by reading.
+- Dead: support.js:157 `: 5` (transport's `until` never read, line 187 tests dropped/tries); support.js:90 cpStats.calls never read; sim.js:143 support[k].max never read and `?? SUPPORT[k].def` unreachable (opt.support always holds the four keys from DEFAULT_OPTIONS); fxqueue.js:15,20,22,26 `dropped` counted, never read; score.js:46 `win` returned, never read. Exports FX_CALLS (fxqueue.js:10) and MEDALS (score.js:5) used only in their own file.
+- Debt: support.js:185 stats.reinforced not in the stats literal (sim.js:139-140), hence `|| 0` in support.js:185 and score.js:22. engines.js:47 literal 3.36 = uruk speed 4.8 x 0.7 (sim.js:917). score.js:20 / sim.js:179 / director.js:38 each spell "no dawn -> 1200". support.js:8, engines.js:17 redeclare DCS/DW/DH "must match sim.js" while sim.js exports the other two grids.
+- Bounty when the horde brings down its own docked tower: sim.js:1367 `this.kill(i, null)` (not silent) inside breachSeg -> BOUNTY.tower paid, stats.kills.other += men lost. Path certain by reading; did not occur in my run (no tower docked). Intent is a judgment call: low.
+- rng.js, fxqueue.js replay/record: clean.
+DONE reading. Final answer follows from the findings above.

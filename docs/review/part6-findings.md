@@ -84,6 +84,94 @@ Review: done (reported in prose; see notes). Check: done.
 | X5 | `src/sim/director.js:12` | dead | low | confirmed | Static leads confirmed: unused import, write-only fields, an unused exported helper, exports used only in their own file |
 | X6 | `README.md:326` | doc | low | uncertain | Note: golden hashes are a V8 fingerprint; transcendental Math functions are not guaranteed bit-identical across JS engines |
 
+## support-engines-misc
+
+Review: done. Check: running or queued.
+
+Area read in full (support.js, engines.js, fxqueue.js, rng.js, score.js, plus callers in sim.js, director.js, platoon.js, ui.js, main.js). The accounting is sound: in an instrumented siege-train battle (seed 1, stand-in commander, hash unchanged) the attacker and defender counts, tower passengers, command points, wall-section counters and aircraft list held every tick, with no NaN and no aircraft left over; rng.js and fxqueue.js are clean apart from an unread counter. The real defects are at the edges: Reinforce and Resupply accept targets nobody can use and charge for them, ladder carriers are pulled into wall cells, the crew draft reaches 16 to 32 m and not its stated 45 m, and a few numbers shown to the player disagree. Overlap: other reviewers' notes in docs/review already hold three of these (crew-into-wall, stale cache slot, off-map supply); I re-confirmed each with my own scripts and say so in the evidence. Nothing from memory was needed. Running notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-support-engines-misc.md; scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/fsem/.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| reinforce-unlandable-target-charged | `src/sim/support.js:87` | bug | medium | not yet checked | Reinforce aimed at ground nobody can stand on is charged in full and lands nobody |
+| crew-pulled-into-wall-cells | `src/sim/engines.js:118` | bug | medium | not yet checked | Ladder carriers are moved into standing-wall cells and come out on the wall walk without climbing |
+| drops-spawn-at-untested-point | `src/sim/support.js:213` | bug | medium | not yet checked | A crate with no placeable spot is spawned at the last tried point, in the world or outside it |
+| supply-stale-cache-slot | `src/sim/support.js:26` | bug | low | not yet checked | _supply treats whatever now occupies a dead cache's slot as the cache |
+| draft-radius-never-applied | `src/sim/engines.js:58` | bug | medium | not yet checked | The crew draft reaches 16 to 32 m depending on where the engine stands in its cell, not the 45 m of DRAFT_R2 |
+| bounty-at-cap-reported-in-full | `src/sim/sim.js:318` | bug | low | not yet checked | A bounty earned with the pool full is counted and shown in full though nothing is received |
+| score-sections-breached-counts-gate | `src/score.js:32` | bug | low | not yet checked | 'N sections breached' under Wall held counts the gate, postern and wall door too |
+| hud-strength-ignores-reinforcements | `src/ui/ui.js:422` | bug | low | not yet checked | HUD and report divide by the opening garrison, leaving out reinforcements the score counts |
+| tower-falling-with-breach-pays-bounty | `src/sim/sim.js:1367` | bug | low | not yet checked | A docked siege tower brought down by the horde's own breach pays the player a bounty |
+| support-dead-fields | `src/sim/support.js:157` | dead | low | not yet checked | Fields written and never read: transport `until`, cpStats.calls, support.max, FxQueue.dropped, score `win` |
+| stats-reinforced-uninitialised | `src/sim/support.js:185` | debt | low | not yet checked | stats.reinforced is created on first use, so every reader needs `// 0` |
+| fxqueue-score-unneeded-exports | `src/sim/fxqueue.js:10` | dead | low | not yet checked | FX_CALLS and MEDALS are exported but used only in their own files |
+| engines-support-magic-numbers | `src/sim/engines.js:47` | debt | low | not yet checked | Literals that must match values elsewhere: 3.36, the 1200 s night, the defender grid |
+
+## platoon-posts-morale
+
+Review: done. Check: running or queued.
+
+posts.js is clean and morale.js has only an unbounded-cap edge; the real defects are in platoon.js auto mode, where the state an auto platoon keeps (task, remembered post, ladder parties) is not released or is released wrongly. Seven behavior bugs were confirmed with scratch scripts or instrumented battles (re-arming with no way out, the post forgotten when a move does not start, a retreat or rout undone by a stale post or party, merged platoons left exempt, wall platoons that never return, a post stored as a centroid that falls off a bowed wall); every one of those fixes changes battles, so golden hashes will move. Not repeated here: `ordermove-blockmove-keeps-task` (sim.js:1889), already in docs/review/part6-findings.md. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-platoon-posts-morale.md, scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/ppm; nothing from memory was used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| rearm-no-exit | `src/sim/platoon.js:379` | bug | high | not yet checked | A platoon that goes back for ammo stays in the re-arming task for good if the cache runs dry first |
+| home-cleared-move-failed | `src/sim/platoon.js:380` | bug | medium | not yet checked | The remembered post is cleared even when the move back to it did not start |
+| retreat-keeps-task-home | `src/sim/sim.js:1944` | bug | medium | not yet checked | A fall-back or a rout leaves the platoon's auto task and remembered post set, so it walks back out |
+| party-recall-stale | `src/sim/platoon.js:305` | bug | medium | not yet checked | A ladder party is sent back to its old post even after its platoon was ordered elsewhere, retreated or routed |
+| merged-platoon-exempt | `src/sim/platoon.js:99` | bug | medium | not yet checked | A platoon joined from small formations keeps the first formation's exempt flag: no morale, no pinning, no auto, not selected as one |
+| wall-never-returns | `src/sim/platoon.js:414` | bug | medium | not yet checked | A wall platoon that has shifted along its wall never goes back to its post |
+| post-is-centroid | `src/sim/platoon.js:388` | bug | medium | not yet checked | The post an auto platoon remembers is its centroid, which falls off the walk for a platoon along a bowed wall |
+| morale-cap-unbounded | `src/sim/morale.js:97` | bug | low | not yet checked | A defending platoon's morale cap has no floor: five breaks make it break every 40 s for good, six store negative morale |
+| party-picks-mortars | `src/sim/platoon.js:324` | bug | low | not yet checked | The nearest-man search for a ladder party can pick a mortar battery, which then yields no party at all |
+| rout-bastion-mismatch | `src/sim/morale.js:137` | debt | low | not yet checked | The rout and the ordered fall-back disagree on who is already in the Hornburg |
+| remnant-ignores-court | `src/sim/platoon.js:363` | debt | low | not yet checked | A remnant can join a platoon in another court; the opening join requires the same court |
+| def-gstate-dead | `src/sim/platoon.js:266` | dead | low | not yet checked | Tests for a routed defender group can never be true; one fallback value is unreachable |
+| isplatoon-unused | `src/sim/platoon.js:482` | dead | low | not yet checked | `isPlatoon` is exported for the UI and never imported; main.js repeats its test inline |
+| grid-consts-duplicated | `src/sim/platoon.js:32` | debt | low | not yet checked | MAXG and the grid cell sizes are redeclared in each sim file and must match by hand |
+| platoon-comments | `src/sim/platoon.js:252` | doc | low | not yet checked | Three comments in platoon.js disagree with the code beside them |
+
+## data-tables
+
+Review: done. Check: running or queued.
+
+The data tables are internally consistent: every unit, weapon and wave key resolves, and the scenario briefs, README table, costs, budgets, dawn times and support descriptions agree with the data and with src/sim/support.js. Two real defects, both silent loss of attackers in the sandbox (confirmed with scratch scripts, no repo files touched): the horde generator fans sappers and captains off the map in a one-wave horde, and setup accepts attacker formations the battle then refuses to spawn. The rest is leftover fields and parameters with no reader, a few duplicated magic numbers, and three comments or docs that disagree with the code. Running notes are at /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-data-tables.md; nothing from memory was needed beyond the conventions already in CLAUDE.md.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| horde-singles-fan-off-map | `src/scenarios.js:311` | bug | medium | not yet checked | One-wave hordes lose sappers and captains: the single-figure fans run off the map |
+| setup-placement-not-strict | `src/main.js:588` | bug | medium | not yet checked | Setup accepts and draws attacker formations that the battle will not spawn |
+| units-spr-turret-dead | `src/config.js:87` | dead | low | not yet checked | Unit fields `spr` and `turret` are sprite-atlas indexes nothing reads |
+| crewed-armor-and-wood-column-dead | `src/config.js:138` | dead | low | not yet checked | `armor` on the four crewed engines, and the WOOD column of ARMOR_MULT, are never used |
+| dead-group-options | `src/scenarios.js:297` | dead | low | not yet checked | Leftover options: `layout: true`, `g.spread`, alongRing's `r` |
+| map-return-dead-fields | `src/map.js:429` | dead | low | not yet checked | buildMap() returns `posternHead` and `rampZ`, which nothing reads |
+| support-drag-dead | `src/config.js:173` | dead | low | not yet checked | SUPPORT.air `drag: true` is never read |
+| magic-numbers-duplicated | `src/scenarios.js:46` | debt | low | not yet checked | Cell size, step height and plateau height are repeated as literals that must match config.js |
+| court-flood-seed-fragile | `src/map.js:363` | debt | low | not yet checked | The reachable-court flood starts from whichever outer-court cell comes first in scan order |
+| orphaned-grouppositions-doc | `src/scenarios.js:106` | debt | low | not yet checked | groupPositions' doc comment sits above obstacleRow |
+| wire-cut-comment | `src/config.js:26` | doc | low | not yet checked | Comment gives a man's wire-cutting rate as 1 a tick; the code cuts on two ticks in five and not while pinned |
+| layout-centre-key-doc | `src/layout.js:92` | doc | low | not yet checked | The approach's key list documents `center`; the key is `centre`, and `alertX` is not listed |
+| readme-omits-layout | `README.md:319` | doc | low | not yet checked | README's file guide does not mention src/layout.js |
+
+## sim-setup-move
+
+Review: done. Check: done.
+
+Bookkeeping in sim.js 1-863 is sound where I could measure it: over a whole three-hundred battle, segment ladder/claim counts, group counts, defCombat, count[ORC] and lad/ladderAt never drifted, no NaN or out-of-bounds position appeared, and MAX_UNITS was never approached (peak 7,153 slots). The real defects are in collision and ladder geometry: _move lets men into cells canEnter refused by three separate paths (204 times in that battle, 117 of them straight onto the wall walk), carriers are dragged through the wall face, and three stretches of the Deeping Wall have a ladder head that lies outside the wall's cells, so ladders raised there are never climbed. All figures come from read-only probes run outside the repository (scratchpad rev1/probe*.mjs, q*.mjs), which wrap or patch copies of the methods; the fixes for the first and third findings were checked that way and bring the counts to zero. The ladder-head, prop and _unlink fixes are proposed but were not run. Nothing in the repository was touched, and no memory notes were used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| sim-move-enters-refused-cells | `src/sim/sim.js:536` | bug | high | confirmed | _move puts units into cells canEnter refused: crowd slide, corner step and float32 rounding |
+| sim-ladder-head-outside-wall-cells | `src/sim/sim.js:1068` | bug | medium | confirmed | Ladder head point falls outside the wall's cells on stretches 7, 10 and 23: ladders raised there cannot be climbed |
+| engines-crew-snap-through-wall | `src/sim/engines.js:118` | bug | medium | confirmed | Carriers are pulled into wall cells and stand on the wall walk when their ladder goes up |
+| sim-propat-shared-by-wire-and-obstacle | `src/sim/sim.js:398` | bug | medium | confirmed | One propAt slot per cell: wire and an anti-vehicle obstacle in the same cell retire each other's prop |
+| sim-mine-props-never-retired | `src/sim/sim.js:524` | bug | low | confirmed | A mine that has gone off stays drawn for the rest of the battle |
+| sim-unlink-leaves-second-ladder-unregistered | `src/sim/sim.js:861` | bug | low | confirmed | ladderAt holds one ladder per head cell: extra ladders on a stretch are inert, and stay unregistered if the registered one goes first |
+| sim-slot-reused-in-tick-of-death | `src/sim/sim.js:352` | debt | low | confirmed | A freed slot can be reused in the tick it died, while still linked in that tick's grids |
+| sim-grid-constants-copied-across-modules | `src/sim/sim.js:35` | debt | low | confirmed | Grid sizes, the wire path cost and state numbers are repeated as literals in other modules |
+| sim-startclimb-ignores-lashed-collapse | `src/sim/sim.js:820` | dead | low | confirmed | _lashedLoad's result is never read: a man starts up a lashed ladder that has just collapsed |
+| sim-dead-orderseq-and-neardef-param | `src/sim/sim.js:129` | dead | low | confirmed | orderSeq is never read; _nearDef's first parameter is unused |
+| config-wire-cut-rate-comment-stale | `src/config.js:26` | doc | low | confirmed | WIRE_HP comment gives the old cutting rate for a man on foot |
+
 ## sim-orc
 
 Review: done. Check: running or queued.
@@ -101,26 +189,6 @@ The attackers' state machine in src/sim/sim.js:864-1372 is mostly sound: across 
 | sim-orc-small-dead-bits | `src/sim/sim.js:948` | dead | low | not yet checked | Three small leftovers in _orc: a dead store, an unreachable guard, an argument the callee does not take |
 | sim-ladder-sec-ring-magic | `src/sim/sim.js:1083` | debt | low | not yet checked | The ring objective is tested as a bare 5 (and the gate as 3) where warlord.js names it SEC_RING |
 | sim-tower-stuck-alert-wording | `src/sim/sim.js:1127` | debt | low | not yet checked | 'Siege tower stuck · its troops are dismounting' does not follow the alert form in CLAUDE.md |
-
-## sim-setup-move
-
-Review: done. Check: running or queued.
-
-Bookkeeping in sim.js 1-863 is sound where I could measure it: over a whole three-hundred battle, segment ladder/claim counts, group counts, defCombat, count[ORC] and lad/ladderAt never drifted, no NaN or out-of-bounds position appeared, and MAX_UNITS was never approached (peak 7,153 slots). The real defects are in collision and ladder geometry: _move lets men into cells canEnter refused by three separate paths (204 times in that battle, 117 of them straight onto the wall walk), carriers are dragged through the wall face, and three stretches of the Deeping Wall have a ladder head that lies outside the wall's cells, so ladders raised there are never climbed. All figures come from read-only probes run outside the repository (scratchpad rev1/probe*.mjs, q*.mjs), which wrap or patch copies of the methods; the fixes for the first and third findings were checked that way and bring the counts to zero. The ladder-head, prop and _unlink fixes are proposed but were not run. Nothing in the repository was touched, and no memory notes were used.
-
-| id | where | kind | severity | check | finding |
-| --- | --- | --- | --- | --- | --- |
-| sim-move-enters-refused-cells | `src/sim/sim.js:536` | bug | high | not yet checked | _move puts units into cells canEnter refused: crowd slide, corner step and float32 rounding |
-| sim-ladder-head-outside-wall-cells | `src/sim/sim.js:1068` | bug | medium | not yet checked | Ladder head point falls outside the wall's cells on stretches 7, 10 and 23: ladders raised there cannot be climbed |
-| engines-crew-snap-through-wall | `src/sim/engines.js:118` | bug | medium | not yet checked | Carriers are pulled into wall cells and stand on the wall walk when their ladder goes up |
-| sim-propat-shared-by-wire-and-obstacle | `src/sim/sim.js:398` | bug | medium | not yet checked | One propAt slot per cell: wire and an anti-vehicle obstacle in the same cell retire each other's prop |
-| sim-mine-props-never-retired | `src/sim/sim.js:524` | bug | low | not yet checked | A mine that has gone off stays drawn for the rest of the battle |
-| sim-unlink-leaves-second-ladder-unregistered | `src/sim/sim.js:861` | bug | low | not yet checked | ladderAt holds one ladder per head cell: extra ladders on a stretch are inert, and stay unregistered if the registered one goes first |
-| sim-slot-reused-in-tick-of-death | `src/sim/sim.js:352` | debt | low | not yet checked | A freed slot can be reused in the tick it died, while still linked in that tick's grids |
-| sim-grid-constants-copied-across-modules | `src/sim/sim.js:35` | debt | low | not yet checked | Grid sizes, the wire path cost and state numbers are repeated as literals in other modules |
-| sim-startclimb-ignores-lashed-collapse | `src/sim/sim.js:820` | dead | low | not yet checked | _lashedLoad's result is never read: a man starts up a lashed ladder that has just collapsed |
-| sim-dead-orderseq-and-neardef-param | `src/sim/sim.js:129` | dead | low | not yet checked | orderSeq is never read; _nearDef's first parameter is unused |
-| config-wire-cut-rate-comment-stale | `src/config.js:26` | doc | low | not yet checked | WIRE_HP comment gives the old cutting rate for a man on foot |
 
 ## warlord-director
 
@@ -172,94 +240,94 @@ I read all of src/main.js, because the orders, hotkeys and control groups named 
 
 ## models
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 The registry is sound: every name the renderer looks up exists, every model has a stand-in, the shader handles every part id the models use, and no model has NaN vertices. The built-in unit and aircraft models are now only the fallback (assets/game/manifest.json has packs for all 25), so the five visual bugs found are low severity; only the crate's far-view box and the always-built-in props are live in normal play. The main cleanup is dead code: the crewed ladder and ram models, the bolt model, eleven legacy builders with their two helpers, and 14 of 18 rows of the index.js ANIM table can never be used. Not repeated here: README.md:280 on file models is stale but already recorded; outside my area, shaders.js:359 flattens aircraft shadows onto the aircraft's own altitude. Notes: /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-models.md; scratch scripts in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/models/. Nothing from memory was used.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| models-legacy-cargo-props-orbit | `src/render/models/legacy.js:167` | bug | low | not yet checked | Legacy cargo stand-in tags its propellers as main rotor, so they orbit the aircraft |
-| models-boxlod-tall-misfires | `src/render/models/index.js:37` | bug | low | not yet checked | boxLod's standing-figure test misclassifies urukB, crate, warg and mortar |
-| models-warg-rider-human-skin | `src/render/models/horde.js:222` | bug | low | not yet checked | Warg rider's bare arms are drawn in human flesh color: figure() ignores col.arms when bareArms is set |
-| models-troll-warg-standin-mirrored | `src/render/models/legacy.js:88` | bug | low | not yet checked | Troll and warg stand-ins hold the weapon in the opposite hand from the full model |
-| models-berserker-elbow-pivot | `src/render/models/horde.js:22` | bug | low | not yet checked | Berserker forearms pivot 0.32 m below their elbows, so they slide off the upper arms on each strike |
-| models-crewed-ladder-ram-dead | `src/render/models/siege.js:78` | dead | medium | not yet checked | Crewed `ladder` and `ram` models (and crewman) are built at start-up but can never be drawn |
-| models-legacy-figure-builders-dead | `src/render/models/legacy.js:12` | dead | medium | not yet checked | Eleven legacy figure builders and their helpers soldier() and orcBody() are never called |
-| models-anim-table-shadowed | `src/render/models/index.js:24` | dead | medium | not yet checked | 14 of the 18 named rows in index.js ANIM are shadowed by the modules' own anim, and hold different values |
-| models-bolt-never-drawn | `src/render/models/props.js:29` | dead | low | not yet checked | `bolt` model is built but nothing draws it |
-| models-minor-dead-params-fields | `src/render/models/index.js:55` | dead | low | not yet checked | Unused record fields, builder options and unreachable loop iterations across the model files |
-| models-british-identifiers | `src/render/models/horde.js:52` | debt | low | not yet checked | British spellings in identifiers against the house rule: `armour`, `tyre` |
-| models-index-header-doc | `src/render/models/index.js:5` | doc | low | not yet checked | index.js header omits the `big` field and describes a fallback that no model uses |
+| models-legacy-cargo-props-orbit | `src/render/models/legacy.js:167` | bug | low | confirmed | Legacy cargo stand-in tags its propellers as main rotor, so they orbit the aircraft |
+| models-boxlod-tall-misfires | `src/render/models/index.js:37` | bug | low | confirmed | boxLod's standing-figure test misclassifies urukB, crate, warg and mortar |
+| models-warg-rider-human-skin | `src/render/models/horde.js:222` | bug | low | confirmed | Warg rider's bare arms are drawn in human flesh color: figure() ignores col.arms when bareArms is set |
+| models-troll-warg-standin-mirrored | `src/render/models/legacy.js:88` | bug | low | confirmed | Troll and warg stand-ins hold the weapon in the opposite hand from the full model |
+| models-berserker-elbow-pivot | `src/render/models/horde.js:22` | bug | low | confirmed | Berserker forearms pivot 0.32 m below their elbows, so they slide off the upper arms on each strike |
+| models-crewed-ladder-ram-dead | `src/render/models/siege.js:78` | dead | medium | confirmed | Crewed `ladder` and `ram` models (and crewman) are built at start-up but can never be drawn |
+| models-legacy-figure-builders-dead | `src/render/models/legacy.js:12` | dead | medium | confirmed | Eleven legacy figure builders and their helpers soldier() and orcBody() are never called |
+| models-anim-table-shadowed | `src/render/models/index.js:24` | dead | medium | confirmed | 14 of the 18 named rows in index.js ANIM are shadowed by the modules' own anim, and hold different values |
+| models-bolt-never-drawn | `src/render/models/props.js:29` | dead | low | confirmed | `bolt` model is built but nothing draws it |
+| models-minor-dead-params-fields | `src/render/models/index.js:55` | dead | low | confirmed | Unused record fields, builder options and unreachable loop iterations across the model files |
+| models-british-identifiers | `src/render/models/horde.js:52` | debt | low | confirmed | British spellings in identifiers against the house rule: `armour`, `tyre` |
+| models-index-header-doc | `src/render/models/index.js:5` | doc | low | confirmed | index.js header omits the `big` field and describes a fallback that no model uses |
 
 ## ui
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 Area: /home/user/helms-deep-sim/src/ui/ui.js, src/ui/portraits.js, src/loading.js, src/audio.js (read in full, plus src/score.js and the callers in src/main.js). No HTML is built from user input or unvalidated storage, no listeners or timers pile up, and portraits.js and loading.js are clean (atlas is 768x640 = 6x5 tiles of 128, matching the 26 keys; tools/portraits.py reads PORTRAIT_KEYS by regex, so its `export` and the one on `reachOf` are unneeded but harmless). The real defects are in the artillery panel (rows bound to the previous battle's objects, and a summary nothing refreshes; both confirmed with a headless run), the Fall Back button contradicting its own tooltip, and several counts/labels that disagree between two places (report "Wall breaches", roster total vs top bar); the rest is small text-convention and dead-code cleanup. None of the fixes touches simulation outcomes. Text findings rest on the conventions in CLAUDE.md (the stored memory note on UI text says the same; nothing in memory asked for any action).
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| ui-arty-rows-stale-across-battles | `src/ui/ui.js:363` | bug | medium | not yet checked | Artillery panel rows stay bound to the previous battle's battery objects |
-| ui-fallback-button-ignores-selection | `src/ui/ui.js:325` | bug | medium | not yet checked | Fall Back button always sends the whole garrison, against its own tooltip |
-| ui-arty-panel-summary-not-refreshed | `src/ui/ui.js:361` | bug | medium | not yet checked | Artillery panel and the Target Artillery button read a summary nothing refreshes |
-| report-wall-breaches-counts-gate | `src/ui/ui.js:710` | bug | low | not yet checked | "Wall breaches" and "N sections breached" count the gate, postern and wall door too |
-| ui-roster-total-counts-caches | `src/ui/ui.js:203` | bug | low | not yet checked | Roster's Defenders total includes ammo caches; the top bar's does not |
-| ui-raise-box-stale | `src/ui/ui.js:157` | bug | low | not yet checked | "Raise a horde" box keeps the old horde size after the roster changes it |
-| ui-roster-count-unclamped | `src/ui/ui.js:228` | bug | low | not yet checked | Roster count input is not clamped to its own max and wraps at 2^31 |
-| audio-horn-no-running-check | `src/audio.js:105` | bug | low | not yet checked | horn() schedules onto a suspended context; play() guards against it |
-| ui-orcforce-title-stale-in-setup | `src/ui/ui.js:419` | bug | low | not yet checked | Attackers bar keeps its battle tooltip after returning to setup |
-| ui-best-score-not-fmt | `src/ui/ui.js:97` | debt | low | not yet checked | Best score in the top bar is not formatted with fmt(); the report's is |
-| score-mmss-unpadded | `src/score.js:31` | debt | low | not yet checked | Score detail formats the clock as m:ss; the report beside it uses mm:ss |
-| ui-text-vocabulary | `src/ui/ui.js:522` | debt | low | not yet checked | Help and report strings that break the CLAUDE.md vocabulary |
-| ui-help-hardcoded-supply-radius | `src/ui/ui.js:561` | debt | low | not yet checked | Help hard-codes "60 m" although SUPPLY_R is imported in the same file |
-| ui-arty-range-rule-duplicated | `src/ui/ui.js:371` | debt | low | not yet checked | Artillery row decides "map-wide" by unit key; reachOf decides it by range |
-| ui-strength-duplicate-and-stale-comment | `src/ui/ui.js:39` | debt | low | not yet checked | `strength` is a third copy of the sim's strength rule, under a comment naming a switch that no longer exists |
-| ui-addcmd-title-param-redundant | `src/ui/ui.js:306` | dead | low | not yet checked | addCmd's `title` parameter always equals `name` |
-| audio-incoming-def-unused | `src/audio.js:27` | dead | low | not yet checked | Sound definition `incoming` is never played |
+| ui-arty-rows-stale-across-battles | `src/ui/ui.js:363` | bug | medium | confirmed | Artillery panel rows stay bound to the previous battle's battery objects |
+| ui-fallback-button-ignores-selection | `src/ui/ui.js:325` | bug | medium | confirmed | Fall Back button always sends the whole garrison, against its own tooltip |
+| ui-arty-panel-summary-not-refreshed | `src/ui/ui.js:361` | bug | medium | confirmed | Artillery panel and the Target Artillery button read a summary nothing refreshes |
+| report-wall-breaches-counts-gate | `src/ui/ui.js:710` | bug | low | confirmed | "Wall breaches" and "N sections breached" count the gate, postern and wall door too |
+| ui-roster-total-counts-caches | `src/ui/ui.js:203` | bug | low | confirmed | Roster's Defenders total includes ammo caches; the top bar's does not |
+| ui-raise-box-stale | `src/ui/ui.js:157` | bug | low | confirmed | "Raise a horde" box keeps the old horde size after the roster changes it |
+| ui-roster-count-unclamped | `src/ui/ui.js:228` | bug | low | confirmed | Roster count input is not clamped to its own max and wraps at 2^31 |
+| audio-horn-no-running-check | `src/audio.js:105` | bug | low | refuted | horn() schedules onto a suspended context; play() guards against it |
+| ui-orcforce-title-stale-in-setup | `src/ui/ui.js:419` | bug | low | confirmed | Attackers bar keeps its battle tooltip after returning to setup |
+| ui-best-score-not-fmt | `src/ui/ui.js:97` | debt | low | confirmed | Best score in the top bar is not formatted with fmt(); the report's is |
+| score-mmss-unpadded | `src/score.js:31` | debt | low | confirmed | Score detail formats the clock as m:ss; the report beside it uses mm:ss |
+| ui-text-vocabulary | `src/ui/ui.js:522` | debt | low | confirmed | Help and report strings that break the CLAUDE.md vocabulary |
+| ui-help-hardcoded-supply-radius | `src/ui/ui.js:561` | debt | low | confirmed | Help hard-codes "60 m" although SUPPLY_R is imported in the same file |
+| ui-arty-range-rule-duplicated | `src/ui/ui.js:371` | debt | low | confirmed | Artillery row decides "map-wide" by unit key; reachOf decides it by range |
+| ui-strength-duplicate-and-stale-comment | `src/ui/ui.js:39` | debt | low | confirmed | `strength` is a third copy of the sim's strength rule, under a comment naming a switch that no longer exists |
+| ui-addcmd-title-param-redundant | `src/ui/ui.js:306` | dead | low | confirmed | addCmd's `title` parameter always equals `name` |
+| audio-incoming-def-unused | `src/audio.js:27` | dead | low | confirmed | Sound definition `incoming` is never played |
 
 ## html-css
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 index.html and css/style.css are structurally sound: no duplicate ids, every id the JS looks up exists (in the HTML or created by ui.js/perf.js), every class used in HTML or JS has a rule, no later rule cancels an earlier identical selector, and nothing in the page would be blocked by the CSP in vercel.json (no inline script, same-origin assets, the data: favicon is covered by img-src). The real defects are in behavior around the static markup, and I confirmed them in headless Chrome against the running game (/usr/bin/google-chrome with swiftshader, driven over CDP from the scratchpad, no Playwright needed): top-bar buttons that keep focus so Enter fires twice, a stale tooltip, a header total that disagrees with the top bar, and a cascade collision that dims the unit names on the palette cards. The rest is a small amount of dead CSS and ids, unlabeled form controls, and a few strings that break the CLAUDE.md text conventions (the stored memory note on UI text principles agrees with CLAUDE.md and added nothing beyond it).
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| ui-topbar-button-keeps-focus-enter-fires-twice | `src/ui/ui.js:123` | bug | medium | not yet checked | Sound and Help buttons keep focus, so Enter begins the battle and also re-clicks them |
-| ui-rout-tooltip-stale-in-setup | `src/ui/ui.js:419` | bug | low | not yet checked | Attackers tooltip about the white rout mark survives into setup, where the mark is hidden |
-| ui-roster-total-counts-ammo-caches | `src/ui/ui.js:203` | bug | low | not yet checked | Forces panel counts Ammo Caches as defenders; the top bar beside it does not |
-| css-card-span-dims-unit-name | `css/style.css:155` | bug | low | not yet checked | .card span (meant for the description) also restyles the unit name, making .card b's 13px dead |
-| ui-info-tip-mouse-only | `src/ui/ui.js:60` | bug | low | not yet checked | The inspector's focusable '?' shows its tooltip on hover only |
-| css-html-dead-rules-and-ids | `css/style.css:92` | dead | low | not yet checked | Dead CSS rules and unused ids left from removed features |
-| main-unused-locals-and-export | `src/main.js:907` | dead | low | not yet checked | Static-analysis leads confirmed: unused locals in main.js, needless export in ui.js |
-| a11y-unlabeled-controls | `index.html:30` | debt | low | not yet checked | No input or select has an accessible name; alerts are not announced |
-| css-loading-screen-never-leaves | `css/style.css:342` | debt | low | not yet checked | The dismissed loading screen stays in the page as an invisible full-screen layer |
-| layout-magic-numbers-js-css | `src/main.js:87` | debt | low | not yet checked | Panel sizes are repeated as bare numbers in main.js and several CSS rules |
-| css-stale-comments | `css/style.css:403` | doc | low | not yet checked | CSS comments describe a developer menu and an 'Advanced' button that no longer exist |
-| text-conventions-breaks | `src/ui/ui.js:522` | doc | low | not yet checked | Player-facing strings that break the CLAUDE.md vocabulary and format rules |
+| ui-topbar-button-keeps-focus-enter-fires-twice | `src/ui/ui.js:123` | bug | medium | confirmed | Sound and Help buttons keep focus, so Enter begins the battle and also re-clicks them |
+| ui-rout-tooltip-stale-in-setup | `src/ui/ui.js:419` | bug | low | confirmed | Attackers tooltip about the white rout mark survives into setup, where the mark is hidden |
+| ui-roster-total-counts-ammo-caches | `src/ui/ui.js:203` | bug | low | confirmed | Forces panel counts Ammo Caches as defenders; the top bar beside it does not |
+| css-card-span-dims-unit-name | `css/style.css:155` | bug | low | confirmed | .card span (meant for the description) also restyles the unit name, making .card b's 13px dead |
+| ui-info-tip-mouse-only | `src/ui/ui.js:60` | bug | low | confirmed | The inspector's focusable '?' shows its tooltip on hover only |
+| css-html-dead-rules-and-ids | `css/style.css:92` | dead | low | confirmed | Dead CSS rules and unused ids left from removed features |
+| main-unused-locals-and-export | `src/main.js:907` | dead | low | confirmed | Static-analysis leads confirmed: unused locals in main.js, needless export in ui.js |
+| a11y-unlabeled-controls | `index.html:30` | debt | low | confirmed | No input or select has an accessible name; alerts are not announced |
+| css-loading-screen-never-leaves | `css/style.css:342` | debt | low | confirmed | The dismissed loading screen stays in the page as an invisible full-screen layer |
+| layout-magic-numbers-js-css | `src/main.js:87` | debt | low | confirmed | Panel sizes are repeated as bare numbers in main.js and several CSS rules |
+| css-stale-comments | `css/style.css:403` | doc | low | confirmed | CSS comments describe a developer menu and an 'Advanced' button that no longer exist |
+| text-conventions-breaks | `src/ui/ui.js:522` | doc | low | confirmed | Player-facing strings that break the CLAUDE.md vocabulary and format rules |
 
 ## renderer
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 The four files are in good shape overall: the level-of-detail ladder matches README's table to the decimal, instance, particle and decal buffers are all bounded, asset-pack failures (404, corrupt pack, ?assets=0) fall back cleanly, and the timer-query bookkeeping is sound. The one serious defect is the HDR fallback in _ensurePost, which throws on every frame on exactly the hardware it was written for (reproduced against a stand-in GL context). The rest is missing context-loss handling, a few small rendering and measurement slips, some dead fields and stale README text. No finding touches the simulation, so no golden hash would move. Nothing here came from memory.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| render-hdr-fallback-throws | `src/render/renderer.js:664` | bug | high | not yet checked | HDR fallback in _ensurePost throws on every frame instead of falling back to 8-bit |
-| render-no-context-loss-handling | `src/render/renderer.js:73` | debt | medium | not yet checked | No webglcontextlost / webglcontextrestored handling anywhere |
-| render-thumb-horde-torchlight | `src/render/renderer.js:1223` | bug | low | not yet checked | Minimap terrain snapshot is lit by the horde's torch map of the moment |
-| render-torch-cap-shares-dot-counter | `src/render/renderer.js:1018` | bug | low | not yet checked | Torch cap counts unit dots, so in the far view most of a large horde loses its torches |
-| render-low-quality-keeps-post-targets | `src/render/renderer.js:878` | debt | low | not yet checked | Dropping to Low quality keeps the previous level's MSAA/HDR render targets allocated |
-| perf-frame-time-clamped | `src/render/perf.js:35` | bug | low | not yet checked | Perf overlay and benchmark never see a frame longer than 100 ms |
-| render-lights-newest-not-brightest | `src/render/renderer.js:866` | debt | low | not yet checked | Comment says the brightest flashes become lights; the code takes the six newest |
-| assets-props-textures-not-awaited | `src/render/assets.js:45` | debt | low | not yet checked | loadUnitPacks resolves before fortress props and the patina texture have loaded |
-| assets-orphan-jsdoc | `src/render/assets.js:23` | doc | low | not yet checked | loadUnitPacks' JSDoc sits above parseProp and omits two parameters |
-| render-dead-fields | `src/render/renderer.js:627` | dead | low | not yet checked | Unused method and write-only fields in the renderer |
-| readme-file-models-and-dots-stale | `README.md:280` | doc | low | not yet checked | README is out of date on file models and on when units become dots |
-| camera-zoom-anchor-near-horizon | `src/main.js:118` | bug | low | not yet checked | Wheel zoom with the cursor just below the horizon throws the camera across the map |
-| camera-cache-key-incomplete | `src/render/camera.js:40` | debt | low | not yet checked | camState's cache key leaves out cam.dpr and cam.ground, which change its result |
-| render-fx-shared-magic-numbers | `src/render/renderer.js:124` | debt | low | not yet checked | Decal and particle layouts are repeated as bare numbers in renderer.js and fx.js |
+| render-hdr-fallback-throws | `src/render/renderer.js:664` | bug | high | confirmed | HDR fallback in _ensurePost throws on every frame instead of falling back to 8-bit |
+| render-no-context-loss-handling | `src/render/renderer.js:73` | debt | medium | confirmed | No webglcontextlost / webglcontextrestored handling anywhere |
+| render-thumb-horde-torchlight | `src/render/renderer.js:1223` | bug | low | confirmed | Minimap terrain snapshot is lit by the horde's torch map of the moment |
+| render-torch-cap-shares-dot-counter | `src/render/renderer.js:1018` | bug | low | confirmed | Torch cap counts unit dots, so in the far view most of a large horde loses its torches |
+| render-low-quality-keeps-post-targets | `src/render/renderer.js:878` | debt | low | confirmed | Dropping to Low quality keeps the previous level's MSAA/HDR render targets allocated |
+| perf-frame-time-clamped | `src/render/perf.js:35` | bug | low | confirmed | Perf overlay and benchmark never see a frame longer than 100 ms |
+| render-lights-newest-not-brightest | `src/render/renderer.js:866` | debt | low | confirmed | Comment says the brightest flashes become lights; the code takes the six newest |
+| assets-props-textures-not-awaited | `src/render/assets.js:45` | debt | low | confirmed | loadUnitPacks resolves before fortress props and the patina texture have loaded |
+| assets-orphan-jsdoc | `src/render/assets.js:23` | doc | low | confirmed | loadUnitPacks' JSDoc sits above parseProp and omits two parameters |
+| render-dead-fields | `src/render/renderer.js:627` | dead | low | confirmed | Unused method and write-only fields in the renderer |
+| readme-file-models-and-dots-stale | `README.md:280` | doc | low | confirmed | README is out of date on file models and on when units become dots |
+| camera-zoom-anchor-near-horizon | `src/main.js:118` | bug | low | confirmed | Wheel zoom with the cursor just below the horizon throws the camera across the map |
+| camera-cache-key-incomplete | `src/render/camera.js:40` | debt | low | confirmed | camState's cache key leaves out cam.dpr and cam.ground, which change its result |
+| render-fx-shared-magic-numbers | `src/render/renderer.js:124` | debt | low | confirmed | Decal and particle layouts are repeated as bare numbers in renderer.js and fx.js |
 
 ## tools-sim
 
@@ -322,77 +390,55 @@ The names line up: every sim field, method, constant, event type, alert class, f
 
 ## tools-lab-misc
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 The five tools work on the happy path (maplint 8 of 8, a small lab run and plot runs completed), but their failure and edge paths are weak: shots.js --compare passes when nothing was compared, both browser tools leave server.js running if Chromium fails to launch (reproduced with a stub Playwright; the two leftover servers were stopped), and lab.js has one inexact statistic, a misleading filtered table, a stale cost label and several unguarded arguments. The rest is small: five unused names, a dead option, constants copied from the sim, and header comments that lag the code. Nothing here touches simulation outcomes; the checkout was left unmodified, and no stored memory notes were used.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| shots-compare-vacuous-pass | `tools/shots.js:175` | bug | medium | not yet checked | --compare reports "identical" and exits 0 when the reference set is missing |
-| shots-server-orphaned-on-launch-failure | `tools/shots.js:95` | bug | medium | not yet checked | server.js is left running when Chromium fails to launch, and the next run then fails on the port |
-| uicheck-server-orphan-and-unverified | `tools/uicheck.js:18` | bug | medium | not yet checked | uicheck leaves its server running on launch failure and never checks that the server it talks to is its own |
-| shots-compare-stale-files | `tools/shots.js:173` | bug | low | not yet checked | --compare compares every image already in the output directory, not the views shot in this run |
-| lab-worth-uses-nominal-points | `tools/lab.js:200` | bug | low | not yet checked | "Threat points stopped per requisition point" is computed from nominal sizes, not from what was fielded |
-| lab-marginal-change-without-base | `tools/lab.js:214` | bug | low | not yet checked | Marginal table shows a change against zero when the base rows were filtered out |
-| lab-unguarded-arguments | `tools/lab.js:362` | bug | low | not yet checked | A filter or set that matches nothing overwrites lab-out/<tag>.json with []; --jobs with a non-number hangs; --list with --search prints { undefined: n } |
-| lab-worker-failures | `tools/lab.js:368` | debt | low | not yet checked | Workers have no 'error' or 'exit' handler, and a run with failed experiments still exits 0 |
-| tools-preset-not-validated | `tools/plot.js:83` | debt | low | not yet checked | An unknown --preset silently plots First Night under the mistyped name; lab --search accepts non-Build presets |
-| lab-plot-unused-names | `tools/lab.js:22` | dead | low | not yet checked | Unused imports, helper and parameter in lab.js and plot.js (lint leads confirmed) |
-| maplint-dead-layout-option | `tools/maplint.js:48` | dead | low | not yet checked | `layout: true` passed to horde() is read by nothing |
-| maplint-build-garrisons-unchecked | `tools/maplint.js:31` | debt | low | not yet checked | "Every preset stands all its groups" never stands the Build challenges' suggested garrisons |
-| tools-copied-constants | `tools/lab.js:292` | debt | low | not yet checked | Numbers copied from the sim, the config and the layout that must stay in step with them |
-| plot-node-version | `tools/plot.js:26` | debt | low | not yet checked | png() needs zlib.crc32, which older Node 20 and 22 releases lack, and the repository states no minimum |
-| lab-base-garrison-cost-label | `tools/lab.js:212` | doc | low | not yet checked | The balanced garrison is labeled 1,470 pts in a comment and 1,510 pts in the report; it costs 1,430 |
-| lab-header-stale | `tools/lab.js:18` | doc | low | not yet checked | Header says scale runs against "six times their number" and omits --search, --n, --jobs, --every, --box and --by |
-| shots-baseline-dir-missing | `tools/shots.js:4` | doc | low | not yet checked | docs/baseline/shots is cited as the reference set but has never been in the repository, and .gitignore's `shots/` would ignore it |
-| plot-shots-maplint-headers | `tools/plot.js:8` | doc | low | not yet checked | Header comments of plot.js, shots.js and maplint.js lag the code |
+| shots-compare-vacuous-pass | `tools/shots.js:175` | bug | medium | confirmed | --compare reports "identical" and exits 0 when the reference set is missing |
+| shots-server-orphaned-on-launch-failure | `tools/shots.js:95` | bug | medium | confirmed | server.js is left running when Chromium fails to launch, and the next run then fails on the port |
+| uicheck-server-orphan-and-unverified | `tools/uicheck.js:18` | bug | medium | confirmed | uicheck leaves its server running on launch failure and never checks that the server it talks to is its own |
+| shots-compare-stale-files | `tools/shots.js:173` | bug | low | confirmed | --compare compares every image already in the output directory, not the views shot in this run |
+| lab-worth-uses-nominal-points | `tools/lab.js:200` | bug | low | confirmed | "Threat points stopped per requisition point" is computed from nominal sizes, not from what was fielded |
+| lab-marginal-change-without-base | `tools/lab.js:214` | bug | low | confirmed | Marginal table shows a change against zero when the base rows were filtered out |
+| lab-unguarded-arguments | `tools/lab.js:362` | bug | low | confirmed | A filter or set that matches nothing overwrites lab-out/<tag>.json with []; --jobs with a non-number hangs; --list with --search prints { undefined: n } |
+| lab-worker-failures | `tools/lab.js:368` | debt | low | confirmed | Workers have no 'error' or 'exit' handler, and a run with failed experiments still exits 0 |
+| tools-preset-not-validated | `tools/plot.js:83` | debt | low | confirmed | An unknown --preset silently plots First Night under the mistyped name; lab --search accepts non-Build presets |
+| lab-plot-unused-names | `tools/lab.js:22` | dead | low | confirmed | Unused imports, helper and parameter in lab.js and plot.js (lint leads confirmed) |
+| maplint-dead-layout-option | `tools/maplint.js:48` | dead | low | confirmed | `layout: true` passed to horde() is read by nothing |
+| maplint-build-garrisons-unchecked | `tools/maplint.js:31` | debt | low | confirmed | "Every preset stands all its groups" never stands the Build challenges' suggested garrisons |
+| tools-copied-constants | `tools/lab.js:292` | debt | low | confirmed | Numbers copied from the sim, the config and the layout that must stay in step with them |
+| plot-node-version | `tools/plot.js:26` | debt | low | confirmed | png() needs zlib.crc32, which older Node 20 and 22 releases lack, and the repository states no minimum |
+| lab-base-garrison-cost-label | `tools/lab.js:212` | doc | low | confirmed | The balanced garrison is labeled 1,470 pts in a comment and 1,510 pts in the report; it costs 1,430 |
+| lab-header-stale | `tools/lab.js:18` | doc | low | confirmed | Header says scale runs against "six times their number" and omits --search, --n, --jobs, --every, --box and --by |
+| shots-baseline-dir-missing | `tools/shots.js:4` | doc | low | confirmed | docs/baseline/shots is cited as the reference set but has never been in the repository, and .gitignore's `shots/` would ignore it |
+| plot-shots-maplint-headers | `tools/plot.js:8` | doc | low | confirmed | Header comments of plot.js, shots.js and maplint.js lag the code |
 
 ## tools-assets
 
-Review: done. Check: running or queued.
+Review: done. Check: done.
 
 The pack and prop formats agree end to end: I parsed all 25 unit packs and 3 props with the game's own parsePack/parseProp (offsets, alignment, index ranges, bone indices, weight sums, clip ranges, byte counts) and found no mismatch. The manifest matches assets/game exactly, with no orphaned files and no missing entries. No secret is committed: tools/assets/generate.js reads MESHY_API_KEY and OPENAI_API_KEY from the environment with dummy placeholders, calls api.openai.com directly and Meshy through `npm exec meshy-cli@0.4.0`; no external API was called in this review. The defects are at the edges: the overloaded `prop` recipe flag makes a full build skip three aircraft, the service worker (sw.js, outside the listed area but the manifest's other reader) prunes props and the patina, build.js can leave the manifest pointing at deleted files, and a pre-rebake texture path survives as dead code. Leads: build.js:220 and quadruped.js:58 are confirmed as trivial; the unused exports in this area (parsePack, parseProp, trs, glbInfo, BONES, staticMesh) are used inside their own files and are harmless, and PORTRAIT_KEYS must keep its shape because tools/portraits.py reads it by regex. Nothing here came from memory, and no finding moves the golden hashes.
 
 | id | where | kind | severity | check | finding |
 | --- | --- | --- | --- | --- | --- |
-| build-all-skips-aircraft-prop-flag | `tools/assets/build.js:437` | bug | medium | not yet checked | A full build skips helo, jet and cargo: their recipes carry the `prop` flag that build.js uses to exclude non-units |
-| sw-prune-drops-props-textures | `sw.js:16` | bug | medium | not yet checked | The service worker's prune keeps only manifest.units, so cached props and the patina texture are deleted on every fresh manifest |
-| build-manifest-stale-on-failure | `tools/assets/build.js:408` | bug | medium | not yet checked | build.js deletes a unit's old files before the new ones exist and writes the manifest only after every unit, so a failure leaves the manifest naming deleted files |
-| build-wrap-uv-one | `tools/assets/build.js:318` | bug | low | not yet checked | wrap() turns a texture coordinate of exactly 1 into 0, so a triangle on a figure with fitted gear reads across the whole body picture |
-| assets-ready-excludes-props | `src/render/assets.js:45` | bug | low | not yet checked | loadUnitPacks' promise does not cover props or textures, though tools/shots.js waits on it before the first picture; its `done` count only advances when a progress callback is passed, and none ever is |
-| legacy-unpainted-texture-path | `tools/assets/build.js:419` | dead | medium | not yet checked | The pre-rebake texture path is unreachable: build.js's else branch, texture.py's default mode and the swatch-strip constants |
-| asset-tools-unread-values | `tools/assets/build.js:220` | dead | low | not yet checked | Values written and never read in the asset tools (the two lint leads confirmed, plus two more) |
-| rigid-duplicated-skirt-block | `tools/assets/rigid.js:131` | debt | low | not yet checked | The block that hands straddling triangles to the moving part is duplicated verbatim for parts and turrets |
-| generate-key-on-command-line | `tools/assets/generate.js:72` | debt | low | not yet checked | The image-service key is passed to curl as a command-line argument |
-| prop-comment-names-wrong-key | `tools/assets/prop.js:42` | doc | low | not yet checked | prop.js's comment names the recipe key `center`, the code reads `centre`; the same comment says 'top fifth' for a 40% band |
-| readme-unit-models-stale | `README.md:280` | doc | medium | not yet checked | README's 'Unit models from files' still says only the Uruk-hai come from files |
-| assets-orphaned-jsdoc | `src/render/assets.js:23` | doc | low | not yet checked | loadUnitPacks' doc comment is stranded above parseProp and omits two of its four parameters |
-
-## site
-
-Review: done. Check: running or queued.
-
-The serving and deploy layer is in good shape: server.js withstood every traversal probe I ran against it on a spare port (raw and encoded ../, %2e%2e, %5c, double-encoding, NUL, malformed escapes, absolute-URI and "//" request lines, dotfiles all return 404; non-GET returns 405; the server stayed up). Its MIME table covers every file kind the site serves, and the CSP in vercel.json matches what the page does today (no inline handlers, blobs, data: fetches, wasm, or workers other than same-origin sw.js). The one real defect is in sw.js: its prune step predates the manifest's "props" and "textures" sections and deletes those four files from the cache on every online visit. The rest is low-severity debt: ?sw=0 does not switch off an installed worker, cache errors are not contained, the local server sends no CSP, unused art ships to Vercel, and package.json and .gitignore have small gaps. None of the fixes touch the simulation, and nothing from stored memory was used.
-
-| id | where | kind | severity | check | finding |
-| --- | --- | --- | --- | --- | --- |
-| sw-prune-drops-props-textures | `sw.js:16` | bug | medium | not yet checked | Service worker prune deletes the fortress props and the patina texture on every online visit |
-| sw-param-does-not-disable-installed-worker | `src/main.js:1482` | bug | low | not yet checked | ?sw=0 (and ?assets=0) only skip registration; an already-installed worker keeps controlling the page |
-| sw-cache-errors-not-contained | `sw.js:24` | debt | low | not yet checked | A Cache Storage failure fails the model request instead of falling through to the network; cache.put rejections are unhandled |
-| sw-old-caches-never-deleted | `sw.js:12` | debt | low | not yet checked | The cache name carries a version that nothing bumps and nothing cleans up after |
-| sw-absolute-dir-subpath | `sw.js:9` | debt | low | not yet checked | The worker hard-codes the site at the origin root; under a sub-path it silently does nothing |
-| server-no-csp-parity | `server.js:13` | debt | low | not yet checked | The local server sends none of vercel.json's Content-Security-Policy, so a CSP break first shows in production |
-| vercelignore-ships-unused-art | `.vercelignore:2` | debt | low | not yet checked | .vercelignore lets about 9 MB of art the site never loads, and package.json, onto the deployment |
-| assets-support-unreferenced | `assets/support/air.webp:1` | dead | low | not yet checked | assets/support/ (four paintings, 1.1 MB) is referenced by no code, tool or doc |
-| package-json-missing-basics | `package.json:7` | debt | low | not yet checked | package.json has no test script and no engines field; two scripts need an undeclared Playwright |
-| gitignore-readme-out-dir | `.gitignore:4` | debt | low | not yet checked | .gitignore misses the output directory the README's own examples write to, and local env files |
-| index-title-em-dash | `index.html:5` | debt | low | not yet checked | The page title breaks the repo's own UI text rule on separators |
-| manifest-bytes-never-read | `assets/game/manifest.json:6` | dead | low | not yet checked | Every manifest entry carries a "bytes" field that nothing reads |
-| server-comment-overstates-scope | `server.js:2` | doc | low | not yet checked | Header comment says the server "serves only the site itself"; it serves the whole repository except dotfiles |
+| build-all-skips-aircraft-prop-flag | `tools/assets/build.js:437` | bug | medium | confirmed | A full build skips helo, jet and cargo: their recipes carry the `prop` flag that build.js uses to exclude non-units |
+| sw-prune-drops-props-textures | `sw.js:16` | bug | medium | confirmed | The service worker's prune keeps only manifest.units, so cached props and the patina texture are deleted on every fresh manifest |
+| build-manifest-stale-on-failure | `tools/assets/build.js:408` | bug | medium | confirmed | build.js deletes a unit's old files before the new ones exist and writes the manifest only after every unit, so a failure leaves the manifest naming deleted files |
+| build-wrap-uv-one | `tools/assets/build.js:318` | bug | low | confirmed | wrap() turns a texture coordinate of exactly 1 into 0, so a triangle on a figure with fitted gear reads across the whole body picture |
+| assets-ready-excludes-props | `src/render/assets.js:45` | bug | low | confirmed | loadUnitPacks' promise does not cover props or textures, though tools/shots.js waits on it before the first picture; its `done` count only advances when a progress callback is passed, and none ever is |
+| legacy-unpainted-texture-path | `tools/assets/build.js:419` | dead | medium | confirmed | The pre-rebake texture path is unreachable: build.js's else branch, texture.py's default mode and the swatch-strip constants |
+| asset-tools-unread-values | `tools/assets/build.js:220` | dead | low | confirmed | Values written and never read in the asset tools (the two lint leads confirmed, plus two more) |
+| rigid-duplicated-skirt-block | `tools/assets/rigid.js:131` | debt | low | confirmed | The block that hands straddling triangles to the moving part is duplicated verbatim for parts and turrets |
+| generate-key-on-command-line | `tools/assets/generate.js:72` | debt | low | confirmed | The image-service key is passed to curl as a command-line argument |
+| prop-comment-names-wrong-key | `tools/assets/prop.js:42` | doc | low | confirmed | prop.js's comment names the recipe key `center`, the code reads `centre`; the same comment says 'top fifth' for a 40% band |
+| readme-unit-models-stale | `README.md:280` | doc | medium | confirmed | README's 'Unit models from files' still says only the Uruk-hai come from files |
+| assets-orphaned-jsdoc | `src/render/assets.js:23` | doc | low | confirmed | loadUnitPacks' doc comment is stranded above parseProp and omits two of its four parameters |
 
 ## docs
 
-Review: done. Check: running or queued.
+Review: done. Check: stopped.
 
 README.md is accurate on almost everything checkable: every hotkey, support cost and duration, the scenario table, the URL parameters, the npm scripts and tool flags, the level-of-detail table (recomputed from renderer.js) and the numbers in "Rules worth knowing" all match the code. It is behind in two passages ("Falling back at once" and "Unit models from files") and names a screenshot baseline, docs/baseline/shots, that has never been in the repository. Checking the docs against the code also turned up three real defects outside the docs: the Fall Back button ignores the selection its tooltip promises to respect, sw.js prunes the fortress props and patina texture on every visit, and tools/shots.js reports "identical" when the reference folder is missing. CLAUDE.md's two session-continuity sections conflict on where the log lives and what a new session reads first. Nothing came from memory, no fix here would move the golden hashes, and the shots.js finding is from reading the code only (Playwright was not run).
 
@@ -416,6 +462,62 @@ README.md is accurate on almost everything checkable: every hotkey, support cost
 | roadmap-stale-references | `docs/roadmap.md:5` | doc | low | not yet checked | The roadmap names a branch, a folder and a file that do not exist, and its status table lags its own text |
 | orphaned-jsdoc-blocks | `src/scenarios.js:106` | debt | low | not yet checked | Two doc comments are stranded above the wrong function |
 | readme-how-it-works-gaps | `README.md:289` | doc | low | not yet checked | 'How it works' omits current modules and one guard-rail script, and two passages are garbled |
+
+## xcut-uitext
+
+Review: done (reported in prose; see notes). Check: done.
+
+
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| UT-01 | `index.html:5` | doc | low | confirmed | Page title uses an em dash as a separator |
+| UT-02 | `src/scenarios.js:481` | doc | low | refuted | Hidden benchmark preset is named 'vs. the Host' |
+| UT-03 | `src/config.js:173` | doc | low | refuted | Small counts spelled out in unit and support descriptions (Two jets, Three attack helicopters, two ammo crates, Six/Eight Uruk-hai, Two lashed together) |
+| UT-06 | `index.html:63` | doc | low | confirmed | Top-bar button 'Report' does not start with a verb |
+| UT-07 | `src/sim/sim.js:2089` | doc | low | confirmed | Banner 'The horde is routing' is a full sentence |
+| UT-08 | `src/sim/warlord.js:292` | doc | low | confirmed | Banner 'The whole horde is attacking' is a full sentence |
+| UT-09 | `src/sim/sim.js:1127` | doc | low | confirmed | Alert 'Siege tower stuck · its troops are dismounting' has a clause as its second part |
+| UT-10 | `src/sim/sim.js:157` | dead | low | confirmed | Sector long names ('the wall by the keep', ...) are never read |
+| UT-11 | `src/ui/ui.js:522` | doc | low | confirmed | Help > Basics > Victory says the horde 'flees' |
+| UT-12 | `src/ui/ui.js:564` | doc | low | confirmed | Help tip 'The postern' says 'If the Deeping Wall falls' |
+| UT-13 | `src/ui/ui.js:565` | doc | low | confirmed | Help tip 'The wall door' says attackers 'can break it down' |
+| UT-14 | `src/ui/ui.js:710` | doc | low | confirmed | Battle report row 'Rounds fired' |
+| UT-15 | `src/ui/ui.js:573` | doc | low | uncertain | Help tab is labeled 'Enemy' where the side's label is 'Attackers' |
+| UT-16 | `src/ui/ui.js:532` | doc | low | confirmed | Help > Controls rows made of sentences have no final period |
+| UT-17 | `src/ui/ui.js:562` | doc | low | refuted | Small counts spelled out in help tips ('two ranks ... three', 'two ladders') |
+| UT-18 | `src/config.js:173` | doc | low | confirmed | Air Strike tooltip is three sentences (and Target Artillery's is three) |
+| UT-19 | `src/ui/ui.js:91` | doc | low | confirmed | Native tooltips that are sentences lack the final period |
+| UT-20 | `src/ui/ui.js:285` | debt | low | confirmed | Command-points sentence written out three times; two wordings of the over-budget message |
+| UT-21 | `src/config.js:175` | debt | low | confirmed | Numbers typed into text instead of read from the constants (60 m, 110 m, 40 s, 30 s, 150 m, 75 m) |
+| UT-22 | `src/score.js:31` | doc | low | confirmed | Score line 'given up at 7:05' does not pad minutes like every other clock |
+| UT-23 | `src/main.js:304` | doc | low | confirmed | Toasts use a colon between parts ('Air Strike: none left', 'Fire mode: hold fire') |
+| UT-24 | `src/main.js:358` | doc | low | confirmed | Toast 'Everyone is already in the Hornburg' is a full sentence |
+| UT-25 | `src/main.js:589` | doc | low | confirmed | Placement toast and map label word one message two ways |
+| UT-26 | `src/main.js:191` | doc | low | refuted | Placing hint ends 'right-click to finish', not 'right-click to cancel' |
+| UT-27 | `src/main.js:983` | doc | low | confirmed | Placement ghost label uses double-spaced separators |
+
+## site
+
+Review: done. Check: done.
+
+The serving and deploy layer is in good shape: server.js withstood every traversal probe I ran against it on a spare port (raw and encoded ../, %2e%2e, %5c, double-encoding, NUL, malformed escapes, absolute-URI and "//" request lines, dotfiles all return 404; non-GET returns 405; the server stayed up). Its MIME table covers every file kind the site serves, and the CSP in vercel.json matches what the page does today (no inline handlers, blobs, data: fetches, wasm, or workers other than same-origin sw.js). The one real defect is in sw.js: its prune step predates the manifest's "props" and "textures" sections and deletes those four files from the cache on every online visit. The rest is low-severity debt: ?sw=0 does not switch off an installed worker, cache errors are not contained, the local server sends no CSP, unused art ships to Vercel, and package.json and .gitignore have small gaps. None of the fixes touch the simulation, and nothing from stored memory was used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| sw-prune-drops-props-textures | `sw.js:16` | bug | medium | confirmed | Service worker prune deletes the fortress props and the patina texture on every online visit |
+| sw-param-does-not-disable-installed-worker | `src/main.js:1482` | bug | low | confirmed | ?sw=0 (and ?assets=0) only skip registration; an already-installed worker keeps controlling the page |
+| sw-cache-errors-not-contained | `sw.js:24` | debt | low | confirmed | A Cache Storage failure fails the model request instead of falling through to the network; cache.put rejections are unhandled |
+| sw-old-caches-never-deleted | `sw.js:12` | debt | low | confirmed | The cache name carries a version that nothing bumps and nothing cleans up after |
+| sw-absolute-dir-subpath | `sw.js:9` | debt | low | confirmed | The worker hard-codes the site at the origin root; under a sub-path it silently does nothing |
+| server-no-csp-parity | `server.js:13` | debt | low | confirmed | The local server sends none of vercel.json's Content-Security-Policy, so a CSP break first shows in production |
+| vercelignore-ships-unused-art | `.vercelignore:2` | debt | low | confirmed | .vercelignore lets about 9 MB of art the site never loads, and package.json, onto the deployment |
+| assets-support-unreferenced | `assets/support/air.webp:1` | dead | low | confirmed | assets/support/ (four paintings, 1.1 MB) is referenced by no code, tool or doc |
+| package-json-missing-basics | `package.json:7` | debt | low | confirmed | package.json has no test script and no engines field; two scripts need an undeclared Playwright |
+| gitignore-readme-out-dir | `.gitignore:4` | debt | low | confirmed | .gitignore misses the output directory the README's own examples write to, and local env files |
+| index-title-em-dash | `index.html:5` | debt | low | confirmed | The page title breaks the repo's own UI text rule on separators |
+| manifest-bytes-never-read | `assets/game/manifest.json:6` | dead | low | confirmed | Every manifest entry carries a "bytes" field that nothing reads |
+| server-comment-overstates-scope | `server.js:2` | doc | low | confirmed | Header comment says the server "serves only the site itself"; it serves the whole repository except dotfiles |
 
 ## shaders-materials-fx
 

@@ -30,3 +30,43 @@ Next: style.css read (F4, F6, F9, F10, F11), then browser session.
 - F11: style.css:403 comment stale (grep: no developer menu; .set-row/.set-seg/.set-inline only used by renderSettings ui.js:650-660). "Advanced" in comments at style.css:189, ui.js:193, main.js:979; button id is still btnAdvanced, label "Edit garrison" (index.html:84).
 - F12: every quoted string is as quoted (ui.js:97, 522, 564, 565, 710; index.html:5, 20, 118). Max score = 400+300+100+100+100+50 = 1050 (score.js), so "Best 1050" vs report "Best 1,050" can occur. No tool reads these strings (grep tools). sw.js caches only /assets/game/, so index.html edits need no cache bump.
 Next: browser run (scratchpad/vhc/run.mjs, ports 5243/9443) for F1, F2, F3, F4, F5, F8, F9.
+
+## Browser run 1 (scratchpad/vhc/run.mjs -> vhc/out1.json; headless Chrome + swiftshader, 1440x900, ?q=low&sw=0&assets=0)
+- F1 CONFIRMED. (a) sandbox setup, click #btnSound: focus=btnSound, class off. Enter: mode=battle, class off removed (sound back on). (b) click #btnHelp, Esc (focus stays btnHelp), Enter: mode=battle AND help dialog open; sim.time stays 0 for 1 s (battle held by the modal, main.js:1350). With the fix simulated (extra click listeners that blur btnHelp/btnSound/btnResult): focus=BODY after click; Enter starts the battle, sound stays muted, no help dialog. Fix works.
+  Team tab and brush chip also keep focus (F1d) - their re-click is harmless (re-render / same brush size).
+- F2 CONFIRMED. In battle title = 'The horde routs at 1% strength (white mark)' (rout 0.01); after End battle: mode=setup, same title, #orcRout.hidden = true.
+- F3 CONFIRMED on screen: top bar '497', roster header '· 501' in sandbox and in challenge (Edit garrison open).
+- F4 CONFIRMED. Computed: `.card b` 13px rgb(230,233,236); `.card b .nm` 11px rgb(141,152,163) weight 700; description 11px rgb(141,152,163) weight 400. Injecting `.card b .nm { color: var(--text); }`: name 11px rgb(230,233,236), every card's title-row and card height unchanged (challenge, costs shown, Defenders tab). At 12px four names wrap (Anti-Armor Gunner, Mortar Gunner, Main Battle Tank, Anti-Personnel Mine); at 13px six wrap. So only the color-only fix is layout-neutral; do not raise the size. `.card b { font-size: 13px }` is dead and equals the inherited size anyway (body 13px, button font: inherit).
+- F5 CONFIRMED. `.info` focused: #tooltip.hidden stays true. Extra checks: hovering the icon then pressing [ (inspector re-rendered): tooltip stays, and hides when the pointer moves off (new node gets mouseenter/mouseleave) - no stuck tooltip today. With focus/blur listeners simulated, pressing [ while focused: Chrome fires blur on the removed node, tooltip hides, focus goes to BODY. (Other browsers may not fire blur on removal - then the tooltip would stay until the next hover or mode change; setMode already hides it.)
+- F8: 38 of 38 visible inputs/selects without label/aria-label/title in challenge setup with the roster open (reviewer measured 39 of 39; the count depends on which rows are open).
+- F9: at 1.8 s after start the element had class 'done', pointer-events none, display flex, 1440x900 (computed opacity still 1: transition just starting on the slow software renderer). Re-check later in run 2, with the accessibility tree.
+Next: run 2 (F9 a11y tree + fix; btnBegin double toast on a blank map).
+
+## Browser runs 2 and 3 (vhc/run2.mjs, run3.mjs -> out2.json, out3.json)
+- F9 CONFIRMED (a11y part). With the game in setup and #loading class 'done': Accessibility.getFullAXTree still exposes `heading: Helm’s Deep` and StaticText `100%` from the loading layer (678 nodes). After injecting the proposed CSS (`#loading { transition: opacity 0.5s, visibility 0s 0.5s; } #loading.done { opacity: 0; visibility: hidden; pointer-events: none; }`) computed visibility becomes hidden and the heading and 100% leave the tree (661 nodes). (The software renderer here makes ~2 frames per 3 s, so the transition took seconds of wall time; not a defect.) Compositing cost claim not measured.
+- Side check, Begin button on a blank sandbox map: click Begin -> 1 toast, focus stays on btnBegin; Enter -> 2 toasts total (only one more, not two). Not pursued; no change proposed for btnBegin.
+
+## F12 wording check
+- docs/engine-redesign.md:349: the horde also goes "over the empty wall and through the Deep for the postern". So ui.js:564 "If the Deeping Wall falls" means lost by breach or by escalade; the reviewer's "is breached" narrows it wrongly. Corrected fix: "If the Deeping Wall is lost, the horde reaches it through the Deep." ("lost" is the opposite of the score line "Wall held"; not in the vocabulary's Not column).
+- Other F12 items hold as proposed: 522 flees -> routs; 565 break it down -> breach it (a door forced open); 710 Rounds fired -> Shots fired; 97 fmt(b.score); index.html:5 title em dash and straight apostrophe; index.html:20 brand caps via CSS; 'Got it' optional.
+
+## F8 / F10 / F11 fix notes
+- F8: prefer aria-label on #preset and #brushCount over <label for> (a label click would focus the control, and the keydown handler main.js:644 swallows hotkeys while a select/input has focus). Rest as proposed.
+- F10: do only the main.js constant (TOP_H) step; the CSS offsets (338, 328, 206) are not simple sums of the panel sizes, so deriving them from variables needs a look in the browser.
+All 12 settled. Next: write verdicts.
+
+## Final verdicts (all 12 confirmed; two fixes corrected)
+1 ui-topbar-button-keeps-focus-enter-fires-twice: confirmed, fix as proposed (blur in btnHelp/btnSound/btnResult click handlers). UI only.
+2 ui-rout-tooltip-stale-in-setup: confirmed, add `orcForce.title = '';` in the setup branch (ui.js:419).
+3 ui-roster-total-counts-ammo-caches: confirmed, exclude C.CACHE at ui.js:203.
+4 css-card-span-dims-unit-name: confirmed (also visible in the reviewer's screenshot setup-challenge-open.png); fix = color only on `.card b .nm`; do NOT raise the size (12px wraps 4 names, 13px wraps 6). Visible design change: owner should look.
+5 ui-info-tip-mouse-only: confirmed; add focus/blur to bindTip.
+6 css-html-dead-rules-and-ids: confirmed.
+7 main-unused-locals-and-export: confirmed.
+8 a11y-unlabeled-controls: confirmed; corrected to aria-label on #preset/#brushCount instead of label-for.
+9 css-loading-screen-never-leaves: confirmed (a11y tree), fix verified.
+10 layout-magic-numbers-js-css: confirmed facts; fix limited to main.js constant.
+11 css-stale-comments: confirmed.
+12 text-conventions-breaks: confirmed; corrected 564 wording to "is lost" (not "is breached").
+Not in the list, seen in passing: the Anti-Armor Gunner card description runs to three lines in the palette at 292 px (CLAUDE.md asks for two at most); sandbox roster ORC total 18106 vs top bar 18104 on garrison (a few laid-out attackers do not spawn).
+None of the fixes touches src/sim, config, scenarios or map: no battle changes, golden hashes unaffected.

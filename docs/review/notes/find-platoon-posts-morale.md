@@ -59,3 +59,29 @@ Step 7: more checks (ppm/g.mjs, h.mjs, i.mjs, j.mjs).
  F10 (low): _remnant (platoon.js:363) matches on el (wall or ground) only; _platoonsStart:85 also requires the same court (tier). A remnant can join a platoon in another court within 30 m; later _deploy/_lineSlots use the tier at the joint centroid.
  F1 intent: no check in tools/checks.js; docs (engine-redesign s.6 list, platoon.js header) say an auto platoon goes back to its post; code for wall platoons cannot.
 Next: count _deploy failures at battle start in presets (ground left unclaimed), then final pass over remaining small items and write up.
+
+Step 8: last checks and verdicts (scripts in scratchpad ppm/: a,b,m,n = battles; c,o,f,l,d,e,g,h,i,j,k = micro-tests).
+ F6b CONFIRMED (l.mjs): gTask 3 + home set + _autoSolves = 2 at the look -> gHomeX -1, gTask 3, nobody moving; three further looks with a free budget do nothing.
+ F2 home part CONFIRMED (o.mjs, garrison): platoon 86 (54 men, 272 m from keep) with gTask 3 and home set, ammo full, orderRetreat(ids): all 54 reach the keep by t=80, then at t=123.1 `_autoMove task 0` sends them back to the old post; by t=240 they stand 270 m from the keep again.
+ F2 party part (n.mjs + b.mjs, flood seed 1): retreat at 695.1 with two parties just sent (posts 127 and 132 m from keep center). orderRetreat gives the six men keep slots (71-74 m). At 701.1 and 703.1 _ladderParties (the "lost" rule: attackers at the head, no party man within 8 m) orders the survivors, then 109-111 m out and walking in, back to the points 127 and 132 m out. They died soon after.
+ F3: fall-back battle (m.mjs, flood seed 1, retreat at t=1): max DEF gBreaks 3 again. Not shown reachable in play; keep low.
+ k.mjs: _deploy at battle start never fails in the shipped presets (unclaimed-ground worry dropped).
+ Dismissed: newGroup saturation (ng 258 of 4096); NaN in _threatDir (callers guard empty lists); posts.js segs[mseg[c]] (elev != 0 implies mseg >= 0, sim.js:361); posts.js compare elevD[pc] !== eg (eg is group+1, right); _arc state (_arcOn set in _fire before every _acquireDirect); remnant merge of manual platoons (documented as general).
+ Final list (most important first):
+  1 rearm-no-exit            platoon.js:379  bug high   changes battles
+  2 home-cleared-move-failed platoon.js:380  bug medium changes battles
+  3 retreat-keeps-task-home  sim.js:1944     bug medium changes battles
+  4 party-recall-stale       platoon.js:305  bug medium changes battles
+  5 merged-platoon-exempt    platoon.js:99   bug medium changes battles (first-night, siege-train, benchmark presets)
+  6 wall-never-returns       platoon.js:414  bug medium changes battles
+  7 post-is-centroid         platoon.js:388  bug medium changes battles
+  8 morale-cap-unbounded     morale.js:97    bug low
+  9 party-picks-mortars      platoon.js:324  bug low
+ 10 rout-bastion-mismatch    morale.js:137   debt low
+ 11 remnant-ignores-court    platoon.js:363  debt low
+ 12 def-gstate-dead          platoon.js:266  dead low (also 326, 363; platoon.js:446 `: 200`)
+ 13 isplatoon-unused         platoon.js:482  dead low
+ 14 grid-consts-duplicated   platoon.js:32   debt low
+ 15 platoon-comments         platoon.js:252  doc low
+Already in docs/review/part6-findings.md (not repeated): ordermove-blockmove-keeps-task (sim.js:1889).
+DONE: findings returned through StructuredOutput.
