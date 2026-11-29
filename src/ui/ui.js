@@ -561,7 +561,7 @@ export function buildUI(app, portraits) {
         [k('F2'), 'Performance overlay'],
       ])}`],
     ['tips', 'Tips', `${rows([
-        ['Ammo', 'Troops re-arm within 60 m of an ammo cache or crate. An amber pip marks a soldier with no ammo.'],
+        ['Ammo', `Troops re-arm within ${SUPPLY_R} m of an ammo cache or crate. An amber pip marks a soldier with no ammo.`],
         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
         ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
