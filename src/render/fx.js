@@ -7,6 +7,8 @@ import { UNITS, DEF, ORC, R, C, TR } from '../config.js';
 import { SPR } from './atlas.js';
 
 const MAXP = 30000;
+/** Decals that can wait for one frame's stamping, and the floats in one particle instance: the renderer sizes its buffers from these. */
+export const DECAL_MAX = 16384, PART_FLOATS = 13;
 const FALLEN_MAX = 2500; // bodies kept as models; older ones become marks on the ground
 const G = 26; // gravity for debris, m/s^2
 
@@ -20,7 +22,7 @@ export class Fx {
     this.drag = F(); this.ax = F(); this.ay = F(); this.az = F(); this.str = F(); this.a = F();
     this.spr = B(); this.add = B(); this.fade = B(); this.mode = B(); this.r = B(); this.g = B(); this.b = B();
     this.cursor = 0; this.live = 0;
-    this.decals = new Float32Array(7 * 16384); this.decalCount = 0;
+    this.decals = new Float32Array(7 * DECAL_MAX); this.decalCount = 0;
     this.emitters = []; this.lights = []; this.chunks = [];
     this.shake = 0;
     this.view = { x: 0, y: 0, rad: 1000, zoom: 1 };
@@ -47,7 +49,7 @@ export class Fx {
   }
 
   decal(spr, x, y, size, rot, r, g, b, a) {
-    if (this.decalCount >= 16384) return;
+    if (this.decalCount >= DECAL_MAX) return;
     const o = this.decalCount++ * 7, d = this.decals;
     d[o] = x; d[o + 1] = y; d[o + 2] = size; d[o + 3] = rot; d[o + 4] = spr; d[o + 5] = r | (g << 8) | (b << 16); d[o + 6] = a;
   }
@@ -160,7 +162,7 @@ export class Fx {
     let a = this.a[i];
     const fd = this.fade[i];
     if (fd === 0) a *= 1 - t; else if (fd === 1) a *= Math.min(1, t * 7) * (1 - t) * (1 - t); else if (fd === 2) a *= t < 0.8 ? 1 : (1 - t) * 5;
-    const o = k * 13, md = this.mode[i];
+    const o = k * PART_FLOATS, md = this.mode[i];
     F[o] = this.px[i]; F[o + 1] = this.py[i]; F[o + 2] = this.pz[i]; F[o + 3] = this.w[i]; F[o + 4] = this.h[i]; F[o + 5] = this.rot[i]; F[o + 6] = this.spr[i];
     U[o + 7] = (((a > 1 ? 1 : a) * 255) << 24 | (this.b[i] << 16) | (this.g[i] << 8) | this.r[i]) >>> 0;
     F[o + 8] = pass; F[o + 9] = md;

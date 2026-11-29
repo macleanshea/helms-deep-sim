@@ -17,11 +17,13 @@ import { buildMaterials } from './materials.js';
 import { buildStructures, torchSites } from './structures.js';
 import { viewProj, orthoMatrix, camState, FOV } from './camera.js';
 import { UNIT_TRI_BUDGET } from './perf.js';
+import { DECAL_MAX, PART_FLOATS } from './fx.js';
 import { S_DONE, S_CLIMB, MAX_UNITS } from '../sim/sim.js';
 import * as SH from './shaders.js';
 import { LAYOUT } from '../layout.js';
 
-const PSTRIDE = 52, PF = 13;         // particle instance: bytes / floats
+const PF = PART_FLOATS, PSTRIDE = PF * 4; // particle instance: floats / bytes
+const TORCH_MAX = 2000;              // horde torches that light the ground in one frame
 const ISTRIDE = 32;                  // mesh instance bytes
 const GRID = 4;                      // terrain mesh spacing (m)
 const SUN = (() => { const v = [-0.5, 0.4, 0.77], l = Math.hypot(...v); return v.map((q) => q / l); })();
@@ -121,7 +123,7 @@ export class Renderer {
     for (const [loc, n, type, norm, off] of pa) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, type, norm, PSTRIDE, off); gl.vertexAttribDivisor(loc, 1); }
 
     // decal stamps
-    this.stampData = new ArrayBuffer(16384 * 24);
+    this.stampData = new ArrayBuffer(DECAL_MAX * 24);
     this.stampF = new Float32Array(this.stampData); this.stampU = new Uint32Array(this.stampData);
     this.stampBuf = gl.createBuffer();
     this.vaoStamp = gl.createVertexArray();
@@ -148,7 +150,7 @@ export class Renderer {
     this._bakeTerrain();
     this._buildTerrainMesh();
     this._bakeTorches();
-    this._HT = new Float32Array(6000); this._nHT = 0; this._bakeHordeTorches();
+    this._HT = new Float32Array(TORCH_MAX * 3); this._nHT = 0; this._bakeHordeTorches();
 
     // decal layer over the playable world
     this.decalW = WORLD_W * this.texScale; this.decalH = WORLD_H * this.texScale;
@@ -1029,7 +1031,7 @@ export class Renderer {
       if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && torchN < 9000 && dots + 2 <= this.partMax) {
         // one in sixteen carries a torch: a flickering flame and a pool of light on the ground
         const fk = 0.8 + 0.2 * Math.sin(clock * 15 + i * 1.7) * Math.sin(clock * 6.3 + i);
-        if (this._nHT < 2000) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
+        if (this._nHT < TORCH_MAX) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
         let o = dots++ * PF; torchN++;
         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + (st === S_CLIMB ? 1.5 : 2.5); PFv[o + 3] = PFv[o + 4] = Math.max(1.7, 7.5 / z0) * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
         PU[o + 7] = ((235 << 24) | (70 << 16) | (165 << 8) | 255) >>> 0;
