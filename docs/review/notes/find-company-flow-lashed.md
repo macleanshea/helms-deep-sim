@@ -71,3 +71,33 @@ L3 flow.js with a source whose cost is 0 (step cost 0 -> same bucket while it is
 L4 company.js:471 anchor halted by a CLIFF cell: can a company freeze?
 L5 canEnter (sim.js:373-400) against the rules in flow.js header.
 L6 Types: gen / lashGen (Uint16) / crewGen; UNITS.ladder.crew.min vs `const min = 2` (lashed.js:119,131); gOpen and gShield both set (company.js:339 vs :438 precedence); WORLD_W vs _walkLine's 400-sample cap; MAXG overflow slot in newGroup; breach -> flow re-solve path (sim.js ~1340-1365); docs (engine-redesign.md, README) on companies/lashed ladders.
+
+## Entry 2 - leads L1, L2, L3, L5, part of L6 settled
+
+Also read: sim.js 36-95 (array types), 389-462 (canEnter end, _move head), 1318-1370 (damageSeg, breachSeg), 1826-1840 (_orderField), 1940-1973; warlord.js 496-516 (_wlShields); morale.js 36-46 (newGroup); support.js 196-216 (_drops); tools/headless.js 1-140; tools/checks.js 360-392 (the 'keep' check: garrison preset, sim.orderRetreat() at t>1, policy auto: this is the scenario that raises lashed ladders).
+Scratch scripts (outside the repo): /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/rev-cfl/geom.mjs, geom2.mjs, flow0.mjs.
+
+Ruled out:
+- L1: 19 ring stretches have a foot (12 valley side, 7 in the Deep); no two share a foot cell and no two share a head cell (geom.mjs). footAt one-per-cell is safe on this map.
+- L2: no Deeping Wall stretch has a ground cell on the inner side next to its ladder-head cell (0 of 35). The 23 walkable non-wall neighbors of ring head cells are all outside the ring (type GROUND, tier 0, the rock ledge at cz 12 between wall and foot), none in the court. So nobody inside can start a climb and be moved to the foot outside.
+- L5: canEnter (sim.js:373-392) and flow.js agree: same-level rule, step, WAY_STEP, portal bit of the cell being left in the direction of travel. Differences are deliberate and commented (wire and the wall door are a price in the field, a bar in canEnter; ladder/virt/jump are field-only).
+- gen, lashGen, crewGen are all Uint16Array (sim.js:70,74; lashed.js:39): the comparison in _mateOk is sound.
+- UNITS.ladder.crew.min is 2 (config.js:139), equal to `const min = 2` at lashed.js:119 and :131 (so: a duplicated literal, see F12, not a mismatch).
+- gOpen and gShield are never both set (warlord.js:508-509: shields need d < at or seen < at-30, open order needs d >= at and seen >= at-30), so the differing precedence at company.js:339 and :438 cannot show.
+- _walkLine sample cap (company.js:164): world is 1440 x 960 m, CELL 4; 400 samples keep the step under one cell for any line up to 1600 m.
+- WORLD_W/8 = 180 and WORLD_H/8 = 120 are integers (DW, DH).
+- N_WALL = 38 (not a multiple of 3): _companyAim's segment index (company.js:237) stays inside the sector that segSector() gives for u in 0.06..0.94 (sectors are segs 0-12, 13-25, 26-37).
+- breachSeg (sim.js:1356-1370) bumps structVersion, sets navDirty/gateDirty, takes down raised ladders (with _unlink, so jumpDirty for a lashed one); carried ladders bound for it drop their claim at sim.js:1080. Ring stretches have maxHp 1e9 and cannot be breached.
+- _ndx/_ndy (company.js:190): written, read nowhere in src or tools -> dead (add to F10).
+
+New findings:
+
+F12 debt, confident. lashed.js:119 and :131 `const min = 2;` ("a ladder crew's least") repeat UNITS[U.ladder].crew.min (config.js:139 `crew: { need: 6, min: 2, ...`), which sim.js:1086 and company.js:376 read from the table. Fix: `UNITS[this.type[i]].crew.min`. No change to battles while the value is 2.
+
+F13 debt (missing guard), confident about the behavior, low about reachability. flow.js:54-57 seeds a source without looking at its cost. The doc says cost 0 = impassable. A source on a cost-0 cell is then expanded with step cost 0: its neighbors get dist 0 and are put in bucket 0 while bucket 0 is being drained (bhead[0] was already cleared), so they are not expanded until `cur` comes round to 8192. Test (flow0.mjs, 40x5 grid, all cost 10): source cost 10 -> dist 50 40 30 20 10 0 10 20...; source cost 0 -> 8232 8222 8212 8202 0 0 0 8202 ...; with a second, normal source 30 cells away every cell beyond the first source's 8 neighbors heads for the far one. So such a source is all but ignored.
+ Callers: warlord.js:796 filters (`if (cost[src[q]]) src[ok++] = src[q]`), sim.js:1835 checks the single-point case; sim.js:705-722 (_nav: every defender's cell), sim.js:1834 (list form) and :1969 do not. In _nav cost is 0 only on CLIFF (sim.js:715), so it needs a garrison unit standing in a CLIFF cell; the one way found is an ammo crate after 12 failed canPlace tries (support.js:212-213). None at the start of the garrison preset.
+ Fix: in flow.js:56 `if (cost[s] !== 0 && dist[s] !== 0)`. No change to battles unless such a unit exists.
+
+## Next
+- One instrumented battle (garrison preset, retreat at t>1, policy auto, as in the 'keep' check) with per-tick invariants: seg.claimed/ladders against a recount of ladders and towers; lashMate symmetry; a climb started more than 10 m from the ladder's foot; companies re-formed (F_LOOSE -> F_MARCH) with a stale gAimU (F9); companies in F_MARCH stopped by the CLIFF test at company.js:471 for long (L4); NaN in anchors; cost-0 sources passed to the solver.
+- Then: sim.js 1133-1260 (rest of the engine cases that use _flow), docs/engine-redesign.md and README on companies and lashed ladders (doc findings).

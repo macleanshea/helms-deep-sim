@@ -74,6 +74,28 @@ Bookkeeping in sim.js 1-863 is sound where I could measure it: over a whole thre
 | sim-dead-orderseq-and-neardef-param | `src/sim/sim.js:129` | dead | low | not yet checked | orderSeq is never read; _nearDef's first parameter is unused |
 | config-wire-cut-rate-comment-stale | `src/config.js:26` | doc | low | not yet checked | WIRE_HP comment gives the old cutting rate for a man on foot |
 
+## warlord-director
+
+Review: done. Check: running or queued.
+
+The horde's plan (src/sim/warlord.js) and wave pacing (src/sim/director.js) hold up in the shipped scenarios, but I confirmed four defects with small scripted runs: a wave planned while the wall was given up still goes for the Hornburg after the wall is manned again, a horde with no line troops never attacks, a formation of several captains is passed back and forth between forces every 31 s, and the captain of a wiped-out force stands idle for the rest of the battle. The rest is smaller: a plan slip with a ram, two HUD and alert slips, leftovers of the old per-formation step-off timing, and a few fields written and never read. The repro scripts are outside the repo in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/wl/ (t1 to t9 .mjs); nothing in the repository was changed, and no memory notes were used.
+
+| id | where | kind | severity | check | finding |
+| --- | --- | --- | --- | --- | --- |
+| wl-plan-stale-after-wall-retaken | `src/sim/warlord.js:91` | bug | medium | not yet checked | A wave planned while the wall was given up still goes for the Hornburg after the wall is manned again |
+| wl-no-line-troops-never-attacks | `src/sim/warlord.js:286` | bug | medium | not yet checked | A horde with only warg riders never attacks, and wargs loosed to hunt halt at the forming-up line for good |
+| wl-captain-group-ping-pong | `src/sim/warlord.js:375` | bug | medium | not yet checked | A formation of two or more captains is handed back and forth between forces every 31 s |
+| wl-captain-of-dead-force-idle | `src/sim/warlord.js:375` | bug | medium | not yet checked | The captain of a wiped-out force stands idle for the rest of the battle while the force beside him has none |
+| wl-plan-ram-center-one-force | `src/sim/warlord.js:128` | bug | low | not yet checked | With a ram and the center as main effort, half the plans put one force on the main sector, not two |
+| wl-waiting-note-while-hunting | `src/sim/warlord.js:317` | bug | low | not yet checked | 'Warg riders waiting for a breach' is announced while they are out hunting |
+| dir-next-wave-after-rout | `src/sim/director.js:176` | bug | low | not yet checked | During a rout the HUD still counts down to a wave that has melted away |
+| wl-late-wheel-marked-before-check | `src/sim/warlord.js:525` | debt | low | not yet checked | The late wheel marks the whole wave as done before checking that the force looking is on the main effort |
+| wl-stepoff-leftovers | `src/sim/warlord.js:34` | dead | low | not yet checked | Leftovers of per-formation step-off timing: travel(), wl.gdef and the wait loop in _wlStart |
+| dir-dead-fields-and-import | `src/sim/director.js:42` | dead | low | not yet checked | Director state written and never read: wave.left, wave.depth, dir.aimY in practice, the import of C |
+| wl-captain-tot-plan-kind | `src/sim/warlord.js:657` | dead | low | not yet checked | `tot` in _captain and `kind` in a wave's plan are written and never read |
+| dir-weaksector-magic-16 | `src/sim/director.js:151` | debt | low | not yet checked | _weakSector hard-codes the loss grid's cell size, and the plan's sector codes are bare numbers in four files |
+| wl-comments-out-of-step | `src/sim/warlord.js:538` | doc | low | not yet checked | Comments that disagree with the code: the surge's 'two looks running', and waveInfo's result shape |
+
 ## main-2
 
 Review: done. Check: running or queued.

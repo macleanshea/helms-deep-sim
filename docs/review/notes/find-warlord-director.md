@@ -72,3 +72,33 @@ Read-only review. Scratch scripts: /tmp/claude-0/-home-user-helms-deep-sim/1c15f
 - stale comments: warlord.js header ("holds each formation back just long enough..."), director.js:103-105, _wlStart docstring ("set their step-off times").
 - wargs arriving during a hunt (resOut === 2) are put on HOLD by _wlAdd and do not join it.
 - sim.js:948 lint lead (value assigned, never read).
+
+## Update 2 (leads settled)
+Read since: sim.js 944-950, 1078-1092, 1166-1180, 1268-1278; main.js 860-954 (the "N more waves" label is inside the `app.mode === 'setup'` block, so `wi.W - 1` is right: ruled out); grep of waveInfo readers.
+Ran t6.mjs: garrison seed 1, autopilot, to dawn (one battle, ~60 s CPU).
+
+### F3 now CONFIRMED in a preset battle
+garrison seed 1: `t=933 wheel: wave 3 lane 0 sec 2 far 468 main 0 -> NO LOOK, wave marked`. The supporting force (lane 0, sector 2) reached the 330-470 m band before either force of the main effort (sector 0), so all of wave 3 got `wheel = true` at warlord.js:525 and the main effort never looked again. Waves 0-2 of the same battle looked (first into the band was a main-effort force). Confidence raised to high that the code does this; medium-high that it is unintended. Fix as above (mark after the main-effort test). Golden moves.
+
+### F2 golden-neutrality check
+Same battle: `_wlForm` never saw a wave with living wargs and no living line formation (0 times), and no loosed warg company was ever held at the line. So the F2 fix should not move that battle; still run npm run golden.
+
+### F5 BUG (HUD, by reading) waveInfo() still reports a next wave after the reserves are dropped
+- director.js:171-177 `_dropReserves` empties the waiting waves and sets them COMMITTED but leaves `d.cur`; director.js:189 `nx = d.waves[d.cur + 1] || null` is still an object; `in` = `nx.rel - time`.
+- ui.js:438 then shows "Next wave in m:ss" (and the wave name "Wave k of W") for the 14 s the rout lasts (sim.js:2084), counting down to a wave that has melted away.
+- Fix: in waveInfo `nx = this.routing ? null : d.waves[d.cur + 1] || null` (or a `d.dropped` flag set in _dropReserves). No battle change. Confidence: high by reading; small.
+
+### D6 DEAD waveInfo() fields nobody reads: `eta`, `lullS`, `next.name`, `next.note`, and the phase value 'last' (readers: ui.js:426-440, main.js:947-949, 1265-1270 use W, k, name, phase==='lull'|'engaged'|'approach', reserve, sector, next.forming, next.sector, next.in; headless reads sim.dir.lullS directly). The docstring at director.js:182-185 lists eta/next.name/next.note and omits sector, lullS and next.sector. No battle change.
+
+### Debt held
+- T1 numbers that must match across files with nothing tying them: warlord.js:18 HOLD=1/BACK=2 vs sim.js:902-908 (`ord === 2`), engines.js:66,97 (`gOrder[..] === 2`), checks.js:121 (`gOrder[g] === 1`), checks.js:160 (`f.state === 2`); warlord.js:28 SEC_RING=5 and sectors 3/4 vs sim.js:1083 (`fsec === 5 || fsec === 3`), company.js:241 (`f.sector === 5`), checks.js:95; director.js:151 `WORLD_W / 16` vs sim.js:25/31 OCS = LOSS_CELL (exported, already imported by engines.js and main.js); director.js:38 `: 1200` vs sim.js:179 `: 1200` (DEFAULT_OPTIONS.dawn). Fix: export the constants from warlord.js / import LOSS_CELL, LOSS_W, LOSS_H in director.js. No battle change.
+- T2 stale comments: warlord.js:6 header "holds each formation back just long enough that the force reaches the wall together" and director.js:103-104 "the warlord also holds the quicker formations back so that the wave reaches the wall together": that timing (travel(), per-formation step-off) is gone; the forming-up line (_wlForm) does it. warlord.js:216 "_wlStart ... set their step-off times": it sets nothing new (D4).
+
+## Ruled out since
+- swungT reset with nobody swung (warlord.js:332, 546): t6 saw it once (footSec -1, from the silence branch) and surges still fire 90 s after a foothold swing (t=839 foothold, t=929 surge). Reads as a shared cooldown; not reported.
+- _keepSecs "once one door is down, everyone makes for it": true of what the function returns; forces already on the field are not re-sent when a door falls, but their path fields hand over to the general fight field once a back door is breached (_posternField returns null). Tuned rule, not reported.
+- allIn handling inside _director (lines 83-90, 107): unreachable with the UI's dawn choices (last wave steps off >= 330 s before dawn, final effort starts 240 s before; the other trigger needs no reserves), reachable only with a tool-set dawn < ~245 s. Defensive, left alone.
+- wargs arriving while a hunt is on (resOut === 2) are put on HOLD by _wlAdd (line 83) and miss the hunt: real but tiny, mentioned only as a note.
+- sim.js:948 lint lead: `this.target[i] = t = -1;` the `t` half is not read again in that branch. Outside this area; cosmetic.
+
+## Status: review complete; final report being handed back.

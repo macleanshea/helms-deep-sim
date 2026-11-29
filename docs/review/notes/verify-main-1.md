@@ -70,3 +70,42 @@ Fix plan: delete main.js:209-210. Safe: the button exists only in a challenge (u
 attackers are locked and come from the same build (ids below the ref ids); makeGroup's nextId is left past the ref
 ids by the buildPreset call, so groups placed afterward do not collide; a collision would be harmless anyway.
 Battles: golden/checks unchanged (tools build their own setup); in the app the suggested garrison becomes the measured one.
+
+## 1 (addendum): how the clamp should be made exact
+
+sk/t4.mjs: the clamp iterated to a fixed point falls a long way: uruk 200 at (1006,270): 200 -> 78 -> 15 -> 0;
+rifle 20 at (1067,281): 20 -> 16 -> 8 -> 2 -> 0; rifle 20 at (1055,745): stored 4, charged 40 pts, Sim spawns 0.
+The parapet group of the finding settles in one step (1000 -> 170, 300 -> 170) because its width is fixed.
+So a fixed-point loop (option A) is correct but refuses most edge placements ("can't be placed there").
+Option B, tested in a scratch copy of scenarios.js (sk/scen_b.mjs, sk/t5.mjs): give a clamped group a field with the
+count its layout was drawn for (say `g.of`), and in groupPositions use `lay = g.of > g.count ? g.of : g.count` in
+three places: colsFor (the sqrt term), maxRows, and the parapet branch's `nc` when g.w is 0. The caps
+(`out.length < g.count * 2`) stay on g.count. Result of t5.mjs: all 2564 stock groups of every preset (challenge and
+sandbox) lay out identically with the patch (no group carries the field, so golden cannot move); and for every
+partial placement sampled (rifle x20, x200, x200 w=60, uruk x200, tank x6, mortar x8: 78/286/278/159/185/136 cases)
+the clamped group `{count: n, of: want}` stands exactly on the first n places of the unclamped layout, i.e. exactly
+what the ghost shows and exactly what the Sim will spawn. groupBounds (scenarios.js:181) and main.js groupExtent's
+cache key (:231) must take the field too. Recommended: B for block groups; g.run groups (runPositions, whose rank
+spacing depends on the count) keep the simple loop. Run `npm run golden` after B since it edits scenarios.js.
+Also seen while here, same class, not in the finding: a moveGroup drag (main.js:552-568, :597) never re-checks room,
+so a group dragged onto a cliff edge keeps its count and cost.
+
+## 2. drag-tool-canceled-throws: CONFIRMED (run in headless Chromium)
+
+Read: main.js:521, :529 (drag stored), :579, :653 (tool cleared, drag kept), :303, :313, :335 (toggles), :585, :425.
+Ran sk/b1.mjs (Playwright from /opt/node-tools, server.js on port 5247 with cwd /tmp, page ?q=low, driven by real
+mouse and key events, state read through window.__app):
+  F2a setup, rifle tool, press, drag, Escape, release: after Escape tool null and drag.kind 'place';
+      on release: "TypeError: Cannot read properties of null (reading 'type')" (main.js:585). No group placed.
+  F2b battle, F (Focus Fire armed), press, drag, F again, release: tool null, drag.kind 'tool';
+      on release: "TypeError: Cannot read properties of null (reading 'kind')" (main.js:425 via :600).
+  F2c battle, 1 (Air Strike armed), press, drag, F, release: no error, Focus Fire is set at the air strike's drag
+      origin, command points unchanged (6). The swapped-tool case of the finding is real too.
+Fix plan: guard at release rather than chase every place the tool is cleared (Escape, right-click, F/T/1-4 toggles,
+closeArtyPanel, loadPreset): remember the tool in the drag and compare.
+  pointerdown: app.drag = { kind: 'place', tool: app.tool, ... } and { kind: 'tool', tool: app.tool, ... }
+  pointerup:   } else if (d.kind === 'place') { if (app.tool !== d.tool) return; ...
+               } else if (d.kind === 'tool') { if (app.tool === d.tool) fireTool(d.x0, d.y0, m.wx, m.wy); }
+(identity works: every arm creates a new tool object, so a toggle off and on, or another tool, cancels the drag.)
+The ghost at main.js:957 should then also test `app.drag.tool === app.tool`. Risk: none found; a drag whose tool
+was canceled now does nothing, which is what Escape means. Battles: no change.

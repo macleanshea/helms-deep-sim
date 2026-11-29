@@ -93,3 +93,34 @@ buttons Clear, Replace, Raise, Rotate, Delete, Load suggested garrison, Switch t
 '—' only as empty placeholder (ui.js:493, 496, 695, 710); report labels sentence case; 'Attackers routed', 'Companies routed', 'Wall breaches'.
 
 ## Still TODO: src/main.js (1506 lines), src/ui/portraits.js (22 lines, likely no text), resolve TODOs (sector `name` reader, hidden preset name shown?, SUPPLY_R, constants vs text, tools reading score lines)
+
+## src/main.js: DONE (every ui.toast / ui.hint / ui.banner / fillText / marker label / tag / label call found by grep over the whole file and read in context;
+   code between them not read line by line: it holds no strings, checked with a grep for capitalized literals). src/ui/portraits.js (22 lines) and src/loading.js: no text.
+Candidate violations:
+23. main.js:304 toast `` `${SUPPORT[k].name}: none left` `` and main.js:369 toast `` `Fire mode: ${nx[1].toLowerCase()}` ``: colon between the parts of a toast; the separator is " · "
+    (compare main.js:377 'Auto · platoons act on their own', main.js:385 `Group 6 set · 12`). Fix: `` `${SUPPORT[k].name} · none left` ``, `` `Fire mode · ${...}` ``. Medium.
+24. main.js:358 toast `'Everyone is already in the Hornburg'`: full sentence in a toast; sibling at main.js:352 is the fragment 'Already in the Hornburg, or unable to move'.
+    Fix: `'Everyone already in the Hornburg'`. Low-medium.
+25. main.js:589 toast `` `${def.name} can't be placed there` `` vs the map ghost label main.js:985 `"Can't place here"`: two wordings for one message, and a label-case unit name
+    ("Machine Gunner can't be placed there") in running text. Fix: toast `"Can't place here"`. Low-medium.
+26. main.js:191 place hint ends `· right-click to finish`; convention form is "Name · what to do · right-click to cancel". Arguably deliberate (placed formations stay). Low. Fix if wanted: `right-click to cancel`.
+27. main.js:983-985 ghost label uses "  ·  " (two spaces each side): `'On the wall  ·  '`, `'Upper court  ·  '`, `'Inner court  ·  '`, `` `  ·  ${fmt(cost)} pts` ``, `'  ·  over budget'`;
+    every other canvas label uses " · " (main.js:880, 1067, 1230). Fix: single spaces. Low.
+28. main.js:1380 map marker `` `+${e.amt.toFixed(1)} CP` ``: "CP" is not in the vocabulary (command points; the HUD box says "Command"). README also uses "CP". Low; a marker must be short. Not reporting as a violation, noting only.
+
+Resolved TODOs:
+- Sector long `name` (sim.js:157-160): no reader anywhere (grep `.name` over src/sim, src/main.js, src/render, src/ui, tools: only wave names and unit names). Dead field. Fix: drop `name`, keep `short`. No sim effect.
+- Hidden preset name 'Benchmark: Combined Arms vs. the Host' (scenarios.js:481): never shown. ui.js:82 filters hidden presets out of the list; perf.js:103 loads it with quiet=true so the blurb toast is skipped.
+  So it is a consistency fix only (-> 'vs. the Horde'). tools/golden.js:27 refers to it by key, not name. Low.
+- SUPPLY_R = 60 (support.js:9): matches "60 m" in config.js:175 and ui.js:561. Gunship 40 s (support.js:157) matches config.js:174. Focus Fire 30 s (sim.js:1824) matches ui.js:322. Fire modes 150/75 match STANCES (main.js:362).
+  All correct today; the numbers are typed into the text rather than read from the constants (debt, low).
+- Commander desc "110 m" (config.js:108): the card's indicator is the rifle range (reachOf uses wdef), so the aura is not repeated from the card. Conforms.
+- tools do not read score-line detail text or result.reason by content (headless.js prints reason; golden compares hashes). score.js:31 fix is text only.
+- Air strike hint (main.js:308) already says 'click a target, or drag to set the direction', so shortening SUPPORT.air.desc loses nothing needed to act.
+- Map place names (map.js:433-438) are ALL CAPS ('DEEPING WALL', 'THE HORNBURG', ...): sentence-case rule says "everywhere", but these are hashed into the golden (CLAUDE.md) and are drawn letter-spaced as map lettering. Not reported as a violation; if ever changed, golden hashes move.
+- British spellings: none found in index.html, config.js, scenarios.js, score.js, ui.js strings (grep for colour/centre/armour/defence/... empty). `AP.centre` is an identifier.
+
+Conforming (main.js): hints at 308, 316, 330 follow "Name · what to do · right-click to cancel"; toasts are fragments without end punctuation; 'Focus Fire canceled'; STANCES = At will / Hold to 150 m / Hold to 75 m / Hold fire;
+'batteries'/'battery'; `✕ Wall breached · 24 m`; morale tags Routed / Wavering / Pinned / Shield wall; banners 'Hold until dawn', 'Rout the horde', 'Destroy the horde', 'Victory', 'Defeat'.
+
+## ALL FILES DONE. Final report: items 1, 2, 3, 6-19, 22-27 as findings (ranked), 10 as dead, 20-21 as debt. None would move golden hashes.

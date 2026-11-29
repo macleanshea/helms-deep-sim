@@ -87,3 +87,28 @@ in npm run golden (also in --quick). Battle hashes are not affected by render co
 - index type handling for MeshBuilder.build(true) in renderer (UNSIGNED_SHORT vs INT), bbox of empty mesh.
 - quantify S1 (are tower loops buried?), check whether props.horn asset ships.
 - atlas: who uses literal cells 13,14,15,26-30; importers of ATLAS_SIZE/CELLPX/ringY; loft doc n0/n1.
+
+## Settled (continued)
+- Index handling: MeshBuilder.build(true) -> out.index is Uint16Array unless uniq > 65535 (then Uint32Array); renderer.js:251 picks
+  `geo.index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT` and draws with geo.itype (:795). Consistent; no 16-bit overflow.
+  (mesh.js:361 `new Uint16Array(idx)` re-copies an array that is already Uint16 when n <= 65535: harmless.) Structures use build(false) + drawArrays.
+- Atlas grid: shader maps cell UV as (col,row + 0.5 + corner*0.96)/uCols (shaders.js:465, :497 uses 0.97) = 122.9 / 124.2 px of a 128 px cell;
+  cell() clips to 124 px. 0.97 * 128 = 124.16 > 124 clip but still inside the 128 cell (transparent margin). No bleed. COLS imported by renderer (uCols). OK.
+- FINDING F2 (dead, high confidence): most of atlas.js is never read. The atlas canvas goes only to Renderer (main.js:34,38) as the
+  particle/decal texture (renderer.js:138-141). Every sprite reference in src is SPR.<name> with one of 14 names:
+  glow, smoke, streak, ring, spark, flash, corpseOrc, corpseMan, scorch, blood, crater, corpseTroll, dot, splinter (grep over src and tools).
+  Nothing reads UNITS[].spr (config.js `spr: N` fields have no reader), and no code passes a numeric cell. So the unit, siege,
+  aircraft and projectile cells (SPR 0-41), the literal icon cells 13,14,15,26-30 (atlas.js:207-224), and debris, wreck, rubble, arrow
+  are drawn at startup and never sampled: atlas.js lines 104-270, 280, 288, 289, 291 and helpers soldier, rifleW, orc, blade, vehicleHull,
+  crateBox, ladder. Leftover of the 2D renderer replaced in 9f2f504; UI portraits come from assets/units/atlas.webp (ui/portraits.js).
+  Caveat for the fix: the module rnd() stream is shared; the dead cells draw rnd() before smoke/scorch/blood/crater, so deleting them
+  changes those four sprites' random shapes unless the seed is re-set (e.g. `seed = <n>` before the effects block) - visual only.
+  No sim change, no golden change.
+- Leads: ATLAS_SIZE, CELLPX: used only inside atlas.js (export unneeded, harmless). ringY: used only by lathe() inside mesh.js (export unneeded, harmless; sibling of ringZ/ringX).
+- loft() doc (mesh.js:218-219) says options "n0 / n1 to skin only part of the way round"; code reads o.a0 / o.a1 (line 222), callers pass a0/a1
+  (horde.js:187, infantry.js:96). Doc finding F3.
+
+## Next
+- quantify S1 with numbers; check whether the horn prop ships (assets) so hornTower is fallback only.
+- mesh.js _n(): normals transformed by M (not inverse transpose) - check non-uniform scale users.
+- scan unit models built with MeshBuilder for zero normals / NaN (mesh.js robustness).
