@@ -1925,7 +1925,7 @@
  {
   "key": "sim-orc",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "The attackers' state machine in src/sim/sim.js:864-1372 is mostly sound: across four instrumented headless battles (flood, siege-train, three-hundred seed 2, plus micro-checks) the claimed/ladders counters never drifted, nothing went NaN, and no unit stuck in S_ACT. The real defects are in ladder placement: a section's second and third ladder are raised on the exact spot of the first and share one head cell, so they are useless (7 of 29 raised ladders in flood, 4 of 23 in three-hundred), and the section picker still draws from a stale index range that wastes a third of its tries and feeds that fallback. The rest is smaller: a destroyed or stuck tower's survivors land in the morale-exempt misc group, a narrow tower hole at the wall foot, and leftovers from before engines were crewed. Nothing from memory was used.",
   "findings": [
    {
@@ -1939,7 +1939,19 @@
     "fix": "At the raise (1066-1071) give each engine its own head cell: try offsets 0, +4.2, -4.2 m along the wall (s.tx, s.ty) and take the first whose head cell has `this.ladderAt[cq] < 0 && this.mseg[cq] === k`, adding that offset to x, y, tx and ty (sections are 10 m long, cells 4 m). If none is free, do not raise there (drop the claim and re-pick). Alternatively, if one per section is the intended rule, change the fallback at 1256 to `s.ladders + s.claimed < 1`, which makes it redundant, and delete it. Either way golden hashes move.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-ladder-stacked-head-cell",
+     "title": "Second and third ladder (or tower) on a wall section are raised on the same spot and share one ladderAt cell: only the last is usable, and its loss orphans the others",
+     "file": "src/sim/sim.js",
+     "line": 1071,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read sim.js 811-862, 1049-1134, 1242-1260, kill (296-345), breachSeg (1357-1370) and engines.js _throwCheck. The raise (1066-1071) places every engine from the section alone and writes ladderAt[cw] = i; _startClimb (816) reads only ladderAt[cw]; _unlink (861) clears the cell only if it still points at L. The `< 3` fallback dates from the first commit (3bc5f55), when a section was climbable while s.ladders > 0, so the per-ladder head cell broke the redundancy it once gave. No doc states a per-section rule. Scratch micro-test (two ladders driven through _orc in S_ACT on section 8): same x,y, same head cell, seg.ladders 2, ladderAt = second; after killing the second: first alive and S_DONE, ladderAt -1, lad 0, _startClimb false. Instrumented battles (hash equal to the golden, so the probes changed nothing): three-hundred/auto/2: 22 of 71 picks from the fallback, 4 of 23 raised ladders superseded; garrison/auto/1: 63 of 119 picks, 17 of 35 raised ladders superseded (14 at once). Tower and ladder share the same path (1092).",
+     "fixPlan": "The reviewer's offset scheme does not work as written: section centers are 10 m apart and cells 4 m, so +-4.2 m along the wall lands in the neighbor section's cell for most sections (section 8: +4.2 -> 9, -4.2 -> 7), `mseg === k` then finds no slot, and 'drop the claim and re-pick' can pick the same section again through the fallback. Minimal fix, tried in a scratch copy: hand the head over in _unlink (src/sim/sim.js:860-861). Before: `const c = this.map.cellOf(this.tx[L], this.ty[L]); if (this.ladderAt[c] === L) { this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true; }`. After: `const c = this.map.cellOf(this.tx[L], this.ty[L]); if (this.ladderAt[c] !== L) return; /* another ladder or tower raised on the same spot takes over the head */ for (let e = 0; e < this.n; e++) { if (e !== L && this.alive[e] && this.state[e] === S_DONE && (this.type[e] === U.ladder || this.type[e] === U.tower) && this.map.cellOf(this.tx[e], this.ty[e]) === c) { this.ladderAt[c] = e; return; } } this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true;`. Scan all units, not this.engines: that list is a few ticks old (sim.js:660) and missed the ladders in the micro-test. With it the micro-test gives ladderAt = first ladder and _startClimb true. This restores the original meaning (a section stays climbable while any ladder on it stands); the duplicates still stand on one spot and work as spares. Giving each its own head cell, or capping at one per section, is a separate balance decision for the owner: it would turn about half of garrison's raised ladders into working ones.",
+     "changesBattles": true,
+     "risk": "Changes a battle only when a shared head loses its owner. On the scratch copy three-hundred/auto/2 (4488350e) and garrison/auto/1 (22e10e92) still hash as the goldens; the other five were not run, so run npm run golden. A superseded ladder is still thrown down as if empty (its linkT is stale), which is unchanged behavior."
+    }
    },
    {
     "id": "sim-pickladderseg-stale-gate-bound",
@@ -1952,7 +1964,19 @@
     "fix": "Use the wall count in both loops: `const k = (this.rand() * N_WALL) | 0;` (N_WALL is already imported from ../map.js at line 9). Changes the dice sequence, so the goldens must be re-recorded.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-pickladderseg-stale-gate-bound",
+     "title": "_pickLadderSeg draws from [0, map.GATE) but the gate is no longer the first ring section: a third of the tries hit ring sections and are thrown away",
+     "file": "src/sim/sim.js",
+     "line": 1246,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:1242-1260 and map.js:25-28,123. Scratch script on buildMap(): N_WALL 38, GATE 57, sections [0,57) are 38 'wall' and 19 'ring', so 19/57 = 33% of draws are rejected by `s.kind !== 'wall'`. `git show 3bc5f55:src/map.js` has `const GATE = N_WALL` and the same picker text, so the bound once meant 'a random wall section'. Fallback rates measured in whole battles: 22 of 71 picks (three-hundred/auto/2), 63 of 119 (garrison/auto/1). For sappers the effect is negligible: (22/57)^6 is about 0.3% of calls returning -1.",
+     "fixPlan": "src/sim/sim.js:1246 and 1254: `const k = (this.rand() * this.map.GATE) | 0;` -> `const k = (this.rand() * N_WALL) | 0;` (N_WALL is already imported at line 9). The `!s ||` and `s.kind !== 'wall'` tests become redundant and can stay. Do it as its own commit, re-record the goldens (npm run golden -- --update) and run npm run checks.",
+     "changesBattles": true,
+     "risk": "Moves the dice sequence, so every battle with ladder crews, towers or wall-bound sappers changes and all battle goldens must be re-recorded. It is also a small balance shift toward the horde: six effective first-pass tries instead of four means fewer crews fall through to an already-taken section, so more distinct sections get a ladder. The balance checks in tools/checks.js should be looked at afterwards."
+    }
    },
    {
     "id": "sim-tower-survivors-exempt-group",
@@ -1965,7 +1989,19 @@
     "fix": "Add one helper next to _towerSpill, e.g. `_towerGroup(i) { if (this.target[i] < 0) { this.target[i] = this.newGroup(ORC); this.gType[this.target[i]] = U.uruk; } return this.target[i]; }`, and use it in _towerUnload (1223), _towerSpill (engines.js:133) and kill (333: `const tg = this._towerGroup(i);`).",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "sim-tower-survivors-exempt-group",
+     "title": "A stuck or destroyed tower's company is spawned into the exempt misc group (never pinned, never routs); three places that create 'the tower's company' disagree",
+     "file": "src/sim/sim.js",
+     "line": 1129,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read kill (sim.js:321-341), _towerUnload (1221-1229), engines.js:129-143, morale.js:39-46,62-83 and warlord.js:500-514. Scratch micro-test: tower killed with WEAPONS.rocket -> 25 survivors, all in group 1 = miscGroup[ORC], gExempt 1; _towerSpill -> new group, exempt 0, gType 16 (uruk); _towerUnload -> new group, exempt 0, gType 0 (rifle). Exempt groups get sup = 0 (morale.js:70) and skip morale (83). Nothing else spawns into miscGroup[ORC]. The path is hit in a golden: garrison/auto/1 has two towers rocketed with 50 aboard and target -1. git: the misc fallback is from 9f2f504 (Nov 22), _towerSpill from the later siege rework db2309b, so the newer code makes a proper company and the older was not brought into line. No doc states that survivors should be unbreakable; intent is inferred, not documented.",
+     "fixPlan": "src/sim/sim.js:333. Before: `const tg = this.target[i] >= 0 ? this.target[i] : this.miscGroup[ORC];`. After: `let tg = this.target[i]; if (tg < 0 && out > 0) { tg = this.newGroup(ORC); this.gType[tg] = U.uruk; } // a company of their own, as when a tower is abandoned (_towerSpill)`. Create the group only when out > 0, which the reviewer's helper would not do. A shared helper for kill and _towerSpill is optional. Leave _towerUnload (1223) as it is unless the owner wants it changed: giving that group gType uruk would let the company that stepped onto the wall walk lock shields (warlord.js:508), a further behavior change of unclear benefit, and gType is read for it nowhere else (gForm 0 groups are skipped in company.js:408, and it is in no force).",
+     "changesBattles": true,
+     "risk": "Moves the garrison goldens at least (towers die with troops aboard there); re-record after checking the results are sane. The survivors become an ordinary company with morale 100 and no force (gForce -1), exactly like a _towerSpill company, so no new kind of group is introduced."
+    }
    },
    {
     "id": "sim-tower-foot-no-spill",
@@ -1978,7 +2014,19 @@
     "fix": "Let the abandon timer cover the foot as well: in the `l < 2.5` branch, before returning for a tower with speed <= 0, run the same check (`if (tower && this.time - this.linkT[i] > 40) { if (this.ammo[i] >= 1) { alert; this._towerSpill(i); } this.linkT[i] = this.time; }`), or move the `l < 2.5` crew wait below the tower block. Changes a battle only when this case occurs.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "sim-tower-foot-no-spill",
+     "title": "A tower that loses its crew within 2.5 m of its docking point never lets its company out",
+     "file": "src/sim/sim.js",
+     "line": 1108,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:1097-1133 and engines.js:31-49,95-104. The l < 2.5 wait at 1108 returns before the tower block at 1119-1131, the only caller of _towerSpill. Scratch micro-test in a garrison sim: a tower placed 1 m from its dock point with no crew still had 50 aboard after 100 s; one placed 12 m short raised 'Siege tower abandoned' at t = 40.0 and emptied. Reach in play is narrow: the crew must fall under crew.min (4 points) within a tick or two of crossing 2.5 m, by deaths or by all carriers leaving at once when their company routs or is ordered back (engines.js:97). Not seen in the two battles run.",
+     "fixPlan": "src/sim/sim.js:1108. Before: `if (crewed && (speed <= 0 || this.gShield[g])) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it`. After: `if (speed <= 0) { // set down at the foot of the wall until there are hands to raise it` / `this.vx[i] = this.vy[i] = 0;` / `if (tower && this.time - this.linkT[i] > 40) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }` / `return; }`. linkT there is the time of the tower's last 1.5 m of movement (1123), so this is 40 s after it stopped. This rewrite also covers the dead `crewed &&` and `|| this.gShield[g]` (findings 5 and 6). If the alert wording changes (finding 9), use the same text at this new call. Tried in a scratch copy: the tower at the foot spills at t = 40.0.",
+     "changesBattles": true,
+     "risk": "Changes a battle only when a tower sits uncrewed at the foot for 40 s. With this and the hand-over fix applied in a scratch copy, three-hundred/auto/2 and garrison/auto/1 still hash as the goldens; run npm run golden for the rest. A tower emptied this way and later re-crewed docks as an empty, climbable tower, as an abandoned one already does."
+    }
    },
    {
     "id": "sim-orc-uncrewed-engine-remnants",
@@ -1991,7 +2039,19 @@
     "fix": "Delete the `!crewed` disjunct and the uruk-spawn line at 1138-1139 and the two `this.linkT[i] = this.time` writes in the RAM case; replace the three ternaries with their crewed arm. `crewed` is still needed for the sapper/foot roles at 870, 885, 901 and 904. No battle changes (linkT is not hashed and the removed branches never ran).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-orc-uncrewed-engine-remnants",
+     "title": "The `!crewed` arms of the ram, tower and catapult code can never run: every engine in config has a crew",
+     "file": "src/sim/sim.js",
+     "line": 1138,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "config.js:138-155: ladder, ram, catapult and tower all define `crew`. Grepped src and tools for any code that deletes or toggles `.crew` or an option for it: none (only comments 'with crewed engines on' in ui.js:39, renderer.js:1050 and models/siege.js:86 remain from an old switch). So `crewed` is always truthy in the LADDER/TOWER, RAM and CATAPULT cases. Grepped linkT: a ram's linkT is written at 1137 and 1146 and read only in the dead disjunct at 1138 (1384-1386 are defender code; _startClimb reads it only for ladders and towers). hash() (2102-2108) covers tick, counts, x, y, hp only, so linkT is not hashed.",
+     "fixPlan": "src/sim/sim.js: 1124 `(crewed ? 40 : 9)` -> `40`. 1137: delete `if (this.gateDir[c] !== 255) this.linkT[i] = this.time;`. 1138-1139: -> `if (gseg.breached) { this.kill(i, null, true); return; }` (drop the `!crewed` disjunct and the eight-Uruk spawn loop). 1146: delete `this.linkT[i] = this.time;`. 1149: `this.cd[i] = 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]);`. 1197: replace `(crewed ? d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 1)` with `(d.crew.need / Math.min(d.crew.need, this.crewPts[i]))`, keeping the parentheses so the floating-point result is bit-identical. Optional in the same pass: drop the constant `crewed &&` at 1058, 1112, 1125, 1148, 1156, 1195, 1208 and the `crewed` parameter of _ringLadder (lashed.js:180, 196, 203; caller at sim.js:1095). Keep `const crewed = d.crew` for 870, 885, 901, 904, where it is false for foot troops.",
+     "changesBattles": false,
+     "risk": "Low. The one trap is the multiplication at 1197: writing `x * need / min` instead of `x * (need / min)` rounds differently and would move the goldens. Confirm with npm run golden."
+    }
    },
    {
     "id": "sim-ladder-foot-gshield-never-true",
@@ -2004,7 +2064,19 @@
     "fix": "Drop `|| this.gShield[g]` (no change in behavior). Only if the shield-wall wait is wanted, test `this.stuck[i]` instead, which would change battles.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-ladder-foot-gshield-never-true",
+     "title": "`|| this.gShield[g]` in the ladder/tower foot check can never be true",
+     "file": "src/sim/sim.js",
+     "line": 1108,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "g is the engine's own group (sim.js:881). Engines are spawned only at sim.js:211 into a group made at 198 with exempt = `cnt < 5 || d.sz > 0 || ...`; all four engines are `big` (config.js:166 gives sz >= 1), so their groups are exempt. gShield is set to 1 only at warlord.js:512, after `if (... || this.gExempt[g] || ...) { this.gShield[g] = 0; ...; continue; }` at 503, and newGroup resets it to 0. grp[] is reassigned only for defenders (platoon.js:99, 368). Sampled in two whole battles: no engine's group ever had gShield set.",
+     "fixPlan": "src/sim/sim.js:1108: `if (crewed && (speed <= 0 || this.gShield[g]))` -> `if (speed <= 0)` (with finding 5's `crewed &&`). Fold it into the rewrite of that line for sim-tower-foot-no-spill. Do not substitute `this.stuck[i]`: that would add a new wait and change battles.",
+     "changesBattles": false,
+     "risk": "None in behavior; the same line is edited by the tower-foot fix, so make the two edits together."
+    }
    },
    {
     "id": "sim-orc-small-dead-bits",
@@ -2017,7 +2089,19 @@
     "fix": "948: `this.target[i] = -1;`. 884: delete the line (or keep it as a guard with a comment saying so). 1095: drop the trailing `g`.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-orc-small-dead-bits",
+     "title": "Three small leftovers in _orc: a dead store, an unreachable guard, an argument the callee does not take",
+     "file": "src/sim/sim.js",
+     "line": 948,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "(1) 948 `this.target[i] = t = -1;`: read 949-962; t is next touched at 953 by assignment and is not read after the block, so the store to t is dead. (2) 884 `if (st === S_DONE) return;`: S_DONE is assigned only at 1062, to ladders and towers; their groups are exempt, and gState >= 2 is set only in morale.js _break, reached after `if (this.gExempt[g] || !on) continue;` (morale.js:83); the general rout (2088) skips S_DONE; and the branch needs S_FLEE or gs >= 2. Line 885 (`if (crewed) ... return;`) would catch the same units anyway. Sampled in two battles: never an S_DONE engine in a routed group. (3) 1095 passes six arguments; lashed.js:180 declares `_ringLadder(i, d, k, speed, crewed)`, and this is its only caller.",
+     "fixPlan": "src/sim/sim.js:948 -> `this.target[i] = -1;`. 884: delete the line. 1095: `this._ringLadder(i, d, k, speed, crewed, g)` -> drop the trailing `, g` (and `crewed` too if finding 5's optional cleanup removes that parameter).",
+     "changesBattles": false,
+     "risk": "None expected; confirm with npm run golden."
+    }
    },
    {
     "id": "sim-ladder-sec-ring-magic",
@@ -2030,7 +2114,19 @@
     "fix": "Export SEC_RING from warlord.js (and a name for the gate objective, 3) and use them here: `(fsec === SEC_RING || fsec === SEC_GATE)`; or add a small warlord method such as `_ringBound(g)` that hides the codes.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-ladder-sec-ring-magic",
+     "title": "The ring objective is tested as a bare 5 (and the gate as 3) where warlord.js names it SEC_RING",
+     "file": "src/sim/sim.js",
+     "line": 1083,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "sim.js:1083 `(fsec === 5 || fsec === 3)`; warlord.js:28 `const SEC_RING = 5;` is not exported and is used by name at warlord.js:95, 112, 149, 474. The gate objective 3 and the postern 4 are bare everywhere (warlord.js:110, 129, 149, 474; company.js:239), and 3 is also the index of the Hornburg in this.sectors, so only the 5 is out of line with the rest of the code.",
+     "fixPlan": "src/sim/warlord.js:28: `const SEC_RING = 5;` -> `export const SEC_RING = 5;`. src/sim/sim.js:13: `import { warlordMethods } from './warlord.js';` -> `import { warlordMethods, SEC_RING } from './warlord.js';`. src/sim/sim.js:1083: `(fsec === 5 || fsec === 3)` -> `(fsec === SEC_RING || fsec === 3)`. Leave 3 bare: naming it would mean touching five other sites for no gain here.",
+     "changesBattles": false,
+     "risk": "sim.js and warlord.js already import each other; SEC_RING is read only inside _orc at run time, so the cycle is safe whichever module loads first."
+    }
    },
    {
     "id": "sim-tower-stuck-alert-wording",
@@ -2043,7 +2139,19 @@
     "fix": "Use the sector the tower was bound for, which is in scope as k: `const where = this.sectors[this.segSector(k)].short;` then `Siege tower stuck · ${where}` and `Siege tower abandoned · ${where}`. Check the wrap in the browser as CLAUDE.md asks.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "sim-tower-stuck-alert-wording",
+     "title": "'Siege tower stuck · its troops are dismounting' does not follow the alert form in CLAUDE.md",
+     "file": "src/sim/sim.js",
+     "line": 1127,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "CLAUDE.md: alerts are fragments in the form 'what happened · where'; sibling alerts are `Siege tower approaching · ${where}` (1104) and `Siege tower at the wall · ${where}` (1074). Line 1127's second part is a full clause, and 1125's 'Siege tower abandoned' has no place. Grepped src, tools, index.html and docs: the two strings occur only in sim.js (tools/checks.js does not read them), and _alert only pushes an event. In that block k >= 0 and is a Deeping Wall section (towers pick only through _pickLadderSeg), so segSector(k) is valid. The memory note on UI text principles agrees with CLAUDE.md. The same string is also reported by the UI-text reviewer (find-xcut-uitext item 9, proposing 'Siege tower stuck · troops dismounting').",
+     "fixPlan": "src/sim/sim.js, tower block (1119-1131): add `const where = this.sectors[this.segSector(k)].short;` and use `Siege tower abandoned · ${where}` at 1125 and `Siege tower stuck · ${where}` at 1127; use the same 'abandoned' text at the new call added by the tower-foot fix. Apply this once, together with the UI-text reviewer's item for the same line, not both. Then look at it in the browser as CLAUDE.md asks.",
+     "changesBattles": false,
+     "risk": "The sector named is the one the tower was bound for, as in 'Siege tower approaching', while the tower may be stuck out in the valley; the alert's map position still points at the tower. Dropping 'troops dismounting' loses the hint that 50 Uruk-hai come out; if the owner wants it kept, the other reviewer's wording is the alternative. Wrapping could not be checked here."
+    }
    }
   ]
  },
@@ -2221,6 +2329,564 @@
     "changesBattles": false,
     "confidence": "high",
     "verify": null
+   }
+  ]
+ },
+ {
+  "key": "company-flow-lashed",
+  "find": "done (reported in prose; see notes)",
+  "verify": "done",
+  "summary": "",
+  "findings": [
+   {
+    "id": "cfl-f16",
+    "file": "src/sim/company.js",
+    "line": 491,
+    "category": "bug",
+    "severity": "medium",
+    "title": "One or two stragglers halt a whole company: the roll-call is a plain mean with no limit on one man's share",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "Clamp one man's share of the roll (the reviewer's first form). company.js:491-492, before: `this.fAcc[g] += along; this.fN[g]++;` / `if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }`. After: `const roll = along > 20 ? 20 : along;` / `this.fAcc[g] += roll; this.fN[g]++;` / `if (this.fv[i] < 0.34) { this.fAccF[g] += roll; this.fNF[g]++; }`. company.js:510, before: `this.fAcc[g] += al; this.fN[g]++;`, after: `this.fAcc[g] += al > 20 ? 20 : al; this.fN[g]++;`. Prefer the clamp to the 40 m cut-off: a group that comes back inside the cut-off rejoins the roll in one jump and stops the company again. Update the comment at company.js:45 and engine-redesign.md:110. Re-record golden. The trigger seen by the reviewer (a foot soldier boxed in by standing wargs, _move's separation) is a separate matter in sim.js.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f16",
+     "title": "One or two stragglers halt a whole company: the roll-call is a plain mean with no limit on one man's share",
+     "file": "src/sim/company.js",
+     "line": 491,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read company.js:490-492 and :508-510 (each man's distance behind his place is added to fAcc unclamped), :410 (gLag = mean), :459 (anchor stops above 6 m), :461 (ranks dissolve after 15 s above 4 m), :285-291 (re-forms 8 s later round the same men). Ran my own passive probe (scratchpad/vcfl/probe.mjs, hash 22e10e92 reproduced) on garrison, stand-in commander, seed 1: 51 re-forms, 43 stall dissolves, one company re-formed 11 times, 8 companies 3 times or more. Of 3596 company-ticks halted with lag over 6, 2447 (68%) were caused by 1 or 2 men more than 40 m behind, the lag without them being 1.5 m or less. Example: 't=505 uruk company 178, 63 men, lag 4.4, without 1 far man -0.1 (far by 281 m)'. docs/engine-redesign.md:110-111 and :163 describe waiting for men held up at wire or in a defile, not for one man a quarter of a kilometer back. Tried two fixes in scratch copies. Clamp each share to 20 m: first-night auto 089d607b win at 600 s 39/91 v 1690/4165 (golden a2c92072, 64/91 v 1537); garrison auto e9a44110 win at 1200 s 247/497 v 3975/18106, 1 breach, gate holds (golden 22e10e92, 220/497 v 5427, 11 breaches). Leave men over 40 m behind off the roll: first-night bc06ab79 win 57/91 v 1602; garrison 195c8cb5 win 137/497 v 4950, 14 breaches.",
+     "fixPlan": "Clamp one man's share of the roll (the reviewer's first form). company.js:491-492, before: `this.fAcc[g] += along; this.fN[g]++;` / `if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }`. After: `const roll = along > 20 ? 20 : along;` / `this.fAcc[g] += roll; this.fN[g]++;` / `if (this.fv[i] < 0.34) { this.fAccF[g] += roll; this.fNF[g]++; }`. company.js:510, before: `this.fAcc[g] += al; this.fN[g]++;`, after: `this.fAcc[g] += al > 20 ? 20 : al; this.fN[g]++;`. Prefer the clamp to the 40 m cut-off: a group that comes back inside the cut-off rejoins the roll in one jump and stops the company again. Update the comment at company.js:45 and engine-redesign.md:110. Re-record golden. The trigger seen by the reviewer (a foot soldier boxed in by standing wargs, _move's separation) is a separate matter in sim.js.",
+     "changesBattles": true,
+     "risk": "Balance moves: all four trial battles stayed wins, but the garrison's survivors ran from 137 to 247 of 497 depending on the variant, and one seed cannot say which way the mean goes. The 20 m figure is a tuning number. tools/checks.js battles should be rerun, not only golden."
+    }
+   },
+   {
+    "id": "cfl-f14",
+    "file": "src/sim/sim.js",
+    "line": 500,
+    "category": "bug",
+    "severity": "medium",
+    "title": "A man in a rock cell may step off it onto ground of any height: Uruks climb the Hornburg's rock to the shelf under the ring wall",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js:500, before: `!(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1])`, after: `!(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1] && this.cz[c1] <= this.cz[c0])` (down or level only; reword the comment at :499 to say so). Use the strict test, not `+ STEP`: the 26 rock cells whose only open neighbors are higher all lie right under the 12 m shelf, 0.3 to 2.6 m below it, so `+ STEP` would let men up from exactly there. Do NOT take the reviewer's optional second part alone (lashed.js:215, not setting `this.lad[cw]` for a lashed ladder): while men can still leak onto the shelf, that climb is their only way off. The 63 shelf entries that remain come from _move's leaks, which is finding sim-move-enters-refused-cells (sim.js:536); apply the two together.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f14",
+     "title": "A man in a rock cell may step off it onto ground of any height: Uruks climb the Hornburg's rock to the shelf under the ring wall",
+     "file": "src/sim/sim.js",
+     "line": 500,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read sim.js:497-500: the exception `t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1]` has no height test. Map check (scratchpad/vcfl/geom.mjs, geom2.mjs): 1051 rock cells have an open neighbor, with upward steps of 4 to 11 m available; 29 open cells at 8 m or more under the ring cannot be walked to by canEnter. Ran the fall-back battle (garrison seed 1, orderRetreat at 1 s, autopilot auto; hash 5ac373ab, loss at 837 s as the reviewer had) with my own probe: 778 entries into rock cells, up to 224 attackers in them at once; 278 entries onto the shelf, 275 of them from a rock cell, 69 men still there at the end; 11 of 895 climbs began 10 to 13.5 m from the ladder (the snap to the foot at sim.js:826). With the fix in a scratch copy: shelf entries 78, 12 left at the end, no climb begun over 6.1 m away, and fewer men left in rock cells (74 against 181; 33 against 55 there over a minute). Neither golden battle uses the path: first-night auto and garrison auto hashes unchanged (a2c92072, 22e10e92). The fall-back battle moves to 3da43622, loss at 822 s.",
+     "fixPlan": "sim.js:500, before: `!(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1])`, after: `!(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1] && this.cz[c1] <= this.cz[c0])` (down or level only; reword the comment at :499 to say so). Use the strict test, not `+ STEP`: the 26 rock cells whose only open neighbors are higher all lie right under the 12 m shelf, 0.3 to 2.6 m below it, so `+ STEP` would let men up from exactly there. Do NOT take the reviewer's optional second part alone (lashed.js:215, not setting `this.lad[cw]` for a lashed ladder): while men can still leak onto the shelf, that climb is their only way off. The 63 shelf entries that remain come from _move's leaks, which is finding sim-move-enters-refused-cells (sim.js:536); apply the two together.",
+     "changesBattles": true,
+     "risk": "Golden hashes did not move in the two battles tried; battles where the Deeping Wall is given up do (the 'keep' and 'deep' checks in tools/checks.js must be rerun). A man shoved into one of the 26 dead-end rock cells can no longer leave it, but the measured count of men left in rock cells went down, not up."
+    }
+   },
+   {
+    "id": "cfl-f15",
+    "file": "src/sim/company.js",
+    "line": 84,
+    "category": "bug",
+    "severity": "medium",
+    "title": "Trail points lie up to a step further apart than the 1.5 m _trailAt assumes: a marching company is 11 to 28% deeper than gDepth",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:89-92, before: `const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4;` / `T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];` / `if (this.gTrN[g] < TR) this.gTrN[g]++;` / `this.gTrS[g] = 0;`. After: `const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4, over = this.gTrN[g] ? this.gTrS[g] - TS : 0;` / `T[k] = this.gAx[g] - this.gHx[g] * over; T[k + 1] = this.gAy[g] - this.gHy[g] * over; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];` / `if (this.gTrN[g] < TR) this.gTrN[g]++;` / `this.gTrS[g] = over;`. The reviewer's fix is correct as written (over is never negative, and a step is always under TS: the fastest formable unit walks about 1.2 m a tick). Re-record golden.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f15",
+     "title": "Trail points lie up to a step further apart than the 1.5 m _trailAt assumes: a marching company is 11 to 28% deeper than gDepth",
+     "file": "src/sim/company.js",
+     "line": 84,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read _trailPush (company.js:84-93): the point is dropped at the anchor's present place and gTrS set to 0, so the overshoot is lost; _trailAt (:68) divides by TS exactly. Ran the real methods on a stub (scratchpad/vcfl/trail.mjs), straight march: the place asked for 20 m back is 20.0 m back at 2.5 m/s, 22.2 at 3.36, 23.5 at 3.57, 21.7 at 4.08, 25.2 at 4.8, 27.6 at 10.5; 60 m gives 67 to 84 m. With the fix it is 20.0 and 60.0 at every pace. docs/engine-redesign.md:96 says 'a point every 1.5 m'. Station-keeping at company.js:357 uses gDepth as the leader's true depth. Fix tried in a scratch copy: first-night auto 93380584 win at 600 s 62/91 v 1429/4165, 1 breach, first man at the wall 425 s (golden a2c92072: 64/91 v 1537, no breach, 210 s); garrison auto 77532a59 win at 1200 s 226/497 v 4364/18106, 4 breaches, gate holds, 24 ladders up (golden 22e10e92: 220/497 v 5427, 11 breaches, gate down at 1097 s, 35 ladders).",
+     "fixPlan": "company.js:89-92, before: `const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4;` / `T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];` / `if (this.gTrN[g] < TR) this.gTrN[g]++;` / `this.gTrS[g] = 0;`. After: `const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4, over = this.gTrN[g] ? this.gTrS[g] - TS : 0;` / `T[k] = this.gAx[g] - this.gHx[g] * over; T[k + 1] = this.gAy[g] - this.gHy[g] * over; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];` / `if (this.gTrN[g] < TR) this.gTrN[g]++;` / `this.gTrS[g] = over;`. The reviewer's fix is correct as written (over is never negative, and a step is always under TS: the fastest formable unit walks about 1.2 m a tick). Re-record golden.",
+     "changesBattles": true,
+     "risk": "Every company becomes as deep as its box says, 11 to 28% shallower than players have seen, so blast and machine-gun effect on the horde shifts: in the garrison trial the horde lost about 1060 more and made 7 fewer breaches. This is a balance change to tuned battles; the owner may prefer to keep the look and instead correct the doc. Rerun tools/checks.js."
+    }
+   },
+   {
+    "id": "cfl-f9",
+    "file": "src/sim/company.js",
+    "line": 291,
+    "category": "bug",
+    "severity": "low",
+    "title": "A company that re-forms keeps an aim slot from a share-out it took no part in",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:291, before: `this.gForm[g] = F_MARCH; this._reanchor(g);`, after: `this.gForm[g] = F_MARCH; this._reanchor(g); this.aimDirty = true;`. Nothing else is needed: the re-anchor at :415 (after a rout or an order back) keeps the company in F_MARCH or F_STAND throughout, so it was counted in every share-out. Re-record golden.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f9",
+     "title": "A company that re-forms keeps an aim slot from a share-out it took no part in",
+     "file": "src/sim/company.js",
+     "line": 291,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read _assignAims (company.js:202-226): loose companies are skipped at :206 and their gAimU left as it was; aimDirty is set only at :143 (_formCompany) and warlord.js:95 (_wlField); :291 re-forms a loose company without setting it; _companyAim (:236) uses the old gAimU. Adding only `this.aimDirty = true` at :291 in a scratch copy moves both golden battles, which shows a fresh share-out at a re-form gives different slots in play: first-night auto 11c151cb win at 600 s 71/91 v 1604/4165 (golden a2c92072, 64/91 v 1537); garrison auto d8bea405 win at 1200 s 158/497 v 5105/18106, 7 breaches, 39 ladders up (golden 22e10e92, 220/497 v 5427, 11 breaches). The reviewer's measure (14 of 51 re-forms over 20 m from a fresh slot, worst 56 m) fits.",
+     "fixPlan": "company.js:291, before: `this.gForm[g] = F_MARCH; this._reanchor(g);`, after: `this.gForm[g] = F_MARCH; this._reanchor(g); this.aimDirty = true;`. Nothing else is needed: the re-anchor at :415 (after a rout or an order back) keeps the company in F_MARCH or F_STAND throughout, so it was counted in every share-out. Re-record golden.",
+     "changesBattles": true,
+     "risk": "Each re-form now re-spreads every company bound for that sector, so companies already marching can be given a new stretch mid-approach (as already happens when a new company is drawn up). Outcome shifts are of the size of seed noise but real: the garrison ended 62 men weaker in the one trial."
+    }
+   },
+   {
+    "id": "cfl-g1",
+    "file": "src/sim/company.js",
+    "line": 461,
+    "category": "bug",
+    "severity": "low",
+    "title": "The stall clock gStallT survives a halt and dissolves the company the tick it steps off",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:417, before: `if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; continue; }`, after: `if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; this.gStallT[g] = -1; continue; }`. This covers F_STAND and F_LOOSE. Clearing it in _reanchor (the reviewer's place) would miss the F_STAND road, the one that fires. Re-record golden.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-g1",
+     "title": "The stall clock gStallT survives a halt and dissolves the company the tick it steps off",
+     "file": "src/sim/company.js",
+     "line": 461,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "The reviewer called this latent (0 of 51 re-forms) and put the fix in _reanchor. It is live, by another road. Read company.js:417 (a company not in F_MARCH skips the block that clears the clock) and :302/:323 (_companyThink turns a halted company to F_MARCH) followed by :461 in the same _companies pass. On the loose-to-march road gLag is 0 on the re-form tick, so the clock is cleared anyway; on the halt road it is not. My probe on garrison auto seed 1 (hash 22e10e92 reproduced) caught it once: 't=961.0 company 310, crossbows, 46 men: halted -> marching -> dissolved in one tick, stall clock from 64.0 s ago, lag 32.2'. Fix tried in a scratch copy: first-night auto unchanged (a2c92072); garrison auto moves to 6003b93f, win at 1200 s 229/497 v 5624/18106, 7 breaches, gate down at 1081 s, 39 ladders up.",
+     "fixPlan": "company.js:417, before: `if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; continue; }`, after: `if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; this.gStallT[g] = -1; continue; }`. This covers F_STAND and F_LOOSE. Clearing it in _reanchor (the reviewer's place) would miss the F_STAND road, the one that fires. Re-record golden.",
+     "changesBattles": true,
+     "risk": "Small: one company in one battle, but the garrison battle's hash moves. Becomes rarer once cfl-f16 is fixed, since a far straggler is what keeps the lag over 4 m through a halt."
+    }
+   },
+   {
+    "id": "cfl-f13",
+    "file": "src/sim/flow.js",
+    "line": 56,
+    "category": "debt",
+    "severity": "low",
+    "title": "FlowSolver seeds a source on a cost-0 (impassable) cell; its neighbors get distance 0 and everything beyond is 8192 too far",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "flow.js:56, before: `if (dist[s] !== 0) { dist[s] = 0; ...`, after: `if (cost[s] !== 0 && dist[s] !== 0) { dist[s] = 0; ...`. Add to the @param sources line: 'a source on an impassable cell is ignored'.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f13",
+     "title": "FlowSolver seeds a source on a cost-0 (impassable) cell; its neighbors get distance 0 and everything beyond is 8192 too far",
+     "file": "src/sim/flow.js",
+     "line": 56,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read flow.js:54-57 and :58-66: a cost-0 source expands with step cost 0 into bucket 0 after bhead[0] was cleared, so its neighbors wait until cur wraps to 8192. Stub run (scratchpad/vcfl/flow0.mjs, 40x5 grid, cost 10): normal source gives 50 40 30 20 10 0 10 20; cost-0 source gives 8232 8222 8212 8202 0 0 0 8202; with a second source 30 cells away all but the 8 neighbors head for the far one. Reachability: orcBlock is set only on door cells (sim.js:109) and a shut door is priced, so in _nav (sim.js:707-715) it needs a defender standing in a rock cell; warlord.js:796 and sim.js:1835 already drop such sources; sim.js:1834 (list form) and :1969 do not check. The guard in a scratch copy moved neither golden battle (a2c92072, 22e10e92).",
+     "fixPlan": "flow.js:56, before: `if (dist[s] !== 0) { dist[s] = 0; ...`, after: `if (cost[s] !== 0 && dist[s] !== 0) { dist[s] = 0; ...`. Add to the @param sources line: 'a source on an impassable cell is ignored'.",
+     "changesBattles": false,
+     "risk": "If every source of a solve is on an impassable cell the field comes out empty, where today it is usable with all distances 8192 too high. Only a state not seen in any battle run (a garrison unit in a rock cell) reaches it."
+    }
+   },
+   {
+    "id": "cfl-f8",
+    "file": "src/sim/lashed.js",
+    "line": 275,
+    "category": "bug",
+    "severity": "low",
+    "title": "_headTarget prefilter adds 400 to a squared distance: a margin of about 2 m, not the 10 m the head test allows",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "lashed.js:275, before: `if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;`, after: `if ((hx - x) ** 2 + (hy - y) ** 2 > (Math.sqrt(bd) + 10) ** 2) continue;`. Optional: worth doing only in a pass that re-records golden anyway.",
+    "changesBattles": true,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f8",
+     "title": "_headTarget prefilter adds 400 to a squared distance: a margin of about 2 m, not the 10 m the head test allows",
+     "file": "src/sim/lashed.js",
+     "line": 275,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:266-283: defenders counted stand within 10 m of the ladder's head (:281) and within range of the archer (:283), so a head up to range + 10 away can qualify; `> bd + 400` rejects heads more than sqrt(bd + 400) away, about 2 m beyond range at 100 m. The arithmetic is as the reviewer says. It did not matter in any battle I ran: with `(Math.sqrt(bd) + 10) ** 2` in a scratch copy, first-night auto (a2c92072), garrison auto (22e10e92) and the fall-back battle with 17 lashed ladders up (5ac373ab) all kept their hashes.",
+     "fixPlan": "lashed.js:275, before: `if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;`, after: `if ((hx - x) ** 2 + (hy - y) ** 2 > (Math.sqrt(bd) + 10) ** 2) continue;`. Optional: worth doing only in a pass that re-records golden anyway.",
+     "changesBattles": true,
+     "risk": "No hash moved in three trial battles, but the rule of target choice is widened, so another seed or scenario may move. Costs one square root per ladder per archer look (every 12 ticks)."
+    }
+   },
+   {
+    "id": "cfl-f1",
+    "file": "src/sim/lashed.js",
+    "line": 304,
+    "category": "debt",
+    "severity": "low",
+    "title": "Path-cost numbers repeated as literals (wire 70, door 310) beside the named constants",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js:29 drop `, DOOR_COST = 310` and add `export const DOOR_COST = 310;` beside WIRE_COST at :35. warlord.js:15 import WIRE_COST and DOOR_COST from './sim.js'; :757 `310` -> `DOOR_COST`; :760 `70` -> `WIRE_COST`. lashed.js:20 import WIRE_COST; :304 `70` -> `WIRE_COST`. If a helper is wanted, share only the terrain term (`t === T.GROUND ? 10 : ...`); leave the door price and the crowd term at their call sites.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f1",
+     "title": "Path-cost numbers repeated as literals (wire 70, door 310) beside the named constants",
+     "file": "src/sim/lashed.js",
+     "line": 304,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:29 (DOOR_COST = 310, not exported), :35 (WIRE_COST = 70, exported, imported nowhere by grep), :715 and :718 (uses); warlord.js:757 `? 310 : 0` and :760 `? 70 : 0`; lashed.js:304 `? 70 : 0`. The terrain expression is written at sim.js:716, warlord.js:758, lashed.js:302. The three loops are not identical: lashed.js:301 prices a shut door 0 (a carried ladder cannot batter it) and sim.js:720 adds a crowd term.",
+     "fixPlan": "sim.js:29 drop `, DOOR_COST = 310` and add `export const DOOR_COST = 310;` beside WIRE_COST at :35. warlord.js:15 import WIRE_COST and DOOR_COST from './sim.js'; :757 `310` -> `DOOR_COST`; :760 `70` -> `WIRE_COST`. lashed.js:20 import WIRE_COST; :304 `70` -> `WIRE_COST`. If a helper is wanted, share only the terrain term (`t === T.GROUND ? 10 : ...`); leave the door price and the crowd term at their call sites.",
+     "changesBattles": false,
+     "risk": "Import cycle with sim.js: the names must be used inside methods only (they are). Folding the three loops into one would change lashed.js's door price and move battles."
+    }
+   },
+   {
+    "id": "cfl-f2",
+    "file": "src/sim/lashed.js",
+    "line": 364,
+    "category": "debt",
+    "severity": "low",
+    "title": "Field-slot constants F_RING and F_POSTG defined in both lashed.js and warlord.js",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "warlord.js:26-27 add `export` to both lines. lashed.js: delete :363-364 and add `import { F_RING, F_POSTG } from './warlord.js';` (used at :109, :123, :359, inside methods). sim.js:13 import F_POST as well and write :989 as `this.gField[g] > F_POST`. Do it once, together with xcut-determinism F6.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f2",
+     "title": "Field-slot constants F_RING and F_POSTG defined in both lashed.js and warlord.js",
+     "file": "src/sim/lashed.js",
+     "line": 364,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:364 `export const F_RING = 7, F_POSTG = 6;` (no importer by grep) and warlord.js:26-27 `const F_POST = 5, F_POSTG = 6; const F_RING = 7;`. sim.js:989 has `this.gField[g] >= 6`, which is F_POST + 1 (gField holds 0, 1-3, 5, 6, 8, 9). Already recorded as part of xcut-determinism F6.",
+     "fixPlan": "warlord.js:26-27 add `export` to both lines. lashed.js: delete :363-364 and add `import { F_RING, F_POSTG } from './warlord.js';` (used at :109, :123, :359, inside methods). sim.js:13 import F_POST as well and write :989 as `this.gField[g] > F_POST`. Do it once, together with xcut-determinism F6.",
+     "changesBattles": false,
+     "risk": "Import cycle only; names used inside methods. None if values are kept."
+    }
+   },
+   {
+    "id": "cfl-f3",
+    "file": "src/sim/company.js",
+    "line": 345,
+    "category": "dead",
+    "severity": "low",
+    "title": "Unused local tg in _companyThink, kept quiet with `void tg;`",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:345, before: `const Hx = this.gHx[g], Hy = this.gHy[g], tg = this.gType[g], myV = Math.max(1, d.speed);`, after: `const Hx = this.gHx[g], Hy = this.gHy[g], myV = Math.max(1, d.speed);`. Delete :363 `void tg;`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f3",
+     "title": "Unused local tg in _companyThink, kept quiet with `void tg;`",
+     "file": "src/sim/company.js",
+     "line": 345,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read company.js:345-363: `tg = this.gType[g]` is declared at :345 and its only other mention is `void tg;` at :363.",
+     "fixPlan": "company.js:345, before: `const Hx = this.gHx[g], Hy = this.gHy[g], tg = this.gType[g], myV = Math.max(1, d.speed);`, after: `const Hx = this.gHx[g], Hy = this.gHy[g], myV = Math.max(1, d.speed);`. Delete :363 `void tg;`.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-f4",
+    "file": "src/sim/sim.js",
+    "line": 1095,
+    "category": "dead",
+    "severity": "low",
+    "title": "_ringLadder is called with a sixth argument it does not take",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js:1095: `this._ringLadder(i, d, k, speed, crewed); return;`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f4",
+     "title": "_ringLadder is called with a sixth argument it does not take",
+     "file": "src/sim/sim.js",
+     "line": 1095,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:1095 `this._ringLadder(i, d, k, speed, crewed, g)` and lashed.js:180 `_ringLadder(i, d, k, speed, crewed)`; grep shows this is the only caller.",
+     "fixPlan": "sim.js:1095: `this._ringLadder(i, d, k, speed, crewed); return;`.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-f5",
+    "file": "src/sim/lashed.js",
+    "line": 73,
+    "category": "dead",
+    "severity": "low",
+    "title": "_ringHeadAt tests the same array twice (this.mseg is map.seg)",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "lashed.js:73: `const on = (x, y) => this.mseg[this.map.cellOf(x, y)] === k;`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f5",
+     "title": "_ringHeadAt tests the same array twice (this.mseg is map.seg)",
+     "file": "src/sim/lashed.js",
+     "line": 73,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:73 `this.mseg[c] === k && this.map.seg[c] === k` and sim.js:51 `this.mseg = map.seg`; grep finds no other assignment to either.",
+     "fixPlan": "lashed.js:73: `const on = (x, y) => this.mseg[this.map.cellOf(x, y)] === k;`.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-f6",
+    "file": "src/sim/sim.js",
+    "line": 923,
+    "category": "debt",
+    "severity": "low",
+    "title": "Company modes and unit states compared as raw numbers where named constants exist",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js:16 `import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';` and use the names at :923, :928, :934, :950, :953. company.js: add `import { S_MOVE, S_ACT, S_DONE } from './sim.js';`, :314 `(this.state[e] !== S_ACT && this.state[e] !== S_DONE)`, :378 `this.state[e] !== S_MOVE`. lashed.js:20 add S_MOVE, S_WAIT, S_CLIMB; :135 `st !== S_MOVE && st !== S_WAIT`; :326 `=== S_CLIMB`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f6",
+     "title": "Company modes and unit states compared as raw numbers where named constants exist",
+     "file": "src/sim/sim.js",
+     "line": 923,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:923 `this.gForm[g] === 2`, :928 `fm === 1`, :934 `!== 3`, :950 `fm !== 1`, :953 `=== 3` against company.js:28 (F_MARCH 1, F_LOOSE 2, F_STAND 3, imported nowhere). Read company.js:314 `!== 2 && !== 3` and :378 `!== 1`, lashed.js:135 `st !== 1 && st !== 5` and :326 `=== 6 /* S_CLIMB */` against sim.js:33. The reviewer missed company.js:378, lashed.js:135 and sim.js:950. The state part is already recorded as xcut-determinism F6.",
+     "fixPlan": "sim.js:16 `import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';` and use the names at :923, :928, :934, :950, :953. company.js: add `import { S_MOVE, S_ACT, S_DONE } from './sim.js';`, :314 `(this.state[e] !== S_ACT && this.state[e] !== S_DONE)`, :378 `this.state[e] !== S_MOVE`. lashed.js:20 add S_MOVE, S_WAIT, S_CLIMB; :135 `st !== S_MOVE && st !== S_WAIT`; :326 `=== S_CLIMB`.",
+     "changesBattles": false,
+     "risk": "company.js gains its first import from sim.js (a cycle): fine while the names are used only inside methods, as lashed.js and warlord.js already do."
+    }
+   },
+   {
+    "id": "cfl-f7",
+    "file": "src/sim/company.js",
+    "line": 32,
+    "category": "debt",
+    "severity": "low",
+    "title": "Defender-grid size and MAXG redefined per file; lashed.js writes the 8 m cell as a literal and omits the lower bound test",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "Follow xcut-determinism F5's plan (export DEF_CELL, DEF_W, DEF_H from sim.js; import in company.js, engines.js, platoon.js, support.js, lashed.js). Add here: lashed.js:278 `if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;`; morale.js:13 `export const MAXG = 4096;` and import it in company.js:27 and platoon.js:32 in place of their own.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f7",
+     "title": "Defender-grid size and MAXG redefined per file; lashed.js writes the 8 m cell as a literal and omits the lower bound test",
+     "file": "src/sim/company.js",
+     "line": 32,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep: `const DCS = 8, DW = ..., DH = ...` at sim.js:26, company.js:32, engines.js:17, platoon.js:44, support.js:8 (the reviewer listed only the first three); lashed.js:276 uses 8 and `WORLD_W / 8`; `const MAXG = 4096` at company.js:27, morale.js:13, platoon.js:32. lashed.js:278 tests `xx < 0 || yy < 0 || xx >= DW` but not yy >= DH: harmless (the read is undefined and the loop does not run; heads are far from the map edge). The grid part is already recorded as xcut-determinism F5.",
+     "fixPlan": "Follow xcut-determinism F5's plan (export DEF_CELL, DEF_W, DEF_H from sim.js; import in company.js, engines.js, platoon.js, support.js, lashed.js). Add here: lashed.js:278 `if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;`; morale.js:13 `export const MAXG = 4096;` and import it in company.js:27 and platoon.js:32 in place of their own.",
+     "changesBattles": false,
+     "risk": "Imported grid names from sim.js must not be used at top level (import cycle); company.js:32 computes DW and DH at top level today, so those must come in already computed."
+    }
+   },
+   {
+    "id": "cfl-f10",
+    "file": "src/sim/company.js",
+    "line": 109,
+    "category": "dead",
+    "severity": "low",
+    "title": "Small dead code in company.js: no-op min, always-true test, no-op branch, unread results",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:109 `front = max / 5 * d.spacing`. :539 `if (dd < bd) { bd = dd; best = c; }`. :56-60 `if (!T || !n) { const hx = this.gHx[g], hy = this.gHy[g]; this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }` then `let px, py, hx, hy;`. :541 and :544 `return;`, :546 delete `return true;`. :190 drop `this._ndx = this.x[q]; this._ndy = this.y[q];` and the last sentence of the comment at :177.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f10",
+     "title": "Small dead code in company.js: no-op min, always-true test, no-op branch, unread results",
+     "file": "src/sim/company.js",
+     "line": 109,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read each. :103/:109 max is 110 or 45, so `Math.min(max, 110)` is max. :539 `(ox * ox + oy * oy) > 0`: _gapSeek is called only with a wire cell (:519) and wire cells are skipped at :532, so it is always true. :57-60 `|| b <= 0`: with a trail, b <= 0 falls into the `b <= s0` branch at :62, which overwrites hx and hy. :541/:544/:546 _gapSeek's return value is not read at :519. :190 `_ndx`/`_ndy` are written and read nowhere (grep of src, tools, index.html). The _lashedLoad half of the reviewer's item is finding sim-startclimb-ignores-lashed-collapse.",
+     "fixPlan": "company.js:109 `front = max / 5 * d.spacing`. :539 `if (dd < bd) { bd = dd; best = c; }`. :56-60 `if (!T || !n) { const hx = this.gHx[g], hy = this.gHy[g]; this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }` then `let px, py, hx, hy;`. :541 and :544 `return;`, :546 delete `return true;`. :190 drop `this._ndx = this.x[q]; this._ndy = this.y[q];` and the last sentence of the comment at :177.",
+     "changesBattles": false,
+     "risk": "None if done as written; run golden to prove it."
+    }
+   },
+   {
+    "id": "cfl-f11",
+    "file": "src/sim/lashed.js",
+    "line": 308,
+    "category": "debt",
+    "severity": "low",
+    "title": "navGround is built lazily by the same expression in two files",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js after :124 add `this.navGround = { ...this.navOrc, ladder: null, jump: null }; // the same rules for those who cannot climb`. lashed.js:308 and warlord.js:800 use `this.navGround`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f11",
+     "title": "navGround is built lazily by the same expression in two files",
+     "file": "src/sim/lashed.js",
+     "line": 308,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:308 and warlord.js:800: both `this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null })`. navOrc is built at sim.js:123 and its arrays are never reassigned (grep). The reviewer's remark that it is correct only because jump is set first is not needed: both keys are nulled explicitly.",
+     "fixPlan": "sim.js after :124 add `this.navGround = { ...this.navOrc, ladder: null, jump: null }; // the same rules for those who cannot climb`. lashed.js:308 and warlord.js:800 use `this.navGround`.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-f12",
+    "file": "src/sim/lashed.js",
+    "line": 119,
+    "category": "debt",
+    "severity": "low",
+    "title": "A ladder crew's least (2) written as a literal twice in lashed.js",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "lashed.js:19 add UNITS to the config import; :119 `const min = UNITS[this.type[i]].crew.min;`; :131 `const min = UNITS[this.type[L]].crew.min;`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f12",
+     "title": "A ladder crew's least (2) written as a literal twice in lashed.js",
+     "file": "src/sim/lashed.js",
+     "line": 119,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:119 and :131 `const min = 2;`, config.js:139 `crew: { need: 6, min: 2, ...` for the ladder, and sim.js:1086 and company.js:376, which read crew.min from the table. Already in xcut-determinism F6's plan.",
+     "fixPlan": "lashed.js:19 add UNITS to the config import; :119 `const min = UNITS[this.type[i]].crew.min;`; :131 `const min = UNITS[this.type[L]].crew.min;`.",
+     "changesBattles": false,
+     "risk": "None while the value is 2."
+    }
+   },
+   {
+    "id": "cfl-s1",
+    "file": "src/sim/sim.js",
+    "line": 948,
+    "category": "dead",
+    "severity": "low",
+    "title": "`this.target[i] = t = -1`: the value put in t is never read",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "sim.js:948: `this.target[i] = -1;`.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-s1",
+     "title": "`this.target[i] = t = -1`: the value put in t is never read",
+     "file": "src/sim/sim.js",
+     "line": 948,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read sim.js:926-962: after :948, t is assigned again at :953 before its reads at :954-955, and is not read on any other path.",
+     "fixPlan": "sim.js:948: `this.target[i] = -1;`.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-x1",
+    "file": "src/sim/flow.js",
+    "line": 17,
+    "category": "dead",
+    "severity": "low",
+    "title": "Exports used only inside their own file: F_MARCH, F_LOOSE, F_STAND, F_NONE, DX, DY, LASHED_COST",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "flow.js:17-18 and lashed.js:379: drop `export`. company.js:28: keep the export if cfl-f6 is applied (sim.js then imports three of the names); otherwise drop it.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-x1",
+     "title": "Exports used only inside their own file: F_MARCH, F_LOOSE, F_STAND, F_NONE, DX, DY, LASHED_COST",
+     "file": "src/sim/flow.js",
+     "line": 17,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep over src, tools and index.html: company.js:28's four names, flow.js:17-18 DX and DY (sim.js imports only DXN and DYN) and lashed.js:379 LASHED_COST appear in no other file.",
+     "fixPlan": "flow.js:17-18 and lashed.js:379: drop `export`. company.js:28: keep the export if cfl-f6 is applied (sim.js then imports three of the names); otherwise drop it.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-f17",
+    "file": "src/sim/lashed.js",
+    "line": 25,
+    "category": "doc",
+    "severity": "low",
+    "title": "MATE_WAIT comment and the design doc say a ladder waits 45 s at its foot for a mate that is not closing; the code counts from when the pair was made",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "lashed.js:25 comment: `// seconds after a pair is made before a ladder waiting at its foot gives up a mate that has not come up, and looks for another`. docs/engine-redesign.md:339: 'a mate still not at the foot 45 s after the pair was made is given up'. No code change.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-f17",
+     "title": "MATE_WAIT comment and the design doc say a ladder waits 45 s at its foot for a mate that is not closing; the code counts from when the pair was made",
+     "file": "src/sim/lashed.js",
+     "line": 25,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lashed.js:25, :40, :129, :149 (lashT is set when a mate is sought or found), :189 and :194 (`this.time - this.lashT[i] > MATE_WAIT`, tested once the ladder is within 3 m of its foot; only 'not within 8 m' is tested, not whether the mate is closing). docs/engine-redesign.md:339 says 'a mate that is not closing is given up after 45 s'. A lead that took over 45 s to reach its foot gives up an absent mate on arrival and seeks again at once (often finding the same one). By reading; not measured.",
+     "fixPlan": "lashed.js:25 comment: `// seconds after a pair is made before a ladder waiting at its foot gives up a mate that has not come up, and looks for another`. docs/engine-redesign.md:339: 'a mate still not at the foot 45 s after the pair was made is given up'. No code change.",
+     "changesBattles": false,
+     "risk": "None (comment and doc)."
+    }
+   },
+   {
+    "id": "cfl-d1",
+    "file": "src/sim/company.js",
+    "line": 17,
+    "category": "doc",
+    "severity": "low",
+    "title": "Mode 3 (standing) is described as crossbows at volley range only; it is also the halt at the forming-up line",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:18: `3 standing (halted in ranks: crossbows at volley range, or any company held at its wave's forming-up line).` Same addition at docs/engine-redesign.md:120.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-d1",
+     "title": "Mode 3 (standing) is described as crossbows at volley range only; it is also the halt at the forming-up line",
+     "file": "src/sim/company.js",
+     "line": 17,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read company.js:17-18 and docs/engine-redesign.md:119-121 against company.js:328 (`this.gForm[g] = F_STAND; this.gHold[g] = 1` at the forming-up line) and :300-303.",
+     "fixPlan": "company.js:18: `3 standing (halted in ranks: crossbows at volley range, or any company held at its wave's forming-up line).` Same addition at docs/engine-redesign.md:120.",
+     "changesBattles": false,
+     "risk": "None."
+    }
+   },
+   {
+    "id": "cfl-d2",
+    "file": "src/sim/company.js",
+    "line": 533,
+    "category": "doc",
+    "severity": "low",
+    "title": "_gapSeek comment says a gap has wire on both sides along the belt; the code takes any open cell with one wire neighbor",
+    "evidence": "(see the reviewer's notes in docs/review/notes)",
+    "fix": "company.js:533 comment: `// an open cell beside the belt's wire (a cell of its line that stands open, or the place of wire already cut)`. No code change proposed here; whether _gapSeek should try the next nearest candidate needs its own look.",
+    "changesBattles": false,
+    "confidence": "?",
+    "verify": {
+     "id": "cfl-d2",
+     "title": "_gapSeek comment says a gap has wire on both sides along the belt; the code takes any open cell with one wire neighbor",
+     "file": "src/sim/company.js",
+     "line": 533,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "The reviewer's list names a '_gapSeek comment' item with no detail, here or in docs/review/notes; this is my reading of it. company.js:533 says 'wire on both sides of it along the belt, or cut wire's place'; :534-535 count wire among the four neighbors and accept one. A lead beyond the reviewer's item, from my probe: only the nearest candidate is tested for leading on (:543-544), and that test failed in 1024 of 2473 calls (garrison auto) and 3359 of 6608 (fall-back battle). My probe's test of the other candidates was too loose to call this a defect.",
+     "fixPlan": "company.js:533 comment: `// an open cell beside the belt's wire (a cell of its line that stands open, or the place of wire already cut)`. No code change proposed here; whether _gapSeek should try the next nearest candidate needs its own look.",
+     "changesBattles": false,
+     "risk": "None (comment)."
+    }
    }
   ]
  },
@@ -4575,7 +5241,7 @@
  {
   "key": "xcut-sim-contract",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "The names line up: every sim field, method, constant, event type, alert class, fx call and sound key a consumer uses exists with that meaning today, and every DOM id and HUD css class resolves. The defects are in when and how consumers read sim state: the artillery panel (two bugs), the losses overlay, the report's breach count, mine props, and the start-of-battle check, plus a float-time bug that blinds the \"stuck\" check for most of a battle. The first eight findings were reproduced by running the page in headless Chromium or small node battles from scratch scripts outside the repo; none of the fixes moves a golden hash. Running notes are in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/notes/find-xcut-sim-contract.md; no memory notes were used.",
   "findings": [
    {
@@ -4589,7 +5255,19 @@
     "fix": "Remember the sim the rows were built for: `let artySim = null;` and `if (sim !== artySim || key !== artyKey || !artyRows) { artySim = sim; artyKey = key; buildArty(list); }`.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "arty-panel-rows-bound-to-old-sim",
+     "title": "Artillery panel rows stay bound to the previous battle's battery objects",
+     "file": "src/ui/ui.js",
+     "line": 363,
+     "category": "bug",
+     "severity": "high",
+     "verdict": "confirmed",
+     "how": "Read src/ui/ui.js:333-375: `artyRows`/`artyKey` are module-level in buildUI, written only at :348 and :363, never reset; each row keeps the object `a` (:354). buildUI runs once (src/main.js:1492). src/sim/sim.js:2000-2021 creates the `sim.arty` objects per Sim, and group ids are handed out in order in the constructor, so the same roster gives the same key. A second battle (Fight again, or Back to setup then Begin battle) therefore keeps rows pointing at the old Sim's objects: counts, ammo, mode and 'Destroyed' are the old battle's. Not run in a browser; the path is unconditional from the code.",
+     "fixPlan": "src/ui/ui.js:333 `let artyRows = null, artyKey = '', artySim = null;` and :363 `if (sim !== artySim || key !== artyKey || !artyRows) { artySim = sim; artyKey = key; buildArty(list); }`. Nothing else needs to change (rows are rebuilt from the new sim's objects, labels included).",
+     "changesBattles": false,
+     "risk": "Very low. The panel is rebuilt once per battle; the old Sim stays referenced by `artySim` until the next battle, as `app.sim` already does."
+    }
    },
    {
     "id": "arty-summary-never-refreshed",
@@ -4602,7 +5280,19 @@
     "fix": "In ui.refreshArty use `const list = sim.updateArtillery();` and call it before the fire-button toggles in updateHud (ui.js:477), or call `sim.updateArtillery()` once at the top of updateHud's battle branch. It is documented as cheap enough for a few calls a second and uses no RNG.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "arty-summary-never-refreshed",
+     "title": "Artillery panel, T button state and 'No artillery left' read a summary that is only refreshed while an overlay is drawn",
+     "file": "src/ui/ui.js",
+     "line": 361,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "grep of `this.arty` in src/sim: only sim.js:135, 2017, 2020, 2025, 2056, so step() never refreshes n/ammo/mode; only updateArtillery() (sim.js:2024) does. Page callers: main.js:343 (artyOrder), :432 (fireTool) and :770 refreshRangeCache, which is reached only from artyCanReach (:1188, fire tool armed), drawZones (zones overlay or fire tool), drawRanges (ranges overlay) and drawMissions (:829, returns early unless some battery is in 'target'). With the panel open, batteries on Auto or Hold and no overlay, nothing refreshes the summary, so ui.js:361-375, ui.js:477-480 and liveArty (main.js:321) read stale values.",
+     "fixPlan": "In ui.updateHud, right after the setup-mode return (src/ui/ui.js:421, before `defCount.textContent = ...` at :422) add `sim.updateArtillery();`. That covers the fire button toggles (:477-480) and ui.refreshArty (:484) in one place; no change needed in refreshArty. updateHud runs about 8 times a second (main.js:1427-1429); updateArtillery is one pass over the units, uses no RNG and step() does not read `sim.arty`.",
+     "changesBattles": false,
+     "risk": "Low. One extra pass over the unit arrays 8 times a second. liveArty() in armFireMission then sees values at most 0.12 s old."
+    }
    },
    {
     "id": "losses-overlay-zero-after-reinforce",
@@ -4615,7 +5305,19 @@
     "fix": "Drop the condition: `fmt(Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))`.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "losses-overlay-zero-after-reinforce",
+     "title": "Losses overlay shows 'Defenders lost 0' once reinforcements outnumber the dead",
+     "file": "src/main.js",
+     "line": 1032,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read main.js:1032: `fmt(sim.initial[0] - sim.defCombat < 0 ? 0 : Object.values(sim.stats.lostDef).reduce(...))`. spawn() raises defCombat for every non-cache defender (sim.js:246), including each Reinforce drop (support.js:185); kill() lowers it and counts lostDef (sim.js:346-347). After a 30-man drop with fewer than 30 dead, defCombat > initial[0] and the overlay prints 0. The lostDef sum can never be negative, so the clamp does nothing useful.",
+     "fixPlan": "src/main.js:1032: replace the argument of fmt with `Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0)`.",
+     "changesBattles": false,
+     "risk": "None beyond the text change."
+    }
    },
    {
     "id": "mine-props-never-removed",
@@ -4628,7 +5330,19 @@
     "fix": "Keep the prop indices of the mines in each cell (for example `this.mineProps[c] ||= []` and push `this.props.length` in `_addWork`). On detonation pop one, set `alive = 0` and `this.propVersion++`. Props are not in `hash()` and the sim reads only wire props (warlord.js:434), so no battle changes.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "mine-props-never-removed",
+     "title": "A mine that has gone off stays drawn for the rest of the battle",
+     "file": "src/sim/sim.js",
+     "line": 524,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read sim.js:395-409 (mine prop pushed with alive 1, no index kept) and :523-526 (detonation only does `this.mines[c1]--`). Ran a scratch battle (10 rifles, 60 mines, 300 Uruk-hai, 120 s): `sim.mines` sum 60 -> 36, 89 kills by mine, 60 mine props still alive, propVersion 0. renderer.js:573 draws every alive prop and rebuilds only when propVersion changes (:854). Claymores (sim.js:1817) and wire/obstacles (:416) do clear theirs. Props are not in hash() (sim.js:2102-2108); the sim reads only wire props (warlord.js:434); main.js:1166 reads wire/av only; tools/plot.js:55 reads sim.mines.",
+     "fixPlan": "src/sim/sim.js:114 add `this.mineProps = new Map();` (cell -> prop indices). :400 becomes `else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; let l = this.mineProps.get(c); if (!l) this.mineProps.set(c, (l = [])); l.push(this.props.length); }`. At :524 after `this.mines[c1]--;` add `const mp = this.mineProps.get(c1); if (mp && mp.length) { this.props[mp.pop()].alive = 0; this.propVersion++; }`. Do not add or move any rand() call. Then npm run golden (must be unchanged) and look at a minefield in the browser.",
+     "changesBattles": false,
+     "risk": "Low. propVersion changes make the renderer rebuild the prop instance buffers, at most once a frame (already the case for wire being torn up). The change is in src/sim, so golden must be run to show nothing moved."
+    }
    },
    {
     "id": "checks-stuck-float-modulo",
@@ -4641,7 +5355,19 @@
     "fix": "Use the integer tick: `if (sim.tick % 100 === 0 && FOOT(d))`. Expect the check's numbers to move (more stuck-seconds counted).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "checks-stuck-float-modulo",
+     "title": "The 'stuck' check samples on accumulated float time and skips 60% of its ten-second marks",
+     "file": "tools/checks.js",
+     "line": 125,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read tools/checks.js:84-132 and sim.js:735 (`this.tick++; this.time += DT`). Summed 0.1 over 24,000 ticks in node: at tick % 100 === 0 the test `t % 10 < 0.05` passes 96 times of 240 (20-70 s and 310-1200 s) and fails at 10 s, 80-300 s and 1210-2400 s, exactly as reported. Also ran the measurement with the tick-based test on scratch copies of checks.js for first-night/1 and garrison/1 (policy auto): n60 0 and worst 30 both before and after, same battle hashes.",
+     "fixPlan": "tools/checks.js:125: `if (sim.tick % 100 === 0 && FOOT(d)) {` (the line sits inside the `if (sim.tick % 10) continue;` block, so the tick test is exact). No other float-time modulo exists in src or tools (grep).",
+     "changesBattles": false,
+     "risk": "The check now measures all 240 marks; its numbers may rise in the five battles I did not run (three-hundred, escalade, siege-train, flood, garrison/2). If 'stuck' then fails, that is a real measurement, not a regression of the fix: record it in the log rather than loosening the test."
+    }
    },
    {
     "id": "report-breaches-count-gates",
@@ -4654,7 +5380,19 @@
     "fix": "Count in the consumers: `const wallBreaches = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length;` in ui.showEnd and in score.js's detail string (text only, the score is unchanged). `stats.breaches` stays as it is for the tools.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "report-breaches-count-gates",
+     "title": "'Wall breaches' and 'N sections breached' count the gate, postern and wall door too",
+     "file": "src/ui/ui.js",
+     "line": 710,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "sim.js:1362 increments stats.breaches in breachSeg for every segment kind. Scratch run: breachSeg(GATE) + breachSeg(POSTERN) gives stats.breaches 2 with 0 segments of kind 'wall' breached (kinds present: wall, ring, gate, door, postern). ui.js:710 prints it as 'Wall breaches'; src/score.js:32 (not :33) prints `${st.breaches} sections breached` under 'Wall held', whose points already use `s.kind === 'wall' && s.breached` (:29).",
+     "fixPlan": "src/score.js:29-32: `const wallN = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallN` and use wallN in the detail string (`${wallN} section${wallN === 1 ? '' : 's'} breached`). src/ui/ui.js showEnd (:684-710): `const wallBreaches = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length;` and print it in the 'Wall breaches' row. Leave stats.breaches as it is (tools/headless.js:85, :146 and tools/lab.js:170 print it as a total).",
+     "changesBattles": false,
+     "risk": "Text only; the score total is unchanged. The report number will be lower than before in battles where only doors fell."
+    }
    },
    {
     "id": "start-check-ignores-strength",
@@ -4667,7 +5405,19 @@
     "fix": "Test strength as the sim counts it: defenders need a group whose cls is neither C.OBST nor C.CACHE; attackers need a group with `(d.crew ? 0 : 1) + (d.carry || 0) > 0` (the same `strength` ui.js:40 uses).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "start-check-ignores-strength",
+     "title": "A battle can start with nothing that counts as a defender or an attacker, and ends at 0.5 s",
+     "file": "src/main.js",
+     "line": 267,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read main.js:266-268: `real` only excludes cls C.OBST. Scratch runs through Sim: an Ammo Cache alone against 50 Uruk-hai gives defCombat 0 and `{ win: false, reason: 'The garrison was wiped out.', time: 0.5 }`; 10 rifles against catapults only, and against ladders only, give count[ORC] 0 and `{ win: true, reason: 'The horde was destroyed.', time: 0.5 }`. The sim counts by sim.js:246 (no caches) and _per (sim.js:251).",
+     "fixPlan": "src/main.js:267-268: `const d = (g) => UNITS[U[g.type]];` `const hasDef = app.setup.groups.some((g) => g.team === DEF && d(g).cls !== C.OBST && d(g).cls !== C.CACHE);` `const hasOrc = app.setup.groups.some((g) => g.team === ORC && (d(g).crew ? 0 : 1) + (d(g).carry || 0) > 0);` `if (!hasDef || !hasOrc) { toast as now; return; }`. This is the same rule as sim._per and ui.js:40 `strength`.",
+     "changesBattles": false,
+     "risk": "Low. A sandbox of engines only (which could never fight) now gets the toast instead of an instant result. A siege tower alone still starts, since it carries troops."
+    }
    },
    {
     "id": "rout-hud-next-wave",
@@ -4680,7 +5430,19 @@
     "fix": "In waveInfo return `next: nx && !this.routing ? {…} : null` (a query only), or in ui.js:438 show an empty note while `sim.routing`.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "rout-hud-next-wave",
+     "title": "During a rout the HUD still counts down to a wave that has melted away",
+     "file": "src/sim/director.js",
+     "line": 195,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "refuted",
+     "how": "The code is as quoted, and forcing it shows the text (scratch run on 'garrison' with opt.rout set to 1: routing, reserve 0, next.in still counting down). But the path cannot be reached in the game. `next` exists only while a whole wave still waits (d.cur moves on at ARRIVING, director.js:98), and the rout starts only when count[ORC], which includes the reserve, is <= initial * opt.rout (sim.js:2085). In a challenge opt.rout is fixed at 0.08 (the select is disabled, ui.js:267 `s.disabled = !sb`; no preset overrides it), and measured wave sizes show every waiting wave is 22% to 42% of the horde in all six challenges. The sandbox has one wave, so `dir` is null and waveInfo() returns null. Only the tools with `--opt rout=...` could reach it, and they do not read waveInfo().next.",
+     "fixPlan": "No fix needed. If hardening is wanted anyway, do it in the reader, src/ui/ui.js:438: `waveNote.textContent = sim.result || sim.routing ? '' : nx ? ... : 'Final wave';`. Do not return `next: null` from waveInfo while routing: the HUD would then print 'Final wave'.",
+     "changesBattles": false,
+     "risk": "None if left alone. A future scenario with a small last wave or a higher rout share would make it reachable."
+    }
    },
    {
     "id": "selection-no-generation",
@@ -4693,7 +5455,19 @@
     "fix": "Keep generations beside the selection (for example `app.selGen = app.selection.map((i) => sim.gen[i])` wherever the selection is set) and prune on `sim.gen[i] !== selGen[k]` as `liveGroup` does.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "selection-no-generation",
+     "title": "The selection is pruned by alive and team only; a reused slot keeps a stranger selected",
+     "file": "src/main.js",
+     "line": 1422,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read main.js:1422 (prune on alive and team), main.js:380 (control groups do check gen), sim.js:224 (`i = this.free.pop()`, gen++) and :352 (kill pushes the slot). Defender spawns during a battle: Reinforce (support.js:185, one man every second tick) and supply crates (support.js:214, team DEF). Scratch run: selected defender in slot 0 killed, then the step in which the helicopter lets a man off: slot 0 is alive again, DEF, gen 1 -> 2, 500 m away, and the main.js:1422 filter keeps it selected. It needs the selected man to be the last slot freed before a defender spawn between two frame prunes, so it is rare; more likely at 4x and 8x (up to 10 steps a frame, main.js:1360).",
+     "fixPlan": "src/main.js: add `app.selGen = []` beside `selection` (:63 area) and one setter `const select = (ids) => { app.selection = ids; app.selGen = ids.map((i) => app.sim.gen[i]); };` used at :280, :290 (empty), :392, :629, :655. Replace :1422 with a prune that keeps both arrays in step: `if (app.selection.some((i, k) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== app.selGen[k])) { const s = [], g = []; app.selection.forEach((i, k) => { if (sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === app.selGen[k]) { s.push(i); g.push(app.selGen[k]); } }); app.selection = s; app.selGen = g; }`.",
+     "changesBattles": false,
+     "risk": "Low to medium: five places set the selection; one missed leaves selGen out of step and the prune would then empty the selection. Check by grep for `app.selection =` after the change and by selecting, grouping (Ctrl+1) and recalling in the browser."
+    }
    },
    {
     "id": "fx-death-warg-branch-dead",
@@ -4706,7 +5480,19 @@
     "fix": "Drop `|| d.key === 'warg'` and the `? … : SPR.corpseOrc` and `0.8` alternatives on fx.js:314 that only served it. If wargs were meant to get the beast treatment, test `d.cav` before the foot branch instead.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "fx-death-warg-branch-dead",
+     "title": "The warg half of the beast branch in Fx.death can never run",
+     "file": "src/render/fx.js",
+     "line": 310,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Printed sz for every attacker from src/config.js: warg has sz 0 (no `big` or `heavy`, config.js:129 and :166), so it always leaves through the foot branch at fx.js:290-308. Of the units that reach :309, only the troll (sz 1, role TROLL) enters the beast branch; ladder, ram, catapult and tower fall to the engine code.",
+     "fixPlan": "src/render/fx.js:310 `if (d.role === R.TROLL) {`; :314 `else this.decal(SPR.corpseTroll, x, y, d.size * 0.95, a, 255, 255, 255, 255);`; :315 `this.dust(x, y, z, 5); this.addShake(x, y, 0.2); this.sound('thud', x, y, 0.9); return; }`. This keeps what is shown today (wargs fall like foot soldiers).",
+     "changesBattles": false,
+     "risk": "None: the removed halves never ran. If the owner wants wargs to fall as beasts, that is a visual change to decide separately."
+    }
    },
    {
     "id": "audio-incoming-unused",
@@ -4719,7 +5505,19 @@
     "fix": "Delete the entry.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "audio-incoming-unused",
+     "title": "Sound definition `incoming` is never played",
+     "file": "src/audio.js",
+     "line": 27,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep for 'incoming' across js, html, css, md and json (outside docs/review): only src/audio.js:27. Every sound name passed to fx.sound or audio.play is a literal or `w.snd`, and the `snd` values in config.js are autocannon, cannon, mg, mortar, rifle, rocket, sniper, thump; no name is built from parts.",
+     "fixPlan": "Delete src/audio.js:27.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "waveinfo-unread-fields",
@@ -4732,7 +5530,19 @@
     "fix": "Remove `eta`, `lullS`, `next.name` and `next.note` from the result and bring the comment in line with what is left.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "waveinfo-unread-fields",
+     "title": "waveInfo() returns fields no consumer reads, and its doc comment lists a different shape",
+     "file": "src/sim/director.js",
+     "line": 193,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Listed every field read off the three callers (ui.js:426-440, main.js:947-949, main.js:1265-1269): W, k, name, phase, reserve, sector, next.forming, next.in, next.sector. Nothing in src, tools, docs or index.html reads eta, lullS (tools/headless.js:88 reads sim.dir.lullS), next.name or next.note. The comment at director.js:184 omits sector. The phase value 'last' is never compared, but it matters by not being 'engaged' (ui.js:440), so it stays.",
+     "fixPlan": "src/sim/director.js:193-195: remove `eta`, `lullS`, and `name`/`note` from `next`. Comment at :184 becomes `{ W, k, name, phase: 'approach'|'engaged'|'lull'|'last', reserve, sector, next: { in, forming, sector } | null }`.",
+     "changesBattles": false,
+     "risk": "None for the game; waveInfo is a query. Anyone reading `eta` from the browser console loses it."
+    }
    },
    {
     "id": "sim-fields-for-consumers-unread",
@@ -4745,7 +5555,19 @@
     "fix": "Delete `startDef`, `pinnedDef` and `support[k].max`. Initialize the lazily created counters to 0 in this object and drop the `|| 0` at their readers.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "sim-fields-for-consumers-unread",
+     "title": "Stats and support fields kept for consumers that nothing reads",
+     "file": "src/sim/sim.js",
+     "line": 139,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep across the repository (outside docs/review): stats.startDef only at sim.js:139 and :168; stats.pinnedDef only at sim.js:140 and morale.js:79; support[k].max only at sim.js:143 (readers use left, cost, ready, cd: ui.js:317, :466-469, main.js:302-305, support.js:83-91). Lazily created: routsDef (morale.js:114, read at tools/headless.js:71), reinforced (support.js:185, read at score.js:22), reformed (platoon.js:281, unread); autoMoves and ladderParties are set in platoon.js:54 and unread. Stats are not in hash().",
+     "fixPlan": "sim.js:139-140: drop `startDef: {}` and `pinnedDef: 0`, add `routsDef: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0`. sim.js:168: keep filling startOrc only (`if (d.team === ORC) this.stats.startOrc[d.key] = (this.stats.startOrc[d.key] || 0) + 1;`); director.js:54 also adds to startOrc and stays. sim.js:143: drop `max:`. morale.js:79: remove only the statement `this.stats.pinnedDef += cnt * 0.5;` (keep the alert). platoon.js:54: remove the two assignments. Drop `|| 0` at morale.js:114, support.js:185, platoon.js:281, score.js:22, tools/headless.js:71. Then npm run golden and npm run checks.",
+     "changesBattles": false,
+     "risk": "Low. It touches src/sim, so golden must be run. Take care at sim.js:168 not to drop the startOrc count, which the bounty (sim.js:177) and tools read."
+    }
    },
    {
     "id": "main-unused-locals",
@@ -4758,7 +5580,19 @@
     "fix": "Remove `b`, both `z`, `simDt`, the redundant condition in noteAlert and the two dead color cases.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "main-unused-locals",
+     "title": "Unused locals in main.js (lint leads confirmed), one a wasted call per formation per frame",
+     "file": "src/main.js",
+     "line": 907,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read each site. main.js:813 `z` unused in the loop below it; :820 `z` unused (`h` is used); :907 `b` unused through :946 (the only other `b` is `g.run.b`), and groupBounds is pure (scenarios.js:181-185); `simDt` appears only at :1349 and :1361. noteAlert (:404-409) has one caller (:1377), which already requires cls 'bad' or 'warn', so the test at :408 and `e.cls || ''` at :405 are redundant and app.alerts never holds another cls, which makes the 'good' and default colors at :1279 unreachable.",
+     "fixPlan": "main.js:813 delete the line; :820 `const h = heightAt(a.x, a.y) + 0.3;`; :907 `const col = g.team === DEF ? '94,200,242' : '232,87,61';`; :1349 `let alpha = 1, simMs = 0;` and remove `simDt += DT;` at :1361; :405 `cls: e.cls`; :408 drop the `if (...)` and keep its body; :1279 `const col = a.cls === 'bad' ? '255,110,90' : '240,179,74';`.",
+     "changesBattles": false,
+     "risk": "None. If noteAlert is later called for good news, the color at :1279 would need its third case back."
+    }
    },
    {
     "id": "tools-unused-imports",
@@ -4771,7 +5605,19 @@
     "fix": "Remove the unused imports, `pad` and the unused parameters. Leave headless.js:139, or rename to `stats: _` if the lint rule should pass.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "tools-unused-imports",
+     "title": "Unused imports and locals in the tools (lint leads confirmed; one dismissed)",
+     "file": "tools/lab.js",
+     "line": 22,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep in tools/lab.js: `workerData` only in the import and as an option key at :368; `PRESETS` only at :28; `ORC` only at :33; `pad` only at :175; `key` is not used in randomGarrison's body (:249-300), and its one caller is :304 (no other file imports lab.js). tools/plot.js:17 `U` appears only in the import. tools/checks.js:309 `(p, w) =>` does not use w. tools/headless.js:139 `const { stats, ...line } = res` drops a key on purpose: correctly dismissed.",
+     "fixPlan": "tools/lab.js:22 remove `workerData`; :28 remove `PRESETS`; :33 remove `ORC`; delete :175; :249 `randomGarrison(budget, seed)` and :304 `randomGarrison(setup.budget, e.g)`. tools/plot.js:17 remove `U`. tools/checks.js:309 `(p) =>`. Leave tools/headless.js:139.",
+     "changesBattles": false,
+     "risk": "None. randomGarrison is exported, but nothing imports it."
+    }
    },
    {
     "id": "tools-enum-literals",
@@ -4784,7 +5630,19 @@
     "fix": "Import `S_DONE`, `S_FLEE` from src/sim/sim.js and `R` from src/config.js and use them. Export `CAP` from sim.js for checks.js.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "tools-enum-literals",
+     "title": "Tools test sim states and roles by bare number where the sim exports the name",
+     "file": "tools/autopilot.js",
+     "line": 62,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read the four sites against the definitions: S_DONE = 3 and S_FLEE = 4 (sim.js:33), R.ARCHER = 1 (config.js:81), CAP = 4 (sim.js:28, not exported, used at sim.js:568). autopilot.js:62 `sim.state[i] !== 3`, lab.js:161 `sim.state[i] !== 4`, checks.js:129 `d.role !== 1`, checks.js:170 `sim.occ[...] >= 4`. checks.js has more of the same kind not listed (gState >= 2 at :123 and :129, gPin === 2 at :157, gOrder === 1 at :121).",
+     "fixPlan": "tools/autopilot.js:9 add `S_DONE` to the import from '../src/sim/sim.js' and use it at :62. tools/lab.js:32 `import { Sim, S_FLEE } from '../src/sim/sim.js'` and use it at :161. tools/checks.js:14 add `R` to the config import and use `R.ARCHER` at :129. src/sim/sim.js:28 `export const CAP = 4;`, import it in checks.js:13 and use it at :170. Optional: checks.js:123/:129 can use G_ROUT from src/sim/morale.js (check its value is 2 first).",
+     "changesBattles": false,
+     "risk": "None if the names map to the same numbers (they do today)."
+    }
    },
    {
     "id": "wall-reach-factor-duplicated",
@@ -4797,7 +5655,19 @@
     "fix": "Export one helper from the sim (for example `wallReach(top) => (top > 15 ? 1.2 : 1.12)`) and call it from all three.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wall-reach-factor-duplicated",
+     "title": "The wall's range bonus (1.2 / 1.12) is written out in three places",
+     "file": "src/main.js",
+     "line": 779,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep for 1.12: sim.js:1484 `w.range * (this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12)`, main.js:779 the same expression on `sim.`, main.js:725 `(heightAt(x, y) > 15 ? 1.2 : 1.12)` for the setup rings. (company.js:399 is an unrelated clamp.)",
+     "fixPlan": "src/sim/sim.js near :34: `export const wallReach = (top) => (top > 15 ? 1.2 : 1.12); // how much further a man on a wall walk reaches (more from the Hornburg's ring)`. sim.js:1484 `w.range * wallReach(this.segTop[this.mseg[c]])`; main.js:779 `w.range * wallReach(sim.segTop[sim.mseg[c]])`; main.js:725 `wallReach(heightAt(x, y))`; add wallReach to main.js's import from './sim/sim.js'. Run npm run golden.",
+     "changesBattles": false,
+     "risk": "None if the helper returns the same two factors: the multiplication is bit for bit the same. It is in the firing path, so golden must confirm."
+    }
    },
    {
     "id": "fx-nan-test-and-extra-arg",
@@ -4810,7 +5680,19 @@
     "fix": "`const blast = !Number.isNaN(bx);` and drop the fourth argument at renderer.js:949.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "fx-nan-test-and-extra-arg",
+     "title": "NaN is tested by self-comparison, and the renderer passes fx.fill an argument it does not take",
+     "file": "src/render/fx.js",
+     "line": 289,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "fx.js:289 is `const blast = bx === bx; // not NaN`; the sim passes `this._bx`, NaN outside a blast (sim.js:150, :351, :1761, :1782). fx.js:139 is `fill(F, U, max)`; renderer.js:949 calls `fx.fill(this.partF, this.partU, this.partMax, sim)`, the only caller.",
+     "fixPlan": "src/render/fx.js:289 `const blast = !Number.isNaN(bx);`. src/render/renderer.js:949 `const n = fx.fill(this.partF, this.partU, this.partMax);`.",
+     "changesBattles": false,
+     "risk": "None: the two tests agree for every number (and for null). Cosmetic only; the old line was commented and correct."
+    }
    },
    {
     "id": "report-rounds-fired-vocabulary",
@@ -4823,7 +5705,19 @@
     "fix": "Label it 'Shots fired' (the stat is `stats.shots`).",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "report-rounds-fired-vocabulary",
+     "title": "Battle report label 'Rounds fired' uses a word the UI vocabulary rules out",
+     "file": "src/ui/ui.js",
+     "line": 710,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "ui.js:710 holds `<span>Rounds fired</span>` with `fmt(st.shots)`. The vocabulary table in CLAUDE.md gives 'ammo' for what troops fire and lists 'ammunition, rounds' under Not. No tool or check reads the label (grep). The stat counts shots (sim.js:1474, :1506).",
+     "fixPlan": "src/ui/ui.js:710: change the label to `Shots fired`. Look at the report in the browser afterwards (the text is shorter, so wrapping cannot get worse).",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "lab-base-garrison-cost-doc",
@@ -4836,7 +5730,19 @@
     "fix": "Compute the figure: `const BASE_PTS = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0)` and use it in the header and comment. Change line 18 to '1.5 times their worth'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "lab-base-garrison-cost-doc",
+     "title": "The lab's base garrison is called 1,470 pts in a comment and 1,510 pt in the report; it costs 1,430",
+     "file": "tools/lab.js",
+     "line": 212,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Computed BASE at the costs in src/config.js with node: 60x10 + 6x30 + 6x25 + 4x30 + 4x30 + 3x60 + 80 = 1,430. lab.js:58 says 1,470, lab.js:212 says 1,510, and docs/engine-redesign.md:54 also says 1,470 (not in the report). lab.js:18 says 'six times their number'; the code sizes the horde at `n * cost * 1.5` threat points (:78) and TP.uruk is 3, which is 5 Uruk-hai per rifleman and 15 per machine gunner; the report header at :224 already says '1.5 times their worth'.",
+     "fixPlan": "tools/lab.js:58-59: drop the figure from the comment and add `const BASE_PTS = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0);`. :212: `` `## Marginal: a balanced ${BASE_PTS.toLocaleString('en-US')} pt garrison on the wall, plus 400 pts of one thing` ``. :18: '1 to 250 of one kind against 1.5 times their worth of Uruk-hai, drawn up as a block or as a line'. docs/engine-redesign.md:54: 1,470 -> 1,430. Leave docs/lab/*.md (generated records of earlier runs).",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "matrix-usage-unknown-preset",
@@ -4849,7 +5755,19 @@
     "fix": "Use a real key in the example (for example `first-night,garrison`) and build the default from `PRESETS.filter((p) => p.key !== 'empty' && !p.hidden)` as checks.js:188 does.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "matrix-usage-unknown-preset",
+     "title": "Usage example names a preset that does not exist",
+     "file": "tools/matrix.js",
+     "line": 4,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "tools/matrix.js:4 names 'recon'. PRESETS keys (listed by a scratch run and scenarios.js:391-496) are first-night, garrison, three-hundred, escalade, siege-train, flood, benchmark (hidden) and empty; 'recon' appears nowhere else in src, tools or docs. headless.js:23 throws for an unknown preset and exits 1, so matrix.js:29 prints an ERROR row. The default at matrix.js:11 is a hand copy of today's six challenge keys.",
+     "fixPlan": "tools/matrix.js:4: `--presets first-night,garrison`. Add `import { PRESETS } from '../src/scenarios.js';` and at :11 `const presets = get('presets', PRESETS.filter((p) => p.key !== 'empty' && !p.hidden).map((p) => p.key).join(',')).split(',');` (the same filter as tools/checks.js:188).",
+     "changesBattles": false,
+     "risk": "None. scenarios.js already loads under node (tools/headless.js imports it)."
+    }
    }
   ]
  },
@@ -5622,7 +6540,7 @@
  {
   "key": "docs",
   "find": "done",
-  "verify": "stopped",
+  "verify": "done (carried on with Opus 5.5)",
   "summary": "README.md is accurate on almost everything checkable: every hotkey, support cost and duration, the scenario table, the URL parameters, the npm scripts and tool flags, the level-of-detail table (recomputed from renderer.js) and the numbers in \"Rules worth knowing\" all match the code. It is behind in two passages (\"Falling back at once\" and \"Unit models from files\") and names a screenshot baseline, docs/baseline/shots, that has never been in the repository. Checking the docs against the code also turned up three real defects outside the docs: the Fall Back button ignores the selection its tooltip promises to respect, sw.js prunes the fortress props and patina texture on every visit, and tools/shots.js reports \"identical\" when the reference folder is missing. CLAUDE.md's two session-continuity sections conflict on where the log lives and what a new session reads first. Nothing came from memory, no fix here would move the golden hashes, and the shots.js finding is from reading the code only (Playwright was not run).",
   "findings": [
    {
@@ -5636,7 +6554,19 @@
     "fix": "Change the click handler to () => app.retreat(true). With nothing selected app.retreat already falls through to the general retreat, so the button then matches the R key and its tooltip.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "ui-fallback-button-ignores-selection",
+     "title": "Fall Back button always sends the whole garrison, though its tooltip says a selection limits it",
+     "file": "src/ui/ui.js",
+     "line": 325,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "ui.js:325 click handler is () => app.retreat(false). main.js:347-360: app.retreat(selected) limits the order to app.selection only when selected && selection.length; otherwise sim.orderRetreat() for everyone plus horn. Key handler main.js:679 app.retreat(!e.shiftKey). README.md:161 documents R = selected troops, Shift+R = everyone; commit 2691a18 message says 'R pulls back only the selected troops'. The button is badged R and its tooltip promises the selective behavior, so the button behaves like Shift+R.",
+     "fixPlan": "src/ui/ui.js:325: change `() => app.retreat(false)` to `() => app.retreat(true)`. With no selection app.retreat falls through to the general retreat, so the button then matches the R key, README:161 and the tooltip. UI only; no battle or golden change.",
+     "changesBattles": false,
+     "risk": "A player who relied on the button as an always-everyone retreat while troops are selected now gets the selective one; Shift+R still covers that, as the tooltip says."
+    }
    },
    {
     "id": "sw-prune-drops-props-and-textures",
@@ -5649,7 +6579,19 @@
     "fix": "In prune(), also keep the other two manifest sections: for (const p of Object.values(manifest.props || {})) if (p.file) keep.add(DIR + p.file); and the same loop over manifest.textures.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sw-prune-drops-props-and-textures",
+     "title": "Service worker deletes cached fortress props and the patina texture every time a fresh manifest arrives",
+     "file": "sw.js",
+     "line": 16,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read sw.js in full: prune() builds keep only from manifest.units (u.pack, u.texture), then deletes every cached path matching HASHED=/\\.[0-9a-f]{10}\\.(bin|webp)$/ not in keep. assets/game/manifest.json has top-level keys units, props (horn-prop.2114dc0cab.bin, hallfront-prop.6d8c88527b.bin, gatehorse-prop.b8c6ad7564.bin) and textures (patina.10c7066e40.webp); all match HASHED. src/render/assets.js:45-50 fetches them from BASE (/assets/game/), so the fetch handler caches them, and the next manifest fetch prunes them.",
+     "fixPlan": "sw.js prune(): after the units loop add `for (const p of Object.values(manifest.props || {})) if (p.file) keep.add(DIR + p.file);` and `for (const t of Object.values(manifest.textures || {})) if (t.file) keep.add(DIR + t.file);`. Consider bumping nothing (cache name can stay). No battle change.",
+     "changesBattles": false,
+     "risk": "None beyond keeping ~380 KB more in the cache; files no longer named by the manifest are still pruned."
+    }
    },
    {
     "id": "shots-compare-vacuous-pass",
@@ -5662,7 +6604,19 @@
     "fix": "In shots.js, count the views that had a reference and treat a missing directory or zero compared views as a failure (push to fails, or exit 2 with a message). In README.md:393 use the form the roadmap's guard-rail block already shows ('npm run shots -- --out /tmp/after --compare /tmp/before'), and drop or correct the two roadmap sentences about docs/baseline/shots/.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "shots-compare-vacuous-pass",
+     "title": "shots --compare reports 'identical' and exits 0 when the reference folder is missing, and the README's example folder does not exist",
+     "file": "tools/shots.js",
+     "line": 175,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "shots.js:169-192: each view without a reference logs '(no reference)' and continues; the final line prints 'identical' when fails is empty, and exit status follows fails. A missing directory (fs.existsSync false for every candidate) therefore passes. docs/baseline holds only checks.txt, golden.json, maplint.txt, matrix.txt; git log --all -- docs/baseline/shots is empty. README.md:393 and docs/roadmap.md:146, :540 cite docs/baseline/shots; roadmap.md:537 shows the working '--out /tmp/after --compare /tmp/before' form. Read only; Playwright not run.",
+     "fixPlan": "tools/shots.js: before the loop, if !fs.existsSync(ref) push 'no reference folder' to fails; count views actually compared (increment after the 'other' check); after the loop, if compared === 0 push 'nothing compared'. Keep per-view '(no reference)' as a non-failure so a newly added view does not fail a run. README.md:393: replace '(`-- --compare docs/baseline/shots`)' with '(`-- --out /tmp/after --compare /tmp/before`)'. docs/roadmap.md:146 and :540: drop or reword the docs/baseline/shots sentences. No battle change.",
+     "changesBattles": false,
+     "risk": "Scripts that relied on a vacuous pass now exit 1; that is the intended correction."
+    }
    },
    {
     "id": "readme-fallback-paragraph-stale",
@@ -5675,7 +6629,19 @@
     "fix": "Rewrite the paragraph from worklog parts 4 and 5: the check compares fall-back with holding the wall on the same seeds; it loses on the Hornburg Garrison and the Three Hundred; the Siege Train is the accepted open case; First Night is inside the margin. Add a 'Lashed ladders' bullet to 'Rules worth knowing' matching the help text.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "readme-fallback-paragraph-stale",
+     "title": "'Falling back at once' describes the keep check and its results as they were before lashed ladders and the reworked check",
+     "file": "README.md",
+     "line": 363,
+     "category": "doc",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "README.md:363-368 reports Easy/Medium/Hard results and says checks 'still reports this as OPEN'. tools/checks.js:353-388 now runs every visible challenge, seeds 1-3, falling back against holding the wall, with isFree = wins===3 && wins>=held && median(left) > median(heldLeft)+0.25. docs/worklog.md part 4 (:60-62) gives per-challenge results; part 5 (:105) 'Checks: 25 of 25. Keep passes only because the Siege Train fall-back lost one night of three this run ... bimodal and still pays there, as accepted'; Next item 2 records the owner's decision to leave it. README has no mention of lashed ladders (grep). Also noticed: docs/baseline/checks.txt:50,:59 still records the old Easy/Medium/Hard keep line and '24 of 25 passed; known and open: keep'.",
+     "fixPlan": "Rewrite README.md:363-368 from worklog parts 4-5: the keep check compares falling back in the first second with holding the wall, per challenge on seeds 1-3; falling back loses on the Hornburg Garrison and the Three Hundred; First Night is better in the Hornburg but inside the 25-point margin; the Siege Train fall-back is bimodal and still pays, accepted by the owner (the score's 'Wall held' carries the cost). Add a 'Lashed ladders' bullet to 'Rules worth knowing' matching the in-game help (ui.js:566). Optionally refresh docs/baseline/checks.txt on the next full checks run. Doc only.",
+     "changesBattles": false,
+     "risk": "Numbers drift again with tuning; state the rule and cite the worklog rather than exact percentages."
+    }
    },
    {
     "id": "readme-unit-models-stale",
@@ -5688,7 +6654,19 @@
     "fix": "Rewrite the section: every soldier, beast, vehicle, siege engine and aircraft has a pack, with three sculpted fortress pieces and the stone patina; the built-in models remain as the fallback (?assets=0 or a failed load); sw.js keeps the packs on the device (?sw=0 leaves it off). Correct the triangle figures at :260-261 and the 'most units are generated in code' sentence at :298.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "readme-unit-models-stale",
+     "title": "'Unit models from files' says only the Uruk-hai come from files; the manifest ships 25 units, 3 props and a texture",
+     "file": "README.md",
+     "line": 280,
+     "category": "doc",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "README.md:278-285 says only the Uruk-hai come from a pack and 'Everything else still uses the built-in models'. manifest.json units has 25 keys (uruk ... ladder), props horn/hallfront/gatehorse, textures patina. Ran parsePack (src/render/assets.js) on packs: uruk LOD triangles 3999/900/250/60, rifle 3999/898/250/64, troll 4000/897/250/64, tank 9860/2499/600/120, so README:260-261 'about a thousand ... several thousand' is stale for packs. ?hdr=0 (renderer.js:78) and ?sw=0 (main.js:1482) are undocumented; README:298-299 'most units are generated in code' is stale.",
+     "fixPlan": "Rewrite README 'Unit models from files': every soldier, beast, vehicle, siege engine and aircraft has a pack (four levels, clips baked to bone matrices, a texture), plus three sculpted fortress pieces and the stone patina; built-in models are the fallback with ?assets=0 or a failed load; sw.js keeps packs on the device (?sw=0 leaves it off). README:260-261: about 4,000 triangles for a soldier and about 10,000 for a vehicle at full detail. README:298-299: terrain, fortress and materials are generated in code; units come from packs. Mention ?hdr=0 with the other URL parameters. Doc only.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "claude-md-duplicate-session-sections",
@@ -5701,7 +6679,19 @@
     "fix": "Merge into one section at the top, keeping the second section's specifics: docs/worklog.md is the log of record with a 'Next' list first, the PR description mirrors it, and a new session reads the work log first. Delete the other section.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "claude-md-duplicate-session-sections",
+     "title": "Two session-continuity sections give conflicting instructions on where the log lives and what a new session reads first",
+     "file": "CLAUDE.md",
+     "line": 3,
+     "category": "debt",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read CLAUDE.md: '## Session continuity' (lines 3-17) makes the PR description the running log and says read the PR log first; '## Working in sessions: keep the work recoverable' (end of file) makes docs/worklog.md the log with a Next list at top, the PR description kept in step, and says a new session reads docs/worklog.md first. docs/worklog.md does have '## Next' at the top (line 7).",
+     "fixPlan": "Merge into one section at the top of CLAUDE.md: open a (draft) PR at session start or reuse the existing one; commit and push after each step (a failing check is fine if the log says so); docs/worklog.md on the branch is the log of record, newest entry last, with a 'Next' list at the top (commands and files), and the PR description mirrors it; a new session reads docs/worklog.md (and the PR) first and starts from Next. Delete the duplicate section. Doc only.",
+     "changesBattles": false,
+     "risk": "CLAUDE.md is the owner's instruction file; the merge must keep both sections' intents and is best confirmed with the owner."
+    }
    },
    {
     "id": "golden-skips-build-challenges",
@@ -5714,7 +6704,19 @@
     "fix": "Add ['escalade','auto',1,2400], ['siege-train','auto',1,2400] and ['flood','auto',1,2400] to BATTLES and record them with --update before the cleanup starts (this adds keys and leaves the existing hashes alone), or correct the header comment to name the three laid-out challenges.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "golden-skips-build-challenges",
+     "title": "Golden hashes cover none of the three Build challenges, though the header says 'each challenge'",
+     "file": "tools/golden.js",
+     "line": 23,
+     "category": "debt",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "golden.js:9-10 header says 'each challenge with and without the stand-in commander'; BATTLES (:23-28) has first-night, garrison, three-hundred and benchmark only; docs/baseline/golden.json has 7 battle keys, none for escalade, siege-train or flood. golden spawns headless.js, which defaults --garrison to 'ref' (headless.js:25 buildPreset(map, preset, false, cfg.garrison || 'ref')), so added entries would exercise the design path in buildPreset (scenarios.js:518-522) and each preset's ref().",
+     "fixPlan": "tools/golden.js BATTLES: add ['escalade','auto',1,2400], ['siege-train','auto',1,2400], ['flood','auto',1,2400] and record once with `node tools/golden.js --update` before any cleanup (adds keys; existing hashes unchanged if run on unchanged code; check with a plain compare first). Or, if CPU cost is unwanted, change the header to 'the three laid-out challenges'. Does not change battles.",
+     "changesBattles": false,
+     "risk": "Adds ~90 s CPU to each golden run; --update must be run on code known to be unchanged, otherwise it silently pins a regression."
+    }
    },
    {
     "id": "ui-strings-against-vocabulary",
@@ -5727,7 +6729,19 @@
     "fix": "ui.js:573 'Enemy' to 'Horde' (or 'Attackers'); ui.js:710 'Rounds fired' to 'Shots fired'; ui.js:522 'it flees' to 'it routs'; main.js:369 and :304 to ' · '; in score.js:31 pad the minutes (or pass the formatted time in from one shared helper). score.js is display text only and is not part of the state hash.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "ui-strings-against-vocabulary",
+     "title": "A few player-facing strings break CLAUDE.md's vocabulary, separator and clock rules",
+     "file": "src/ui/ui.js",
+     "line": 573,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "ui.js:522 'rout the horde: it flees when ...'; ui.js:573 help tab label 'Enemy'; ui.js:710 report row 'Rounds fired'; main.js:304 `${SUPPORT[k].name}: none left`; main.js:369 `Fire mode: ...` while neighbors use ' · ' (main.js:175 'Horde raised · n', :385 'Group k set · n'); score.js:31 local mmss gives '7:05' while ui.js:9 mmss gives '07:05'. score.js is imported only by main.js (scoreBattle) and tools; not part of sim.hash.",
+     "fixPlan": "ui.js:522 'it flees' -> 'it routs'; ui.js:573 'Enemy' -> 'Horde'; ui.js:710 'Rounds fired' -> 'Shots fired'; main.js:304 `${SUPPORT[k].name} · none left`; main.js:369 `Fire mode · ${...}`; score.js:31 pad minutes (String(Math.floor(t/60)).padStart(2,'0')). Optional: benchmark name 'vs. the Host' -> 'vs. the Horde' (hidden preset). Check wrapping in the browser. No battle change.",
+     "changesBattles": false,
+     "risk": "tools/checks.js reads some alert wording; none of these strings are among them (checked surging and sector names only)."
+    }
    },
    {
     "id": "claude-md-where-text-lives-gaps",
@@ -5740,7 +6754,19 @@
     "fix": "Extend the list: 'src/sim/*.js: battle alerts, the report's subtitle (_finish) and battery labels'; 'src/main.js: toasts, hints, banners, fire-mode names and labels drawn on the map'; add 'src/render/perf.js: the performance overlay'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "claude-md-where-text-lives-gaps",
+     "title": "'Where the text lives' omits player text that lives in sim.js, main.js and perf.js",
+     "file": "CLAUDE.md",
+     "line": 88,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "sim.js:2082-2092 _finish reasons ('The garrison was wiped out.', 'The horde routed.', 'You held until dawn.') are the report subtitle; sim.js:2014 battery labels `Howitzers · where`; main.js:362 STANCES fire-mode names; perf.js:24-27 'Copy results', 'Copied', 'Could not copy...'. CLAUDE.md's list names none of these.",
+     "fixPlan": "Extend CLAUDE.md 'Where the text lives': src/sim/*.js also the report's subtitle (_finish) and battery labels; src/main.js also banners and fire-mode names (STANCES); add src/render/perf.js: the performance overlay. Doc only.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "tool-headers-stale",
@@ -5753,7 +6779,19 @@
     "fix": "matrix.js:4 use 'first-night,garrison'; add '--garrison ref|rifles|empty' to the flag list in headless.js and replace the pacing example with a real option or drop it; maplint.js:7 say 'src/layout.js, src/map.js'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "tool-headers-stale",
+     "title": "Tool header comments name a preset and an option that do not exist, and omit --garrison",
+     "file": "tools/matrix.js",
+     "line": 4,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "matrix.js:4 example uses preset 'recon'; scenarios.js keys are first-night, garrison, three-hundred, escalade, siege-train, flood, benchmark, empty. headless.js:6-8 flag list omits --garrison, parsed at :119 and used at :25. headless.js:110 comment 'e.g. pacing=steady': grep of src finds no 'pacing' option (only 'spacing'). maplint.js:7 names only src/map.js; src/layout.js exists and holds the layout numbers.",
+     "fixPlan": "matrix.js:4 '--presets first-night,garrison'; headless.js:6-8 add '--garrison ref|rifles|empty (a Build challenge's garrison; default ref)'; headless.js:110 replace example with a real option, e.g. 'dawn=900' style numbers already shown, or drop the example; maplint.js:7 '(src/layout.js, src/map.js)'. Comment-only.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "lab-stale-numbers",
@@ -5766,7 +6804,19 @@
     "fix": "Compute the figure once (const BASE_PTS = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0)) and interpolate it at :212; drop the number from the comment at :58; change :18 to '1.5 times their worth in Uruk-hai'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "lab-stale-numbers",
+     "title": "The lab's base garrison is labeled 1,470 pts in a comment and 1,510 pt in the generated report; it costs 1,430",
+     "file": "tools/lab.js",
+     "line": 58,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Ran a script summing BASE with config.js costs (rifle 10, mg 30, grenadier 25, marksman 30, at 30, mortar 60, cmd 80): 1430. lab.js:58 comment says 1,470; :212 report heading says 1,510. Scale set :76-79 uses tp = n*cost*1.5; report heading :224 says '1.5 times their worth'; header :18 says 'six times their number'.",
+     "fixPlan": "tools/lab.js: after BASE add `const BASE_PTS = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0);` (UNITS and U are imported), drop '// 1,470 pts' at :58, at :212 interpolate `${BASE_PTS.toLocaleString('en-US')} pt`; :18 'against 1.5 times their worth in Uruk-hai'. Tool output only.",
+     "changesBattles": false,
+     "risk": "Changes the heading of future lab reports; old reports in docs/lab keep the old figure."
+    }
    },
    {
     "id": "tools-unused-imports",
@@ -5779,7 +6829,19 @@
     "fix": "Remove the three unused imports and pad from lab.js, U from plot.js, and travel() from warlord.js. None of them runs, so no hash moves.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "tools-unused-imports",
+     "title": "Static-analysis leads confirmed: unused imports and helpers in lab.js and plot.js, and a leftover in warlord.js",
+     "file": "tools/lab.js",
+     "line": 22,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep in tools/lab.js: workerData appears only in the import (:22; :368 'workerData: {}' is an options key), PRESETS only at :28, ORC only at :33, pad only at its definition :175. tools/plot.js: U only in the import at :17. src/sim/warlord.js: travel only at its definition :34; grep 'travel(' across src and tools finds no caller; engine-redesign.md:134 notes _wlStagger removed. UNITS and U stay used in warlord.js (:199, :202, :259). headless.js:139 'const { stats, ...line } = res' is the rest-omit idiom (intended). randomGarrison's key param (lab.js:249) is unused but passed by its caller (:304).",
+     "fixPlan": "tools/lab.js: drop workerData from the worker_threads import, PRESETS from the scenarios import, ORC from the config import, and delete `const pad = ...` at :175. tools/plot.js:17: drop U from the import. src/sim/warlord.js:33-41: delete travel() and its doc comment; keep the config import as is. Leave headless.js:139. Optionally drop randomGarrison's key param together with the caller's argument. Nothing removed runs, so no hash moves.",
+     "changesBattles": false,
+     "risk": "None; travel() is never called."
+    }
    },
    {
     "id": "sim-sector-name-unused",
@@ -5792,7 +6854,19 @@
     "fix": "Drop the name field and keep the short names and positions. sim.hash() mixes only tick, counts, positions and hp, so nothing moves.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "sim-sector-name-unused",
+     "title": "The sectors' long names are built and never read",
+     "file": "src/sim/sim.js",
+     "line": 157,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "sim.js:157-161 builds {name, short, x, y}. All readers: company.js:215, director.js:95-100 (.short, .y), director.js:194-195 waveInfo passes the sector objects out; consumers main.js:947 (no sector use) and main.js:1270-1272 (.x, .y), ui.js:439 uses wi.name which is the wave name; sim.js alerts and warlord.js use .short/.y. No .sector.name or sectors[..].name anywhere in src or tools. sim.hash (sim.js:2102) mixes tick, counts, defCombat, positions, hp; golden hashes headless's JSON line, not sectors.",
+     "fixPlan": "src/sim/sim.js:157: change the table to the short names only, e.g. ['keep end','center','cliff end','Hornburg'].map((short, k) => ...) returning { short, x, y }; keep the comment at :155-156 (it still explains the landmark naming). No battle change.",
+     "changesBattles": false,
+     "risk": "Any future UI wanting long names would need them back; none uses them now."
+    }
    },
    {
     "id": "assets-unreferenced-images",
@@ -5805,7 +6879,19 @@
     "fix": "If they are source art, move them out of the served tree (for example under tools/assets/) or add assets/support and assets/splash/loading-source.webp to .vercelignore; otherwise delete them.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "assets-unreferenced-images",
+     "title": "About 1.5 MB of images in the served tree are referenced by nothing",
+     "file": ".vercelignore",
+     "line": 1,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "ls: assets/support/{air,gunship,reinforce,supply}.webp (about 1.1 MB) and assets/splash/loading-source.webp (449 KB). grep over src, css, index.html, tools, README.md and sw.js finds no reference (only docs/review notes). .vercelignore lists server.js, tools, README.md, docs, CLAUDE.md, so these deploy. Same result recorded independently in docs/review/notes/verify-site.md:15-16.",
+     "fixPlan": "Owner's call. Preferred non-destructive fix: add 'assets/support' and 'assets/splash/loading-source.webp' to .vercelignore (and, if wanted, 'assets/units/*' with '!assets/units/atlas.webp', since tools/portraits.py and tools/assets/generate.js read the paintings locally). Do not delete art without the owner. No battle change.",
+     "changesBattles": false,
+     "risk": "Excluding assets/units paintings would break any external link to them; the game itself loads only atlas.webp."
+    }
    },
    {
     "id": "british-spellings-prose",
@@ -5818,7 +6904,19 @@
     "fix": "Change texture.py and patina.py to color/colors, leveled and gray. Leave the prompt files as the record of what was sent, or convert them knowing they no longer match the paid generations. The identifier renames are optional; a rename of the layout key centre must be made in layout.js, director.js and warlord.js together and alters no value.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "british-spellings-prose",
+     "title": "British spellings in prose: two Python tool docstrings and the concept prompt files",
+     "file": "tools/assets/texture.py",
+     "line": 2,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep: tools/assets/texture.py:2, :4, :13, :50 'colour(s)'; tools/assets/patina.py:8-9 'levelled', 'mid grey' twice. Searched README, CLAUDE.md, docs/roadmap.md, engine-redesign.md, worklog.md, src and tools JS comments, css and index.html: no hits (tools/assets/source.js:4 'colour.jpg' is a file name). Correction to the count: there are 37 tools/assets/concepts/*.prompt.txt files and all 37 contain armour/grey/metres/catalogue/matt/colour (reviewer said 38 of 44).",
+     "fixPlan": "tools/assets/texture.py: 'colour' -> 'color', '[colours]' -> '[colors]', \"recipe's own colours\" -> 'colors'; tools/assets/patina.py:8-9 'levelled' -> 'leveled', 'mid grey' -> 'mid gray'. Leave the prompt files as the record of what was sent to the image model. Identifier renames (AP.centre etc.) are out of scope. No battle change.",
+     "changesBattles": false,
+     "risk": "None for comments; renaming the CLI help text in texture.py changes only usage text."
+    }
    },
    {
     "id": "roadmap-stale-references",
@@ -5831,7 +6929,19 @@
     "fix": "Drop the branch name at :5; correct or remove the two docs/baseline/shots sentences; at :298 name the files that hold the skinned path; bring status rows 3, 6 and 9 in line with the sections below them.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "roadmap-stale-references",
+     "title": "The roadmap names a branch, a folder and a file that do not exist, and its status table lags its own text",
+     "file": "docs/roadmap.md",
+     "line": 5,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Partly corrected. git ls-remote shows claude/stoic-ride-l8ozy6 DOES exist on origin; its tip 6cd6f8c is an ancestor of origin/main, so the sentence 'Work happens on ...' is stale (work merged), not a missing branch. docs/baseline/shots absent (:146, :540). src/render/anim.js absent (:298); skinned path is renderer.js:93 (pSkin), shaders.js:398 (skinVS), assets.js. Status rows: :81 'HDR ... to come' vs :321-322 HDR done; :84 'the Uruk-hai use it' vs 25 units in the manifest; :87 'siege engines and aircraft to come' vs :430-441 both done. :469 'the Advanced button' is in a dated progress entry (button id is still btnAdvanced, label 'Edit garrison' at index.html:84), so changing it is optional.",
+     "fixPlan": "docs/roadmap.md:5: replace the branch sentence with 'Work is merged to main; each milestone ends pushed ...' or drop the branch name. :146 and :540: remove or reword the docs/baseline/shots sentences (point to `npm run shots -- --out ... --compare ...`). :298: name renderer.js (skinned path), shaders.js (skinVS) and assets.js (packs) instead of anim.js. Status rows 3, 6, 9: HDR done; every unit uses the skinned path from packs; siege engines and aircraft done. Doc only.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "orphaned-jsdoc-blocks",
@@ -5844,7 +6954,19 @@
     "fix": "Move each block to sit directly above its function (scenarios.js:135, assets.js:40) and add onProp and onTexture to the latter. Comment-only; no hash moves.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "orphaned-jsdoc-blocks",
+     "title": "Two doc comments are stranded above the wrong function",
+     "file": "src/scenarios.js",
+     "line": 106,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "scenarios.js:106-109 (groupPositions' doc: rows of spacing, strict) sits directly above obstacleRow's own doc (:110-114); groupPositions at :135 has none. render/assets.js:23-26 (@param onUnit, @param progress) sits above parseProp's doc and parseProp (:27); loadUnitPacks at :40 has no doc and also takes onProp and onTexture.",
+     "fixPlan": "src/scenarios.js: move lines 106-109 to directly above `export function groupPositions(map, g, strict = false)` (:135). src/render/assets.js: move lines 23-26 to directly above `export async function loadUnitPacks(...)` (:40) and add '@param onProp (name, prop) for each fortress piece' and '@param onTexture (name, image) for each shared texture'. Comment-only; no hash moves.",
+     "changesBattles": false,
+     "risk": "None."
+    }
    },
    {
     "id": "readme-how-it-works-gaps",
@@ -5857,7 +6979,19 @@
     "fix": "Add the missing sim modules and src/layout.js to the list, add a clause on npm run uicheck, split the opening sentence in two, and give the bullet list at :63 a lead-in such as 'In a challenge:'.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "readme-how-it-works-gaps",
+     "title": "'How it works' omits current modules and one guard-rail script, and two passages are garbled",
+     "file": "README.md",
+     "line": 289,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "ls src/sim: company, director, engines, flow, fxqueue, lashed, morale, platoon, posts, sim, support, warlord; README:289-295 names only morale, support, director, warlord, engines. src/layout.js, src/rng.js and sw.js are not mentioned. package.json:15 has 'uicheck' (tools/uicheck.js), absent from 'Guarding a change' (README:386-393). README:4-7: '... direct orders — in a challenge the support is paid for from a limited pool ...' lacks a break. README:56-63: double blank line then a bullet list with no lead-in.",
+     "fixPlan": "README 'How it works': add company.js (companies of the horde), platoon.js and posts.js (defender platoons and posts), lashed.js (lashed ladders), flow.js (flow fields), fxqueue.js (effects queue), and src/layout.js (every number about the map), src/rng.js (seeded RNG), sw.js (model cache). 'Guarding a change': add a clause on `npm run uicheck`. README:4-7 split: '... with air strikes, artillery, resupply drops and direct orders. In a challenge, support is paid for from a limited pool of Command Points.' README:63: add a lead-in such as 'In a challenge:'. Doc only.",
+     "changesBattles": false,
+     "risk": "None; describe each module from its file header to avoid new inaccuracies."
+    }
    }
   ]
  },

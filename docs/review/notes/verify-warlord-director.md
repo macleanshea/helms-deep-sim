@@ -48,3 +48,38 @@ Next: F3 captain ping-pong (t1).
   Risk: > ~4000 hand-placed captains exhaust MAXG (newGroup then shares the last group; the guard below still stops ping-pong).
 - Recommend: spawn split + reviewer's guard. Neither moves goldens (captains come singly from horde()).
 Next: F4 (t8).
+
+## F4 wl-captain-of-dead-force-idle (warlord.js:375) -> UNCERTAIN on intent (behavior reproduced and measured)
+- Ran wl/t8.mjs on repo: captain stands at (246,197) from t=40 to t=320, force #0 n=1 chiefs=1, force #1 n=120..56 chiefs=0.
+- Instrumented a golden battle (vwl/v4.mjs, garrison auto seed 1, unpatched): 4679 captain-seconds in a force with no company of 5+ to
+  follow (the _captain filter), 4267 of them not moving (< 1 m/s), longest 802 s; 264 captain-seconds while a live force (n>=30, state 0)
+  had fewer captains. So it is common in real battles, not a sandbox corner.
+- Intent: README:191 "An Uruk captain follows behind his own companies ... a broken company falls back on the nearest captain and rallies there";
+  warlord.js:361 comment "a force with captains to spare lends one". Nothing says what a captain with no men left does. He is still a rally point and a bounty target.
+- Reviewer's fix (gap >= 1 when hi has no men) leaves him idle when the neighbor already has a captain; a fuller rule (a captain with nothing
+  to follow joins the live force with fewest captains) would move ~4700 captain-seconds per battle: every golden changes and balance shifts
+  (more led forces, fewer routs, fewer easy bounties). Needs the owner's decision; not a mechanical fix.
+- Same run also showed: abandoned never true (F1 fix cannot touch this golden), _forceAimY fallback 0 of 119 calls (F10), no wave with all line troops dead while forming (F2 part B),
+  late wheel: w0-w2 main-effort force first (LOOK), w3 a supporting force first but by then the other two forces had been re-sent off plan.main (F8).
+Next: F5 ram plan (t7).
+
+## F5 wl-plan-ram-center-one-force (warlord.js:128) -> CONFIRMED (low, bug)
+- Ran wl/t7.mjs: main 1 with ram: [1,1,3] 194 times, [2,1,3] 206 times of 400; main 0 always [2,0,0]; main 2 always [2,2,3].
+- Logic: line 128 picks lane 0 or 2 by rand2 to join the center; line 129 then overwrites lane 2 with the gate. README:102 and the doc
+  comment at 117-120 say two of three on the main sector. No doc says otherwise (grep README, engine-redesign, worklog).
+- Fix: `const ram = hasRam && !this.segs[this.map.GATE].breached;` then keep the rand2 draw when own === 1 and use lane 0 if ram:
+  `if (own === 1) { const r = this.rand2(); sec[ram || r < 0.5 ? 0 : 2] = main; } else sec[1] = main; if (ram && main !== 0) sec[2] = 3;`
+  (draw count unchanged, so the rand2 stream stays aligned).
+- Changes battles where a ram wave has main = center and drew >= 0.5: goldens may move (checking plans in each golden: v4_all.txt).
+
+## F6 wl-waiting-note-while-hunting (warlord.js:317) -> CONFIRMED (low, bug, alert only)
+- Code as quoted: the note is inside `else if (wl.resOut !== 1)` with only `!wl.notedRes && this.time > 25`. My run of wl/t3.mjs on the repo:
+  "[1s] Warg riders hunting troops outside the walls" then "[26s] Warg riders waiting for a breach" with resOut=2.
+- Fix `&& wl.resOut === 0`. _alert only pushes an event (sim.js:269); hash() (sim.js:2102) covers units only; autopilot reads no events. No battle change.
+
+## F7 dir-next-wave-after-rout (director.js:176) -> CONFIRMED (low, bug, HUD only, 14 s window)
+- Ran wl/t9.mjs: routing t=3.5..15.5, waveInfo() reserve 0, next = "Main assault" in 279..267 s; ui.js:438 prints "Next wave in mm:ss".
+- Tested fix in scratch (`d.waves.length = d.cur + 1;` after the loop in _dropReserves): next = none. Readers of d.waves: director.js (_director returns
+  while routing), waveInfo, warlord.js:575 (_wlAdapt, only called from _director). main.js:947/1265 and ui.js:426 handle next == null. d.W kept.
+  HUD then shows "Final wave" during the rout; alternative is blanking the note while sim.routing in ui.js:438.
+Next: F8 (late wheel), waiting on v4_all.txt (instrumented pass over the other six golden battles, running in background).

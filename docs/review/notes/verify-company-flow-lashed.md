@@ -86,3 +86,35 @@ f16 (share clamped to 20 m): first-night 089d607b win 39/91 v 1690/4165; garriso
  Both keep the win in both battles; the two battles pull opposite ways for each variant, so one seed does not say which is "gentler". Choice is a design one: clamp is continuous and keeps every man on the roll; cut-off drops only minorities under 15% of a company (a larger group halts the anchor before it is 40 m behind).
 F13 fix thought through: with the guard `cost[s] !== 0 &&` a field whose sources are ALL on cost-0 cells comes out empty (today it is a usable field with every distance 8192 too high); in the mixed case the guard only removes the 8-cell sink round the bad source. Acceptable (warlord.js:796 and sim.js:1835 already drop such sources). Variant f13 made to prove golden does not move.
 Now running: f13 on first-night and garrison, then f8 in the fall-back battle (probe).
+
+## Step 9 - last runs; all verdicts
+f13 (flow.js:56 `cost[s] !== 0 &&`): first-night auto a2c92072 and garrison auto 22e10e92 both UNCHANGED.
+f8 in the fall-back battle (vcfl/probe-f8-keep.json): hash 5ac373ab UNCHANGED (17 lashed ladders up in it). So F8's wider prefilter changed nothing in three battles: arithmetic nit only.
+gField values (for F2/F6): 0, 1-3 sectors, 5 = F_HUNT+1 (warlord.js:311), 6 = F_POST+1, 8 = F_RING+1, 9 = F_GATE; sim.js:989 `>= 6` = `> F_POST`.
+D1: engine-redesign.md:120 and company.js:17-18 both give "standing" as crossbows at volley range only; company.js:328 also uses F_STAND (+gHold) for the halt at the forming-up line.
+
+VERDICTS (all established by my own reading; the starred also by my own runs)
+cfl-f1  path-cost literals (lashed.js:304, warlord.js:757,760)        debt low  CONFIRMED  no battle change
+cfl-f2  F_RING/F_POSTG defined twice (lashed.js:364, warlord.js:26)   debt low  CONFIRMED  no change (same as xcut-determinism F6)
+cfl-f3  company.js:345 tg / :363 void tg                              dead low  CONFIRMED  no change
+cfl-f4  sim.js:1095 sixth argument g                                  dead low  CONFIRMED  no change
+cfl-f5  lashed.js:73 same test twice                                  dead low  CONFIRMED  no change
+cfl-f6  mode/state literals (sim.js:923.., company.js:314,378, lashed.js:135,326) debt low CONFIRMED no change (states part = xcut-determinism F6)
+cfl-f7  DCS/MAXG repeated, lashed.js:278 no yy>=DH                    debt low  CONFIRMED  no change (= xcut-determinism F5, plus MAXG and the bound)
+cfl-f8* lashed.js:275 bd + 400                                        bug  low  CONFIRMED as arithmetic; fix moved none of 3 battles (2 golden + fall-back)
+cfl-f9* stale aim slot on re-form (company.js:291)                    bug  low  CONFIRMED  golden moves: first-night 11c151cb (71/91 v 1604), garrison d8bea405 (158/497 v 5105), both still wins
+cfl-f10 small dead items in company.js                                dead low  CONFIRMED  no change
+cfl-f11 navGround built in two places                                 debt low  CONFIRMED  no change
+cfl-f12 `const min = 2` twice in lashed.js                            debt low  CONFIRMED  no change (in xcut-determinism F6's plan)
+cfl-f13* flow.js:56 cost-0 source                                     debt low  CONFIRMED (stub); guard moved neither golden battle
+cfl-f14* sim.js:500 step off rock with no height test                 bug  medium CONFIRMED (fall-back battle measured); strict fix; golden unchanged, fall-back battle 5ac373ab -> 3da43622 (loss 837 s -> loss 822 s)
+cfl-f15* trail spacing (company.js:84-93)                             bug  medium CONFIRMED (stub); golden moves: first-night 93380584 (62/91 v 1429, 1 breach), garrison 77532a59 (226/497 v 4364, 4 breaches), wins
+cfl-f16* one straggler halts a company (company.js:491, :510)         bug  medium CONFIRMED (68% of halted company-ticks); clamp 20 m: first-night 089d607b (39/91 v 1690), garrison e9a44110 (247/497 v 3975); cut-off 40 m: bc06ab79 (57/91 v 1602), 195c8cb5 (137/497 v 4950); all wins. Recommend the clamp (continuous; the cut-off makes a group rejoin the roll in one jump).
+cfl-f17 MATE_WAIT comment / doc                                       doc  low  CONFIRMED  comment and doc only
+cfl-g1* gStallT survives a halt (company.js:461)                      bug  low  CONFIRMED, seen once in garrison auto (t=961 g=310); fix at company.js:417, NOT in _reanchor; first-night unchanged, garrison 6003b93f (229/497 v 5624), win
+cfl-s1  sim.js:948 `t = -1` never read                                dead low  CONFIRMED  no change
+cfl-d1  company.js header: mode 3                                     doc  low  CONFIRMED  comment/doc only
+cfl-d2  _gapSeek comment                                              doc  low  CONFIRMED as I read it (company.js:533 "wire on both sides" vs one wire neighbor at :534-535); reviewer left no detail. Lead for later: only the nearest candidate is tested at :543-544; 41-51% of calls fail on it.
+cfl-x1  exports used only in their own file                           dead low  CONFIRMED  no change
+Nothing refuted. Corrections to the reviewer: G1 is live, and its fix belongs at company.js:417; F14's second part (lad off for lashed heads) should not be done alone; F7 misses platoon.js:44 and support.js:8; F1's three loops are not identical (do not fold the door price or crowd term into one helper).
+Repo untouched by me (all work under scratchpad/vcfl and this notes file).

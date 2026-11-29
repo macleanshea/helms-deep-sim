@@ -40,3 +40,9 @@ Next: #3 losses overlay main.js:1032.
 ## 18 fx-nan-test-and-extra-arg: CONFIRMED. fx.js:289 `bx === bx`; fx.js:139 fill(F, U, max); renderer.js:949 passes sim as 4th. Number.isNaN equivalent for numbers (and for null both say "blast"). Cosmetic.
 ## 19 report-rounds-fired-vocabulary: CONFIRMED. ui.js:710 'Rounds fired'; CLAUDE.md vocabulary lists 'rounds' under Not. No tool reads the label. 'Shots fired' fits stats.shots.
 Next: #20 lab cost doc.
+## 20 lab-base-garrison-cost-doc: CONFIRMED. BASE at config costs = 600+180+150+120+120+180+80 = 1,430 (node). lab.js:58 comment 1,470; :212 header 1,510; docs/engine-redesign.md:54 also says 1,470 (reviewer missed this one). lab.js:18 'six times their number' vs :78 `n * cost * 1.5` TP, TP.uruk 3 => 5 Uruk per rifleman, 15 per MG. docs/lab/*.md are generated records: leave.
+## 5 extra: ran the stuck measurement with the tick fix on scratch copies of checks.js (first-night/1 and garrison/1, policy auto): n60 0, worst 30 both before and after; hashes equal (a2c92072, 22e10e92). So the fix does not tip the check on these two; the other five battles not run.
+## Summary of verdicts
+confirmed: 1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21. refuted: 8 (unreachable in the page). None changes battle outcomes; 4, 13, 17 touch src/sim so run npm run golden after them.
+Scratch scripts: scratchpad/vx/t1..t5.mjs, checks_orig.mjs, checks_fixed.mjs.
+DONE.
