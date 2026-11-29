@@ -5,8 +5,8 @@
     python3 tools/assets/patina.py <image in> install [size]     into assets/game/, named by its contents, and the manifest
 
 The picture is shrunk, made to tile (each edge cross-faded into the far side over a tenth of the width), and
-levelled so that its average is mid grey in every channel and its darkest and lightest parts keep within a modest
-range: the shader multiplies the built stone by twice its value, so mid grey leaves the stone as it is.
+leveled so that its average is mid gray in every channel and its darkest and lightest parts keep within a modest
+range: the shader multiplies the built stone by twice its value, so mid gray leaves the stone as it is.
 Needs Pillow.
 """
 import sys
