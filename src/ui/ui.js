@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 /** How far a unit reaches, as shown on its card and in battle: weapon range, blast radius, or re-arming radius. */
-export function reachOf(d) {
+function reachOf(d) {
   const w = d.wdef || (d.ob === 'claymore' ? WEAPONS.claymore : null);
   // indirect fire is shown with its minimum: it cannot land rounds any closer
   const mn = w && w.arc && w.min;
