@@ -273,6 +273,7 @@ app.startBattle = () => {
   // the sandbox rolls its dice from the seed in Settings; a challenge keeps its own
   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
   app.fxq.clear();
+  app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
   app.sim = new Sim(map, app.isSandbox() ? { ...app.setup, options: { ...app.setup.options, seed: Math.max(1, +app.settings.seed | 0 || 1) } } : app.setup, app.fxq);
   fx.groundFn = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim.surfZ(x, y));
   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
@@ -1344,7 +1345,7 @@ function frame(now) {
   }
   // the view looks at whatever stands at its center: a wall walk, the court, the valley floor (eased, so crossing a parapet does not jolt)
   { const tz = Math.max(0, Math.min(30, heightAt(cam.x, cam.y))); cam.z += (tz - cam.z) * Math.min(1, rdt * 6); if (Math.abs(tz - cam.z) < 0.01) cam.z = tz; }
-  if (app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
+  if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
 
   const sim = app.sim;
   fx.view.x = cam.x; fx.view.y = cam.y; fx.view.zoom = cam.zoom; fx.view.cy = Math.cos(cam.yaw); fx.view.sy = Math.sin(cam.yaw);
