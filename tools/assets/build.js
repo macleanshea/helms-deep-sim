@@ -101,7 +101,7 @@ function buildUnit(name) {
     const bones = (R.bones || [['pelvis', 0.5], ['chest', 0.5]]).map(([b, w]) => [m.skin.names.indexOf(b), w]);
     const pos = new Float32Array((n0 + n1) * 3), nrm = new Float32Array((n0 + n1) * 3), uv = new Float32Array((n0 + n1) * 2), joints = new Uint8Array((n0 + n1) * 4), weights = new Float32Array((n0 + n1) * 4);
     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights);
-    const wrap = (q) => q - Math.floor(q);
+    const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (a coordinate of exactly 1 is the picture's far edge, not its near one: squeezed into a part, 0 would land it a whole part away)
     for (let v = 0; v < n0; v++) { uv[v * 2] = wrap(m.uv[v * 2]) * 0.5; uv[v * 2 + 1] = wrap(m.uv[v * 2 + 1]); }
     for (let v = 0; v < n1; v++) {
       const o = (n0 + v) * 3;
@@ -315,7 +315,7 @@ function buildUnit(name) {
     const parts = colour.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
     const pos = new Float32Array((nv + add) * 3), nrm = new Float32Array((nv + add) * 3), uv = new Float32Array((nv + add) * 2), joints = new Uint8Array((nv + add) * 4), weights = new Float32Array((nv + add) * 4), index = new Uint32Array(m.index.length + addI);
     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights); index.set(m.index);
-    const wrap = (q) => q - Math.floor(q);
+    const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (1 stays at the far edge of its own part, as for a rider above)
     for (let v = 0; v < nv; v++) { uv[v * 2] = (wrap(m.uv[v * 2]) * parts) / total; uv[v * 2 + 1] = wrap(m.uv[v * 2 + 1]); }
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((q) => q / l); };
     let at = nv, ati = m.index.length;
