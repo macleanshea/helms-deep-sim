@@ -9,12 +9,11 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { WORLD_W, WORLD_H, DT, ORC, UNITS, U, R, C, T } from '../config.js';
-import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+import { DT, ORC, UNITS, U, R, C, T } from '../config.js';
+import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
 
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
 const DRAFT_R2 = 45 * 45;
 
 export const engineMethods = {

@@ -9,10 +9,11 @@
 // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
 // own "advance after" delay exactly as before.
 
-import { WORLD_W, WORLD_H, DEF, ORC, UNITS, U, C } from '../config.js';
+import { DEF, ORC, UNITS, U, C } from '../config.js';
 import { LAYOUT } from '../layout.js';
 import { groupBounds, waveSummary } from '../scenarios.js';
 import { G_ROUT } from './morale.js';
+import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 
 const TAIL = 330;        // the final wave steps off this long before dawn (s)
 const MARCH = 3.2;       // pace at which a wave's ranks come over the map edge (m/s)
@@ -148,13 +149,13 @@ export const directorMethods = {
       }
     }
     const y0 = this.map.wallJoin.y, y1 = this.map.wallTop.y, lo = this.loss, mark = d ? d.lossMark : null;
-    const cw = WORLD_W / 16, ch = WORLD_H / 16;
+    const cw = OW, ch = OH; // (the grid losses are counted on)
     for (let cy = 0; cy < ch; cy++) {
-      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * 16 - y0) / (y1 - y0)) * 3)));
-      for (let cx = (AP.bled[0] / 16) | 0; cx < cw; cx++) {
+      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * OCS - y0) / (y1 - y0)) * 3)));
+      for (let cx = (AP.bled[0] / OCS) | 0; cx < cw; cx++) {
         const c = cy * cw + cx;
         fell[q] += lo[DEF][c];
-        if (cx * 16 < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
+        if (cx * OCS < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
       }
     }
     const mx = (a) => Math.max(1, a[0], a[1], a[2]);

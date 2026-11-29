@@ -16,8 +16,8 @@
 // ladder's foot to the wall walk it leans on (src/sim/flow.js `jump`). Raising, climbing and throwing down share the
 // ladder code in sim.js and engines.js.
 
-import { GW, GH, T, OB, U, WORLD_W } from '../config.js';
-import { S_DONE, S_ACT } from './sim.js';
+import { GW, GH, T, OB, U } from '../config.js';
+import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
 
 const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
 const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
@@ -132,7 +132,7 @@ export const lashedMethods = {
     for (const e of this.engines) {
       if (e === L || this.type[e] !== this.type[L] || !this.alive[e] || this.lashMate[e] >= 0 || this.isLashed[e]) continue;
       const st = this.state[e];
-      if (st !== 1 && st !== 5) continue;               // (on the move or waiting: one raised or being raised stays where it is)
+      if (st !== S_MOVE && st !== S_WAIT) continue;     // (on the move or waiting: one raised or being raised stays where it is)
       if (this.crewPts[e] < min) continue;              // (one lying with nobody to carry it is no use)
       const k = this.aux2[e];
       // one still bound for the Deeping Wall is taken only if it is a long way from it; one bound for the ring with no
@@ -273,9 +273,9 @@ export const lashedMethods = {
       if (ring && !f) continue;
       const hx = ring ? f.hx : s.x + s.nx * (s.half - 1.6), hy = ring ? f.hy : s.y + s.ny * (s.half - 1.6);
       if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
-      const cx = (hx / 8) | 0, cy = (hy / 8) | 0, DW = WORLD_W / 8; // (the defender grid: 8 m cells)
+      const cx = (hx / DCS) | 0, cy = (hy / DCS) | 0;
       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
-        if (xx < 0 || yy < 0 || xx >= DW) continue;
+        if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;
         for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) {
           if (!this.alive[j] || !this.el[j]) continue;
           if ((this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2 > 100) continue;
@@ -301,7 +301,7 @@ export const lashedMethods = {
       if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = 0; continue; }
       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
       const o = ob[c];
-      if (o) v += (o & OB.WIRE ? 70 : 0) + (o & OB.AV ? 6 : 0);
+      if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
       cost[c] = v;
     }
     this.srcBuf[0] = this.ringFoot[k].c;
@@ -323,7 +323,7 @@ export const lashedMethods = {
    */
   _lashedLoad(L) {
     let on = 1; // (the man stepping on)
-    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === 6 /* S_CLIMB */) on++;
+    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === S_CLIMB) on++;
     if (on >= 4 && this.rand() < 0.05 * (on - 3)) {
       const k = this.aux2[L], x = this.x[L], y = this.y[L];
       this._alert('lashBreak', 20, 'Lashed ladder collapsed · Hornburg', 'good', x, y);

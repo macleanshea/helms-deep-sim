@@ -25,7 +25,7 @@
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
 import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
-import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
+import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';
 
@@ -40,9 +40,6 @@ const MOVE_GAP = 15;       // seconds between one platoon's moves on its own acc
 const PARTY_R = 35;        // a ladder going up unwatched this close along the wall draws a party from an auto platoon (m)
 const PARTY_N = 3;         // men in it: enough to heave a ladder off
 const PARTY_T = 40;        // seconds before a party gives it up and goes back to its post
-
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
-const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS; // the attacker grid
 
 export const platoonMethods = {
   _initPlatoons() {

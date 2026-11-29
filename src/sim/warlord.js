@@ -12,7 +12,7 @@
 
 import { CELL, GW, GH, DEF, ORC, T, OB, UNITS, U, C } from '../config.js';
 import { KEEP } from '../map.js';
-import { S_WAIT, S_DONE } from './sim.js';
+import { S_MOVE, S_WAIT, S_DONE, WIRE_COST } from './sim.js';
 import { LAYOUT } from '../layout.js';
 
 const HOLD = 1, BACK = 2;        // company orders
@@ -460,7 +460,7 @@ export const warlordMethods = {
       if (gone) {
         // ladder crews still a long way from the Deeping Wall turn for the Hornburg: they will lash their ladders in pairs
         for (const e of this.engines) {
-          if (this.type[e] !== U.ladder || !this.alive[e] || (this.state[e] !== 1 && this.state[e] !== 5)) continue;
+          if (this.type[e] !== U.ladder || !this.alive[e] || (this.state[e] !== S_MOVE && this.state[e] !== S_WAIT)) continue;
           const k = this.aux2[e];
           if (k >= 0 && this.segs[k].group === 0 && Math.hypot(this.segs[k].ox - this.x[e], this.segs[k].oy - this.y[e]) > 100) { this.segs[k].claimed--; this.aux2[e] = -1; }
         }
@@ -757,7 +757,7 @@ export const warlordMethods = {
       if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? 310 : 0; continue; } // (as in _nav)
       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
       const o = ob[c];
-      if (o) v += (o & OB.WIRE ? 70 : 0) + (o & OB.AV ? 6 : 0);
+      if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
       cost[c] = v;
     }
     const src = this.srcBuf;

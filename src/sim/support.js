@@ -5,7 +5,9 @@ import { WORLD_W, WORLD_H, DT, DEF, UNITS, U, WEAPONS, TR, C } from '../config.j
 import { canPlace } from '../scenarios.js';
 
 const W = WEAPONS;
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // must match the defender grid in sim.js
+// The defender grid: must match DEF_CELL in sim.js. Not imported from there: main.js and ui.js import this module for SUPPLY_R, and it
+// must load whether or not sim.js has been loaded first (sim.js imports it back).
+const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;
 export const SUPPLY_R = 60; // re-arm radius of caches and supply drops (m)
 
 // cruising height of each kind of aircraft over open ground, and how far it keeps above the hills

@@ -23,13 +23,13 @@
 
 import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
 import { N_WALL } from '../map.js';
+import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 
 const MAXG = 4096;
 export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
 const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
 const SIGHT = 420;          // how far off a company makes out troops standing in the open
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
 const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
 const COLUMN = 4;           // on the approach march a company is this many files either side of its middle (eight abreast)
 const DEPLOY = 120;         // it deploys from column into line over the last this many meters before its forming-up line
@@ -311,7 +311,7 @@ export const companyMethods = {
       if (!go) {
         const fo = this.gForce[g];
         for (const e of this.engines) {
-          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== 2 && this.state[e] !== 3)) continue;
+          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== S_ACT && this.state[e] !== S_DONE)) continue;
           if ((this.x[e] - x) ** 2 + (this.y[e] - y) ** 2 < 22500) { go = true; break; }
         }
       }
@@ -375,7 +375,7 @@ export const companyMethods = {
       ladOf.fill(-1, 0, wl.forces.length);
       const lmin = UNITS[U.ladder].crew.min;
       for (const e of this.engines) {
-        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== 1 || this.crewPts[e] < lmin) continue;
+        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== S_MOVE || this.crewPts[e] < lmin) continue;
         const k = this.aux2[e], fi = this.gForce[this.grp[e]];
         if (k < 0 || fi < 0) continue;
         const r = Math.hypot(this.segs[k].ox - this.x[e], this.segs[k].oy - this.y[e]);
