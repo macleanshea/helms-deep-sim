@@ -16,3 +16,18 @@ Already fixed by earlier agents (report as fixed with those commits): cfl-f4 (a0
 Next: f3, f5, f7 MAXG, f10, f11, f12, f13, comments f17/d1/d2; then golden run 1.
 Committed (non-battle): cfl-f6 sim.js names; cfl-x1 1ce38d3; cfl-f3+f10 6465220; d1+d2+f17 comments 93ded57 (doc file left to docs team); f11 eeba74d; f5 9fd165a; f12 fcff4e3; f13 1bebc37; f7 MAXG (next commit).
 Next: golden run 1 (golden-company-flow-lashed-1.txt), compare with golden-last.txt.
+Golden run 1 (golden-company-flow-lashed-1.txt) after the non-battle commits: identical to golden-last.txt (bar the timing lines). Neutral.
+
+## cfl-f16 (battle-changing): roll-call share clamped (ROLL_MAX = 20 m) in company.js _formDir and _formStep's gap branch
+Probe: scratchpad/fcfl/probe.mjs (copy of vcfl/probe.mjs; fcfl/wt symlinks the worktree). Garrison auto seed 1 hold 1200:
+ before (HEAD 1f07b4b): f73de2a6 loss 1196 s 0/497 v 5427; re-forms 71, stall dissolves 73, halted company-ticks 4624, one company re-formed 11 times, 10 companies 3+.
+ after: 1515defc win 1200 s 220/497 v 3822; re-forms 3, stall dissolves 8, halted company-ticks 462, max 1 re-form per company.
+headless first-night 300 --verify: ca607026 reproduced.
+Golden run 2 (golden-company-flow-lashed-2.txt): 7 battles move. LARGE SHIFTS: first-night no orders loss->win (5/91); garrison auto loss->win (0 -> 220/497); three-hundred auto seed 2 win->loss (128 -> 0/309); first-night auto 28 -> 55/91. Committed (see git log), golden-last.txt overwritten with run 2.
+Next: cfl-f14 (sim.js canEnter cliff step-off), probe with retreat (keep battle).
+
+## cfl-f14: sim.js _move's rock-face exception now requires cz[c1] <= cz[c0]
+Probe on the fall-back battle at HEAD 811c363 (garrison seed 1, retreat at 1 s): 6b10cc3b loss 899.5 s; 0 cliff entries, 0 shelf entries, no climb over 6.4 m from its ladder:
+the leaks into rock cells are already gone (c042db4, sim-move-enters-refused-cells), so the battle no longer exercises the exception.
+Direct test fcfl/f14.mjs (a horde man put in each rock cell beside open ground, walked at it 3 s): before 18 of 18 pairs > STEP up got up, 983/983 level-or-down got off; after 0 of 18 up, 983/983 down.
+headless first-night 300 verify ca607026 reproduced.

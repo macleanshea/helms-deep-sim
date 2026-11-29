@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/27] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/28] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/27] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/28] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/27] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/28] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/27] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/28] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/27] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/28] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/27] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/28] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/27] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/28] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/27] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/28] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/27] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/28] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/27] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/28] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/27] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/28] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/27] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/28] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/27] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/28] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/27] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/28] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1139,7 +1139,7 @@ index cdfd77a..58b1b51 100644
 From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:54:04 +0000
-Subject: [PATCH 15/27] The survivors of a siege tower destroyed or stuck on
+Subject: [PATCH 15/28] The survivors of a siege tower destroyed or stuck on
  its way form a company of their own, not part of the misc group
 
 kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
@@ -1182,7 +1182,7 @@ index db66d1c..31b0bc1 100644
 From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:57:11 +0000
-Subject: [PATCH 16/27] A siege tower left without a crew at the foot of the
+Subject: [PATCH 16/28] A siege tower left without a crew at the foot of the
  wall lets its company out after 40 s, as one left short of it does
 
 The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
@@ -1223,7 +1223,7 @@ index 31b0bc1..238ea69 100644
 From bfe820f768327534dc4a74101739d978076e2d5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:49:58 +0000
-Subject: [PATCH 17/27] The price of a shut door in a path is DOOR_COST,
+Subject: [PATCH 17/28] The price of a shut door in a path is DOOR_COST,
  exported from sim.js, in warlord.js's field solve too (it wrote 310)
 
 cfl-f1
@@ -1285,7 +1285,7 @@ index 58b1b51..049793a 100644
 From 0ee1ae0afb7f88035429e9dbf4866c1c70b5bc8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:50:52 +0000
-Subject: [PATCH 18/27] The field slots F_RING and F_POSTG are defined once, in
+Subject: [PATCH 18/28] The field slots F_RING and F_POSTG are defined once, in
  warlord.js, and lashed.js imports them; sim.js tests a field past the back
  doors as > F_POST, not >= 6
 
@@ -1365,7 +1365,7 @@ index 049793a..58e23f1 100644
 From 5e55c69fb9822f7e2e6bd5d54194e55f60f6da61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:08 +0000
-Subject: [PATCH 19/27] sim.js names the company modes F_MARCH, F_LOOSE and
+Subject: [PATCH 19/28] sim.js names the company modes F_MARCH, F_LOOSE and
  F_STAND, imported from company.js, where it compared gForm with 1, 2 and 3
 
 The state numbers in company.js and lashed.js were named by 3e1884d.
@@ -1435,7 +1435,7 @@ index 089eb3f..3b5dcc5 100644
 From 1ce38d33155012817e060922d57c33ec8a55d031 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:16 +0000
-Subject: [PATCH 20/27] DX and DY in flow.js and LASHED_COST in lashed.js are
+Subject: [PATCH 20/28] DX and DY in flow.js and LASHED_COST in lashed.js are
  no longer exported: no other file uses them
 
 company.js keeps F_MARCH, F_LOOSE and F_STAND exported, as sim.js now imports them.
@@ -1481,7 +1481,7 @@ index fa66b4c..b6c4442 100644
 From 6465220a28b2da685f9ab745edc2be2b083fa656 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:38 +0000
-Subject: [PATCH 21/27] Dead code in company.js removed: an unused tg kept
+Subject: [PATCH 21/28] Dead code in company.js removed: an unused tg kept
  quiet with void, a min that never bit, a test that was always true, a branch
  whose result was overwritten, _gapSeek's unread return value and
  _groundDefNear's unread _ndx/_ndy
@@ -1579,7 +1579,7 @@ index 84f7a7d..e1eaedd 100644
 From 93ded57ad76f52a65a88beae45381f88c6138e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:47 +0000
-Subject: [PATCH 22/27] Comments corrected: mode 3 is also the halt at the
+Subject: [PATCH 22/28] Comments corrected: mode 3 is also the halt at the
  forming-up line; _gapSeek takes any open cell beside the wire; MATE_WAIT
  counts from when the pair was made, not from when the mate stopped closing
 
@@ -1636,7 +1636,7 @@ index b6c4442..b62a2c7 100644
 From eeba74da4f2749c80eaefcb00e049a6d47e642c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:02 +0000
-Subject: [PATCH 23/27] navGround is built once in the constructor beside
+Subject: [PATCH 23/28] navGround is built once in the constructor beside
  navOrc, not lazily by the same expression in lashed.js and warlord.js
 
 cfl-f11
@@ -1694,7 +1694,7 @@ index 58e23f1..c4c5d06 100644
 From 9fd165a73b8601d864b3868db09c0e652238e443 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:08 +0000
-Subject: [PATCH 24/27] _ringHeadAt tests mseg once: it is map.seg, so the
+Subject: [PATCH 24/28] _ringHeadAt tests mseg once: it is map.seg, so the
  second test was the same one
 
 cfl-f5
@@ -1725,7 +1725,7 @@ index 4c0d931..eed1a96 100644
 From fcff4e33fc4be585c1c3f95ac8aad677d3e6f8ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:12 +0000
-Subject: [PATCH 25/27] lashed.js reads a ladder crew's least from the unit
+Subject: [PATCH 25/28] lashed.js reads a ladder crew's least from the unit
  table, as sim.js and company.js do, in place of a literal 2
 
 cfl-f12
@@ -1774,7 +1774,7 @@ index eed1a96..a48dba5 100644
 From 1bebc373ad6e6301915cefeeca7b919e34fb547e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:19 +0000
-Subject: [PATCH 26/27] FlowSolver ignores a source on an impassable cell:
+Subject: [PATCH 26/28] FlowSolver ignores a source on an impassable cell:
  seeded, its neighbors came out 8192 too far and the field led away from it
 
 cfl-f13
@@ -1815,7 +1815,7 @@ index 61342e8..18dc9d3 100644
 From 1f07b4b7eabb32b964fc507fbe2b6a1f97c9d441 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:34 +0000
-Subject: [PATCH 27/27] MAXG is defined once, in morale.js, which hands out the
+Subject: [PATCH 27/28] MAXG is defined once, in morale.js, which hands out the
  group numbers; company.js and platoon.js import it
 
 The defender-grid part of the finding was done in 3e1884d.
@@ -1872,6 +1872,80 @@ index f3e0f02..38bfb39 100644
  const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
  const RANK = 1.7;          // between ranks
  const JOIN = 4;            // formations this close (between the nearest men) on one level are one platoon
+-- 
+2.43.0
+
+
+From 811c3632f01833fcf6266fe24dfdb68919151e89 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:58:11 +0000
+Subject: [PATCH 28/28] One man counts for at most 20 m in his company's
+ roll-call, so that one or two stragglers far behind no longer halt the whole
+ company and dissolve it
+
+In garrison auto seed 1, 68% of the ticks a company stood halted were caused by one or two men over 40 m back.
+Probe (garrison, stand-in commander, seed 1): re-forms 71 -> 3, stall dissolves 73 -> 8, company-ticks halted 4624 -> 462.
+
+Golden battles that move (before -> after):
+first-night, no orders: loss at 562 s, 0/91 v 2216 -> win at 600 s, 5/91 v 2264
+first-night, stand-in commander: win at 600 s, 28/91 v 1420 -> win at 600 s, 55/91 v 1598
+garrison, no orders: loss at 1091 s, 0/497 v 7789 -> loss at 1026 s, 0/497 v 8061
+garrison, stand-in commander: loss at 1196 s, 0/497 v 5427 -> win at 1200 s, 220/497 v 3822
+three-hundred, no orders: loss at 732 s, 0/309 v 6562 -> loss at 783.5 s, 0/309 v 6669
+three-hundred, stand-in commander, seed 2: win at 900 s, 128/309 v 4017 -> loss at 772 s, 0/309 v 5780
+benchmark, first 400 s: 965/965 v 23583 -> 965/965 v 23480
+
+cfl-f16
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/company.js | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/sim/company.js b/src/sim/company.js
+index 592c65f..f5551e0 100644
+--- a/src/sim/company.js
++++ b/src/sim/company.js
+@@ -28,6 +28,7 @@ import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from
+ 
+ export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
+ const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
++const ROLL_MAX = 20;        // the most one man counts for in the roll-call, however far behind his place he is (m)
+ const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
+ const SIGHT = 420;          // how far off a company makes out troops standing in the open
+ const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
+@@ -42,7 +43,8 @@ export const companyMethods = {
+     this.gHalfW = f(); this.gHalfW0 = f(); this.gDepth = f(); this.gDepth0 = f(); this.gWLim = f().fill(1e9); this.gShift = f();
+     this.gAimX = f().fill(-1); this.gAimY = f(); this.gAimU = f().fill(-1); this.gStand = f(); this.gSpd = f(); this.gPace = f().fill(1); this.gDress = f().fill(1); this.gSeenD = f().fill(1e9);
+     this.gWaitT = f(); this.gFormT = f(); this.gFireT = f(); this.gSeenT = f().fill(-100); this.gHold = new Uint8Array(MAXG); this.gStallT = f().fill(-1);
+-    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick)
++    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick); one man's
++    // share is at most ROLL_MAX, so that a straggler far behind (boxed in, or cut off) does not halt his whole company
+     this.fAcc = f(); this.fN = new Int32Array(MAXG); this.fAccF = f(); this.fNF = new Int32Array(MAXG); this.gLag = f();
+     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
+     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
+@@ -484,8 +486,9 @@ export const companyMethods = {
+     const hx = this._thx, hy = this._thy;
+     const ex = this._tpx - hy * u - x, ey = this._tpy + hx * u - y;
+     const along = ex * hx + ey * hy;
+-    this.fAcc[g] += along; this.fN[g]++;
+-    if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }
++    const roll = along > ROLL_MAX ? ROLL_MAX : along;
++    this.fAcc[g] += roll; this.fN[g]++;
++    if (this.fv[i] < 0.34) { this.fAccF[g] += roll; this.fNF[g]++; }
+     const av = this.gSpd[g];
+     let vx = hx * av + ex * 0.8, vy = hy * av + ey * 0.8;
+     const vm = Math.sqrt(vx * vx + vy * vy), lim = vmax * 1.22;
+@@ -503,7 +506,7 @@ export const companyMethods = {
+       // (he is still on the roll: counted as behind his place by as much as he is)
+       const u = this.fu[i] * this.gHalfW[g], v = this.fv[i] * this.gDepth[g];
+       const al = (this.gAx[g] - hy * u - hx * v - x) * hx + (this.gAy[g] + hx * u - hy * v - y) * hy;
+-      this.fAcc[g] += al; this.fN[g]++;
++      this.fAcc[g] += al > ROLL_MAX ? ROLL_MAX : al; this.fN[g]++;
+     } else this._formDir(i, g, x, y, vmax);
+     const blk = this._move(i, this.fdx, this.fdy, this.fsp, d.sz, 0);
+     if (this.fsp === 0 && ((this.tick + i) & 7) === 0) {
 -- 
 2.43.0
 

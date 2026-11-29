@@ -47,3 +47,5 @@ All list items handled. Next: smoke test (port 5380, output scratchpad/smoke-too
 
 Step 6. Proofread the README diff. Follow-up commit (see git log, after 1aa9cb8) on readme-fallback-paragraph-stale: took out 'No challenge is free by that rule' (worklog Next item 2 and part 5: the Siege Train fall-back is free on a run where it wins all three; accepted by the owner).
 Smoke test started 21:37 as a background command, queued on /tmp/hd-browser.lock behind other agents (its log: scratchpad/smoke-tools-docs.log; screenshots go to scratchpad/smoke-tools, where 1-welcome/2-setup/3-battle.png dated 21:21-21:23 are an EARLIER stage's). Then uicheck.
+
+Step 7. Thread resumed by a new agent. Smoke test finished: "no page errors" (log scratchpad/smoke-tools-docs.log; t=120 s, def 501, orc 16766); screenshots 21:55-21:57 viewed: setup and battle views sane. Running uicheck now (log scratchpad/uicheck-docs.log).

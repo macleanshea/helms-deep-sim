@@ -1,7 +1,7 @@
 From 022f29ee71fa86365414574936eea2f3e3da9f71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:02 +0000
-Subject: [PATCH 01/39] The HDR fallback builds its 8-bit targets instead of
+Subject: [PATCH 01/51] The HDR fallback builds its 8-bit targets instead of
  throwing every frame: the half-built set it hands back for freeing has an
  (empty) bloom list, and a canvas of no area skips post-processing rather than
  turning HDR off for the session
@@ -43,7 +43,7 @@ index 7a1772f..0518222 100644
 From 363db449c82b6a7e093ca69a61c85fc5466ea8cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:23 +0000
-Subject: [PATCH 02/39] Dropping to Low gives back the post-processing targets
+Subject: [PATCH 02/51] Dropping to Low gives back the post-processing targets
  (they were kept, unused, at the old canvas size until quality went up again)
 
 render-low-quality-keeps-post-targets
@@ -98,7 +98,7 @@ index 0518222..3e93922 100644
 From 0a86f7e8ffba4e80f2c761966a5942132cb6f0d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:44 +0000
-Subject: [PATCH 03/39] Renderer: remove heroZoom (no caller), the write-only
+Subject: [PATCH 03/51] Renderer: remove heroZoom (no caller), the write-only
  camF, stats.parts, stats.dots and the assets' height, and reset the mesh
  counters in one loop
 
@@ -191,7 +191,7 @@ index 3e93922..faca175 100644
 From 10f2101f42edbdbb4e59b27d6786e7bb01c26c47 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:01 +0000
-Subject: [PATCH 04/39] The torch cap counts torch sprites, not every sprite:
+Subject: [PATCH 04/51] The torch cap counts torch sprites, not every sprite:
  in the far view, where each unit's dot shares the counter, a horde past some
  8,000 lost its torches part-way through
 
@@ -243,7 +243,7 @@ index faca175..a6a8247 100644
 From 74fdba9fa902713610582f50baddde7e9991dc20 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:15 +0000
-Subject: [PATCH 05/39] The minimap's ground snapshot is taken without the
+Subject: [PATCH 05/51] The minimap's ground snapshot is taken without the
  horde's torchlight of the moment (the torch map is blanked for it and put
  back)
 
@@ -284,7 +284,7 @@ index a6a8247..3202403 100644
 From 211d0506e3133fae6533f2ab350ff4d1b1a68ef3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:08 +0000
-Subject: [PATCH 06/39] The six scene lights are the strongest flashes alive
+Subject: [PATCH 06/51] The six scene lights are the strongest flashes alive
  (by reach and remaining life), as the comment said, not the six newest: a
  large blast no longer goes dark once six flickers of a fire have been lit
  after it. This changes how battles are lit, not how they play.
@@ -346,7 +346,7 @@ index 3202403..bf333db 100644
 From 0e47782c04ad4c46334f3d30bd12552f76e5545a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:31 +0000
-Subject: [PATCH 07/39] The decal queue's length, the particle instance's float
+Subject: [PATCH 07/51] The decal queue's length, the particle instance's float
  count and the torch cap are named once (DECAL_MAX and PART_FLOATS in fx.js,
  TORCH_MAX in renderer.js) where renderer.js and fx.js each carried the bare
  numbers
@@ -453,7 +453,7 @@ index bf333db..7877db1 100644
 From d500335ac26e6047b55a6f93f9aaa9f9fc2c7df8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:44 +0000
-Subject: [PATCH 08/39] camState's cache key includes the camera's dpr and
+Subject: [PATCH 08/51] camState's cache key includes the camera's dpr and
  ground function, which both change its result (latent: no caller reuses a
  camera across a change of either)
 
@@ -497,7 +497,7 @@ index db56df6..7c13cdb 100644
 From e265eeaa985b50795a4dfe4dea63e1e85b2a0f1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:21 +0000
-Subject: [PATCH 09/39] loadUnitPacks waits for the fortress pieces and the
+Subject: [PATCH 09/51] loadUnitPacks waits for the fortress pieces and the
  extra texture as well as the unit packs, so tools/shots.js (which waits on
  it) cannot take a picture before they are in
 
@@ -547,7 +547,7 @@ index 219c710..fe47a08 100644
 From f9b4da7904df7a6b580c0871c5d79ec8338c0885 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:22 +0000
-Subject: [PATCH 10/39] assets.js: loadUnitPacks' doc comment sits above
+Subject: [PATCH 10/51] assets.js: loadUnitPacks' doc comment sits above
  loadUnitPacks (it had drifted above parseProp) and covers onProp, onTexture
  and the return value
 
@@ -608,7 +608,7 @@ index fe47a08..011cb18 100644
 From fee40c0e878856b419691ef9b38d91086923f688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:18 +0000
-Subject: [PATCH 11/39] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
+Subject: [PATCH 11/51] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
  =?UTF-8?q?:=20the=20renderer=20stops=20drawing=20and=20tells=20the=20page?=
  =?UTF-8?q?,=20which=20pauses=20and=20shows=20"Graphics=20lost=20=C2=B7=20?=
  =?UTF-8?q?reload=20the=20page";=20the=20page=20reloads=20when=20the=20con?=
@@ -684,7 +684,7 @@ index 7877db1..55f50ae 100644
 From c3406bba7d19079157a0bb28d7057ce5ef6f3ad8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:30 +0000
-Subject: [PATCH 12/39] The performance overlay and benchmark record the real
+Subject: [PATCH 12/51] The performance overlay and benchmark record the real
  frame interval, not the step clamped to 100 ms for the battle: a long hitch
  showed as 100.0 ms
 
@@ -725,7 +725,7 @@ index 20e8c4c..faa9787 100644
 From ca9256b07cf48eb92dc75c387862a37b4101aa4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:24 +0000
-Subject: [PATCH 13/39] Wheel zoom with the cursor just under the horizon of a
+Subject: [PATCH 13/51] Wheel zoom with the cursor just under the horizon of a
  lowered view no longer throws the camera across the map: the shift that keeps
  the ground under the cursor is held to one camera distance
 
@@ -768,7 +768,7 @@ index faa9787..b60956c 100644
 From 6e3453da7ece0b2119b2b438eb2c3d20225fc426 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:04 +0000
-Subject: [PATCH 14/39] README: most units and the aircraft are drawn from
+Subject: [PATCH 14/51] README: most units and the aircraft are drawn from
  packs (it said only the Uruk-hai), and dots are one choice for the whole view
  at 1.3 times the table's figure (it said the far end of a horde in a closer
  view was dots)
@@ -822,7 +822,7 @@ index 2567012..dc8fd9f 100644
 From ee3caa12371c63d485b19ec6062560f1598b2111 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:16 +0000
-Subject: [PATCH 15/39] The performance overlay's detail label says dots
+Subject: [PATCH 15/51] The performance overlay's detail label says dots
  whenever dots are drawn (it used the table's zoom, not the 1.3 times of it at
  which the view switches)
 
@@ -854,7 +854,7 @@ index 55f50ae..614605a 100644
 From 1e7d0801a3b8f77919acde139b2e2d50947e347c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:08 +0000
-Subject: [PATCH 16/39] A defender thrown by a blast lands as a corpse, as an
+Subject: [PATCH 16/51] A defender thrown by a blast lands as a corpse, as an
  attacker does: the chunk's body flag is the team, and the tests took DEF (0)
  for no body, so it bounced like rubble and left nothing
 
@@ -890,7 +890,7 @@ index dde1dab..de3b487 100644
 From c84a0afad0d35d8318f86ae5d94d1d075ff98a76 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:20 +0000
-Subject: [PATCH 17/39] The fallen who lay on a wall section come down to the
+Subject: [PATCH 17/51] The fallen who lay on a wall section come down to the
  ground when it is breached: their models kept the height they died at and
  hung in the air over the gap
 
@@ -932,7 +932,7 @@ index de3b487..06f30e9 100644
 From 0a988c4368f62a7dfbd401eca312ada7e65d2c1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:06 +0000
-Subject: [PATCH 18/39] A fallen troll counts toward the cap on the fallen and
+Subject: [PATCH 18/51] A fallen troll counts toward the cap on the fallen and
  leaves a troll's mark when it ages out (it was pushed past the cap, and
  trimmed as an oversized orc corpse); the warg test in the beasts' branch
  could never be reached and is gone
@@ -999,7 +999,7 @@ index 06f30e9..50af101 100644
 From 00019445bafb883952787004a48abdfc9be67d66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:50 +0000
-Subject: [PATCH 19/39] Fx: remove the particle count nothing read (live), the
+Subject: [PATCH 19/51] Fx: remove the particle count nothing read (live), the
  chunk field nothing set (lift), the blend test that could not fail in fill(),
  and the fourth argument the renderer passed to fill()
 
@@ -1086,7 +1086,7 @@ index 614605a..0b20f4d 100644
 From d720326e8a9eae09de7ee27e3a86433d9a692ea5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:57 +0000
-Subject: [PATCH 20/39] Fx.death says what its NaN test is for: Number.isNaN in
+Subject: [PATCH 20/51] Fx.death says what its NaN test is for: Number.isNaN in
  place of comparing bx with itself (the same answer for every value)
 
 shaders-materials-fx D13
@@ -1117,7 +1117,7 @@ index 67dea40..51347c1 100644
 From c0e491c0142ae93eaac67eee9dc73b6d0d89fa03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:08 +0000
-Subject: [PATCH 21/39] Fx.breach takes the height the gates stand at from
+Subject: [PATCH 21/51] Fx.breach takes the height the gates stand at from
  PLATEAU_Z, not a bare 12
 
 shaders-materials-fx D10
@@ -1157,7 +1157,7 @@ index 51347c1..98ecfac 100644
 From a6366b7c4a3362ee20794cc070e6b8cd07c24546 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:47 +0000
-Subject: [PATCH 22/39] Shaders: remove rockFace, a GLSL function nothing
+Subject: [PATCH 22/51] Shaders: remove rockFace, a GLSL function nothing
  called (the noise functions it used stay: the bake shader calls them)
 
 shaders-materials-fx D6
@@ -1199,7 +1199,7 @@ index de268dc..a46f9f4 100644
 From f0f010cc2e7176e5c12de107c82dfc0fa4f1a81f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:57 +0000
-Subject: [PATCH 23/39] shade(): the grazing-angle term cubes a clamped base
+Subject: [PATCH 23/51] shade(): the grazing-angle term cubes a clamped base
  instead of calling pow on one that rounding can make slightly negative
  (undefined in GLSL, NaN on some drivers); the same value wherever the old one
  was defined
@@ -1232,7 +1232,7 @@ index a46f9f4..384132d 100644
 From 3575dab655bc99306e65359dd66327569ce143f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:38 +0000
-Subject: [PATCH 24/39] Materials: layer 6 (gravel) is no longer generated at
+Subject: [PATCH 24/51] Materials: layer 6 (gravel) is no longer generated at
  start-up: no vertex and no shader names it, so its pattern was drawn twice
  and never sampled. The layer keeps its number and draws plain
 
@@ -1280,7 +1280,7 @@ index b66120b..7fa7b76 100644
 From 3dc1feb4bbfd566aae637b7904cc989de75ae6fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:53 +0000
-Subject: [PATCH 25/39] Materials: buildMaterials no longer returns res
+Subject: [PATCH 25/51] Materials: buildMaterials no longer returns res
  (nothing read it), and LAYERS and TILE are no longer exported (nothing
  outside the file imports them)
 
@@ -1332,7 +1332,7 @@ index 7fa7b76..ac97fa5 100644
 From f05e75784d56f0a6ca3332cd069a8ef25e99f0ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:53 +0000
-Subject: [PATCH 26/39] The two sizes still shared as bare numbers with the
+Subject: [PATCH 26/51] The two sizes still shared as bare numbers with the
  shaders (six lights, sixteen material layers) name their counterpart where
  they are set
 
@@ -1378,7 +1378,7 @@ index 0b20f4d..f34387e 100644
 From 8babf08fbec407db8f6d3ead3882c214fcd0b240 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:31 +0000
-Subject: [PATCH 27/39] tools/shots.js: the comments on the battle views say
+Subject: [PATCH 27/51] tools/shots.js: the comments on the battle views say
  what the reset really leaves (marks already stamped stay; the fallen models
  and unstamped marks are cleared with the flashes). Comments only: the
  pictures do not change
@@ -1416,7 +1416,7 @@ index 12e3301..655c878 100644
 From 2aeea98b91b2d19cdebcde67b1297662c1a16e6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:47 +0000
-Subject: [PATCH 28/39] Audio: remove the sound 'incoming', which nothing plays
+Subject: [PATCH 28/51] Audio: remove the sound 'incoming', which nothing plays
 
 shaders-materials-fx D7
 
@@ -1445,7 +1445,7 @@ index 8994d52..0d0fa01 100644
 From a7b27114b547e14b9c97167fe9a3111922b507b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:00 +0000
-Subject: [PATCH 29/39] FxQueue: remove the count of dropped calls, which
+Subject: [PATCH 29/51] FxQueue: remove the count of dropped calls, which
  nothing read (the queue still stops at its limit). The battle never saw it:
  every golden line is identical
 
@@ -1491,7 +1491,7 @@ index f053323..11198e6 100644
 From 091c7fe1ec3da07df72e3f5c662ee46219ce0087 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:04 +0000
-Subject: [PATCH 30/39] torchSites tests the cliff cell type once, as T.CLIFF:
+Subject: [PATCH 30/51] torchSites tests the cliff cell type once, as T.CLIFF:
  the inner courts' loop repeated the test the final filter makes, and both
  wrote it as a bare 1. The list of sites is the same
 
@@ -1537,7 +1537,7 @@ index 77f6a5d..5f7de74 100644
 From a20dde9e22d36b0b834652569905df84c0d7abd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:14 +0000
-Subject: [PATCH 31/39] hallArcade: the roof uses HR0 (HR was a second name for
+Subject: [PATCH 31/51] hallArcade: the roof uses HR0 (HR was a second name for
  the same height), and the lower arcade's springing is H - 6.6 without the
  leftover - 1.0 + 1.0. The same mesh: both fortress lines identical
 
@@ -1586,7 +1586,7 @@ index 5f7de74..f90d46a 100644
 From 0e506984ebe9d308144ad3bbf71ba4df32541a84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:25 +0000
-Subject: [PATCH 32/39] ramp() no longer takes base and rail: both calls passed
+Subject: [PATCH 32/51] ramp() no longer takes base and rail: both calls passed
  -3 and true, so the foot height is a constant in it and the parapet test is
  unconditional. The same mesh
 
@@ -1637,7 +1637,7 @@ index f90d46a..021676c 100644
 From 0396a097793c3231baf43d881fd6265c4708e422 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:05 +0000
-Subject: [PATCH 33/39] MeshBuilder.build() hands back the index array it
+Subject: [PATCH 33/51] MeshBuilder.build() hands back the index array it
  filled when that is already 16-bit, instead of copying it into another of the
  same type; it is copied only to narrow a 32-bit one. Every unit model's data
  and index bytes are identical
@@ -1670,7 +1670,7 @@ index 8134867..a66c937 100644
 From e7452519340a2d72c546355dcb075c7401529ede Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:11 +0000
-Subject: [PATCH 34/39] loft()'s doc comment names the options the code reads
+Subject: [PATCH 34/51] loft()'s doc comment names the options the code reads
  for a part-way sweep, a0 / a1 (it said n0 / n1). Comment only
 
 structures-mesh-atlas F3
@@ -1703,7 +1703,7 @@ index a66c937..97acbe7 100644
 From a851d05a50747bee4eb93d230b385a3a6168966d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:22 +0000
-Subject: [PATCH 35/39] atlas.js: ATLAS_SIZE and CELLPX are no longer exported
+Subject: [PATCH 35/51] atlas.js: ATLAS_SIZE and CELLPX are no longer exported
  (nothing outside the file imports them; COLS and SPR, which the renderer and
  fx import, stay)
 
@@ -1736,7 +1736,7 @@ index 8097b19..a293722 100644
 From 4f05ba96d8443cd977800b0538d35f9eabd3c4a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:09:08 +0000
-Subject: [PATCH 36/39] A brazier on the Deeping Wall's walk comes down with
+Subject: [PATCH 36/51] A brazier on the Deeping Wall's walk comes down with
  its section: torchSites tags those sites with their section, and the fires
  piece is rebuilt without the ones whose section is breached (it was built
  once and they hung in the air over the gap). Their firelight stays in the
@@ -1794,7 +1794,7 @@ index 021676c..fda31fa 100644
 From f11bf9d24a338b5112f2046e7c5972a4f9865349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:10:09 +0000
-Subject: [PATCH 37/39] atlas.js draws only the fourteen sprites that are
+Subject: [PATCH 37/51] atlas.js draws only the fourteen sprites that are
  sampled (particles and ground marks): the unit, engine, aircraft, projectile
  and icon cells and their helpers were drawn at start-up and never used, since
  those are models. The cells kept have their numbers and, with the random
@@ -2104,7 +2104,7 @@ index a293722..9e6157c 100644
 From 7d58142f0f3a5c19801bd1b99991af01f196212a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:11:30 +0000
-Subject: [PATCH 38/39] The built-in horn tower's eight sides are turned half a
+Subject: [PATCH 38/51] The built-in horn tower's eight sides are turned half a
  side, as its loops, piers and buttresses assume: the angle was passed in
  lathe's part slot (and cut to 0), so every loop slit lay 4 to 33 cm inside
  the shaft; it now goes as the sweep's start angle. The brazier flame's 0.4 in
@@ -2165,7 +2165,7 @@ index fda31fa..156b5a9 100644
 From cf05af16f15c34cb81a82cc83c42ecc41db8f126 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:12:09 +0000
-Subject: [PATCH 39/39] MeshBuilder carries normals through a transform by its
+Subject: [PATCH 39/51] MeshBuilder carries normals through a transform by its
  inverse transpose, not by the matrix itself: the two agree for a turn, a
  mirror or an even scale, but under the uneven stretch of the rock lumps round
  the hall the stored normals were a mean 28 degrees off (44 at worst). Only
@@ -2204,6 +2204,959 @@ index 97acbe7..c93d86b 100644
  
    // --------------------------------------------------------------- emitters
    /** One triangle. Normals may be null (flat shaded); colors are per vertex. */
+-- 
+2.43.0
+
+
+From 9bc67a8bb1510606d70633d441c8a8f2570aacdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:56:28 +0000
+Subject: [PATCH 40/51] The cargo plane's built-in stand-in no longer tags its
+ four propellers as the main rotor: with no rotor pivot of its own they
+ circled the model's origin, and the stand-in is what casts the shadow, so
+ dark bars swept round the plane's shadow whenever the cargo pack was not in
+ use. They are static, as on the full model
+
+models-legacy-cargo-props-orbit
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/legacy.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index e224512..81cb68c 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -164,7 +164,7 @@ export const legacy = {
+   cargo: (m) => {
+     m.box(0, 0, 0, 27, 4.0, 4.0, C.jet); m.beam([13.5, 0, -0.3], [16.5, 0, -0.9], 2.4, C.jet); m.box(13.5, 0, 0.9, 2.4, 2.6, 1.2, C.glass);
+     m.box(1.5, 0, 1.9, 5.0, 38, 0.5, C.jet);
+-    for (const y of [5.5, 11, -5.5, -11]) { m.box(3.4, y, 1.3, 3.8, 1.2, 1.2, C.vehDk); m.box(5.4, y, 1.3, 0.1, 4.2, 0.3, C.gun, 6); }
++    for (const y of [5.5, 11, -5.5, -11]) { m.box(3.4, y, 1.3, 3.8, 1.2, 1.2, C.vehDk); m.box(5.4, y, 1.3, 0.1, 4.2, 0.3, C.gun); }
+     m.beam([-13, 0, 0.6], [-17.5, 0, 2.2], 2.4, C.jet); m.frameBox([-16.6, 0, 5], [1.6, 0, 0], [0, 0.14, 0], [-0.9, 0, 3.0], C.jet); m.box(-16.6, 0, 2.6, 3.2, 12, 0.3, C.jet);
+   },
+   chute: (m) => {
+-- 
+2.43.0
+
+
+From c6244609ac3e5033f24c3eb44fc201e951c06f7b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:56:55 +0000
+Subject: [PATCH 41/51] The far-view box takes the two-box figure of a man only
+ for the models marked man (the soldiers and the Uruk-hai on foot), held to
+ 2.1 m: the test on the bounding box drew the pikeman as a 3.7 m slab and the
+ crate, warg and mortar as standing men. Box tier only; the berserkers' raised
+ blade no longer stretches theirs
+
+models-boxlod-tall-misfires
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/horde.js    | 18 +++++++++---------
+ src/render/models/index.js    | 14 +++++++++-----
+ src/render/models/infantry.js | 12 ++++++------
+ 3 files changed, 24 insertions(+), 20 deletions(-)
+
+diff --git a/src/render/models/horde.js b/src/render/models/horde.js
+index 4ed7e91..f359ae1 100644
+--- a/src/render/models/horde.js
++++ b/src/render/models/horde.js
+@@ -112,12 +112,12 @@ function quiver(m) { m.mat = MAT.HIDE; m.push().translate(-0.2, 0.1, 1.3).rotX(0
+ export const horde = {
+   // sword and shield
+   uruk: {
+-    anim: ANIM(1.2), mid: mid(),
++    man: true, anim: ANIM(1.2), mid: mid(),
+     build: (m) => { const J = uruk(m, { pose: { ...SWORD_ARM, ...SHIELD_ARM } }); inHand(m, J.handR, 1.1, () => blade(m, 0.95, 0.075, F)); shield(m, J.handL); },
+   },
+   // pike
+   urukB: {
+-    big: false, anim: ANIM(0.9), mid: mid({ weapon: { len: 0.9, rise: 2.4, thick: 0.05, col: C.woodDk } }),
++    man: true, big: false, anim: ANIM(0.9), mid: mid({ weapon: { len: 0.9, rise: 2.4, thick: 0.05, col: C.woodDk } }),
+     build: (m) => {
+       const J = uruk(m, { pose: { ...LOOSE_ARM, elbowR: [0.18, -0.36, 1.18], handR: [0.4, -0.3, 1.3] }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, helm: [0.23, 0.22, 0.24], crest: C.rust, cloth: [0.3, 0.2, 0.12] });
+       inHand(m, J.handR, 1.25, () => { m.mat = MAT.TIMBER; m.tube([-0.9, 0, 0], [2.3, 0, 0], 0.024, 0.02, 5, C.woodDk, F); m.mat = MAT.IRON; m.lathe([[0.03, 0], [0.045, 0.06], [0.012, 0.42], [0, 0.46]], 4, C.blade, F, [2.3, 0, 0], 'x'); });
+@@ -125,7 +125,7 @@ export const horde = {
+   },
+   // sword only, lighter kit
+   urukC: {
+-    anim: ANIM(1.3), mid: mid({ torso: [0.25, 0.2, 0.17] }),
++    man: true, anim: ANIM(1.3), mid: mid({ torso: [0.25, 0.2, 0.17] }),
+     build: (m) => {
+       const J = uruk(m, { pose: { ...SWORD_ARM, ...LOOSE_ARM }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, onePauldron: true, plate: [0.24, 0.2, 0.18], cloth: [0.34, 0.12, 0.09], hand: false });
+       m.box(J.chest[0] + 0.19, 0, 1.3, 0.012, 0.13, 0.16, WHITE);                                     // the Hand on the breastplate instead
+@@ -133,14 +133,14 @@ export const horde = {
+     },
+   },
+   archer: {
+-    anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.3, 0.2, 0.12], head: LEATHER, weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
++    man: true, anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.3, 0.2, 0.12], head: LEATHER, weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
+     build: (m) => {
+       uruk(m, { pose: { elbowL: [0.3, 0.3, 1.18], handL: [0.56, 0.06, 1.27], elbowR: [0.1, -0.36, 1.16], handR: [0.3, -0.08, 1.26] }, parts: { armL: A, foreL: A, armR: A, foreR: A }, cap: true, noPauldrons: true, plate: [0.28, 0.2, 0.14], cloth: [0.3, 0.2, 0.12], noGreaves: true });
+       crossbow(m); quiver(m);
+     },
+   },
+   archerB: {
+-    anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.24, 0.2, 0.18], weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
++    man: true, anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.24, 0.2, 0.18], weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
+     build: (m) => {
+       uruk(m, { pose: { elbowL: [0.3, 0.3, 1.18], handL: [0.56, 0.06, 1.27], elbowR: [0.1, -0.36, 1.16], handR: [0.3, -0.08, 1.26] }, parts: { armL: A, foreL: A, armR: A, foreR: A }, noPauldrons: true, helm: [0.25, 0.24, 0.26], cloth: [0.22, 0.19, 0.16] });
+       crossbow(m); quiver(m);
+@@ -148,7 +148,7 @@ export const horde = {
+   },
+   // bare to the waist, a two-handed blade held high
+   berserker: {
+-    anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
++    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+     build: (m) => {
+       const J = uruk(m, { bare: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, noBracers: true, cloth: [0.2, 0.16, 0.14] });
+       m.box(J.chest[0] + 0.165 * BULK, 0, 1.3, 0.012, 0.1, 0.22, [0.6, 0.12, 0.08]);                  // war paint
+@@ -156,7 +156,7 @@ export const horde = {
+     },
+   },
+   berserkerB: {
+-    anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
++    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+     build: (m) => {
+       const J = uruk(m, { bare: true, noHelm: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, cloth: [0.3, 0.1, 0.08] });
+       m.box(J.head[0] + 0.095, 0, J.head[2] + 0.02, 0.02, 0.15, 0.1, WHITE);                           // the Hand across the face
+@@ -166,7 +166,7 @@ export const horde = {
+   },
+   // carries the blasting charge: a spiked iron sphere with a fuse
+   sapper: {
+-    anim: ANIM(0), mid: (m) => { mid({ torso: C.pale, arm: C.pale, weapon: null })(m); m.box(0.5, 0, 1.15, 0.5, 0.5, 0.5, [0.13, 0.13, 0.14]); },
++    man: true, anim: ANIM(0), mid: (m) => { mid({ torso: C.pale, arm: C.pale, weapon: null })(m); m.box(0.5, 0, 1.15, 0.5, 0.5, 0.5, [0.13, 0.13, 0.14]); },
+     build: (m) => {
+       uruk(m, { bare: true, skin: C.pale, pose: { elbowL: [0.28, 0.36, 1.14], handL: [0.52, 0.28, 1.12], elbowR: [0.28, -0.36, 1.14], handR: [0.52, -0.28, 1.12] }, parts: { armR: 0, foreR: 0 }, noPauldrons: true, cloth: [0.25, 0.2, 0.16] });
+       m.mat = MAT.IRON;
+@@ -178,7 +178,7 @@ export const horde = {
+   },
+   // a captain: taller, cloaked and crested, with the banner of the White Hand at his back
+   chief: {
+-    anim: ANIM(1.3), mid: (m) => { mid({ k: 1.08, torso: [0.26, 0.24, 0.26] })(m); m.beam([-0.22, -0.2, 1.2], [-0.3, -0.2, 3.9], 0.06, C.woodDk); m.box(-0.75, -0.2, 3.4, 0.86, 0.03, 0.9, C.red, PART.BANNER); },
++    man: true, anim: ANIM(1.3), mid: (m) => { mid({ k: 1.08, torso: [0.26, 0.24, 0.26] })(m); m.beam([-0.22, -0.2, 1.2], [-0.3, -0.2, 3.9], 0.06, C.woodDk); m.box(-0.75, -0.2, 3.4, 0.86, 0.03, 0.9, C.red, PART.BANNER); },
+     build: (m) => {
+       const J = uruk(m, { k: 1.08, pose: { ...SWORD_ARM, ...LOOSE_ARM }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, plate: [0.26, 0.24, 0.26], helm: [0.24, 0.23, 0.25], crest: C.red, pauldron: [0.42, 0.4, 0.42] });
+       m.box(J.head[0] - 0.02, 0, J.head[2] + 0.2, 0.3, 0.03, 0.1, C.red);                             // tall crest
+diff --git a/src/render/models/index.js b/src/render/models/index.js
+index 0a2a457..219fab3 100644
+--- a/src/render/models/index.js
++++ b/src/render/models/index.js
+@@ -31,11 +31,15 @@ const modules = [infantry, horde, vehicles, siege, aircraft, props];
+ 
+ function make(fn) { const m = new MeshBuilder(); fn(m); return m.build(); }
+ 
+-/** Far-view stand-in: one box (two for a standing figure) the size and average color of the mesh. */
+-function boxLod(mesh) {
++/**
++ * Far-view stand-in: one box the size and average color of the mesh, or two (body and head) for a man on foot,
++ * held to a man's height so a pike or banner does not stretch him (a bounding box alone took crates and wargs
++ * for men and a pikeman for a slab).
++ */
++function boxLod(mesh, man) {
+   const b = mesh.bbox, lm = new MeshBuilder(), a = mesh.avg, k = 1.25;
+-  const bw = Math.min(0.8, Math.max(0.45, (b[3] - b[2]) * 0.7)), tall = b[4] > 1.2 && b[4] < 3.2 && b[1] - b[0] < 3;
+-  if (tall) { lm.box(0, 0, b[4] * 0.42, bw * 0.7, bw, b[4] * 0.84, [a[0] * k, a[1] * k, a[2] * k]); lm.box(0.02, 0, b[4] * 0.9, bw * 0.55, bw * 0.55, b[4] * 0.2, [a[0] * k * 1.3, a[1] * k * 1.3, a[2] * k * 1.3]); }
++  const bw = Math.min(0.8, Math.max(0.45, (b[3] - b[2]) * 0.7)), h = Math.min(b[4], 2.1);
++  if (man) { lm.box(0, 0, h * 0.42, bw * 0.7, bw, h * 0.84, [a[0] * k, a[1] * k, a[2] * k]); lm.box(0.02, 0, h * 0.9, bw * 0.55, bw * 0.55, h * 0.2, [a[0] * k * 1.3, a[1] * k * 1.3, a[2] * k * 1.3]); }
+   else lm.box((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[4] / 2, Math.max(0.5, (b[1] - b[0]) * 0.8), Math.max(0.5, (b[3] - b[2]) * 0.8), Math.max(0.6, b[4]), [a[0] * k, a[1] * k, a[2] * k]);
+   return lm.build();
+ }
+@@ -52,7 +56,7 @@ export function buildModels() {
+     const ref = mid || full, b = ref.bbox;
+     const anim = (h && h.anim) || ANIM[name] || ANIM.default;
+     out[name] = {
+-      name, full, mid, lod: boxLod(ref), bbox: full.bbox,
++      name, full, mid, lod: boxLod(ref, !!(h && h.man)), bbox: full.bbox,
+       anim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => anim[k] || 0),
+       // large things are never reduced to a box: they stay recognizable from any distance
+       big: h && h.big != null ? h.big : b[4] > 3.2 || b[1] - b[0] > 4,
+diff --git a/src/render/models/infantry.js b/src/render/models/infantry.js
+index 9298beb..ca458c9 100644
+--- a/src/render/models/infantry.js
++++ b/src/render/models/infantry.js
+@@ -81,13 +81,13 @@ function soldier(m, o = {}) {
+ const mid = (o = {}) => (m) => blockFigure(m, { legs: C.uniDk, torso: o.uni || C.uni, head: o.helm || C.helm, arm: o.uni || C.uni, weapon: { len: 0.6, thick: 0.07, col: C.gun, z: 1.33, y: -0.07, ...(o.weapon || {}) } });
+ 
+ export const infantry = {
+-  rifle: { anim: ANIM, mid: mid(), build: (m) => { soldier(m); rifle(m, -0.07, 1.345); } },
++  rifle: { man: true, anim: ANIM, mid: mid(), build: (m) => { soldier(m); rifle(m, -0.07, 1.345); } },
+   mg: {
+-    anim: ANIM, mid: mid({ weapon: { len: 0.85, thick: 0.1 } }),
++    man: true, anim: ANIM, mid: mid({ weapon: { len: 0.85, thick: 0.1 } }),
+     build: (m) => { soldier(m); rifle(m, -0.07, 1.34, { len: 1.12, heavy: true, optic: false }); m.mat = MAT.IRON; for (let k = 0; k < 5; k++) m.box(0.1 - k * 0.03, 0.05 + k * 0.035, 1.3 - k * 0.05, 0.03, 0.05, 0.045, [0.5, 0.4, 0.18]); },   // a belt over the shoulder
+   },
+   marksman: {
+-    anim: ANIM, mid: mid({ uni: C.ghil, helm: C.ghil, weapon: { len: 0.95, thick: 0.06 } }),
++    man: true, anim: ANIM, mid: mid({ uni: C.ghil, helm: C.ghil, weapon: { len: 0.95, thick: 0.06 } }),
+     build: (m) => {
+       const g = C.ghil;
+       soldier(m, { uni: g, vest: dim(g, 0.8), helm: g, hat: 'boonie', pack: false });
+@@ -98,7 +98,7 @@ export const infantry = {
+     },
+   },
+   grenadier: {
+-    anim: ANIM, mid: mid(),
++    man: true, anim: ANIM, mid: mid(),
+     build: (m) => {
+       soldier(m); rifle(m, -0.07, 1.345, { launcher: true });
+       m.mat = MAT.IRON;
+@@ -106,7 +106,7 @@ export const infantry = {
+     },
+   },
+   at: {
+-    anim: [0.9, 0.05, 1.4, -0.05, 0.1, 0.5], mid: mid({ weapon: { len: 1.2, thick: 0.15, col: C.vehDk, z: 1.6, y: -0.22 } }),
++    man: true, anim: [0.9, 0.05, 1.4, -0.05, 0.1, 0.5], mid: mid({ weapon: { len: 1.2, thick: 0.15, col: C.vehDk, z: 1.6, y: -0.22 } }),
+     build: (m) => {
+       soldier(m, { pose: { elbowL: [0.3, 0.14, 1.34], handL: [0.42, -0.1, 1.5], elbowR: [0.12, -0.33, 1.3], handR: [0.22, -0.2, 1.5] } });
+       // launch tube on the shoulder, sight unit under it, two spare rounds on the pack
+@@ -118,7 +118,7 @@ export const infantry = {
+     },
+   },
+   cmd: {
+-    anim: ANIM, mid: (m) => { mid({ helm: [0.25, 0.3, 0.2] })(m); m.beam([-0.3, 0.12, 1.5], [-0.42, 0.12, 3.3], 0.035, C.gun); m.box(-0.62, 0.12, 3.05, 0.42, 0.03, 0.3, [0.35, 0.7, 0.9], PART.BANNER); },
++    man: true, anim: ANIM, mid: (m) => { mid({ helm: [0.25, 0.3, 0.2] })(m); m.beam([-0.3, 0.12, 1.5], [-0.42, 0.12, 3.3], 0.035, C.gun); m.box(-0.62, 0.12, 3.05, 0.42, 0.03, 0.3, [0.35, 0.7, 0.9], PART.BANNER); },
+     build: (m) => {
+       soldier(m, { helm: [0.36, 0.14, 0.12], hat: 'beret', pack: false });
+       rifle(m, -0.07, 1.345, { len: 0.8 });
+-- 
+2.43.0
+
+
+From a3a2ba2b77dc6fa9dc00d91ba33668f39c4dafd1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:57:09 +0000
+Subject: [PATCH 42/51] The warg rider's bare arms take the Uruk skin color:
+ figure() colors bare arms with col.skin, and the rider passed his color as
+ arms, so they came out in its default human flesh
+
+models-warg-rider-human-skin
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/horde.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/models/horde.js b/src/render/models/horde.js
+index f359ae1..6a7d42a 100644
+--- a/src/render/models/horde.js
++++ b/src/render/models/horde.js
+@@ -219,7 +219,7 @@ export const horde = {
+         n: 5, bulk: 1.0, noHead: true, noHands: true,
+         pose: { pelvis: [-0.12, 0, 1.24], chest: [0.02, 0, 1.62], neck: [0.07, 0, 1.76], head: [0.11, 0, 1.87], hipL: [-0.12, 0.13, 1.22], kneeL: [0.14, 0.3, 1.02], ankleL: [0.06, 0.32, 0.66],
+           shoulderL: [0.02, 0.24, 1.7], elbowL: [0.22, 0.28, 1.5], handL: [0.44, 0.14, 1.42], elbowR: [0.14, -0.32, 1.5], handR: [0.32, -0.3, 1.68] },
+-        col: { legs: C.iron, torso: C.iron, arms: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
++        col: { legs: C.iron, torso: C.iron, skin: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
+         parts: { thighL: 0, shinL: 0, thighR: 0, shinR: 0, armR: A, foreR: A },
+       });
+       m.mat = MAT.IRON; m.sphere(J.head, [0.125, 0.115, 0.12], C.ironLt, 0, 6, 4);
+-- 
+2.43.0
+
+
+From cd3a73333843271b23b0d14f7aca978b1438147b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:57:16 +0000
+Subject: [PATCH 43/51] The built-in troll and warg stand-ins hold the club and
+ blade in the right hand, as the full models do: they had them in the left, so
+ the weapon changed hands with the level of detail and the shadow of a troll
+ drawn in full held it on the other side
+
+models-troll-warg-standin-mirrored
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/legacy.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index 81cb68c..17f72cf 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -79,14 +79,14 @@ export const legacy = {
+     m.box(0, 0, 0.82, 1.7, 0.56, 0.6, C.fur); m.box(0.95, 0, 0.98, 0.56, 0.42, 0.42, [0.26, 0.21, 0.17]); m.box(1.3, 0, 0.9, 0.36, 0.24, 0.22, [0.2, 0.16, 0.13]);
+     m.box(-0.95, 0, 0.9, 0.5, 0.12, 0.12, C.fur);
+     m.box(0.6, 0.2, 0.3, 0.18, 0.16, 0.6, C.fur, 1); m.box(0.6, -0.2, 0.3, 0.18, 0.16, 0.6, C.fur, 2); m.box(-0.6, 0.2, 0.3, 0.18, 0.16, 0.6, C.fur, 2); m.box(-0.6, -0.2, 0.3, 0.18, 0.16, 0.6, C.fur, 1);
+-    m.box(-0.1, 0, 1.4, 0.34, 0.5, 0.56, C.iron); m.ball(-0.06, 0, 1.82, 0.15, C.ironLt); m.beam([0.1, 0.3, 1.4], [0.7, 0.3, 2.0], 0.06, C.blade, 3);
++    m.box(-0.1, 0, 1.4, 0.34, 0.5, 0.56, C.iron); m.ball(-0.06, 0, 1.82, 0.15, C.ironLt); m.beam([0.1, -0.3, 1.4], [0.7, -0.3, 2.0], 0.06, C.blade, 3);
+   },
+   troll: (m) => {
+     m.box(0, 0.5, 0.75, 0.6, 0.6, 1.5, C.trollDk, 1); m.box(0, -0.5, 0.75, 0.6, 0.6, 1.5, C.trollDk, 2);
+     m.box(0, 0, 2.2, 1.0, 1.6, 1.5, C.troll); m.box(0.05, 0, 2.0, 1.06, 1.2, 0.9, [0.2, 0.19, 0.18]);
+     m.ball(0.25, 0, 3.2, 0.42, C.troll);
+-    m.box(0.3, 1.0, 2.1, 0.5, 0.45, 1.5, C.troll, 3); m.box(0.3, -1.0, 2.1, 0.5, 0.45, 1.5, C.troll);
+-    m.beam([0.5, 1.0, 1.5], [1.6, 1.0, 3.3], 0.3, C.woodDk, 3); m.ball(1.65, 1.0, 3.4, 0.42, C.iron, 3);
++    m.box(0.3, -1.0, 2.1, 0.5, 0.45, 1.5, C.troll, 3); m.box(0.3, 1.0, 2.1, 0.5, 0.45, 1.5, C.troll);
++    m.beam([0.5, -1.0, 1.5], [1.6, -1.0, 3.3], 0.3, C.woodDk, 3); m.ball(1.65, -1.0, 3.4, 0.42, C.iron, 3);
+   },
+   ladder: (m) => {
+     m.box(0, 0.35, 1.45, 12, 0.12, 0.12, C.wood); m.box(0, -0.35, 1.45, 12, 0.12, 0.12, C.wood);
+-- 
+2.43.0
+
+
+From 0d5275e8e6d8f8f0562580ffce6fdef90a795d3d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:57:34 +0000
+Subject: [PATCH 44/51] The built-in berserkers' forearms turn about their own
+ elbows: ANIM() fixed the elbow pivot at the sword arm's height, 0.32 m below
+ the berserkers' raised elbows, so on each strike the forearm and blade slid
+ up to 0.2 m off the upper arm. ANIM takes the elbow height as a third
+ argument
+
+models-berserker-elbow-pivot
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/horde.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/render/models/horde.js b/src/render/models/horde.js
+index 6a7d42a..10affe4 100644
+--- a/src/render/models/horde.js
++++ b/src/render/models/horde.js
+@@ -19,7 +19,7 @@ const SWORD_ARM = { elbowR: [0.2, -0.36, 1.2], handR: [0.42, -0.3, 1.38] };
+ const SHIELD_ARM = { elbowL: [0.22, 0.35, 1.2], handL: [0.42, 0.26, 1.24] };
+ const LOOSE_ARM = { elbowL: [0.04, 0.37, 1.16], handL: [0.14, 0.33, 0.92] };
+ // hip, shoulder x/z, swing, recoil, knee, -, elbow x/z
+-const ANIM = (swing, recoil = 0) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, 1.2];
++const ANIM = (swing, recoil = 0, elbowZ = 1.2) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, elbowZ];
+ const BULK = 1.18;
+ 
+ /** Single-edged blade along +x from the hand, with the Uruk back-spike near the point. */
+@@ -148,7 +148,7 @@ export const horde = {
+   },
+   // bare to the waist, a two-handed blade held high
+   berserker: {
+-    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
++    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+     build: (m) => {
+       const J = uruk(m, { bare: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, noBracers: true, cloth: [0.2, 0.16, 0.14] });
+       m.box(J.chest[0] + 0.165 * BULK, 0, 1.3, 0.012, 0.1, 0.22, [0.6, 0.12, 0.08]);                  // war paint
+@@ -156,7 +156,7 @@ export const horde = {
+     },
+   },
+   berserkerB: {
+-    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
++    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+     build: (m) => {
+       const J = uruk(m, { bare: true, noHelm: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, cloth: [0.3, 0.1, 0.08] });
+       m.box(J.head[0] + 0.095, 0, J.head[2] + 0.02, 0.02, 0.15, 0.1, WHITE);                           // the Hand across the face
+-- 
+2.43.0
+
+
+From 2dfd86652359d779c4fc0ca9c072badc7785c96a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:58:33 +0000
+Subject: [PATCH 45/51] The ladder and ram are drawn from ladderBare and
+ ramBare by name, and the crewed ladder and ram models (with crewman, which
+ only they used, and their stand-ins) are gone: every ladder and ram has crew,
+ so the renderer always swapped in the bare timber and the crewed models, some
+ 3,800 triangles, were built and uploaded for nothing. ramBare's anim keeps
+ only the recoil its log uses. The same models are drawn as before
+
+models-crewed-ladder-ram-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/legacy.js | 13 ------------
+ src/render/models/siege.js  | 41 ++++++-------------------------------
+ src/render/renderer.js      |  6 ++----
+ 3 files changed, 8 insertions(+), 52 deletions(-)
+
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index 17f72cf..a2f0e2c 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -88,11 +88,6 @@ export const legacy = {
+     m.box(0.3, -1.0, 2.1, 0.5, 0.45, 1.5, C.troll, 3); m.box(0.3, 1.0, 2.1, 0.5, 0.45, 1.5, C.troll);
+     m.beam([0.5, -1.0, 1.5], [1.6, -1.0, 3.3], 0.3, C.woodDk, 3); m.ball(1.65, -1.0, 3.4, 0.42, C.iron, 3);
+   },
+-  ladder: (m) => {
+-    m.box(0, 0.35, 1.45, 12, 0.12, 0.12, C.wood); m.box(0, -0.35, 1.45, 12, 0.12, 0.12, C.wood);
+-    for (let x = -5.5; x <= 5.5; x += 1) m.box(x, 0, 1.45, 0.08, 0.7, 0.08, C.woodDk);
+-    for (const [x, y] of [[-4, 0.6], [-4, -0.6], [0, 0.6], [0, -0.6], [4, 0.6], [4, -0.6]]) { m.box(x, y, 0.42, 0.22, 0.2, 0.84, C.iron, y > 0 ? 1 : 2); m.box(x, y, 1.1, 0.34, 0.4, 0.55, C.iron); m.ball(x + 0.03, y, 1.52, 0.15, C.ironLt); }
+-  },
+   ladderBare: (m) => {
+     m.box(0, 0.35, 1.45, 12, 0.12, 0.12, C.wood); m.box(0, -0.35, 1.45, 12, 0.12, 0.12, C.wood);
+     for (let x = -5.5; x <= 5.5; x += 1) m.box(x, 0, 1.45, 0.08, 0.7, 0.08, C.woodDk);
+@@ -103,14 +98,6 @@ export const legacy = {
+     for (let k = 1; k < 24; k++) { const u = k / 24; m.beam([top[0] * u, 0.4, top[2] * u], [top[0] * u, -0.4, top[2] * u], 0.09, C.woodDk); }
+     m.beam([3.3, 0.4, 12.6], [3.9, 0.4, 12.2], 0.1, C.steel); m.beam([3.3, -0.4, 12.6], [3.9, -0.4, 12.2], 0.1, C.steel);
+   },
+-  ram: (m) => {
+-    for (const x of [-1.8, 1.4]) { m.wheel(x, 1.2, 0.5, 0.5, 0.3, C.woodDk); m.wheel(x, -1.2, 0.5, 0.5, 0.3, C.woodDk); }
+-    m.box(-0.2, 0, 0.75, 4.8, 2.2, 0.2, C.woodDk);
+-    for (const [x, y] of [[-2.4, 1.0], [-2.4, -1.0], [2.0, 1.0], [2.0, -1.0]]) m.beam([x, y, 0.8], [x, y * 0.3, 2.9], 0.2, C.wood);
+-    m.frameBox([-0.2, 0.62, 2.35], [2.5, 0, 0], [0, 0.6, -0.55], [0, 0.03, 0.03], C.hide); m.frameBox([-0.2, -0.62, 2.35], [2.5, 0, 0], [0, 0.6, 0.55], [0, -0.03, 0.03], C.hide);
+-    m.box(0.4, 0, 1.5, 6.4, 0.5, 0.5, C.wood, 3); m.box(3.75, 0, 1.5, 0.6, 0.62, 0.62, C.ironLt, 3);
+-    for (const [x, y] of [[-1.5, 0.75], [-1.5, -0.75], [0.5, 0.75], [0.5, -0.75]]) { m.box(x, y, 1.15, 0.3, 0.4, 0.55, C.iron); m.ball(x, y, 1.55, 0.15, C.ironLt); }
+-  },
+   ramBare: (m) => {
+     for (const x of [-1.8, 1.4]) { m.wheel(x, 1.2, 0.5, 0.5, 0.3, C.woodDk); m.wheel(x, -1.2, 0.5, 0.5, 0.3, C.woodDk); }
+     m.box(-0.2, 0, 0.75, 4.8, 2.2, 0.2, C.woodDk);
+diff --git a/src/render/models/siege.js b/src/render/models/siege.js
+index 54339e1..83722d7 100644
+--- a/src/render/models/siege.js
++++ b/src/render/models/siege.js
+@@ -1,30 +1,17 @@
+-// The horde's engines: scaling ladders and their crews, the battering ram, catapults and the great
++// The horde's engines: scaling ladders, the battering ram, catapults and the great
+ // siege towers. Moving pieces (the ram's log, the catapult's arm, the tower's drawbridge) are part ARM.
+ 
+ import { PART } from '../mesh.js';
+ import { MAT } from '../materials.js';
+-import { figure, dim } from './figure.js';
++import { dim } from './figure.js';
+ import { C } from './legacy.js';
+ 
+ const A = PART.ARM;
+-const WOOD = C.wood, WOODD = C.woodDk, IRON = C.iron, IRONL = C.ironLt, SKIN = [0.36, 0.3, 0.25], WHITE = [0.92, 0.9, 0.84], ROPE = [0.55, 0.46, 0.32];
++const WOOD = C.wood, WOODD = C.woodDk, IRON = C.iron, IRONL = C.ironLt, WHITE = [0.92, 0.9, 0.84], ROPE = [0.55, 0.46, 0.32];
+ 
+ /** Length of the lashed ladder's model from its foot to the head of its rails (the renderer stretches it to the span it must reach). */
+ export const LASHED_LEN = 24.6;
+ 
+-/** A lightly built Uruk for crews: walks, arms up to whatever it carries or pushes at height z. */
+-function crewman(m, x, y, hold = 1.45, reach = 0.25) {
+-  m.at(x, y, 0, 0, () => {
+-    const J = figure(m, {
+-      n: 5, bulk: 1.15, noHead: true, noHands: true,
+-      pose: { pelvis: [0, 0, 0.93], chest: [0.05, 0, 1.36], neck: [0.09, 0, 1.52], head: [0.13, 0, 1.64], hipL: [0, 0.125, 0.9], kneeL: [0.06, 0.145, 0.5], ankleL: [0, 0.155, 0.09],
+-        shoulderL: [0.06, 0.28, 1.45], elbowL: [0.12 + reach * 0.5, 0.3, (1.45 + hold) / 2 - 0.12], handL: [0.1 + reach, 0.24, hold] },
+-      col: { legs: IRON, torso: IRON, arms: SKIN, boots: [0.12, 0.1, 0.09] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
+-    });
+-    m.withMat(MAT.IRON, () => m.sphere(J.head, [0.13, 0.118, 0.125], IRONL, 0, 6, 3));
+-    m.withMat(MAT.PLAIN, () => m.box(J.head[0] + 0.118, 0, J.head[2] + 0.06, 0.02, 0.07, 0.06, WHITE));
+-  });
+-}
+ /** Solid wooden wheel with an iron tire and hub, lying across the frame. */
+ function cartWheel(m, x, y, z, r, w, n = 12) {
+   m.withMat(MAT.TIMBER, () => m.lathe([[r * 0.94, -w / 2], [r * 0.94, w / 2], [r * 0.94, w / 2], [0, w / 2, dim(WOODD, 0.8)]], n, WOODD, 0, [x, y, z], 'y'));
+@@ -74,16 +61,7 @@ function ladderBody(m) {
+ }
+ 
+ export const siege = {
+-  // a twelve-meter ladder carried at shoulder height
+-  ladder: {
+-    // hip, -, -, -, -, knee, -, -, -, fore-and-aft position of the carriers
+-    anim: [0.9, 0, 0, 0, 0, 0.5, 0, 0, 0, 3.6],
+-    build: (m) => {
+-      ladderBody(m);
+-      for (const x of [-3.6, 3.6]) for (const s of [-1, 1]) m.push().scale(1, s, 1) && (crewman(m, x, 0.66, 1.47, 0.02), m.pop());
+-    },
+-  },
+-  // the ladder alone: with crewed engines on, its carriers are soldiers in their own right
++  // a twelve-meter ladder carried at shoulder height (its carriers are soldiers of their own, drawn as such)
+   ladderBare: { build: (m) => ladderBody(m) },
+   // two ladders lashed end to end, up the Hornburg's ring wall (src/sim/lashed.js). Laid flat along +x from its foot:
+   // the renderer pitches it up with the instance's tilt and stretches it (by LASHED_LEN) to reach the parapet. The upper
+@@ -118,15 +96,8 @@ export const siege = {
+       m.withMat(MAT.IRON, () => { for (const s of [-1, 1]) { m.tube([3.3, s * 0.4, 12.6], [3.95, s * 0.4, 12.75], 0.05, 0.04, 5, IRONL); m.tube([3.95, s * 0.4, 12.75], [4.05, s * 0.4, 12.2], 0.04, 0.02, 5, IRONL); m.box(0.05, s * 0.4, 0.12, 0.3, 0.14, 0.24, IRON); } });
+     },
+   },
+-  ram: {
+-    // the log lunges forward on each blow (negative recoil); the crew push at the rear and the front
+-    anim: [0.9, 0, 0, 0, -1.3, 0.5, 0, 0, 0, 1.55],
+-    build: (m) => {
+-      ramBody(m);
+-      for (const x of [-1.55, 1.55]) for (const s of [-1, 1]) m.push().scale(1, s, 1) && (crewman(m, x, 0.7, 1.35, 0.3), m.pop());
+-    },
+-  },
+-  ramBare: { anim: [0.9, 0, 0, 0, -1.3, 0.5, 0, 0, 0, 1.55], build: (m) => ramBody(m) },
++  // the ram (its crew are soldiers of their own): the log lunges forward on each blow (negative recoil)
++  ramBare: { anim: [0, 0, 0, 0, -1.3], build: (m) => ramBody(m) },
+   catapult: {
+     // the arm (part ARM) whips up and over about its axle
+     anim: [0, 0.8, 1.45, 1.35, 0],
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index f34387e..4e424b3 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -47,7 +47,7 @@ const SUN_GAIN = 1.3, AMB_GAIN = 1.1, EXPOSURE = 1.05;
+ // whether individuals vary a little in height
+ const MESH_OF = { rifle: [['rifle'], 1.3, 1], mg: [['mg'], 1.3, 1], marksman: [['marksman'], 1.3, 1], grenadier: [['grenadier'], 1.3, 1], at: [['at'], 1.3, 1], cmd: [['cmd'], 1.4, 0], mortar: [['mortar'], 1.3, 0], howitzer: [['howitzer'], 1.15, 0],
+   ifv: [['ifv'], 1, 0], tank: [['tank'], 1, 0], cache: [['cache'], 1, 0], crate: [['crate'], 1, 0], uruk: [['uruk', 'urukB', 'urukC'], 1.3, 1], archer: [['archer', 'archerB'], 1.3, 1], berserker: [['berserker', 'berserkerB'], 1.4, 1], sapper: [['sapper'], 1.35, 0], chief: [['chief'], 1.6, 0],
+-  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladder'], 1, 0], ram: [['ram'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
++  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladderBare'], 1, 0], ram: [['ramBare'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
+ const PROP_MESH = { wire: 'wire', av: 'hedgehog', mine: 'mine', claymore: 'claymore' };
+ // where a lashed ladder (src/sim/lashed.js) rests on the ring's parapet: just outside the breast wall's outer face, at
+ // the sill of its embrasures (structures.js `battlement`: the breast wall stands 0.41 m out from the face, 1.1 m high)
+@@ -994,7 +994,7 @@ export class Renderer {
+   /** Queue every visible unit. Returns the number of far-view dots written to the particle buffer. */
+   _fillUnits(cam, cs, sim, al, vw, vh, L, clock, torches) {
+     const { alive, x, y, px, py, rot, trot, type, team, hitT, fireT, el, state, ammo, vx, vy, aux, bx, by, target2, isLashed } = sim;
+-    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose, ladderBare = this.meshes.ladderBare, ramBare = this.meshes.ramBare;
++    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose;
+     const { ex, ey, ez, rx, ry, ux, uy, uz, fx: fwx, fy: fwy, fz: fwz, f: focal, near } = cs;
+     const hw = vw / 2, hh = vh / 2, dprI = 1 / (cam.dpr || 1);
+     // each unit's level of detail comes from its scale on screen (CSS px per meter where it stands)
+@@ -1067,8 +1067,6 @@ export class Renderer {
+       }
+       const vs = um_i.variants, h2 = Math.imul(i, 2246822519) >>> 20;
+       let m = d.role === R.LADDER && st === S_DONE ? this.meshes.ladderUp : vs.length > 1 ? vs[h2 % vs.length] : vs[0];
+-      // with crewed engines the carriers are soldiers of their own: draw the timber alone
+-      if (d.crew) { if (d.role === R.LADDER && st !== S_DONE) m = ladderBare || m; else if (d.role === R.RAM) m = ramBare || m; }
+       // locked shields: the rank leans in behind them, and catches the light
+       const sh = team[i] !== DEF && gShield[grp[i]] && crewOf[i] < 0 && d.sz === 0 ? 1 : 0;
+       // no two soldiers stand quite the same height or wear quite the same shade
+-- 
+2.43.0
+
+
+From b59e2770ad70f01bad918e85de73bc9239bf9c05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:58:49 +0000
+Subject: [PATCH 46/51] legacy.js: remove the blocky soldiers and Uruk-hai
+ (rifle to cmd, uruk to chief), their helpers soldier() and orcBody(), and the
+ color white they alone used: every one of them has a detailed model with its
+ own stand-in, so they were never called. Every model is byte for byte the
+ same
+
+models-legacy-figure-builders-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/legacy.js | 39 +------------------------------------
+ 1 file changed, 1 insertion(+), 38 deletions(-)
+
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index a2f0e2c..3249c8e 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -4,39 +4,12 @@
+ export const C = {
+   uni: [0.42, 0.44, 0.28], uniDk: [0.27, 0.29, 0.19], vest: [0.24, 0.26, 0.18], helm: [0.33, 0.36, 0.22], skin: [0.72, 0.56, 0.44], gun: [0.09, 0.09, 0.09],
+   ghil: [0.3, 0.37, 0.2], veh: [0.34, 0.37, 0.23], vehDk: [0.22, 0.24, 0.16], track: [0.1, 0.1, 0.09], steel: [0.3, 0.31, 0.33], crate: [0.44, 0.42, 0.27],
+-  iron: [0.2, 0.19, 0.2], ironLt: [0.36, 0.36, 0.39], rust: [0.42, 0.14, 0.1], hide: [0.3, 0.2, 0.14], pale: [0.58, 0.5, 0.42], white: [0.9, 0.88, 0.82], blade: [0.66, 0.68, 0.7],
++  iron: [0.2, 0.19, 0.2], ironLt: [0.36, 0.36, 0.39], rust: [0.42, 0.14, 0.1], hide: [0.3, 0.2, 0.14], pale: [0.58, 0.5, 0.42], blade: [0.66, 0.68, 0.7],
+   wood: [0.42, 0.29, 0.17], woodDk: [0.27, 0.18, 0.1], fur: [0.3, 0.25, 0.2], troll: [0.4, 0.42, 0.36], trollDk: [0.27, 0.28, 0.25], stone: [0.5, 0.49, 0.46],
+   jet: [0.48, 0.52, 0.55], glass: [0.12, 0.2, 0.24], chute: [0.8, 0.8, 0.72], olive: [0.45, 0.5, 0.33], water: [0.08, 0.13, 0.16], earth: [0.3, 0.24, 0.17], red: [0.7, 0.16, 0.1], amber: [0.95, 0.7, 0.2],
+ };
+ 
+-function soldier(m, o = {}) {
+-  const uni = o.uni || C.uni, helm = o.helm || C.helm;
+-  m.box(0, 0.13, 0.42, 0.2, 0.19, 0.84, C.uniDk, 1); m.box(0, -0.13, 0.42, 0.2, 0.19, 0.84, C.uniDk, 2);
+-  m.box(0, 0, 1.14, 0.3, 0.48, 0.62, uni);
+-  m.box(0.02, 0, 1.2, 0.36, 0.42, 0.42, C.vest);
+-  m.box(-0.24, 0, 1.2, 0.2, 0.36, 0.46, C.uniDk);
+-  m.ball(0.03, 0, 1.6, 0.14, C.skin);
+-  m.ball(0.02, 0, 1.68, 0.17, helm);
+-  m.box(0.24, 0.2, 1.26, 0.4, 0.11, 0.11, uni, 3); m.box(0.2, -0.2, 1.26, 0.34, 0.11, 0.11, uni, 3);
+-}
+-function orcBody(m, o = {}) {
+-  const arm = o.armor || C.iron, cloth = o.cloth || C.rust;
+-  m.box(0, 0.15, 0.42, 0.24, 0.22, 0.84, C.iron, 1); m.box(0, -0.15, 0.42, 0.24, 0.22, 0.84, C.iron, 2);
+-  m.box(0, 0, 0.92, 0.3, 0.5, 0.3, cloth);
+-  m.box(0, 0, 1.24, 0.38, 0.6, 0.6, o.bare ? C.pale : arm);
+-  if (!o.bare) { m.box(0, 0.34, 1.5, 0.3, 0.2, 0.16, C.ironLt); m.box(0, -0.34, 1.5, 0.3, 0.2, 0.16, C.ironLt); }
+-  m.ball(0.04, 0, 1.7, 0.16, o.bare ? C.pale : C.ironLt);
+-  if (!o.bare) m.box(0.1, 0, 1.76, 0.1, 0.12, 0.14, C.white); // the White Hand
+-  m.box(0.22, 0.26, 1.3, 0.4, 0.13, 0.13, o.bare ? C.pale : arm, 3);
+-}
+-
+ export const legacy = {
+-  rifle: (m) => { soldier(m); m.box(0.5, 0.1, 1.3, 0.9, 0.06, 0.1, C.gun, 3); },
+-  mg: (m) => { soldier(m); m.box(0.6, 0.1, 1.24, 1.2, 0.09, 0.13, C.gun, 3); m.box(0.25, 0.22, 1.16, 0.22, 0.18, 0.2, C.vehDk, 3); m.beam([1.05, 0.1, 1.2], [1.2, 0.3, 0.85], 0.04, C.gun, 3); m.beam([1.05, 0.1, 1.2], [1.2, -0.1, 0.85], 0.04, C.gun, 3); },
+-  marksman: (m) => { soldier(m, { uni: C.ghil, helm: C.ghil }); m.box(0.62, 0.1, 1.32, 1.25, 0.05, 0.08, C.gun, 3); m.box(0.4, 0.1, 1.42, 0.3, 0.06, 0.07, C.gun, 3); },
+-  grenadier: (m) => { soldier(m); m.box(0.45, 0.1, 1.3, 0.75, 0.06, 0.1, C.gun, 3); m.box(0.5, 0.1, 1.2, 0.4, 0.11, 0.12, C.steel, 3); },
+-  at: (m) => { soldier(m); m.box(0.15, 0.24, 1.62, 1.3, 0.16, 0.16, C.vehDk, 3); m.box(0.82, 0.24, 1.62, 0.12, 0.2, 0.2, C.gun, 3); },
+-  cmd: (m) => { soldier(m, { helm: [0.25, 0.3, 0.2] }); m.box(0.45, 0.1, 1.3, 0.7, 0.06, 0.1, C.gun, 3); m.box(-0.26, 0, 1.3, 0.24, 0.4, 0.56, C.vehDk); m.beam([-0.3, 0.12, 1.5], [-0.42, 0.12, 3.3], 0.035, C.gun); m.box(-0.62, 0.12, 3.05, 0.42, 0.03, 0.3, [0.35, 0.7, 0.9], 5); },
+   mortar: (m) => {
+     m.cyl(0.5, 0, 0, 0.08, 0.45, 0.45, 8, C.vehDk);
+     m.beam([0.5, 0, 0.05], [1.05, 0, 1.25], 0.16, C.steel, 3); m.beam([1.0, 0, 1.1], [1.25, 0.4, 0], 0.05, C.gun); m.beam([1.0, 0, 1.1], [1.25, -0.4, 0], 0.05, C.gun);
+@@ -65,16 +38,6 @@ export const legacy = {
+   cache: (m) => { m.box(-0.8, 0.5, 0.45, 1.5, 1.1, 0.9, C.crate); m.box(0.8, 0.4, 0.4, 1.4, 1.2, 0.8, [0.38, 0.4, 0.26]); m.box(-0.5, -0.8, 0.4, 1.6, 1.0, 0.8, [0.4, 0.38, 0.24]); m.box(0.9, -0.8, 0.35, 1.2, 1.0, 0.7, C.crate); m.box(0, 0, 1.2, 1.5, 1.2, 0.7, [0.47, 0.45, 0.28]); m.box(0, 0, 1.58, 3.6, 3.2, 0.06, [0.24, 0.3, 0.17]); m.box(0.3, 0.2, 1.3, 0.5, 0.04, 0.3, C.amber); },
+   crate: (m) => { m.box(0, 0, 0.6, 1.8, 1.4, 1.2, C.crate); m.box(0, 0, 0.6, 1.84, 0.2, 1.24, C.vehDk); m.box(0, 0, 1.22, 0.6, 0.5, 0.04, C.amber); },
+   // ---- attackers
+-  uruk: (m) => { orcBody(m); m.box(0.12, -0.38, 1.15, 0.08, 0.5, 0.66, C.rust); m.box(0.17, -0.38, 1.18, 0.03, 0.2, 0.26, C.white); m.beam([0.42, 0.28, 1.28], [0.95, 0.28, 2.0], 0.07, C.blade, 3); },
+-  archer: (m) => { orcBody(m, { cloth: [0.3, 0.2, 0.12] }); m.box(0.7, 0.18, 1.3, 0.8, 0.07, 0.07, C.woodDk, 3); m.box(0.95, 0.18, 1.3, 0.07, 0.8, 0.05, C.ironLt, 3); },
+-  berserker: (m) => { orcBody(m, { bare: true }); m.box(0.08, 0, 1.78, 0.2, 0.06, 0.1, C.red); m.beam([0.42, 0.28, 1.2], [1.25, 0.28, 2.4], 0.1, C.blade, 3); m.box(0.42, 0.28, 1.22, 0.1, 0.4, 0.06, C.iron, 3); },
+-  sapper: (m) => { orcBody(m, { bare: true, cloth: [0.25, 0.2, 0.16] }); m.ball(0.55, 0, 1.2, 0.36, [0.13, 0.13, 0.14]); for (let k = 0; k < 6; k++) { const a = k * 1.047; m.beam([0.55, 0, 1.2], [0.55 + Math.cos(a) * 0.5, Math.sin(a) * 0.5, 1.2 + (k & 1 ? 0.25 : -0.2)], 0.05, C.ironLt); } m.box(0.55, 0, 1.62, 0.06, 0.06, 0.2, C.amber); },
+-  chief: (m) => {
+-    orcBody(m, { armor: [0.26, 0.24, 0.26] }); m.box(-0.24, 0, 1.1, 0.06, 0.6, 1.0, C.red);
+-    m.box(0.04, 0, 1.92, 0.3, 0.06, 0.24, C.red);
+-    m.beam([0.44, 0.28, 1.2], [1.2, 0.28, 2.3], 0.1, C.blade, 3);
+-    m.beam([-0.22, -0.2, 1.2], [-0.3, -0.2, 3.9], 0.06, C.woodDk); m.box(-0.75, -0.2, 3.4, 0.86, 0.03, 0.9, C.red, 5); m.box(-0.72, -0.2, 3.42, 0.4, 0.045, 0.44, C.white, 5);
+-  },
+   warg: (m) => {
+     m.box(0, 0, 0.82, 1.7, 0.56, 0.6, C.fur); m.box(0.95, 0, 0.98, 0.56, 0.42, 0.42, [0.26, 0.21, 0.17]); m.box(1.3, 0, 0.9, 0.36, 0.24, 0.22, [0.2, 0.16, 0.13]);
+     m.box(-0.95, 0, 0.9, 0.5, 0.12, 0.12, C.fur);
+-- 
+2.43.0
+
+
+From 11886e64170123ba2b70a87f6d5c8ff13431b9d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:59:04 +0000
+Subject: [PATCH 47/51] index.js's ANIM table keeps only the rows that are read
+ (default, ladderBare and the turrets, howitzer and mortar): the other
+ fourteen were shadowed by the anim each module gives its model, and held
+ stale values that editing would not have changed
+
+models-anim-table-shadowed
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/index.js | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/src/render/models/index.js b/src/render/models/index.js
+index 219fab3..e86fa0c 100644
+--- a/src/render/models/index.js
++++ b/src/render/models/index.js
+@@ -17,14 +17,11 @@ import { props } from './props.js';
+ /**
+  * Animation constants: hip height, shoulder pivot x and z, swing (rad) and recoil (m) of the weapon arm,
+  * then knee height, main rotor x, elbow (or tail rotor) x and z, and how far fore and aft of the
+- * center a four-legged creature's legs pivot.
++ * center a four-legged creature's legs pivot. Only for the models whose module gives no anim of its own.
+  */
+ const ANIM = {
+-  default: [0.84, 0.2, 1.3, 0.25, 0.12],
+-  uruk: [0.84, 0.2, 1.3, 1.5, 0], archer: [0.84, 0.2, 1.3, 0.2, 0.1], berserker: [0.84, 0.2, 1.3, 1.7, 0], chief: [0.84, 0.2, 1.3, 1.6, 0], sapper: [0.84, 0.2, 1.3, 0, 0],
+-  warg: [0.6, 0.1, 1.4, 1.2, 0, 0, 0, 0, 0, 0.6], troll: [1.5, 0.3, 2.8, 1.5, 0], ladder: [0.84, 0, 0, 0, 0], ladderBare: [0, 0, 0, 0, 0], ram: [0, 0, 0, 0, -1.3], ramBare: [0, 0, 0, 0, -1.3], catapult: [0, 0.8, 1.4, -1.5, 0],
+-  tower: [0, 2.5, 12.3, -1.5708, 0], tankTurret: [0, 0, 0, 0, 0.5], ifvTurret: [0, 0, 0, 0, 0.18], howitzer: [0, 0, 0, 0, 0.6], mortar: [0, 0, 0, 0, 0.12],
+-  helo: [0, 0, 0, 0, 0, 0, 0.4, 0, 0], transport: [0, 0, 0, 0, 0, 0, 0.2, 0, 0],
++  default: [0.84, 0.2, 1.3, 0.25, 0.12], ladderBare: [0, 0, 0, 0, 0],
++  tankTurret: [0, 0, 0, 0, 0.5], ifvTurret: [0, 0, 0, 0, 0.18], howitzer: [0, 0, 0, 0, 0.6], mortar: [0, 0, 0, 0, 0.12],
+ };
+ 
+ const modules = [infantry, horde, vehicles, siege, aircraft, props];
+-- 
+2.43.0
+
+
+From 9816782d8d606e37f7810137dc2b6093522273b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:59:19 +0000
+Subject: [PATCH 48/51] Remove the crossbow bolt model and its stand-in:
+ nothing draws one (crossbow bolts are tracers, and no projectile, chunk or
+ prop names it)
+
+models-bolt-never-drawn
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/legacy.js | 1 -
+ src/render/models/props.js  | 7 -------
+ 2 files changed, 8 deletions(-)
+
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index 3249c8e..0f77da0 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -133,7 +133,6 @@ export const legacy = {
+   rocket: (m) => { m.box(0, 0, 0, 1.9, 0.28, 0.28, [0.82, 0.83, 0.8]); m.box(-0.85, 0, 0, 0.3, 0.7, 0.06, C.steel); m.box(-0.85, 0, 0, 0.3, 0.06, 0.7, C.steel); },
+   bombm: (m) => { m.box(0, 0, 0, 2.6, 0.7, 0.7, [0.24, 0.27, 0.22]); m.box(-1.3, 0, 0, 0.5, 1.3, 0.08, C.gun); m.box(-1.3, 0, 0, 0.5, 0.08, 1.3, C.gun); },
+   rockm: (m) => { m.ball(0, 0, 0, 0.95, C.stone); },
+-  bolt: (m) => { m.box(0, 0, 0, 1.5, 0.07, 0.07, [0.16, 0.13, 0.1]); },
+   // ---- field works and debris
+   wire: (m) => {
+     for (const x of [-1.4, 1.4]) { m.beam([x, -0.5, 0], [x, 0.5, 1.1], 0.08, C.woodDk); m.beam([x, 0.5, 0], [x, -0.5, 1.1], 0.08, C.woodDk); }
+diff --git a/src/render/models/props.js b/src/render/models/props.js
+index 5802edc..451cfed 100644
+--- a/src/render/models/props.js
++++ b/src/render/models/props.js
+@@ -26,13 +26,6 @@ export const props = {
+     },
+   },
+   rockm: { build: (m) => { m.mat = MAT.ROCK; m.sphere([0, 0, 0], [0.95, 0.85, 0.8], C.stone, 0, 7, 5); m.sphere([0.35, 0.3, 0.3], [0.6, 0.55, 0.5], dim(C.stone, 0.85), 0, 5, 3); m.sphere([-0.4, -0.3, -0.2], [0.6, 0.6, 0.55], dim(C.stone, 1.1), 0, 5, 3); } },
+-  bolt: {
+-    build: (m) => {
+-      m.mat = MAT.TIMBER; m.tube([-0.75, 0, 0], [0.6, 0, 0], 0.03, 0.03, 4, [0.16, 0.13, 0.1]);
+-      m.mat = MAT.IRON; m.lathe([[0.05, 0.6], [0, 0.8]], 4, C.blade, 0, [0, 0, 0], 'x', { capA: false });
+-      m.mat = MAT.PLAIN; for (let k = 0; k < 2; k++) { m.push().rotX(k * 1.5708); m.box(-0.62, 0, 0, 0.22, 0.14, 0.012, [0.7, 0.66, 0.6]); m.pop(); }
+-    },
+-  },
+   // ---- field works
+   wire: {
+     build: (m) => {
+-- 
+2.43.0
+
+
+From bdb10294b1768102d78a2aaaf83403743db47c02 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:00:05 +0000
+Subject: [PATCH 49/51] Model files: drop the record fields, builder options
+ and palette entries nothing reads or passes (a model's name and bbox,
+ blockFigure's tall, the col of blade, cap and hatch, inHand's yaw, uruk's
+ legs and sleeves, C.water and C.earth), write MAT.ROCK without a fallback it
+ cannot need, and run the cart wheel's straps and the cargo propeller's blades
+ for the two passes they made before breaking out. Every model is byte for
+ byte the same
+
+models-minor-dead-params-fields
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/aircraft.js |  2 +-
+ src/render/models/figure.js   | 16 ++++++++--------
+ src/render/models/horde.js    | 10 +++++-----
+ src/render/models/index.js    |  4 ++--
+ src/render/models/legacy.js   |  2 +-
+ src/render/models/siege.js    |  4 ++--
+ src/render/models/vehicles.js |  2 +-
+ 7 files changed, 20 insertions(+), 20 deletions(-)
+
+diff --git a/src/render/models/aircraft.js b/src/render/models/aircraft.js
+index 3409bd6..8901920 100644
+--- a/src/render/models/aircraft.js
++++ b/src/render/models/aircraft.js
+@@ -95,7 +95,7 @@ export const aircraft = {
+         m.extrudeZ([[4.2, 0], [3.4, 19], [1.2, 19], [-1.0, 0]], 1.85, 2.3, J, 0, 0.92);                    // high wing
+         for (const y of [5.5, 11]) {
+           m.lathe([[0, 2.9], [0.45, 2.5], [0.7, 1.4], [0.7, -1.6], [0.4, -2.4]], 8, JD, 0, [3.0, y, 1.45], 'x');
+-          m.withMat(MAT.IRON, () => { m.lathe([[0.16, 0], [0, 0.5]], 6, BLACK, 0, [5.9, y, 1.45], 'x', { capA: false }); for (let k = 0; k < 4; k++) { m.push().translate(5.75, y, 1.45).rotX(k * 0.785 + 0.3); m.box(0, 0, 0, 0.08, 4.1, 0.3, BLACK); m.pop(); if (k === 1) break; } });
++          m.withMat(MAT.IRON, () => { m.lathe([[0.16, 0], [0, 0.5]], 6, BLACK, 0, [5.9, y, 1.45], 'x', { capA: false }); for (let k = 0; k < 2; k++) { m.push().translate(5.75, y, 1.45).rotX(k * 0.785 + 0.3); m.box(0, 0, 0, 0.08, 4.1, 0.3, BLACK); m.pop(); } });
+         }
+         m.extrudeZ([[-14.6, 0], [-16.2, 6.2], [-17.6, 6.2], [-17.8, 0]], 2.5, 2.75, J);                    // tailplane
+         m.cbox(1.0, 2.3, -1.5, 5.0, 0.9, 1.0, 0.2, JD);                                                   // undercarriage fairing
+diff --git a/src/render/models/figure.js b/src/render/models/figure.js
+index 774c2f1..9191d17 100644
+--- a/src/render/models/figure.js
++++ b/src/render/models/figure.js
+@@ -65,15 +65,15 @@ export function figure(m, o = {}) {
+ 
+ /**
+  * The blocky stand-in for a figure: legs, body, head, one arm and whatever it carries, about seventy
+- * triangles. o: { legs, torso, head, arm } colors, bulk, tall, weapon: { len, thick, col, z, rise, y }.
++ * triangles. o: { legs, torso, head, arm } colors, bulk, weapon: { len, thick, col, z, rise, y }.
+  */
+ export function blockFigure(m, o) {
+-  const b = o.bulk || 1, t = o.tall || 1;
+-  m.box(0, 0.115 * b, 0.45 * t, 0.2 * b, 0.19 * b, 0.9 * t, o.legs, PART.LEG_L);
+-  m.box(0, -0.115 * b, 0.45 * t, 0.2 * b, 0.19 * b, 0.9 * t, o.legs, PART.LEG_R);
+-  m.box(0.01, 0, 1.2 * t, 0.3 * b, 0.47 * b, 0.62 * t, o.torso);
+-  m.box(0.04, 0, 1.65 * t, 0.23 * b, 0.22 * b, 0.27 * t, o.head);
+-  m.box(0.2 * b, -0.24 * b, 1.3 * t, 0.4 * b, 0.12 * b, 0.12 * b, o.arm || o.torso, PART.ARM);
++  const b = o.bulk || 1;
++  m.box(0, 0.115 * b, 0.45, 0.2 * b, 0.19 * b, 0.9, o.legs, PART.LEG_L);
++  m.box(0, -0.115 * b, 0.45, 0.2 * b, 0.19 * b, 0.9, o.legs, PART.LEG_R);
++  m.box(0.01, 0, 1.2, 0.3 * b, 0.47 * b, 0.62, o.torso);
++  m.box(0.04, 0, 1.65, 0.23 * b, 0.22 * b, 0.27, o.head);
++  m.box(0.2 * b, -0.24 * b, 1.3, 0.4 * b, 0.12 * b, 0.12 * b, o.arm || o.torso, PART.ARM);
+   const w = o.weapon;
+-  if (w) m.beam([0.3 * b, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) * t], [0.3 * b + w.len, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) * t + (w.rise || 0)], w.thick || 0.07, w.col, PART.ARM);
++  if (w) m.beam([0.3 * b, w.y == null ? -0.2 * b : w.y, w.z || 1.3], [0.3 * b + w.len, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) + (w.rise || 0)], w.thick || 0.07, w.col, PART.ARM);
+ }
+diff --git a/src/render/models/horde.js b/src/render/models/horde.js
+index 10affe4..4a37ec7 100644
+--- a/src/render/models/horde.js
++++ b/src/render/models/horde.js
+@@ -23,15 +23,15 @@ const ANIM = (swing, recoil = 0, elbowZ = 1.2) => [0.9, 0.06, 1.45, swing, recoi
+ const BULK = 1.18;
+ 
+ /** Single-edged blade along +x from the hand, with the Uruk back-spike near the point. */
+-function blade(m, L, w, part, col = C.blade) {
++function blade(m, L, w, part) {
+   m.mat = MAT.IRON;
+-  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, col, part);
++  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, C.blade, part);
+   m.box(-0.02, 0, 0, 0.04, 0.05, w * 2, C.iron, part);
+   m.mat = MAT.HIDE;
+   m.tube([-0.22, 0, 0], [-0.02, 0, 0], 0.024, 0.024, 5, LEATHER, part);
+ }
+ /** Put a weapon in a hand: fn builds it along +x, `pitch` tilts it up from the horizontal. */
+-function inHand(m, hand, pitch, fn, yaw = 0) { m.push().translate(hand[0], hand[1], hand[2]); if (yaw) m.rotZ(yaw); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
++function inHand(m, hand, pitch, fn) { m.push().translate(hand[0], hand[1], hand[2]); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
+ 
+ /** Full iron helm: eye slit, nasal, crest, and the White Hand daubed on the brow. */
+ function helm(m, h, o = {}) {
+@@ -46,7 +46,7 @@ function helm(m, h, o = {}) {
+   if (o.hand !== false) m.box(h[0] + 0.12 * k, 0, h[2] + 0.075, 0.03, 0.075, 0.06, WHITE);
+ }
+ /** Leather cap that leaves the face bare. */
+-function cap(m, h, col = LEATHER) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], col, 0, 8, 3, 0.42, 1); }
++function cap(m, h) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], LEATHER, 0, 8, 3, 0.42, 1); }
+ 
+ /** Breastplate, shoulder guards and a skirt of cloth and plates. o: plate, cloth colors; bare (no breastplate). */
+ function armour(m, o = {}) {
+@@ -85,7 +85,7 @@ function uruk(m, o = {}) {
+   const k = o.k || 1;
+   const J = figure(m, {
+     pose: { ...URUK, ...(o.pose || {}) }, bulk: BULK * k, headScale: o.noHelm ? 1.05 : 1, noHead: !o.noHelm && !o.cap,
+-    col: { legs: o.legs || [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], arms: o.sleeves || o.skin || SKIN, skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
++    col: { legs: [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
+     mat: { legs: MAT.HIDE, torso: o.bare ? MAT.SKIN : MAT.HIDE, arms: MAT.SKIN }, bareArms: true,
+     greaves: o.noGreaves ? null : C.iron, bracers: o.noBracers ? null : C.iron,
+     parts: { armR: A, foreR: F, ...(o.parts || {}) },
+diff --git a/src/render/models/index.js b/src/render/models/index.js
+index e86fa0c..408a22e 100644
+--- a/src/render/models/index.js
++++ b/src/render/models/index.js
+@@ -41,7 +41,7 @@ function boxLod(mesh, man) {
+   return lm.build();
+ }
+ 
+-/** Build every model. Returns { name: { name, full, mid, lod, anim, bbox, big } }. */
++/** Build every model. Returns { name: { full, mid, lod, anim, big } }. */
+ export function buildModels() {
+   const hero = Object.assign({}, ...modules);
+   const out = {};
+@@ -53,7 +53,7 @@ export function buildModels() {
+     const ref = mid || full, b = ref.bbox;
+     const anim = (h && h.anim) || ANIM[name] || ANIM.default;
+     out[name] = {
+-      name, full, mid, lod: boxLod(ref, !!(h && h.man)), bbox: full.bbox,
++      full, mid, lod: boxLod(ref, !!(h && h.man)),
+       anim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => anim[k] || 0),
+       // large things are never reduced to a box: they stay recognizable from any distance
+       big: h && h.big != null ? h.big : b[4] > 3.2 || b[1] - b[0] > 4,
+diff --git a/src/render/models/legacy.js b/src/render/models/legacy.js
+index 0f77da0..bba3a46 100644
+--- a/src/render/models/legacy.js
++++ b/src/render/models/legacy.js
+@@ -6,7 +6,7 @@ export const C = {
+   ghil: [0.3, 0.37, 0.2], veh: [0.34, 0.37, 0.23], vehDk: [0.22, 0.24, 0.16], track: [0.1, 0.1, 0.09], steel: [0.3, 0.31, 0.33], crate: [0.44, 0.42, 0.27],
+   iron: [0.2, 0.19, 0.2], ironLt: [0.36, 0.36, 0.39], rust: [0.42, 0.14, 0.1], hide: [0.3, 0.2, 0.14], pale: [0.58, 0.5, 0.42], blade: [0.66, 0.68, 0.7],
+   wood: [0.42, 0.29, 0.17], woodDk: [0.27, 0.18, 0.1], fur: [0.3, 0.25, 0.2], troll: [0.4, 0.42, 0.36], trollDk: [0.27, 0.28, 0.25], stone: [0.5, 0.49, 0.46],
+-  jet: [0.48, 0.52, 0.55], glass: [0.12, 0.2, 0.24], chute: [0.8, 0.8, 0.72], olive: [0.45, 0.5, 0.33], water: [0.08, 0.13, 0.16], earth: [0.3, 0.24, 0.17], red: [0.7, 0.16, 0.1], amber: [0.95, 0.7, 0.2],
++  jet: [0.48, 0.52, 0.55], glass: [0.12, 0.2, 0.24], chute: [0.8, 0.8, 0.72], olive: [0.45, 0.5, 0.33], red: [0.7, 0.16, 0.1], amber: [0.95, 0.7, 0.2],
+ };
+ 
+ export const legacy = {
+diff --git a/src/render/models/siege.js b/src/render/models/siege.js
+index 83722d7..73e04a9 100644
+--- a/src/render/models/siege.js
++++ b/src/render/models/siege.js
+@@ -16,7 +16,7 @@ export const LASHED_LEN = 24.6;
+ function cartWheel(m, x, y, z, r, w, n = 12) {
+   m.withMat(MAT.TIMBER, () => m.lathe([[r * 0.94, -w / 2], [r * 0.94, w / 2], [r * 0.94, w / 2], [0, w / 2, dim(WOODD, 0.8)]], n, WOODD, 0, [x, y, z], 'y'));
+   m.withMat(MAT.IRON, () => { m.lathe([[r * 0.94, -w * 0.6], [r, -w * 0.6], [r, w * 0.6], [r * 0.94, w * 0.6]], n, IRON, 0, [x, y, z], 'y', { capA: false, capB: false }); m.lathe([[r * 0.22, w / 2], [r * 0.16, w / 2 + 0.1], [0, w / 2 + 0.1]], 8, IRONL, 0, [x, y, z], 'y', { capA: false }); });
+-  m.withMat(MAT.IRON, () => { for (let k = 0; k < 4; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); if (k === 1) break; } });
++  m.withMat(MAT.IRON, () => { for (let k = 0; k < 2; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); } });
+ }
+ function rungs(m, a, b, half, n, t = 0.035) {
+   const ax = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+@@ -116,7 +116,7 @@ export const siege = {
+         m.path([[1.5, 0, 1.28], [0.8, 0, 1.45], [-3.2, 0, 2.42]], [0.16, 0.16, 0.1], 6, WOOD, A);
+         m.lathe([[0.5, 0], [0.5, 0.28], [0.42, 0.28], [0.36, 0.08], [0, 0.06]], 8, WOODD, A, [-3.35, 0, 2.38]);
+       });
+-      m.withMat(MAT.ROCK || MAT.PLAIN, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
++      m.withMat(MAT.ROCK, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
+       m.withMat(MAT.HIDE, () => m.lathe([[0.3, -0.5], [0.34, 0], [0.3, 0.5]], 8, [0.5, 0.42, 0.3], 0, [0.8, 0, 1.45], 'y'));   // the twisted skein
+       m.withMat(MAT.IRON, () => {
+         m.cbox(1.75, 0, 1.25, 0.8, 1.1, 0.8, 0.05, IRON, A);                                            // counterweight
+diff --git a/src/render/models/vehicles.js b/src/render/models/vehicles.js
+index 8004b9f..a2b9905 100644
+--- a/src/render/models/vehicles.js
++++ b/src/render/models/vehicles.js
+@@ -17,7 +17,7 @@ function wheel(m, x, y, z, r, w, tyre = RUBBER, hub = GD, n = 12) {
+   m.withMat(MAT.PAINT, () => m.lathe([[r * 0.56, h * 0.9], [r * 0.5, h * 0.55], [r * 0.2, h * 0.5], [r * 0.2, h * 0.8], [0, h * 0.8]], n, hub, 0, [x, y, z], 'y', { capA: false }));
+ }
+ /** A hatch: a low disc with a raised rim and a handle. */
+-function hatch(m, x, y, z, r, col = GD) { m.lathe([[r, 0], [r, 0.05], [r * 0.86, 0.07], [0, 0.07]], 10, col, 0, [x, y, z]); m.box(x, y, z + 0.09, r * 0.5, 0.03, 0.03, BLACK); }
++function hatch(m, x, y, z, r) { m.lathe([[r, 0], [r, 0.05], [r * 0.86, 0.07], [0, 0.07]], 10, GD, 0, [x, y, z]); m.box(x, y, z + 0.09, r * 0.5, 0.03, 0.03, BLACK); }
+ function antenna(m, x, y, z, h) { m.withMat(MAT.IRON, () => { m.tube([x, y, z], [x, y, z + 0.12], 0.03, 0.025, 5, BLACK); m.tube([x, y, z + 0.12], [x - h * 0.08, y, z + h], 0.012, 0.005, 4, BLACK); }); }
+ /** A crewman kneeling on one knee (for the gun crews). */
+ function kneeler(m, x, y, yaw, o = {}) {
+-- 
+2.43.0
+
+
+From 578acdc2cc21e14b5300a3238159453b654226b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:00:21 +0000
+Subject: [PATCH 50/51] Models: armour() becomes armor() and wheel()'s tyre
+ parameter tire, in the American spelling the comments beside them already use
+
+models-british-identifiers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/horde.js    | 4 ++--
+ src/render/models/vehicles.js | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/render/models/horde.js b/src/render/models/horde.js
+index 4a37ec7..4077d35 100644
+--- a/src/render/models/horde.js
++++ b/src/render/models/horde.js
+@@ -49,7 +49,7 @@ function helm(m, h, o = {}) {
+ function cap(m, h) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], LEATHER, 0, 8, 3, 0.42, 1); }
+ 
+ /** Breastplate, shoulder guards and a skirt of cloth and plates. o: plate, cloth colors; bare (no breastplate). */
+-function armour(m, o = {}) {
++function armor(m, o = {}) {
+   const b = BULK * (o.k || 1), plate = o.plate || C.iron, cloth = o.cloth || C.rust;
+   if (!o.bare) {
+     m.mat = MAT.IRON;
+@@ -90,7 +90,7 @@ function uruk(m, o = {}) {
+     greaves: o.noGreaves ? null : C.iron, bracers: o.noBracers ? null : C.iron,
+     parts: { armR: A, foreR: F, ...(o.parts || {}) },
+   });
+-  armour(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
++  armor(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
+   if (!o.noPauldrons) { pauldron(m, J.shoulderR, -1, (o.parts && o.parts.armR) === 0 ? 0 : A, o.pauldron, k); if (!o.onePauldron) pauldron(m, J.shoulderL, 1, (o.parts && o.parts.armL) || 0, o.pauldron, k); }
+   if (o.cap) cap(m, J.head); else if (!o.noHelm) helm(m, J.head, { k, col: o.helm, crest: o.crest, hand: o.hand });
+   m.mat = MAT.PLAIN;
+diff --git a/src/render/models/vehicles.js b/src/render/models/vehicles.js
+index a2b9905..dd3b03b 100644
+--- a/src/render/models/vehicles.js
++++ b/src/render/models/vehicles.js
+@@ -11,9 +11,9 @@ const A = PART.ARM;
+ const G = C.veh, GD = C.vehDk, GL = [0.4, 0.43, 0.27], BLACK = [0.07, 0.07, 0.07], RUBBER = [0.09, 0.09, 0.085], STEEL = [0.32, 0.33, 0.34], GLASS = [0.1, 0.16, 0.2];
+ 
+ /** Road wheel or tire lying across the hull: rim, rounded shoulders and a recessed hub. */
+-function wheel(m, x, y, z, r, w, tyre = RUBBER, hub = GD, n = 12) {
++function wheel(m, x, y, z, r, w, tire = RUBBER, hub = GD, n = 12) {
+   const h = w / 2;
+-  m.withMat(MAT.PLAIN, () => m.lathe([[r * 0.55, -h], [r * 0.9, -h], [r, -h * 0.6], [r, h * 0.6], [r * 0.9, h], [r * 0.55, h]], n, tyre, 0, [x, y, z], 'y', { capA: false, capB: false }));
++  m.withMat(MAT.PLAIN, () => m.lathe([[r * 0.55, -h], [r * 0.9, -h], [r, -h * 0.6], [r, h * 0.6], [r * 0.9, h], [r * 0.55, h]], n, tire, 0, [x, y, z], 'y', { capA: false, capB: false }));
+   m.withMat(MAT.PAINT, () => m.lathe([[r * 0.56, h * 0.9], [r * 0.5, h * 0.55], [r * 0.2, h * 0.5], [r * 0.2, h * 0.8], [0, h * 0.8]], n, hub, 0, [x, y, z], 'y', { capA: false }));
+ }
+ /** A hatch: a low disc with a raised rim and a handle. */
+-- 
+2.43.0
+
+
+From a7a094f80fb16dc0d14fd479510c6a234302a378 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 22:00:22 +0000
+Subject: [PATCH 51/51] index.js's header lists the big and man fields a model
+ may carry, and says what legacy.js is now for (the stand-in where a module
+ gives none), not a fallback no model uses. Comment only
+
+models-index-header-doc
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/models/index.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/render/models/index.js b/src/render/models/index.js
+index 408a22e..a312b75 100644
+--- a/src/render/models/index.js
++++ b/src/render/models/index.js
+@@ -2,8 +2,9 @@
+ //   full — the detailed model, used when a unit is large enough on screen for it to show
+ //   mid  — a blocky stand-in of a few dozen triangles (also what casts the unit's shadow)
+ //   lod  — one or two boxes of the right size and average color, for the far view
+-// Model modules export { name: { build, mid?, anim? } }. Anything without a detailed model yet falls
+-// back to its original blocky definition.
++// Model modules export { name: { build, mid?, anim?, big?, man? } } (big: false lets a tall model still reduce to a
++// box; man: the far box is a man's figure). Where a module gives no mid, the original blocky model in legacy.js is
++// the stand-in.
+ 
+ import { MeshBuilder } from '../mesh.js';
+ import { legacy } from './legacy.js';
 -- 
 2.43.0
 
