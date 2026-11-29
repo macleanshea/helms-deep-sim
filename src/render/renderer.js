@@ -196,9 +196,9 @@ export class Renderer {
     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
     this.vp = new Float32Array(16);
     this.lpos = new Float32Array(24); this.lcol = new Float32Array(18);
-    this.stats = { units: 0, parts: 0, dots: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+    this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
-    this.lodBias = 1; this._tier = 0; this.camF = 1; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+    this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -266,7 +266,7 @@ export class Renderer {
   addUnitAsset(name, pack, image) {
     const gl = this.gl, unit = UNITS.findIndex((d) => d.key === name);
     if (!pack.lods.length || !image) return; // (a pack that is no unit's is an aircraft: drawn by name, see _fillDynamic)
-    const a = { name, clip: pack.clip, height: pack.height, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
+    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
       lists: [0, 1, 2, 3].map(() => { const idata = new ArrayBuffer(64 * ISTRIDE); return { cap: 64, n: 0, f: new Float32Array(idata), u8: new Uint8Array(idata) }; }) };
     // every frame of every clip: a row a frame, three texels a bone
     a.bones = gl.createTexture();
@@ -623,8 +623,6 @@ export class Renderer {
   }
 
   setQuality(q) { this.quality = q; }
-  /** Zoom (CSS px per meter) at which full models take over from stand-ins at the current settings. */
-  heroZoom(q = this.quality) { return this.lod(q).hero; }
   /** Zooms below which units are dots, boxes and stand-ins; full models from `hero` up. */
   lod(q = this.quality) {
     const dot = DOT_ZOOM * Math.sqrt(this.heroScale), hero = Math.max(dot * 1.5, HERO_ZOOM[q] * this.heroScale);
@@ -861,7 +859,7 @@ export class Renderer {
     const cs = camState(cam, vw, vh);
     this._dpr = cam.dpr || 1;
     viewProj(cam, vw, vh, this.vp);
-    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez; this.camF = cs.f;
+    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez;
     // the air: clear out to a little beyond the point of interest, then thickening toward the horizon
     this.haze[0] = Math.max(140, cs.dist * 1.25); this.haze[1] = 1 / (700 + cs.dist * 0.6); this.haze[2] = 0.94; this.haze[3] = 420;
     // at night the mist lies in the valley floor: thicker, nearer, and thinning quickly with height, so the walls and the
@@ -908,12 +906,11 @@ export class Renderer {
     let dots = 0;
     this._time('units');
     if (sim) {
-      for (const name in this.meshes) this.meshes[name].n = 0;
       const L = this.lod(q);
       // the level of detail at the middle of the view (props are drawn at it; each unit takes its own from its distance)
       const tier = zc < L.dot ? 3 : zc < L.box ? 2 : zc < L.hero ? 1 : 0;
       st.tier = tier;
-      for (const name in this.meshes) { const ls = this.meshes[name].lists; ls[0].n = ls[1].n = ls[2].n = 0; }
+      for (const name in this.meshes) { const m = this.meshes[name], ls = m.lists; m.n = ls[0].n = ls[1].n = ls[2].n = 0; }
       for (const name in this.assets) { const a = this.assets[name], ls = a.lists; a.n = ls[0].n = ls[1].n = ls[2].n = ls[3].n = 0; }
       // how much battle time has passed since the last frame (none while paused, eightfold at 8x): strides advance by it
       { const t = sim.time + (al - 1) * 0.1, dt = t - this._simT; this._simT = t; this.animDt = dt > 0 && dt < 1 ? dt : 0; this._cs = cs; this._L = L; }
@@ -953,7 +950,6 @@ export class Renderer {
     if (dots) this._drawParticles(dots, 2.6, [1, 1, 1], cs.f, vw, vh);
     if (fx) {
       const n = fx.fill(this.partF, this.partU, this.partMax, sim);
-      st.parts = n;
       this._drawParticles(n, 1.6, [env.amb[0] * 0.6 + 0.4, env.amb[1] * 0.6 + 0.4, env.amb[2] * 0.6 + 0.4], cs.f, vw, vh);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
@@ -1136,7 +1132,7 @@ export class Renderer {
       else this._put(m, xi, yi, zi, yaw, sc, phase, r, g, b, flash, walk, atk, 0, team[i] === DEF && !walk ? poseOf[i] : 0);
       if (um_i.turret) this._put(um_i.turret, xi, yi, zi, trot[i], um_i.scale, 0, v, v, v, flash, 0, atk, 0);
     }
-    this.stats.units = drawn; this.stats.dots = dots;
+    this.stats.units = drawn;
     return dots;
   }
 
