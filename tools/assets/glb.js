@@ -47,7 +47,7 @@ const slerp = (a, b, u) => {
 };
 
 /**
- * The first skinned mesh of a file: { pos, nrm, uv, joints, weights, index, skin: { joints: [node...], ibm }, nodes, parents,
+ * The first skinned mesh of a file: { pos, nrm, uv, joints, weights, index, skin: { joints: [node...], ibm, names },
  * baseColorImage } with flat arrays, all primitives of the mesh merged.
  */
 export function skinnedMesh(g) {
@@ -65,12 +65,10 @@ export function skinnedMesh(g) {
     for (const v of idx) I.push(v + base);
     base += n; if (mat == null) mat = p.material;
   }
-  const parents = new Array(gltf.nodes.length).fill(-1);
-  gltf.nodes.forEach((n, i) => (n.children || []).forEach((c) => { parents[c] = i; }));
   const m = gltf.materials && gltf.materials[mat], tex = m && m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture;
   return {
     pos: Float32Array.from(P), nrm: Float32Array.from(N), uv: Float32Array.from(U), joints: Uint16Array.from(J), weights: Float32Array.from(W), index: Uint32Array.from(I),
-    skin: { joints: skin.joints, ibm: accessor(skin.inverseBindMatrices), names: skin.joints.map((j) => gltf.nodes[j].name || `joint${j}`) }, parents,
+    skin: { joints: skin.joints, ibm: accessor(skin.inverseBindMatrices), names: skin.joints.map((j) => gltf.nodes[j].name || `joint${j}`) },
     baseColorImage: tex ? gltf.textures[tex.index].source : null,
   };
 }

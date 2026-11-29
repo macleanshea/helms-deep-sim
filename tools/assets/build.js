@@ -111,7 +111,7 @@ function buildUnit(name) {
     }
     const index = new Uint32Array(m.index.length + fig.index.length);
     index.set(m.index); for (let q = 0; q < fig.index.length; q++) index[m.index.length + q] = fig.index[q] + n0;
-    m = { ...m, pos, nrm, uv, joints, weights, index, saddleTop: top };
+    m = { ...m, pos, nrm, uv, joints, weights, index };
     colour = `${S.colour}+${rs.colour}`;
     // his sword hand and shield arm, in this model's space: he rides armed (see the gear, below)
     const at = (n) => fig.joint(n).map((q, e) => (q - fig.hips[e]) * k + seat[e]);
@@ -217,7 +217,7 @@ function buildUnit(name) {
     tube: [['paint', 0.05, 0.14, 0.52, 0.055, 0.055, 1], ['iron', -0.5, 0.14, 0.05, 0.07, 0.07, 1], ['iron', 0.6, 0.14, 0.04, 0.065, 0.065, 1], ['iron', 0.05, 0.03, 0.03, 0.02, 0.07]],
   };
   for (const it of recipe.gear || []) {
-    const g0 = gear.length; let meshed = false;
+    const g0 = gear.length; let meshed;
     const bone = jointIndex(new RegExp(`^${it.bone}$`, 'i'));
     if (bone < 0) throw new Error(`${name}: no bone "${it.bone}" for its ${it.kind}`);
     const h = restOf(bone);
