@@ -135,7 +135,10 @@ export const platoonMethods = {
     c.clear();
     for (let i = 0; i < this.n; i++) {
       if (!this.alive[i] || this.team[i] !== DEF || skip.has(i)) continue;
-      const k = ((((this.y[i] / 2) | 0) * (WORLD_W / 2) + ((this.x[i] / 2) | 0)) * 2) + this.el[i];
+      // (a man on his way somewhere has the place he is going to: two platoons moved at once do not share places)
+      const mv = this.state[i] === S_MOVE, x = mv ? this.tx[i] : this.x[i], y = mv ? this.ty[i] : this.y[i];
+      const lv = mv ? (this.elevD[this.map.cellOf(x, y)] ? 1 : 0) : this.el[i];
+      const k = ((((y / 2) | 0) * (WORLD_W / 2) + ((x / 2) | 0)) * 2) + lv;
       c.set(k, (c.get(k) || 0) + (this.rad[i] > 1 ? 2 : 1));
     }
   },
@@ -261,13 +264,20 @@ export const platoonMethods = {
       { let am = 0, mx = 0; for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); } const fr = mx ? am / mx : 1; this.gHoldA[g] = fr < 0.3 ? 75 : fr < 0.6 ? 150 : 0; }
       if (this.gState[g] >= 2 || !this.gAlive[g]) continue;
       // a move that could not get through (a door held, a jam on a stair) leaves its men standing where they stopped,
-      // in a heap: they re-form there instead
-      {
-        let stuck = 0, sx = 0, sy = 0;
-        for (const i of ids) if (this.state[i] === S_IDLE && (this.tx[i] - this.x[i]) ** 2 + (this.ty[i] - this.y[i]) ** 2 > 100) { stuck++; sx += this.x[i]; sy += this.y[i]; }
-        if (stuck > ids.length / 2 && this._autoSolves < 2) {
+      // in a heap: after a move of its own, five or more of a platoon stopped short in one 2 m square re-form round it
+      if (this.gMoveT[g] > 0 && this._autoSolves < 2) {
+        const cells = new Map();
+        for (const i of ids) if (this.state[i] === S_IDLE && (this.tx[i] - this.x[i]) ** 2 + (this.ty[i] - this.y[i]) ** 2 > 100) {
+          const k = ((this.y[i] / 2) | 0) * 4096 + ((this.x[i] / 2) | 0);
+          (cells.get(k) || cells.set(k, []).get(k)).push(i);
+        }
+        let heap = null;
+        for (const l of cells.values()) if (l.length >= 5 && (!heap || l.length > heap.length)) heap = l;
+        if (heap) {
+          // (with the men stopped short close round it)
+          const hx = this.x[heap[0]], hy = this.y[heap[0]], grp = ids.filter((i) => this.state[i] === S_IDLE && (this.x[i] - hx) ** 2 + (this.y[i] - hy) ** 2 < 100);
           this._autoSolves++;
-          if (this.orderMove(ids, sx / stuck, sy / stuck, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.gTask[g] = 0; this.gHomeX[g] = -1; }
+          if (this.orderMove(grp, hx, hy, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.stats.reformed = (this.stats.reformed || 0) + 1; }
           continue;
         }
       }

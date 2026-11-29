@@ -6,20 +6,16 @@ from **Next**.
 
 ## Next
 
-1. **The Siege Train fall-back** is free again with its new suggested garrison (falling back 3/3, 69% left;
-   holding 3/3, 39%; `npm run checks keep`). Its towers and trolls cannot touch the Hornburg. Ideas not yet tried:
-   towers against the keep end of the Deeping Wall to reach the wall door (a critique found this worse for the
-   horde when tried alone: section 9 of `docs/engine-redesign.md`); catapults that close on the Hornburg under
-   cover of the empty wall. Or accept it and let the score ("Wall held") carry the cost.
-2. **The catapults check** fails on one seed of the Three Hundred (58%; seeds 2-4 give 22-30%). If it should
-   pass on its own, the stand-in commander could send an air strike at catapults that keep firing
-   (`tools/autopilot.js`); that changes the yardstick, so rerun the matrix after.
-3. **Alerts on screen**: "Lashed ladders up · Hornburg" and "Ladder crews approaching · Hornburg" not yet seen in
-   the browser (the ladder itself was: `docs/lab/lashed-near.jpg`).
-4. **Balance leads from the unit lab** (`docs/lab/after2.md`): on the wall marksmen fell to 0.97 threat stopped
-   per point (from 1.31) and anti-armor teams to 0.95 (from 1.30); tanks rose to 1.61. Look at marksmen first
-   (`src/config.js`), then rerun the lab and the matrix.
-5. Crossbows: time their volleys to the ladders going up.
+1. **The Three Hundred** (laid out, Hard) now holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`),
+   seed 2 lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
+   If that is too hard, trim its horde in `src/scenarios.js` (preset `three-hundred`) and rerun
+   `node tools/matrix.js --presets three-hundred --policies auto`.
+2. **Falling back on short nights**: First Night (and the Siege Train, which the owner asked to leave) still fall back
+   for free (`npm run checks keep` reports it open): their hordes cannot storm the Hornburg; the score's "Wall held"
+   carries the cost. Leave unless the owner asks.
+3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
+   garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
+   changing their cost.
 
 ## Entries
 
@@ -82,3 +78,23 @@ from **Next**.
   Train (falling back 69% left against 39%), not keep a weaker garrison that hides it. The Flood's is unchanged
   (better than any found). Golden unchanged by this (no golden battle uses that garrison).
 - Unit lab rerun (`docs/lab/after2.md`): marksmen and anti-armor down on the wall, tanks up; logged as leads.
+
+### Part 5 (asked by the owner: realistic company movement; leave the Siege Train fall-back; finish the open items)
+
+- Company movement (`src/sim/company.js`): the ranks follow the front rank's trail instead of the whole box wheeling
+  rigidly; men keep their places loosely; companies march up in column (eight abreast, 85% pace) and deploy into
+  line over the last 120 m before their forming-up line, frontage opening at 1 m/s at most. Measured: men running
+  flat out to keep their places 2.0-2.6% of man-steps (was 3.4-3.6%); on the march width/length median 0.7-2.0
+  (was 6-10, wide lines), p10 0.3-0.5 (never single file). A force pulled back now rallies as a body (it ended
+  as a 200 m file before). Step cost within 5-10% after making the sway and trail cheaper.
+- Crossbow volleys: a company at volley range holds its shot until its force's ladders go up near it, then aims at
+  the men at the ladder heads for 10 s. Aimed at the heads all night, the Flood's garrison lost 2 nights in 3.
+- Stand-in commander: an air strike for a catapult that keeps firing (after rams and towers). The catapults check
+  passes (max 28-44%).
+- Marksman and anti-armor gunner 30 pts (were 35): on the wall now 1.08 and 1.05 threat per point (were 0.97, 0.95;
+  `docs/lab/after3.md`).
+- Bugs: the wall judged empty with 13 men seen on it (threshold scaled with the garrison: now three men, deep check);
+  a reserve jammed at a choke stood 13 to a 2 m cell (room check: a stranded platoon now re-forms where it stopped);
+  the top bar wrapped and overflowed at 1024 px (checked at 1400, 1280, 1024 px; the new alerts fit on one line).
+- Matrix (`docs/lab/matrix-part5.txt`, stand-in, 3 seeds): First Night 3/3 59%, Hornburg Garrison 3/3 26%, Three
+  Hundred 1/3 0%, Escalade 3/3 69%, Siege Train 3/3 61%, Flood 2/3 24%. Golden re-recorded; it reproduces.
