@@ -92,3 +92,6 @@ Next: rule 7: maplint, smoke test, uicheck; then a final look at git status.
  smoke (so/smoke.txt, ran 21:12): {"started":true,"t":120.2,"def":501,"orc":16819}; "no page errors"; screenshots 2-setup.png and 3-battle.png
  looked at: setup panels, map labels and the battle at 02:00 (shield walls, tracers, HUD, minimap) all sane.
  uicheck started 21:14 as a background command (so/uicheck.txt): waiting for the browser lock.
+ tools/checks.js stuck (so/checks-stuck.txt), for information: fails as it did before this agent's commits (sim-setup-move's notes: 6 men, longest 180 s
+ against a 120 s limit, cause in formation/separation, not on this list). Figures now: see the grep below in the notes' next line.
+8:FAIL  stuck: foot soldiers with a clear way and room to move who stood still a minute or more: 6 across the battles (limit 150); the longest 140 s (limit 120)

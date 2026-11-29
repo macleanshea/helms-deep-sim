@@ -76,3 +76,11 @@
 - No commit touched src/sim, config, scenarios, score, rng, render, map or layout, so no golden run is due.
 - Queued behind /tmp/hd-browser.lock (several other teams ahead): before run (base snapshot, port 5341) -> fixhc/before.json; then one background job: after check (5342) -> fixhc/after.json, smoke.js (5340) -> fixhc/smoke.out + scratchpad/smoke-app, uicheck -> fixhc/uicheck.out.
 - If this thread stops here: rerun those three commands (see the task text), compare before/after JSON, read the smoke screenshots.
+
+## before.json (base snapshot 430e844) reproduces the defects
+- title "Helm's Deep — Modern Defense Simulator"; welcome dialog role null; #loading.done visibility "visible"; feed aria-live null.
+- card: b 13px rgb(230,233,236); .nm 11px rgb(141,152,163) 700; desc 11px rgb(141,152,163) 400; heights 58,58,58,58,72,58,...
+- unnamed controls: challenge 38 of 38, settings open 39 of 39, sandbox 35 of 36 (the preset select has a title there). btnSettings aria-expanded null throughout.
+- '?' focused: tooltip stays hidden.
+- Sound click then Enter: active btnSound, mode battle, 'off' false (sound back on). Help, Esc, Enter: mode battle with the help dialog open.
+- brand width 0 at 1280 px wide (a media query hides the brand text at that width), so the brand needs a wider viewport to compare.
