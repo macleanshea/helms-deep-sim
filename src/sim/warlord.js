@@ -441,7 +441,7 @@ export const warlordMethods = {
     for (let k = 0; k < 3; k++) {
       if (near[k] >= 5) wl.lookT[k] = this.time;
       if (this.time - wl.lookT[k] > 30) continue;
-      looked++; if ((near[k] >= 5 ? top[k] : wl.seen[k]) >= Math.max(3, 0.04 * allDef)) manned = true;
+      looked++; if ((near[k] >= 5 ? top[k] : wl.seen[k]) >= 3) manned = true; // (three men seen on it: not empty, however large the garrison)
     }
     const empty = allDef > 0 && looked >= 2 && !manned;
     if (!empty) wl.emptyT = -1; else if (wl.emptyT < 0) wl.emptyT = this.time;
