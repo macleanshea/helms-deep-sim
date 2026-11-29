@@ -25,3 +25,49 @@
 - Found as described: `.card span` (0,1,1) sets color/size on span.nm; `.card b .nm` only set min-width.
 - Changed css/style.css: `.card b .nm { min-width: 0; color: var(--text); }` with a comment. Size left at 11px (checker: 12px wraps four names). Left `.card b`'s font-size: 13px alone (optional in the plan; it styles nothing).
 - Check: fixhc/check.mjs key "card" (nm color before rgb(141,152,163); after should be rgb(230,233,236), card heights identical).
+
+## ui-info-tip-mouse-only: FIXED
+- Found as described: bindTip (ui.js ~59) listened for mouseenter/mouseleave only; the '?' is `<i class="info" tabindex="0">`.
+- Changed bindTip: handlers named show/hide, registered for focus and blur too (checker's plan). node --check ok.
+- Side effect (checker's stated risk, accepted): every tipped button that blurs on click (cards, command bar, mode switch, Load suggested garrison) now hides its tip on click instead of keeping it up while still hovered. Option rows bind the tip to the row div, and focus does not bubble, so they are unchanged.
+- Not done: a guard for browsers that fire no blur when the focused '?' is removed by an inspector rebuild (cannot be tested here; Chrome fires it per the checker).
+- Check: fixhc/check.mjs key "infoTip" (before: tipHiddenOnFocus true).
+
+## css-html-dead-rules-and-ids: FIXED
+- Grepped src, tools, index.html, css, docs (outside docs/review), README.md, server.js, sw.js: btnSkip only in the CSS rule; class dim only in `.ap-head .dim`; brushTip and oobSec only in index.html; 'rotate' as a class only in the two mk() calls.
+- Changed: style.css (two rules deleted), index.html (two ids dropped), ui.js refreshInspector (null for 'rotate'). node --check ok.
+
+## main-unused-locals-and-export: FIXED (main.js part by 58bc4a3 earlier; export here)
+- main.js: the two `z`, `b` and `simDt` were already gone (58bc4a3); grep confirms none left.
+- ui.js: `export` dropped from reachOf; grep of src, tools, index.html, css, docs, README.md finds no use outside ui.js. node --check ok.
+
+## a11y-unlabeled-controls: FIXED (attributes only)
+- Found as described. Controls: index.html #preset, #brushCount; ui.js horde size (renderPalette), roster count (refreshRoster), addNum (refreshInspector), sel and num (refreshOptions), seed (renderSettings). These are all the inputs/selects ui.js builds (grep el('input') / el('select')).
+- Changed: aria-label on each (Scenario, Formation size, Horde size, the unit's name, the row's label, Random seed); #btnSettings aria-expanded="false" in index.html and set in ui.toggleSettings; #feed aria-live="polite" (toasts are appended one by one, so a polite region reads each once); role="dialog" + aria-label on the welcome ("Helm’s Deep") and report ("Battle report") dialogs.
+- No CSS selects on aria or role attributes; no tool queries them.
+- Check: fixhc/check.mjs keys a11yChallenge, a11ySettingsOpen, a11ySandbox, settings, welcomeRole, feed.
+- Risk to report: aria-live may be talkative in a busy battle (checker's note).
+
+## css-loading-screen-never-leaves: FIXED
+- Found as described: loading.js done() only adds class 'done'; `#loading.done` set opacity 0 and pointer-events none. Nothing (src, tools, smoke.js) reads the element after that; the WebGL2 message path never adds 'done'.
+- Changed css/style.css: `transition: opacity 0.5s, visibility 0s 0.5s` on #loading; `visibility: hidden` in #loading.done.
+- Check: fixhc/check.mjs key "loading" (computed visibility; before "visible").
+
+## layout-magic-numbers-js-css: FIXED (main.js step only, as the checker planned)
+- Found: insets() 316/336/54, select-all's `p[1] >= 54`, the minimap view outline's `[0, 54]`; CSS #topbar 54px, #left 12 + 292, #right 12 + 312.
+- Changed src/main.js: `const TOP_H = 54, LEFT_W = 316, RIGHT_W = 336;` beside MAX_ZOOM, used in insets(), the on-screen test and the minimap outline. Same values, so no behavior change. node --check ok.
+- Not done (checker: leave): CSS variables for the feed (338), perf (328) and grpbar (206) offsets; the battle inset b: 120 keeps its number.
+
+## css-stale-comments: FIXED (comments only)
+- style.css: "Advanced (a challenge's order of battle)" -> "Edit garrison (...)"; "developer menu (temporary): one switch per siege rule" -> "rows of the settings menu". ui.js refreshRoster and main.js (requisition label) comments say Edit garrison. The id btnAdvanced stays.
+
+## text-conventions-breaks: FIXED (ui.js strings by 24fd358 and 6203ca0 earlier; index.html here)
+- ui.js: help's Victory row says "it routs", the postern row "If the Deeping Wall is lost", the wall door row "can breach it", the report "Shots fired", the top bar `Best ${fmt(b.score)}`: all already in place.
+- Changed here: index.html <title> "Helm’s Deep · Modern Defense Simulator"; brand `<b>Helm’s Deep</b>` with text-transform: uppercase on `.brand b` (style.css). Nothing in src or tools reads the title or the brand text.
+- Left: "Got it" on the coach card (checker: accepted exception). Not on the list and left: README.md's heading has the same em dash (tools team's file, not a UI string); the meta description has a straight apostrophe.
+- Check: fixhc/check.mjs keys "title" and "brand" (shown text and width must match before).
+
+## Next
+1. Wait for fixhc/before.json (background), run the after check (port 5342), compare.
+2. smoke.js on the worktree (port 5340), read screenshots; uicheck.
+3. Report (StructuredOutput), one item per finding.

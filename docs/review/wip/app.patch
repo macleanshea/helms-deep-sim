@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 01/34] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 01/42] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 02/34] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 02/42] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 03/34] The setup preview is rebuilt only in setup, and
+Subject: [PATCH 03/42] The setup preview is rebuilt only in setup, and
  starting a battle clears the pending rebuild: an edit committed in the same
  frame as Begin battle replaced the battle with a preview sim (no effects, no
  sandbox seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 04/34] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 04/42] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,7 +208,7 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 05/34] A formation's count is cut to the men the battle will
+Subject: [PATCH 05/42] A formation's count is cut to the men the battle will
  put there, when it is placed and when its count is edited, and the ghost
  shows that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
@@ -310,7 +310,7 @@ index a4959ce..bad3bd3 100644
 From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:19:45 +0000
-Subject: [PATCH 06/34] The range a wall walk adds is one rule, wallReach in
+Subject: [PATCH 06/42] The range a wall walk adds is one rule, wallReach in
  sim.js: the placement ring and the Weapon Range overlay had their own copies
  of the numbers
 
@@ -385,7 +385,7 @@ index 6ddb03c..cdec9ee 100644
 From da9bc46c59be002c3d6d7edc4cbe7eb48067ed23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:46:51 +0000
-Subject: [PATCH 07/34] Auto quality is told what each frame's stepping cost, 0
+Subject: [PATCH 07/42] Auto quality is told what each frame's stepping cost, 0
  when nothing stepped: the figure from the last heavy tick stayed through a
  pause, a dialog, the end of the battle and setup, so slow frames there were
  excused and the level went up
@@ -426,7 +426,7 @@ index 20eb256..28713bb 100644
 From 153e2ec97a08d2699a2ce6b3e33efb5a443edd00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:06 +0000
-Subject: [PATCH 08/34] Auto quality counts at most one window's length as
+Subject: [PATCH 08/42] Auto quality counts at most one window's length as
  clean running: time with the tab hidden was credited whole and stepped the
  level up on the first frame back. The 'rdt < 0.25' test beside it could never
  fail (rdt is clamped to 0.1) and is gone
@@ -468,7 +468,7 @@ index 28713bb..3468a1b 100644
 From 6c751ce899c55a5e41a568387515309a140c3161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:16 +0000
-Subject: [PATCH 09/34] The artillery counts are refreshed on the HUD tick
+Subject: [PATCH 09/42] The artillery counts are refreshed on the HUD tick
  during a battle: the panel's guns and ammo, the T button's state and "No
  artillery left" read a cache that moved only while an overlay was drawn
 
@@ -499,7 +499,7 @@ index 3468a1b..2eefdaf 100644
 From b5b3a799bea6ee2d82faaee302ed72090bf01381 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:20 +0000
-Subject: [PATCH 10/34] The Losses overlay's "Defenders lost" is the count of
+Subject: [PATCH 10/42] The Losses overlay's "Defenders lost" is the count of
  the dead: a leftover guard printed 0 whenever reinforcements had landed more
  men than had died
 
@@ -531,7 +531,7 @@ index 2eefdaf..6c981d7 100644
 From b8100e4095a5a85b102d647641c526ea3625b180 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:39 +0000
-Subject: [PATCH 11/34] The selection drops a unit whose slot was refilled
+Subject: [PATCH 11/42] The selection drops a unit whose slot was refilled
  within the frame's ticks: it tested only alive and team, so a reinforcement
  or a crate that took a dead man's slot stayed selected in his place (control
  groups already test the generation)
@@ -582,7 +582,7 @@ index 6c981d7..5477101 100644
 From b38cc495fcb9b4acf7f6e5afcc85d3a023ad0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:15 +0000
-Subject: [PATCH 12/34] The battle report opens by itself once: the timer set
+Subject: [PATCH 12/42] The battle report opens by itself once: the timer set
  at the end put it back over the field after the player had already opened it
  (Result, Enter) and closed it
 
@@ -647,7 +647,7 @@ index 3530e6f..b321ae8 100644
 From 9c3754cf4bc2e572e26cf5642a741307736702bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:25 +0000
-Subject: [PATCH 13/34] Rain is taken from env.wet, the one place its formula
+Subject: [PATCH 13/42] Rain is taken from env.wet, the one place its formula
  is written: the streaks and the rain in the scene read the ambient light with
  the lightning flash in it, and stopped for most of every bolt
 
@@ -688,7 +688,7 @@ index 4e5dbc1..cc95bde 100644
 From 4e255da112c75fe448f9e0594b381b1e334288ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:34 +0000
-Subject: [PATCH 14/34] G with a tool armed jumps to the alert but leaves the
+Subject: [PATCH 14/42] G with a tool armed jumps to the alert but leaves the
  hint bar to the tool: the alert's text replaced the tool's hint and nothing
  put it back
 
@@ -719,7 +719,7 @@ index cc95bde..4e0113e 100644
 From 3984faef8212ddfdc7778519038aea7f9af54e9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:41 +0000
-Subject: [PATCH 15/34] Map markers, the slow-motion beat and the rain streaks
+Subject: [PATCH 15/42] Map markers, the slow-motion beat and the rain streaks
  stop while a dialog holds the battle, as they do on pause: support rings aged
  out and a beat was spent behind Help
 
@@ -784,7 +784,7 @@ index 4e0113e..13776ab 100644
 From 58bc4a3f057a40c0ed412a2875b8ae2669c7cdcd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:49:24 +0000
-Subject: [PATCH 16/34] Leftovers out of the overlay and the loop: three locals
+Subject: [PATCH 16/42] Leftovers out of the overlay and the loop: three locals
  and a tick sum nobody read (one cost a groupBounds per outlined formation per
  frame), rangeCache's unused key for the keyStr it does use, noteAlert's
  second test of what its caller already tests with the minimap colors that
@@ -906,7 +906,7 @@ index 13776ab..d136d8a 100644
 From 23fbaefa5bb3cfc6e5e739efa2fa517cdcfc7bb1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:00 +0000
-Subject: [PATCH 17/34] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
+Subject: [PATCH 17/42] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
  =?UTF-8?q?bel=20use=20the=20"=20=C2=B7=20"=20separator=20like=20every=20o?=
  =?UTF-8?q?ther=20label:=20"Fire=20mode=20=C2=B7=20at=20will",=20"Air=20St?=
  =?UTF-8?q?rike=20=C2=B7=20none=20left",=20and=20single=20spaces=20round?=
@@ -965,7 +965,7 @@ index d136d8a..9881a79 100644
 From 32ae4aecc1764fbc74f5dea3252319b99a126cc6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:20 +0000
-Subject: [PATCH 18/34] README and the loop's comment say what Auto does on a
+Subject: [PATCH 18/42] README and the loop's comment say what Auto does on a
  30 Hz screen: it learns the rate in about 8 s and can step down once before
  then (they said such a screen is never taken for a slow machine)
 
@@ -1017,7 +1017,7 @@ index 9881a79..4ed70e2 100644
 From 99ae256604b08cad8e4eb3e3e694827e9ae6c16e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:36 +0000
-Subject: [PATCH 19/34] The artillery panel's rows are rebuilt for each battle:
+Subject: [PATCH 19/42] The artillery panel's rows are rebuilt for each battle:
  they were keyed on the batteries' group ids, which repeat when the same setup
  is fought again, so the second battle showed the first one's guns, ammo and
  modes
@@ -1060,7 +1060,7 @@ index b321ae8..e9799cb 100644
 From f8b46a7e9945c528e26fbf33bf25a47d9869631d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:53 +0000
-Subject: [PATCH 20/34] "Wall breaches" in the report and the "N sections
+Subject: [PATCH 20/42] "Wall breaches" in the report and the "N sections
  breached" score line count wall sections only: stats.breaches also counts the
  gate, postern and wall door, so a breached gate read as a wall breach beside
  "Wall held"
@@ -1111,7 +1111,7 @@ index e9799cb..19f5d3c 100644
 From 82d953aa0b4ee56a7d59394927b9aaf0b2ef60fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:22:53 +0000
-Subject: [PATCH 21/34] The score's "given up at" clock pads the minutes
+Subject: [PATCH 21/42] The score's "given up at" clock pads the minutes
  (07:05), like the report's Duration beside it; score.js keeps its own copy
  because tools import it under Node
 
@@ -1143,7 +1143,7 @@ index 3528430..5bc7a68 100644
 From 374088633d1c6904300efc5b602d8c812655a8e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:04 +0000
-Subject: [PATCH 22/34] The roster's Defenders total leaves out ammo caches, as
+Subject: [PATCH 22/42] The roster's Defenders total leaves out ammo caches, as
  the top bar's count does: the two numbers on screen together differed by the
  caches
 
@@ -1175,7 +1175,7 @@ index 19f5d3c..a078491 100644
 From 5b328ad8e4361ee974918dcafe85d5404258b262 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:19 +0000
-Subject: [PATCH 23/34] The Raise a horde box follows the horde's size:
+Subject: [PATCH 23/42] The Raise a horde box follows the horde's size:
  clearing or editing the attackers in the roster left it saying "Replaces the
  current N" with a Replace button. The palette is re-rendered only when the
  size moved, so a placement does not rebuild the cards
@@ -1226,7 +1226,7 @@ index a078491..85de24b 100644
 From 27fc510e8df8dbddab05768e1018f2926d95cad9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:25 +0000
-Subject: [PATCH 24/34] =?UTF-8?q?The=20roster's=20count=20box=20is=20clamp?=
+Subject: [PATCH 24/42] =?UTF-8?q?The=20roster's=20count=20box=20is=20clamp?=
  =?UTF-8?q?ed=20to=200=E2=80=9360,000=20like=20the=20other=20count=20input?=
  =?UTF-8?q?s:=20a=20typed=20number=20past=202^31=20wrapped=20to=20a=20nega?=
  =?UTF-8?q?tive=20and=20deleted=20every=20formation=20of=20the=20type,=20a?=
@@ -1263,7 +1263,7 @@ index 85de24b..d780016 100644
 From a17a9eff77da49605088ad8bad5d4f7dbd9906f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:25 +0000
-Subject: [PATCH 25/34] The Attackers bar drops its battle tooltip on the way
+Subject: [PATCH 25/42] The Attackers bar drops its battle tooltip on the way
  back to setup, where the rout mark it describes is hidden
 
 ui-orcforce-title-stale-in-setup
@@ -1294,7 +1294,7 @@ index d780016..5082530 100644
 From 6203ca0372ec5f4a31740a67558a3d4fcf51f363 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:26 +0000
-Subject: [PATCH 26/34] The best score in the top bar is formatted with fmt(),
+Subject: [PATCH 26/42] The best score in the top bar is formatted with fmt(),
  as in the report (1,012, not 1012)
 
 ui-best-score-not-fmt
@@ -1325,7 +1325,7 @@ index 5082530..b423117 100644
 From 24fd358530ed063d45f34ec2045f61f773f26dc0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:49 +0000
-Subject: [PATCH 27/34] Help and report text uses the vocabulary: the horde
+Subject: [PATCH 27/42] Help and report text uses the vocabulary: the horde
  routs (not flees), the wall door is breached (not broken down), the wall is
  lost (not falls), the help tab is Attackers (not Enemy), the report counts
  shots (not rounds), and a support cost's tooltip no longer repeats the cost
@@ -1397,7 +1397,7 @@ index b423117..d4ac1a3 100644
 From 4d0a2254929269dfb8f93f6cddbea02c6581083d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:23:56 +0000
-Subject: [PATCH 28/34] Help's ammo line takes the re-arm radius from SUPPLY_R,
+Subject: [PATCH 28/42] Help's ammo line takes the re-arm radius from SUPPLY_R,
  as the cards do, instead of a written 60 m
 
 ui-help-hardcoded-supply-radius
@@ -1428,7 +1428,7 @@ index d4ac1a3..2b37f93 100644
 From a5ebdd4354b682b54449083ae5172b63721a9f95 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:07 +0000
-Subject: [PATCH 29/34] =?UTF-8?q?The=20artillery=20panel=20shows=20a=20bat?=
+Subject: [PATCH 29/42] =?UTF-8?q?The=20artillery=20panel=20shows=20a=20bat?=
  =?UTF-8?q?tery's=20reach=20with=20the=20cards'=20rule=20(reachOf):=20it?=
  =?UTF-8?q?=20decided=20map-wide=20by=20unit=20key=20and=20left=20out=20th?=
  =?UTF-8?q?e=20mortar's=20minimum=20range=20the=20card=20shows=20(60?=
@@ -1465,7 +1465,7 @@ index 2b37f93..4c15b00 100644
 From 845e17185d9f5e0f83c1a185b6c22e825efa402b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:18 +0000
-Subject: [PATCH 30/34] addCmd loses its title parameter: every call passed the
+Subject: [PATCH 30/42] addCmd loses its title parameter: every call passed the
  button's name twice
 
 ui-addcmd-title-param-redundant
@@ -1526,7 +1526,7 @@ index 4c15b00..d6713b4 100644
 From 5f34482ffad4b4e02b4de7738db201da57a5b380 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:33 +0000
-Subject: [PATCH 31/34] The unused incoming sound is gone from audio.js:
+Subject: [PATCH 31/42] The unused incoming sound is gone from audio.js:
  nothing plays it
 
 audio-incoming-def-unused
@@ -1556,7 +1556,7 @@ index 8994d52..0d0fa01 100644
 From 430e844c6885496bacec94101661c1aeb85c56ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:24:42 +0000
-Subject: [PATCH 32/34] The roster's strength rule loses a comment naming a
+Subject: [PATCH 32/42] The roster's strength rule loses a comment naming a
  crewed-engines switch that no longer exists, and its repeat, and names the
  two copies it must agree with
 
@@ -1590,7 +1590,7 @@ index d6713b4..9edc966 100644
 From ef3b35822a3dd3e371dbba2d0173f158f5bc6a46 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:12:12 +0000
-Subject: [PATCH 33/34] The Sound, Help and Result buttons give up focus when
+Subject: [PATCH 33/42] The Sound, Help and Result buttons give up focus when
  clicked, like the other top-bar buttons: Enter (Begin battle, the report)
  also clicked the focused button again, so the sound came back on or Help
  opened over the battle it had just started
@@ -1629,7 +1629,7 @@ index 9edc966..44073da 100644
 From e623136e5b14372ddc1dfe3941b2bdb26faf93d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:12:31 +0000
-Subject: [PATCH 34/34] A unit card's name is in the text color again: ".card
+Subject: [PATCH 34/42] A unit card's name is in the text color again: ".card
  span", written for the description, also caught the span the name was later
  wrapped in and grayed it to match (the size stays 11px, since 12px wraps four
  names)
@@ -1655,6 +1655,532 @@ index 162032e..de15c05 100644
  .card b .meta { display: flex; gap: 6px; flex: none; align-items: baseline; }
  .card b em { font-style: normal; font-weight: 600; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
  .card b .rng { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 600; font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+-- 
+2.43.0
+
+
+From 95252d2e669d30a21cb3d2617f49b31a491c7876 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:13:20 +0000
+Subject: [PATCH 35/42] A tooltip also shows while its control has keyboard
+ focus: the formation panel's "?" can be reached with Tab (tabindex, a :focus
+ style) but its tip answered only to the mouse
+
+ui-info-tip-mouse-only
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 44073da..3a2a73e 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -57,7 +57,7 @@ export function buildUI(app, portraits) {
+   // ------------------------------------------------------------ tooltips
+   const tip = $('tooltip');
+   function bindTip(node, title, body) {
+-    node.addEventListener('mouseenter', () => {
++    const show = () => {
+       tip.innerHTML = `<b>${title}</b><span>${typeof body === 'function' ? body() : body}</span>`; // body may depend on the moment
+       tip.hidden = false;
+       const r = node.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+@@ -65,8 +65,10 @@ export function buildUI(app, portraits) {
+       if (y < 60) { y = r.top; x = r.right + 10; if (x + tw > innerWidth - 8) x = r.left - tw - 10; }
+       tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px';
+       tip.style.top = Math.max(8, y) + 'px';
+-    });
+-    node.addEventListener('mouseleave', () => { tip.hidden = true; });
++    }, hide = () => { tip.hidden = true; };
++    // (on focus as well as hover: the inspector's "?" is reached with Tab)
++    node.addEventListener('mouseenter', show); node.addEventListener('focus', show);
++    node.addEventListener('mouseleave', hide); node.addEventListener('blur', hide);
+   }
+ 
+   // ------------------------------------------------------------- top bar
+-- 
+2.43.0
+
+
+From 6ae22978dcd6adb08843dbcf98679f5a9f732384 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:13:38 +0000
+Subject: [PATCH 36/42] Leftovers of removed features are gone: the CSS rules
+ for #btnSkip and .ap-head .dim (no such elements), the ids brushTip and
+ oobSec (nothing refers to them), and the class 'rotate' on the two Rotate
+ buttons (no rule or query uses it)
+
+css-html-dead-rules-and-ids
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ css/style.css | 2 --
+ index.html    | 4 ++--
+ src/ui/ui.js  | 4 ++--
+ 3 files changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index de15c05..c80faf1 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -89,7 +89,6 @@ h3 { margin: 0 0 8px; }
+ .pips i.now { background: var(--orc); }
+ .pips i.soon { background: var(--accent); animation: pulse 1s infinite; }
+ @keyframes pulse { 50% { opacity: 0.35; } }
+-#btnSkip { color: var(--accent); border-color: rgba(240, 179, 74, 0.5); }
+ .wrow { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; font-size: 11.5px; padding: 2px 0; align-items: baseline; }
+ .wrow i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+ .wrow span { color: var(--dim); display: block; font-size: 10.5px; line-height: 1.25; }
+@@ -223,7 +222,6 @@ button.mini.open .chev { transform: rotate(90deg); }
+ #artyPanel { padding: 10px 12px; }
+ .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+ .ap-head b { font-size: 13px; letter-spacing: 0.04em; }
+-.ap-head .dim { color: var(--dim); font-size: 11px; flex: 1; }
+ .ap-head .x { padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
+ .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+ .ap-row.all { border-top: 0; }
+diff --git a/index.html b/index.html
+index 82bb68f..a81e223 100644
+--- a/index.html
++++ b/index.html
+@@ -74,13 +74,13 @@
+     <div class="brush">
+       <div class="row"><span class="lbl">Formation size</span><input id="brushCount" type="number" min="1" max="5000" value="50"></div>
+       <div class="chips" id="brushChips"></div>
+-      <p class="tip" id="brushTip">Pick a unit, then <b>click</b> the map to place a block or <b>drag</b> to draw a line.</p>
++      <p class="tip">Pick a unit, then <b>click</b> the map to place a block or <b>drag</b> to draw a line.</p>
+     </div>
+   </aside>
+ 
+   <aside id="right" class="panel setup-only">
+     <section id="inspector" hidden></section>
+-    <section id="oobSec">
++    <section>
+       <div class="sec-head"><h3>Forces</h3><button id="btnAdvanced" class="mini" aria-expanded="false">Edit garrison <span class="chev">▸</span></button></div>
+       <div id="roster"></div>
+     </section>
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 3a2a73e..677d3f0 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -255,8 +255,8 @@ export function buildUI(app, portraits) {
+     if (g.team === ORC) addNum('Advance after (s)', g.delay || 0, 0, 3600, (v) => app.editGroup(g, { delay: v }));
+     const btns = el('div', 'btns');
+     const mk = (t, fn, cls, title) => { const b = el('button', cls, t); b.title = title; b.addEventListener('click', fn); btns.append(b); };
+-    mk('<span class="rot">⟲</span>Rotate', () => app.editGroup(g, { ang: g.ang - Math.PI / 12 }), 'rotate', 'Rotate left ([)');
+-    mk('Rotate<span class="rot">⟳</span>', () => app.editGroup(g, { ang: g.ang + Math.PI / 12 }), 'rotate', 'Rotate right (])');
++    mk('<span class="rot">⟲</span>Rotate', () => app.editGroup(g, { ang: g.ang - Math.PI / 12 }), null, 'Rotate left ([)');
++    mk('Rotate<span class="rot">⟳</span>', () => app.editGroup(g, { ang: g.ang + Math.PI / 12 }), null, 'Rotate right (])');
+     mk('Delete', () => app.removeGroup(g), 'danger', 'Delete formation (Del)');
+     insp.append(btns);
+   };
+-- 
+2.43.0
+
+
+From 7d925a266877365f17fe01ac7c09ffeb2efea68e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:13:46 +0000
+Subject: [PATCH 37/42] reachOf is no longer exported from ui.js: only ui.js
+ uses it
+
+main-unused-locals-and-export
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 677d3f0..a1f1569 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
+ export const fmt = (n) => Math.round(n).toLocaleString('en-US');
+ const mmss = (s) => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+ /** How far a unit reaches, as shown on its card and in battle: weapon range, blast radius, or re-arming radius. */
+-export function reachOf(d) {
++function reachOf(d) {
+   const w = d.wdef || (d.ob === 'claymore' ? WEAPONS.claymore : null);
+   // indirect fire is shown with its minimum: it cannot land rounds any closer
+   const mn = w && w.arc && w.min;
+-- 
+2.43.0
+
+
+From ad005665e885419970de97a1c536114ae5f1cb93 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:14:23 +0000
+Subject: [PATCH 38/42] Every input and select has an accessible name
+ (aria-label: a <label> would focus the control on a click, and a focused
+ control keeps the hotkeys), the alert feed is a polite live region, the
+ Settings button says whether its menu is open, and the welcome and report
+ dialogs have the dialog role Help already had
+
+a11y-unlabeled-controls
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ index.html   |  8 ++++----
+ src/ui/ui.js | 17 ++++++++++-------
+ 2 files changed, 14 insertions(+), 11 deletions(-)
+
+diff --git a/index.html b/index.html
+index a81e223..7a6057d 100644
+--- a/index.html
++++ b/index.html
+@@ -27,7 +27,7 @@
+ 
+     <div class="tb-group setup-only" id="presetBox">
+       <span class="lbl">Scenario</span>
+-      <select id="preset"></select>
++      <select id="preset" aria-label="Scenario"></select>
+       <span class="lbl" id="presetBest" hidden></span>
+     </div>
+ 
+@@ -53,7 +53,7 @@
+ 
+     <div class="tb-group">
+       <button id="btnHelp" class="txt" title="How to play (?)">Help</button>
+-      <button id="btnSettings" class="icon" title="Settings" aria-haspopup="true">
++      <button id="btnSettings" class="icon" title="Settings" aria-haspopup="true" aria-expanded="false">
+         <svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.9 1.2h2.2l.4 1.9 1.2.6 1.7-1 1.5 1.5-1 1.7.6 1.2 1.9.4v2.2l-1.9.4-.6 1.2 1 1.7-1.5 1.5-1.7-1-1.2.6-.4 1.9H6.9l-.4-1.9-1.2-.6-1.7 1-1.5-1.5 1-1.7-.6-1.2-1.9-.4V6.9l1.9-.4.6-1.2-1-1.7 1.5-1.5 1.7 1 1.2-.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+       </button>
+       <button id="btnSound" class="icon" title="Sound on/off">
+@@ -72,7 +72,7 @@
+     </div>
+     <div id="palette" class="palette"></div>
+     <div class="brush">
+-      <div class="row"><span class="lbl">Formation size</span><input id="brushCount" type="number" min="1" max="5000" value="50"></div>
++      <div class="row"><span class="lbl">Formation size</span><input id="brushCount" type="number" min="1" max="5000" value="50" aria-label="Formation size"></div>
+       <div class="chips" id="brushChips"></div>
+       <p class="tip">Pick a unit, then <b>click</b> the map to place a block or <b>drag</b> to draw a line.</p>
+     </div>
+@@ -110,7 +110,7 @@
+   <div id="selinfo" class="panel battle-only" hidden></div>
+   <div id="minimap" class="panel"><canvas id="mm" width="264" height="176"></canvas></div>
+   <div id="grpbar" class="battle-only" hidden></div>
+-  <div id="feed"></div>
++  <div id="feed" aria-live="polite"></div>
+   <div id="banner"></div>
+   <div id="hint"></div>
+   <div id="tooltip" hidden></div>
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index a1f1569..60072e2 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -163,7 +163,7 @@ export function buildUI(app, portraits) {
+       const cur = raiseCur = hordeSize();
+       const box = el('div', 'raise', `<b>Raise a horde</b><span>Fills the valley with a mixed horde of this size.${cur ? ` Replaces the current ${fmt(cur)}.` : ''}</span>`);
+       const row = el('div', 'row'), inp = el('input'), go = el('button', 'primary', cur ? 'Replace' : 'Raise');
+-      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000;
++      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000; inp.setAttribute('aria-label', 'Horde size');
+       go.addEventListener('click', () => { app.raiseHorde(Math.max(100, Math.min(40000, +inp.value | 0))); go.blur(); });
+       row.append(inp, go); box.append(row); palette.append(box);
+       // siege engines are the attackers' vehicles; everything on foot (or paw) is troops
+@@ -231,7 +231,7 @@ export function buildUI(app, portraits) {
+         if (!byType.has(d.key)) continue;
+         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
+         const ic = el('div', 'ico'); ic.append(icon(d, 26));
+-        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key);
++        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key); inp.setAttribute('aria-label', d.name);
+         inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, Math.min(60000, Math.round(+inp.value) || 0))));
+         const x = el('button', 'x', '✕'); x.title = 'Remove all'; x.addEventListener('click', () => app.setTypeCount(d.key, 0));
+         if (locked) { inp.disabled = true; x.style.visibility = 'hidden'; }
+@@ -249,7 +249,7 @@ export function buildUI(app, portraits) {
+     const d = UNITS[U[g.type]];
+     insp.innerHTML = `<div class="sec-head"><h3>Formation</h3><i class="info" tabindex="0">?</i></div><div style="font-weight:700;margin-bottom:6px">${d.name}</div>`;
+     bindTip(insp.querySelector('.info'), 'Formation', 'Drag on the map to move. <b>[</b> <b>]</b> rotate, <b>Del</b> deletes.');
+-    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
++    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.setAttribute('aria-label', label); i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
+     addNum('Count', g.count, 1, 20000, (v) => app.editGroup(g, { count: v | 0 }));
+     if (d.cost && !app.isSandbox() && app.oobOpen) insp.append(el('div', 'opt', `<span>Cost</span><b>${fmt(d.cost * g.count)} pts</b>`));
+     if (g.team === ORC) addNum('Advance after (s)', g.delay || 0, 0, 3600, (v) => app.editGroup(g, { delay: v }));
+@@ -267,8 +267,10 @@ export function buildUI(app, portraits) {
+     const o = app.setup.options, sb = !!o.sandbox;
+     options.innerHTML = supportOpts.innerHTML = winOpts.innerHTML = '';
+     // a challenge's options are part of the scenario and shown for reference; the sandbox's are the player's
++    // (a control's name is an aria-label, not a <label>: a click on a label would focus the control, and a focused control keeps the hotkeys)
+     const sel = (box, label, cur, list, fn, tipText) => {
+       const r = el('div', 'opt'), s = el('select');
++      s.setAttribute('aria-label', label);
+       for (const [v, t] of list) { const op = el('option', null, t); op.value = v; s.append(op); }
+       if (!list.some(([v]) => v === cur)) { const op = el('option', null, String(cur)); op.value = cur; s.append(op); }
+       s.value = cur; s.disabled = !sb; s.addEventListener('change', () => { fn(+s.value); s.blur(); app.optionsChanged(); });
+@@ -277,7 +279,7 @@ export function buildUI(app, portraits) {
+     };
+     const num = (box, label, val, min, max, fn, tipText) => {
+       const r = el('div', 'opt'), i = el('input');
+-      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb;
++      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb; i.setAttribute('aria-label', label);
+       i.addEventListener('change', () => { const v = Math.max(min, Math.min(max, +i.value | 0)); i.value = v; fn(v); app.optionsChanged(); });
+       r.append(el('span', null, label), i); box.append(r);
+       if (tipText) bindTip(r, label, tipText);
+@@ -601,7 +603,7 @@ export function buildUI(app, portraits) {
+   ui.showWelcome = () => {
+     modal.dataset.dismiss = '0';
+     modal.hidden = false;
+-    modal.innerHTML = `<div class="dialog welcome">
++    modal.innerHTML = `<div class="dialog welcome" role="dialog" aria-label="Helm’s Deep">
+       <div class="wl-brand"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg><div><h1>Helm’s Deep</h1><small>Modern Defense Simulator</small></div></div>
+       <p class="lead">A modern garrison defends the Hornburg and the Deeping Wall against a horde of Uruk-hai. Place your troops, then command the defense in real time.</p>
+       <div class="wl-modes">
+@@ -664,7 +666,7 @@ export function buildUI(app, portraits) {
+     r.append(lab, seg); menu.append(r);
+     // the sandbox's dice; a challenge always plays with its own
+     const r2 = el('div', 'set-row set-inline'), inp = el('input');
+-    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed;
++    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed; inp.setAttribute('aria-label', 'Random seed');
+     inp.addEventListener('change', () => { const v = Math.max(1, Math.min(9999, +inp.value | 0 || 1)); inp.value = v; app.setSetting('seed', v); });
+     r2.append(el('div', null, '<b>Random seed</b><span>Sandbox only. The same seed, setup and orders replay the same battle.</span>'), inp);
+     menu.append(r2);
+@@ -672,6 +674,7 @@ export function buildUI(app, portraits) {
+   /** Auto has moved to another level: show it, if the menu is open. */
+   ui.refreshSettings = () => { if (!menu.hidden) renderSettings(); };
+   ui.toggleSettings = (on = menu.hidden) => {
++    btnSettings.setAttribute('aria-expanded', String(on));
+     if (!on) { menu.hidden = true; btnSettings.classList.remove('open'); return; }
+     renderSettings();
+     menu.hidden = false; btnSettings.classList.add('open');
+@@ -701,7 +704,7 @@ export function buildUI(app, portraits) {
+         <div class="total"><small>Score</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
+         <div class="lines">${sc.lines.map(([l, p, dt]) => `<div class="${p ? '' : 'zero'}"><span>${l}${dt ? ` <i>${dt}</i>` : ''}</span><b>${p ? '+' + fmt(p) : '—'}</b></div>`).join('')}</div></div>`;
+     modal.hidden = false;
+-    modal.innerHTML = `<div class="dialog">
++    modal.innerHTML = `<div class="dialog" role="dialog" aria-label="Battle report">
+       <h1 class="${r.win ? 'win' : 'lose'}">${r.win ? 'Victory' : 'Defeat'}</h1>
+       <p class="sub">${r.reason}</p>
+       ${scoreHtml}
+-- 
+2.43.0
+
+
+From f9a0dad8eb91c5d072f959194d9e3b25941e9517 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:14:38 +0000
+Subject: [PATCH 39/42] The loading screen is hidden once it has faded out: at
+ opacity 0 it stayed in the page for the whole session, and a screen reader
+ still found its heading and "100%"
+
+css-loading-screen-never-leaves
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ css/style.css | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index c80faf1..70a08c2 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -335,9 +335,9 @@ button.mini.open .chev { transform: rotate(90deg); }
+    The painting is pinned to the bottom-left and sized by its height (--P), so it is never cropped. Its outer edges fade into
+    the gradient behind it, which carries the night sky on across wider or taller windows; the gradient stops are sampled from the
+    picture (assets/splash/loading-*.webp) and must change with it. --u is 1% of the visible height. */
+-#loading { --u: 1vh; --P: calc(100 * var(--u)); position: absolute; inset: 0; z-index: 50; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d1017; color: #f2f4f5; transition: opacity 0.5s; }
++#loading { --u: 1vh; --P: calc(100 * var(--u)); position: absolute; inset: 0; z-index: 50; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d1017; color: #f2f4f5; transition: opacity 0.5s, visibility 0s 0.5s; }
+ @supports (height: 1dvh) { #loading { --u: 1dvh; } }
+-#loading.done { opacity: 0; pointer-events: none; }
++#loading.done { opacity: 0; visibility: hidden; pointer-events: none; } /* (hidden once faded: an invisible layer still reads out its heading and "100%") */
+ #loading > span { position: relative; max-width: 80vw; text-align: center; letter-spacing: 0.08em; } /* the "needs WebGL2" message */
+ .ld-art { position: absolute; left: 0; right: 0; bottom: 0; height: var(--P); background: linear-gradient(#1a2736 0%, #1e2c3c 14%, #223142 28%, #263648 42%, #2a3a4d 54%, #2b3a4d 64%, #2e3c4f 73%, #2d3b4e 82%, #2d3c4e 91%, #2b394b 100%); }
+ .ld-art img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; opacity: 0; transition: opacity 0.6s; }
+-- 
+2.43.0
+
+
+From d846a8b428ce12e9901caafc38875eb51b98dfa1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:14:54 +0000
+Subject: [PATCH 40/42] The top bar's height and the setup panels' widths are
+ named once in main.js (TOP_H, LEFT_W, RIGHT_W), with the CSS rules they
+ mirror: 54 was written in three places
+
+layout-magic-numbers-js-css
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 4ed70e2..a194b2b 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -73,6 +73,7 @@ let ui;
+ let dpr = 1, vw = 1, vh = 1;
+ const T2 = [0, 0, 0], T3 = [0, 0, 0], T4 = [0, 0, 0], RP = [0, 0, 0, 0];
+ const MAX_ZOOM = 90; // closest view (px per meter at the middle of the screen): a soldier stands a fifth of the screen high
++const TOP_H = 54, LEFT_W = 316, RIGHT_W = 336; // mirror css/style.css: #topbar's height; #left and #right (offset + width + a 12 px gap)
+ 
+ // ------------------------------------------------------------------ camera
+ const heightAt = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim ? app.sim.surfZ(x, y) : map.groundZ(x, y));
+@@ -85,7 +86,7 @@ const flatAt = (x, y, z) => { const q = camState(app.cam, vw, vh); return Math.m
+ const riseOf = (x, y, z, r) => { const a = S(x, y, z)[1], yaw = app.cam.yaw; return a - toScreen(app.cam, vw, vh, x + Math.sin(yaw) * r, y - Math.cos(yaw) * r, z, T4)[1]; };
+ const labXY = new Float32Array(160);
+ function pickAt(sx, sy) { const p = pick(app.cam, vw, vh, sx, sy, heightAt, T3); return { x: p[0], y: p[1], z: p[2] }; }
+-function insets() { return app.mode === 'setup' ? { l: 316, r: 336, t: 54, b: 0 } : { l: 0, r: 0, t: 54, b: 120 }; }
++function insets() { return app.mode === 'setup' ? { l: LEFT_W, r: RIGHT_W, t: TOP_H, b: 0 } : { l: 0, r: 0, t: TOP_H, b: 120 }; }
+ let fitKey = '', fitVal = 1;
+ /** The zoom at which the whole valley just fits between the panels at the present heading. */
+ function fitZoom() {
+@@ -632,7 +633,7 @@ overlay.addEventListener('pointerup', (e) => {
+         for (let i = 0; i < sim.n; i++) {
+           if (!sim.alive[i] || sim.team[i] !== DEF || sim.type[i] !== ty) continue;
+           const p = S(sim.x[i], sim.y[i], sim.unitZ(i) + 1);
+-          if (p[0] >= 0 && p[1] >= 54 && p[0] <= vw && p[1] <= vh) ids.push(i);
++          if (p[0] >= 0 && p[1] >= TOP_H && p[0] <= vw && p[1] <= vh) ids.push(i);
+         }
+       } else {
+         // a click picks out the man's whole platoon (a vehicle, gun or lone specialist is its own)
+@@ -1276,7 +1277,7 @@ function drawMinimap() {
+   // the patch of ground the camera sees
+   mctx.strokeStyle = 'rgba(255,255,255,0.9)'; mctx.lineWidth = 1;
+   mctx.beginPath();
+-  [[0, 54], [vw, 54], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
++  [[0, TOP_H], [vw, TOP_H], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
+   mctx.closePath(); mctx.stroke();
+   if (sim.focus) { mctx.strokeStyle = '#ff5a46'; mctx.beginPath(); mctx.arc(sim.focus.x * kx, sim.focus.y * ky, Math.max(3, sim.focus.r * kx), 0, 6.2832); mctx.stroke(); }
+   for (const a of sim.arty) if (a.n && a.mode === 'target') { mctx.strokeStyle = '#f0b34a'; mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 3, 0, 6.2832); mctx.moveTo(a.x * kx - 5, a.y * ky); mctx.lineTo(a.x * kx + 5, a.y * ky); mctx.moveTo(a.x * kx, a.y * ky - 5); mctx.lineTo(a.x * kx, a.y * ky + 5); mctx.stroke(); }
+-- 
+2.43.0
+
+
+From 3ad6abb8ebcde9580edf5dc15cf0e43982c75866 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:15:05 +0000
+Subject: [PATCH 41/42] Comments name what is there now: the button is Edit
+ garrison (three said Advanced), and the .set-row rules style the settings
+ menu (the comment said a temporary developer menu with a switch per siege
+ rule)
+
+css-stale-comments
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ css/style.css | 4 ++--
+ src/main.js   | 2 +-
+ src/ui/ui.js  | 2 +-
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index 70a08c2..90a2f05 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -185,7 +185,7 @@ button.mini:hover { color: var(--text); }
+ button.mini.open { color: var(--accent); border-color: rgba(240, 179, 74, 0.5); }
+ button.mini .chev { display: inline-block; margin-left: 3px; transition: transform 0.15s; }
+ button.mini.open .chev { transform: rotate(90deg); }
+-/* Advanced (a challenge's order of battle): outlined in the accent color, filled with it while open */
++/* Edit garrison (a challenge's order of battle): outlined in the accent color, filled with it while open */
+ #btnAdvanced { color: var(--accent); border-color: var(--accent); }
+ #btnAdvanced:hover { color: var(--accent); background: rgba(240, 179, 74, 0.12); }
+ #btnAdvanced.open { background: var(--accent); border-color: var(--accent); color: #1b1407; }
+@@ -398,7 +398,7 @@ button.mini.open .chev { transform: rotate(90deg); }
+ /* ---------- settings menu ---------- */
+ #settingsMenu { position: absolute; width: 330px; padding: 12px 14px 14px; z-index: 25; }
+ #settingsMenu[hidden] { display: none; }
+-/* developer menu (temporary): one switch per siege rule */
++/* rows of the settings menu */
+ .set-row { display: flex; flex-direction: column; gap: 9px; }
+ .set-row b { display: block; font-size: 13px; }
+ .set-row span { display: block; color: var(--dim); font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+diff --git a/src/main.js b/src/main.js
+index a194b2b..6095853 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -996,7 +996,7 @@ function drawOverlay(dtReal) {
+       rangeRings(c, def, g.x, g.y, 0.85);
+       c.font = `600 12px ${FONT}`; c.textAlign = 'left';
+       c.fillStyle = n ? '#fff' : '#ff8b73';
+-      // requisition points are only spelled out once the order of battle is opened up (Advanced)
++      // requisition points are only spelled out once the order of battle is opened up (Edit garrison)
+       const cost = def.cost && !app.isSandbox() ? n * def.cost : 0;
+       const over = cost && forceCost(app.setup.groups) + cost > app.setup.budget;
+       if (over) c.fillStyle = '#ff8b73';
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 60072e2..f2631d8 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -197,7 +197,7 @@ export function buildUI(app, portraits) {
+     attackSec.hidden = ws.length < 2;
+     attackList.innerHTML = '';
+     for (const w of ws) attackList.append(el('div', 'wrow', `<i>${w.k + 1}</i><div>${w.name}${w.k === 0 ? ' · on the field' : ''}<span>${w.note || 'infantry only'}</span></div><b>${fmt(w.size)}</b>`));
+-    // in a challenge the order of battle folds away behind Advanced: the garrison is issued ready to fight
++    // in a challenge the order of battle folds away behind Edit garrison: the garrison is issued ready to fight
+     btnAdv.hidden = sandbox;
+     btnAdv.setAttribute('aria-expanded', String(open));
+     btnAdv.classList.toggle('open', open);
+-- 
+2.43.0
+
+
+From c92385187811cf6f95c14db4f55083148ed30f40 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:15:24 +0000
+Subject: [PATCH 42/42] =?UTF-8?q?The=20page=20title=20uses=20the=20"=20?=
+ =?UTF-8?q?=C2=B7=20"=20separator=20and=20the=20curly=20apostrophe=20of=20?=
+ =?UTF-8?q?the=20loading=20and=20welcome=20screens=20(it=20had=20an=20em?=
+ =?UTF-8?q?=20dash=20and=20a=20straight=20one),=20and=20the=20top=20bar's?=
+ =?UTF-8?q?=20brand=20is=20written=20"Helm=E2=80=99s=20Deep"=20and=20set?=
+ =?UTF-8?q?=20in=20capitals=20by=20its=20style,=20like=20the=20other=20hea?=
+ =?UTF-8?q?dings?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text-conventions-breaks
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ css/style.css | 2 +-
+ index.html    | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index 90a2f05..ad2fe20 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -51,7 +51,7 @@ h3 { margin: 0 0 8px; }
+ /* ---------- top bar ---------- */
+ #topbar { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: linear-gradient(rgba(10, 13, 16, 0.95), rgba(10, 13, 16, 0.78)); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); z-index: 5; }
+ .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+-.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; color: var(--text); line-height: 1.1; }
++.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); line-height: 1.1; }
+ .brand small { display: block; }
+ .tb-group { display: flex; align-items: center; gap: 8px; }
+ .spacer { flex: 1; }
+diff --git a/index.html b/index.html
+index 7a6057d..43e1630 100644
+--- a/index.html
++++ b/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+ <meta charset="utf-8">
+-<title>Helm's Deep — Modern Defense Simulator</title>
++<title>Helm’s Deep · Modern Defense Simulator</title>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="An RTS-style battle simulator: a modern military garrison holds Helm's Deep against the Uruk-hai.">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311161b'/%3E%3Cpath d='M6 24V12l4-3 2 3h8l2-3 4 3v12z' fill='%23f0b34a'/%3E%3C/svg%3E">
+@@ -17,7 +17,7 @@
+   <header id="topbar">
+     <div class="brand">
+       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg>
+-      <div><b>HELM’S DEEP</b><small>Modern Defense Simulator</small></div>
++      <div><b>Helm’s Deep</b><small>Modern Defense Simulator</small></div>
+     </div>
+ 
+     <div class="tb-group setup-only modesw" id="modeSw">
 -- 
 2.43.0
 
