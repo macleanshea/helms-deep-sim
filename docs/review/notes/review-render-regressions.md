@@ -50,3 +50,11 @@ Waiting on: rr-scripts/builtin.cjs (assets=0 close-ups, scratchpad/rr-builtin), 
 - tools/uicheck.js from the worktree: all PASS, 0 FAIL, "no errors on the page" (scratchpad/rr-uicheck.txt).
 - rr-scripts/warg.mjs + hands.mjs: warg full differs in 99 vertex colors only (183,142,112 -> 91,76,63); cargo mid in part tags only (96 verts 6 -> 0); troll and warg mid mirrored, weapon arm now at y < 0 as in the full models (base had the mids at y > 0).
 Waiting only on the full golden (queued behind other agents on /tmp/hd-cpu.lock).
+- Full golden from the worktree at a7a094f (scratchpad/rr-golden-full.txt): 2 of 13 differ, the two fortress-mesh lines only (147090 403a8ef8a4ba8348, 151596 087fff598f12025f); all seven battle lines same. (My first attempt was killed at the background limit while queued on the CPU lock; the second ran.)
+- Worktree untouched (git status clean).
+
+## Result
+51 commits read and checked. No regression of substance. Two low findings:
+ L1 211d050 src/render/renderer.js:206 (_ltopS Float32Array) with the loop at 885: equal lights are not ordered newest first when float32 rounds the score down. Fix: Float64Array(6).
+ L2 fee40c0 src/main.js:1503: the lost-context notice is a banner, which fades out after 4.2 s (css/style.css:284-286), leaving a frozen, paused page with no explanation. Fix: hold that banner (stop its animation) while renderer.lost.
+Done.
