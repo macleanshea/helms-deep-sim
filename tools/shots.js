@@ -80,6 +80,7 @@ async function main() {
   let chromium;
   try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
   catch { console.error('tools/shots.js needs Playwright where Node can find it (npm i -g playwright, or set NODE_PATH).'); process.exit(2); }
+  if (compare && !fs.existsSync(path.resolve(compare))) { console.error(`tools/shots.js: no reference set at ${path.resolve(compare)}`); process.exit(2); } // said before minutes are spent shooting
   fs.mkdirSync(out, { recursive: true });
   const server = await serve(root, port);
   const fails = [];
@@ -107,6 +108,7 @@ async function main() {
       window.__settle = (n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); });
     });
     await page.addStyleTag({ content: HIDE_UI });
+    const shot = []; // the views this run wrote: --compare reads these, not whatever an earlier run left in the directory
     const wanted = (name) => !only.length || only.some((o) => name === o || (o.endsWith('*') && name.startsWith(o.slice(0, -1))));
     const shoot = async (name, at, opts = {}) => {
       if (!wanted(name)) return;
@@ -118,6 +120,7 @@ async function main() {
       }, { at, ui: opts.ui });
       const file = path.join(out, `${name}.${ext}`);
       await page.screenshot(jpeg ? { path: file, type: 'jpeg', quality: +jpeg } : { path: file });
+      shot.push(name);
       // what the view cost to draw: units in view, triangles spent on them, draw calls
       const st = await page.evaluate(() => { const r = window.__renderer, s = r.stats; return [s.units, Math.round((s.tris.units + s.tris.shadows) / 1000), s.draws, +r.lodBias.toFixed(2)]; });
       process.stdout.write(`  ${name.padEnd(26)} ${String(st[0]).padStart(6)} units  ${String(st[1]).padStart(5)}k unit triangles  ${String(st[2]).padStart(3)} draws${st[3] > 1 ? `  (detail pulled in x${st[3]})` : ''}\n`);
@@ -157,12 +160,13 @@ async function main() {
     if (errors.length) { console.error('page errors:\n  ' + errors.slice(0, 8).join('\n  ')); fails.push('page errors'); }
 
     if (compare) {
-      const ref = path.resolve(compare);
+      const ref = path.resolve(compare), differ = [], missing = [];
+      let compared = 0;
       console.log(`\ncompared with ${path.relative(process.cwd(), ref)} (share of pixels that differ by more than 2/255 · largest difference)`);
       const mime = (f) => (f.endsWith('.png') ? 'image/png' : 'image/jpeg');
-      for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.' + ext)).sort()) {
-        const stem = f.slice(0, -ext.length - 1), other = ['png', 'jpg'].map((e) => path.join(ref, `${stem}.${e}`)).find((p) => fs.existsSync(p));
-        if (!other) { console.log(`  ${stem.padEnd(28)} (no reference)`); continue; }
+      for (const stem of shot.slice().sort()) {
+        const f = `${stem}.${ext}`, other = ['png', 'jpg'].map((e) => path.join(ref, `${stem}.${e}`)).find((p) => fs.existsSync(p));
+        if (!other) { console.log(`  ${stem.padEnd(28)} (no reference)`); missing.push(stem); continue; }
         const a = `data:${mime(f)};base64,${fs.readFileSync(path.join(out, f)).toString('base64')}`;
         const b = `data:${mime(other)};base64,${fs.readFileSync(other).toString('base64')}`;
         const r = await page.evaluate(async ([a, b]) => {
@@ -175,11 +179,15 @@ async function main() {
           for (let i = 0; i < pa.length; i += 4) { const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2])); if (d > 2) n++; if (d > max) max = d; }
           return { share: n / (pa.length / 4), max };
         }, [a, b]);
-        if (r.size) { console.log(`  ${stem.padEnd(28)} sizes differ: ${r.size}`); fails.push(stem); continue; }
+        compared++;
+        if (r.size) { console.log(`  ${stem.padEnd(28)} sizes differ: ${r.size}`); differ.push(stem); continue; }
         console.log(`  ${stem.padEnd(28)} ${(r.share * 100).toFixed(3).padStart(8)}%   ${String(r.max).padStart(3)}`);
-        if (r.share > +get('tolerance', 0)) fails.push(stem);
+        if (r.share > +get('tolerance', 0)) differ.push(stem);
       }
-      console.log(fails.length ? `\nDIFFERENT: ${fails.join(', ')}` : '\nidentical');
+      // a view with no reference is reported, not failed; a run that compared nothing has proved nothing, and fails
+      console.log(`\n${compared} compared, ${missing.length} without a reference`);
+      console.log(differ.length ? `DIFFERENT: ${differ.join(', ')}` : compared ? 'identical' : 'nothing compared');
+      fails.push(...differ); if (!compared) fails.push('nothing compared');
     }
   } finally {
     if (browser) await browser.close();
