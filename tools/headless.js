@@ -12,16 +12,23 @@ import { buildMap } from '../src/map.js';
 import { buildPreset, horde, forceCost, PRESETS } from '../src/scenarios.js';
 import { scoreBattle } from '../src/score.js';
 import { Sim, FINE_CELL, FINE_W } from '../src/sim/sim.js';
-import { DEF, ORC, UNITS } from '../src/config.js';
+import { DEF, ORC, UNITS, DEFAULT_OPTIONS } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
 
 let sharedMap = null;
+// what --garrison and --opt may name: a misspelling would otherwise play a different battle without a word
+const GARRISONS = ['ref', 'rifles', 'empty'];
+const OPTION_KEYS = Object.keys(DEFAULT_OPTIONS).filter((k) => k !== 'support').concat('aimSector'); // (aimSector: the director reads it, for test battles)
 
 /** Run one battle to its end (or `max` seconds) and return a summary object. */
 export function runBattle(cfg = {}) {
   const { preset = 'garrison', seed = 1, max = 2400, policy = 'none', opts = {}, hordeN = 0, log = null } = cfg;
   if (!PRESETS.some((p) => p.key === preset)) throw new Error(`unknown preset "${preset}" (try ${PRESETS.map((p) => p.key).join(', ')})`);
+  if (cfg.garrison && !GARRISONS.includes(cfg.garrison)) throw new Error(`unknown garrison "${cfg.garrison}" (${GARRISONS.join(', ')})`);
+  for (const k of Object.keys(opts)) {
+    if (k.startsWith('support.') ? !(k.slice(8) in DEFAULT_OPTIONS.support) : !OPTION_KEYS.includes(k)) throw new Error(`unknown option "${k}" (${OPTION_KEYS.join(', ')}, support.${Object.keys(DEFAULT_OPTIONS.support).join('|')})`);
+  }
   const map = sharedMap || (sharedMap = buildMap());
   const setup = buildPreset(map, preset, false, cfg.garrison || 'ref');
   if (hordeN) setup.groups = setup.groups.filter((g) => g.team === DEF).concat(horde(hordeN));
