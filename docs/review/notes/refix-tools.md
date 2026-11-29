@@ -72,3 +72,6 @@ smoke.js (5380, 5 min 41 s with the wait for the lock): {"started":true,"t":120.
 3-battle.png looked at: welcome dialog; setup with the unit portraits in the list (atlas.webp loads) and the map labeled; battle at 02:00, wave 1 of 4, fires and shield walls on the field. Sane.
 (Seen in 3-battle.png, not this team's: the top bar's "ATTACKERS · 14,323..." label is cut off at 1280 px wide; src/ui / css, the app team's.)
 uicheck: started under the browser lock (background task bhajng9nu, waiting behind another team's browser job) -> scratchpad/refix-tools/uicheck.txt. Then StructuredOutput.
+
+## uicheck at HEAD 37bdfd7: 9 of 9 PASS (pick 0.102 m worst; wall drags 40 of 40; box select 46 of 47; "no errors on the page: none"), exit 0 (24 min 51 s, mostly waiting for the lock).
+## DONE. Five commits (b8af707, 2889de0, c5774ce, 9b92cc4, 37bdfd7), five skips (5, 7, 8, 9, 10). Worktree clean. Final answer through StructuredOutput.

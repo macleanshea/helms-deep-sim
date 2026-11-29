@@ -49,3 +49,17 @@ Next: post-is-centroid (platoon.js _anchor; three home assignments and the mseg 
 Step 8: post-is-centroid. platoon.js: new _anchor(g, ids) (member nearest the centroid) and _markPost(g, ids) (sets gHomeX/Y from the anchor unless a post is remembered); the three `gHomeX = cx` sites call _markPost; the wall branch's mseg lookup uses the anchor. UNCOMMITTED at this point.
  fpm/before re-made at 88e4172. fpm/post.mjs: 4 of 78 wall platoons have a centroid off the walk (three-hundred g36, escalade g58, g59, siege-train g60). before: post not on wall level, no wall section for the shift search, return puts 0 of 12/27/17/7 on a walk. after: post on wall level, section found, 12/12, 27/27, 17/17, 7/7 on a walk.
 Next: verify, golden run 6, commit.
+ verify: 96a7c00f reproduced. golden run 6 v run 5: five battles moved a little: first-night none win 4/91 v 2382 -> win 19/91 v 2268 (wall shifts 5 -> 12, fpm/tfn-*.txt: same to t=300); garrison none loss 1005 -> loss 1012 (v 8235 -> 8005); garrison auto win 242 -> 236 (v 3499 -> 3614); three-hundred none loss 845 -> 840; three-hundred auto s2 loss 839.5 -> 819. COMMITTED; golden-last.txt = run 6.
+Next: party-picks-mortars (platoon.js _ladderParties first skip), then rout-bastion-mismatch, remnant-ignores-court.
+Step 9: party-picks-mortars. platoon.js _ladderParties: first skip of the nearest-man loop also skips non-platoonable men. fpm/mortar.mjs: before 0 parties, after 1 party of three riflemen. verify 96a7c00f reproduced; golden run 7 IDENTICAL to run 6. COMMITTED; golden-last.txt = run 7.
+Next: rout-bastion-mismatch (shared predicate _outsideKeep in sim.js, used by orderRetreat and morale.js _break).
+Step 10: rout-bastion-mismatch. sim.js: new _outsideKeep(i) (distance from the keep center if outside, else 0; a man on the ring's walk, elevD 2, is inside), used by orderRetreat and by morale.js _break; morale.js no longer imports KEEP. UNCOMMITTED at this point.
+ fpm/bastion.mjs (garrison, ring platoon 46 moved onto bastion cells 80-82 m out, then _break): before 12 of 12 marched off + "Platoon routed · Hornburg"; after 0 and no log line; orderRetreat sends 0 in both. Control (Deeping Wall platoon 4): 72 of 72 marched off in both.
+Next: verify, golden run 8, commit.
+ verify 96a7c00f reproduced. golden run 8 v run 7: garrison none loss 1012 -> 990 (v 8005 -> 8070); three-hundred none loss 840 (v 6521 -> 6501); three-hundred auto s2 loss 819 -> 824.5 (v 5522 -> 5605). COMMITTED; golden-last.txt = run 8.
+Next: remnant-ignores-court (platoon.js _remnant + 'and court' in docs/engine-redesign.md section 6).
+Step 11: remnant-ignores-court. platoon.js _remnant: the remnant's court (tier under its first man) is taken with its level and a candidate in another court is skipped, as _platoonsStart's `near` does; docs/engine-redesign.md section 6 remnant sentence gains "(and in their court of the Hornburg)". UNCOMMITTED at this point.
+ fpm/remnant.mjs (blank map): next court 14 m away: before joined, after not joined; same court 14 m away: joined in both. No wall-walk cell has a tier other than 0, so walls are unaffected.
+Next: verify, golden run 9, commit. Then browser checks (smoke, uicheck, maplint), npm run checks, a few-seed comparison of start-of-my-work v end for the summary.
+ verify 96a7c00f reproduced; golden run 9 IDENTICAL to run 8. COMMITTED; golden-last.txt = run 9.
+All 15 findings handled. Remaining: npm run checks, maplint, smoke.js, uicheck.js, look at screenshots; seeds comparison for the summary.

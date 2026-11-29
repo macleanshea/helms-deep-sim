@@ -31,3 +31,15 @@ Read list (scratchpad/fixlist-models.txt), fix notes, diffs 9bc67a8 c624460 a3a2
 Each finding has its commit and follows the checker's plan. Greps at HEAD: no tall/bbox/name on records, blade/inHand/cap/hatch lost the unused params, MAT.ROCK bare, no k===1 loops, no water/earth/white, armor/tire, header lists big? man?. MESH_OF ladder/ram -> ladderBare/ramBare; no other consumer of meshes.ladder/ram/bolt in src or tools.
 Item (8) of minor-dead (lod box for never-boxed models) left, as the checker said. Cargo blade step unchanged (design choice), as the checker said.
 Next: re-run the node-level reproductions at HEAD (fr/*.mjs, fsmf/*.mjs, sma/*.mjs, fixm/dump.mjs), node --check on changed files, golden --quick.
+
+## Re-ran reproductions at HEAD a7a094f (node only, nothing written to the worktree)
+node --check on every changed .js: ok. golden --quick: 2 of 6 differ, only the fortress mesh lines (147090 403a8ef8a4ba8348, 151596 087fff598f12025f) = what F4+F5 say.
+fr/hdr.mjs: fallback returns 8-bit post, no throw. fr/torch.mjs: 30,000 dots view 1877 of 1877 torch lights. fr/lights.mjs: blast keeps slot 0. fr/zoom.mjs: capped.
+fsmf/a.mjs: rifle/mg bounced 0, corpseMan. fsmf/bc.mjs: fallen z 0 after breach; fallen stays 2500; trimmed troll corpseTroll@8.17. fsmf/b2.mjs: 0 12 0 12.
+sma/f1.mjs: fires rebuilt, 0 verts over section 5. sma/f4.mjs: slits 0.151..0.309 m proud. vsma/f5.mjs: 0.0 deg. fixm/dump.mjs at HEAD == fixm/cur.txt (the fixer's final dump).
+git merge-tree part6-render with part6-app / part6-tools / part6-sim (committed heads): no conflicts (README.md, src/main.js, tools/shots.js, src/audio.js are touched on two branches).
+
+## Gaps found so far
+1. render-no-context-loss-handling (fee40c0): the notice is ui.banner, whose CSS animation ends at opacity 0 after 4.2 s (css/style.css `animation: banner 4.2s forwards`), and the pause is undone by Space / a speed button (main.js app.setSpeed) or by starting a battle (main.js beginBattle sets app.paused = false and shows another banner). If the context is not given back (no restored event), the battle then runs on over a dead canvas with nothing on screen saying why: the finding's symptom again. Fix: one line at the top of frame() in src/main.js: `if (renderer.lost && !app.paused) renderer.onLost();`.
+2. D4 (structures-mesh-atlas) spr: N still on 27 rows in every worktree; left to data-tables units-spr-turret-dead; no fix stage for data-tables has run yet.
+Next: look for anything else: the perf overlay / _time while lost; README wording; look at smoke screenshots only if needed (fix agents ran smoke x2 + uicheck at their HEADs; the models stage ran them at a7a094f, the final HEAD).
