@@ -41,14 +41,15 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
   let manifest;
   try { const r = await fetch(`${BASE}manifest.json`, { cache: 'no-cache' }); if (!r.ok) return 0; manifest = await r.json(); } catch { return 0; }
   const names = Object.keys(manifest.units || {});
+  const extras = []; // the fortress pieces and textures: waited for with the units, so that the promise means everything is in
   let done = 0;
   if (onTexture) for (const [name, t] of Object.entries(manifest.textures || {})) {
-    fetch(BASE + t.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => onTexture(name, im)).catch((err) => console.warn(`texture "${name}" did not load`, err));
+    extras.push(fetch(BASE + t.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => onTexture(name, im)).catch((err) => console.warn(`texture "${name}" did not load`, err)));
   }
   if (onProp) for (const [name, p] of Object.entries(manifest.props || {})) {
-    fetch(BASE + p.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => onProp(name, parseProp(b))).catch((err) => console.warn(`fortress piece "${name}" did not load; the built-in one stays`, err));
+    extras.push(fetch(BASE + p.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => onProp(name, parseProp(b))).catch((err) => console.warn(`fortress piece "${name}" did not load; the built-in one stays`, err)));
   }
-  await Promise.all(names.map(async (name) => {
+  await Promise.all([...extras, ...names.map(async (name) => {
     const u = manifest.units[name];
     try {
       const [pack, image] = await Promise.all([
@@ -58,6 +59,6 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
       onUnit(name, pack, image);
     } catch (err) { console.warn(`unit model "${name}" did not load; its built-in model stays`, err); }
     if (progress) progress(++done, names.length);
-  }));
+  })]);
   return done;
 }
