@@ -328,7 +328,7 @@ const CHECKS = {
     const mid = map.wallAt(0.5), groups = [];
     for (const t of [0.3, 0.5, 0.7]) { const p = map.wallAt(t); groups.push(makeGroup('rifle', 30, p.x, p.y, p.ang, 60)); }
     groups.push(makeGroup('tank', 2, mid.x - 200, mid.y - 40, Math.PI / 2, 40), makeGroup('ifv', 2, mid.x - 200, mid.y + 50, Math.PI / 2, 40));
-    groups.push(...horde(3000, { waves: 1, layout: true, catapults: 0, rams: 0, towers: 0 }));
+    groups.push(...horde(3000, { waves: 1, catapults: 0, rams: 0, towers: 0 }));
     const P = play({ groups: renumber(groups), options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
     const dead = P.fwd.filter((f) => f.diedT >= 0), melee = P.fwd.reduce((a, f) => a + (f.hitsBy.smash || 0) + (f.hitsBy.melee || 0), 0);
     verdict('forward armor', melee >= 20, `four vehicles 200 m in front of the wall took ${melee} blows from the horde's blades and trolls (wanted 20 or more: they were attacked, not walked past)`,
@@ -433,7 +433,7 @@ const CHECKS = {
     const rows = [];
     let ok = true;
     for (const n of [500, 2000, 8000, 20000, 30000, 40000]) {
-      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })]);
+      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1 })]);
       const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
       let want = 0, engines = 0; for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
       let placedE = 0; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;

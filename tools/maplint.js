@@ -45,7 +45,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL 
 {
   const rows = []; let ok = true;
   for (const n of [500, 8000, 20000, 30000, 40000]) {
-    const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1, layout: true })];
+    const groups = [makeGroup('rifle', 10, map.rear[map.rear.length - 1].x, map.rear[map.rear.length - 1].y), ...horde(n, { waves: 1 })];
     const sim = new Sim(map, { groups, options: { ...SANDBOX_OPTIONS } }, null);
     let want = 0, engines = 0, placedE = 0;
     for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
