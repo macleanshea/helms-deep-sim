@@ -112,9 +112,9 @@ export class Fx {
       const gnd = this.groundFn(c.x, c.y) + (c.lift || 0);
       if (c.z <= gnd && c.vz < 0) {
         c.z = gnd;
-        if (!c.bounced && c.vz < -6 && !c.body) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
-        if (c.body) {
-          // a thrown body comes to rest as a corpse on the ground
+        if (!c.bounced && c.vz < -6 && c.body == null) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
+        if (c.body != null) {
+          // a thrown body comes to rest as a corpse on the ground (body is its team, and DEF is 0)
           this.decal(c.body === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, 3, c.yaw, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, 255);
           this.chunks.splice(k, 1);
         } else { c.resting = 1; c.vx = c.vy = c.vz = 0; c.tilt = c.flat ? 0 : c.tilt; if (c.rest <= 0) this.chunks.splice(k, 1); }
