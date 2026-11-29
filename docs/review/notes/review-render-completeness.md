@@ -43,3 +43,20 @@ git merge-tree part6-render with part6-app / part6-tools / part6-sim (committed 
 1. render-no-context-loss-handling (fee40c0): the notice is ui.banner, whose CSS animation ends at opacity 0 after 4.2 s (css/style.css `animation: banner 4.2s forwards`), and the pause is undone by Space / a speed button (main.js app.setSpeed) or by starting a battle (main.js beginBattle sets app.paused = false and shows another banner). If the context is not given back (no restored event), the battle then runs on over a dead canvas with nothing on screen saying why: the finding's symptom again. Fix: one line at the top of frame() in src/main.js: `if (renderer.lost && !app.paused) renderer.onLost();`.
 2. D4 (structures-mesh-atlas) spr: N still on 27 rows in every worktree; left to data-tables units-spr-turret-dead; no fix stage for data-tables has run yet.
 Next: look for anything else: the perf overlay / _time while lost; README wording; look at smoke screenshots only if needed (fix agents ran smoke x2 + uicheck at their HEADs; the models stage ran them at a7a094f, the final HEAD).
+
+## Gap 1 shown in the page (scratchpad/rc/lost.mjs <worktree> 5307; swiftshader, ?q=medium&sw=0&assets=0, garrison battle, WEBGL_lose_context.loseContext(), no restore)
+0.6 s after loss: lost true, paused true, banner "Graphics lost · reload the page" opacity 1.
+5.6 s after loss: paused true, banner opacity 0 (faded).
+Space: paused false; 2 s later sim.time 0.5 -> 2.5, context still lost, banner opacity 0, 0 page errors.
+=> "battle runs on over the lost context with no notice: true". The fix cures the first seconds only.
+Next: check the mid-ladder dead (unlisted, seen by the smf checker) just enough to say whether it is real; then write the report.
+
+## Final (HEAD a7a094f, worktree untouched by this review: git status clean)
+Mid-ladder dead (unlisted): real by reading (sim.js unitZ gives a climber a height between the ground and the wall top; sim.js:351 passes it to fx.death; fx._fall stores it). Not on any list; for the owner/orchestrator.
+211d050 does not revert cleanly (tested in a scratch clone, removed after: conflict in renderer.js with f05e757's edit of the same constructor line).
+REPORT (3 issues, all low):
+ 1. render-no-context-loss-handling / fee40c0 / src/main.js:1503: notice fades after 4.2 s, pause can be undone, battle runs on over the dead canvas. Fix: `if (renderer.lost && !app.paused) renderer.onLost();` after `last = now;` in frame().
+ 2. D4 (structures-mesh-atlas) / no commit / src/config.js:87: `spr: N` still on 27 unit rows in all four worktrees; to be done with data-tables units-spr-turret-dead (full golden).
+ 3. render-lights-newest-not-brightest + D11 / 211d050 / src/render/renderer.js:878: selection change made where the comment-only minimum existed and D11's plan was comment only; visual call for the owner; manual revert needed if not wanted.
+For the summary, not issues: F1 leftover firelight in the baked torch map; D14 fuller fix left; auto reload on context restore discards the battle; golden.json needs re-recording for the two fortress lines (F4, F5); mid-ladder dead unlisted.
+DONE.

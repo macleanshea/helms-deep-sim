@@ -63,3 +63,4 @@ Step 11: remnant-ignores-court. platoon.js _remnant: the remnant's court (tier u
 Next: verify, golden run 9, commit. Then browser checks (smoke, uicheck, maplint), npm run checks, a few-seed comparison of start-of-my-work v end for the summary.
  verify 96a7c00f reproduced; golden run 9 IDENTICAL to run 8. COMMITTED; golden-last.txt = run 9.
 All 15 findings handled. Remaining: npm run checks, maplint, smoke.js, uicheck.js, look at screenshots; seeds comparison for the summary.
+Step 12: checks. maplint 8 of 8 passed. smoke.js (fpm/smoke.txt): {"started":true,"t":120.3,"def":501,"orc":16778}, no page errors; screenshots smoke-sim/1-welcome, 2-setup, 3-battle looked at: sane. tools/checks.js throwdown pinned alerts keep lanes rifles running in the background -> fpm/checks-final.txt. uicheck next.
