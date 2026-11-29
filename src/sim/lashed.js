@@ -71,7 +71,7 @@ export const lashedMethods = {
    */
   _ringHeadAt(k) {
     const s = this.segs[k];
-    const on = (x, y) => { const c = this.map.cellOf(x, y); return this.mseg[c] === k && this.map.seg[c] === k; };
+    const on = (x, y) => this.mseg[this.map.cellOf(x, y)] === k; // (mseg is map.seg)
     for (let o = s.half - 1.6; o > -s.half + 0.6; o -= 0.25) {
       const x = s.x + s.nx * o, y = s.y + s.ny * o;
       if (on(x, y) && on(x + 0.6, y) && on(x - 0.6, y) && on(x, y + 0.6) && on(x, y - 0.6)) return { x, y };
