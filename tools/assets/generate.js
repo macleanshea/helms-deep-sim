@@ -108,7 +108,7 @@ if (fixed) {
   recipe.source = fromText ? { generator: 'meshy', prompt: `tools/assets/concepts/${unit}.text.txt`, tasks: { 'text-to-3d': model, remesh } } : { generator: 'meshy', concept: path.relative(root, keep), prompt: `tools/assets/concepts/${unit}.prompt.txt`, tasks: { 'image-to-3d': model, remesh } };
   fs.writeFileSync(recipeFile, JSON.stringify(recipe, null, 2) + '\n');
   execFileSync(process.execPath, [path.join(here, 'import.js'), unit], { stdio: 'inherit' });
-  if (!process.argv.includes('--no-build')) execFileSync(process.execPath, [path.join(here, 'build.js'), unit], { stdio: 'inherit' });
+  if (!recipe.prop && !process.argv.includes('--no-build')) execFileSync(process.execPath, [path.join(here, 'build.js'), unit], { stdio: 'inherit' }); // (a fortress piece or a piece of gear is no unit: prop.js, or the build of whoever carries it, takes it from its source)
   log(`finished: ${Object.values(state.done).reduce((a, d) => a + (d.credits || 0), 0)} Meshy credits in all`);
   process.exit(0);
 }
