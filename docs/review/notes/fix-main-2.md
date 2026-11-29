@@ -1,0 +1,59 @@
+# fix-main-2: running notes (worktree /home/user/hd-wt/app, branch part6-app)
+
+Step 1. Read the task, the list (17 findings; saved as scratchpad/fixlist-main-2.txt) and
+`git log cb4870c..HEAD` (6 commits by the main-1 stage, HEAD 9190186). Worktree clean.
+Already covered by main-1 commits, to be re-checked in the code and reported, not redone:
+ - main-preview-rebuild-in-battle  -> dad4da0 (preview-rebuild-mode-guard)
+ - main-tool-drag-null             -> e51129d (drag-tool-canceled-throws)
+ - main-wall-reach-duplicated      -> 9190186 (wall-range-bonus-dup)
+ - main-focus-ring-nan             -> e51129d introduced `td` in the tool preview: check that the focus radius uses it
+ - ui-fallback-button-everyone     -> owner's choice (rule 3): skip
+Left to do in src/main.js (+ ui.js one line, README one sentence): main-auto-stale-simms, main-arty-cache-stale,
+main-auto-gap-guard-dead, main-losses-legend-zero, main-selection-slot-reuse, main-end-report-reopens,
+main-rain-reads-flash, main-alert-hint-stuck, main-auto-30hz-start (README is the tools team's file: comment in
+main.js only, unless the finding cannot be fixed without it), main-dialog-clocks, main-dead-leftovers, main-toast-separators.
+Scratch dir for scripts and outputs: scratchpad/fix-main-2/
+
+Step 2. main-auto-stale-simms: FIXED, commit da9bc46. Re-derived: app.simMs was written only inside
+`if (!halted && !sim.result)` in frame() and read by the Auto switcher on every frame. Change (src/main.js frame()):
+dropped `app.simMs = simMs` from the stepping branch, added `app.simMs = simMs;` after the `if (app.mode === 'battle')`
+block (local simMs is 0 on a frame that stepped nothing). Check: node --check; replica of the switcher
+(scratchpad/fix-main-2/auto-replica.mjs old|new): 40 ms frames with simMs stuck at 12 step UP at 23.1 s and 45.8 s,
+with simMs 0 step DOWN at 5.5 s (what paused frames now give).
+Step 3. main-auto-gap-guard-dead: FIXED, next commit ("Auto quality counts at most one window's length..."). Re-derived:
+rdt = Math.min(0.1, ...) so `rdt < 0.25` was always true; g.calm += now - g.w0 credited hidden time. Change: guard
+dropped; `g.calm += Math.min(now - g.w0, 2600)`. Replica: 60 Hz 11.3 s then away 5 min: old "311.3 s UP to high",
+new "no step"; 60 Hz still UP at 24.0 s; 300 ms frames still DOWN at 5.4 s; 30 Hz unchanged (DOWN 5.5 s, UP 65.7 s).
+Next: main-arty-cache-stale (HUD tick in frame(): sim.updateArtillery() before ui.updateHud() in battle).
+
+Step 4. main-arty-cache-stale: FIXED, commit 6c751ce. Re-derived: sim.updateArtillery() is called in the sim only at
+set-up; in main.js from artyOrder, fireTool and refreshRangeCache. sim.arty is read inside src/sim only by
+setArtyTarget (a player order) and is not in the hash. Change: frame() HUD tick, `if (app.mode === 'battle')
+sim.updateArtillery();` before ui.updateHud(). Browser check to come (final script).
+Step 5. main-losses-legend-zero: FIXED, commit b5b3a79. drawOverlay: the legend is the sum of sim.stats.lostDef, guard dropped
+(sim.js: lostDef only ever counts up at a defender's death).
+Step 6. main-selection-slot-reuse: FIXED, commit b8100e4. Writers of app.selection all replace the array (grep of src and
+tools: main.js startBattle, backToSetup, recallGroup, box select, Escape, the frame filter). Change: `let selGenSrc, selGen`
+beside the loop's variables; frame() takes sim.gen of each selected unit when the array's identity changes, before any
+stepping; the `some` pre-test and the filter both test `sim.gen[i] === selGen[q]`.
+Step 7. main-end-report-reopens: FIXED, commit after b8100e4 ("The battle report opens by itself once..."). ui.js showEnd
+sets app.reportFor = sim; the 2.6 s timer in frame() tests `app.reportFor !== sim`; startBattle and backToSetup set it
+to null so a finished Sim is not kept alive. The checker's optional `!ui.modalOpen()` was NOT added (the report would
+then never open by itself if Help was up at that moment).
+Next: main-rain-reads-flash (rainA and rainNow := app.env.wet), main-alert-hint-stuck, main-dialog-clocks,
+main-dead-leftovers, main-toast-separators, main-auto-30hz-start (comment + README sentence); already-done ones to
+verify in the browser script; then smoke.js and tools/uicheck.js.
+
+Step 8. main-rain-reads-flash: FIXED, commit 9c3754c. drawOverlay `rainA = app.env.wet` (battle branch only; env.wet is set
+earlier in the same frame from base.amb), frame() `rainNow = app.env.wet` (previous frame's value). env.wet is read
+elsewhere only by renderer.js (uWet). To look at in the browser: night, during a bolt.
+Step 9. main-alert-hint-stuck: FIXED, commit 4e255da. app.jumpAlert returns after the camera jump when a tool is armed.
+Step 10. main-dialog-clocks: FIXED, commit 3984fae. app.halted (initial false) set in frame() where `halted` is computed;
+marker age and app.rainT use app.halted in place of app.paused; slowT counts down only when not halted.
+Step 11. main-dead-leftovers: FIXED, next commit ("Leftovers out of the overlay and the loop..."). Items 1-4, 6-8 as the
+checker listed; (5) app.project kept; (9) src/render/perf.js untouched (the checker refuted it, and it is the render
+team's file). Grep of src, tools, index.html, README.md, docs for simDt, rangeCache.key, noteAlert, homeView (used by
+perf.js and tools/shots.js: kept), groupBounds (still imported: used twice more in main.js). eslint no-unused-vars on
+main.js (config in scratchpad/fix-main-2/eslint.config.mjs): before 4 warnings (z, z, b, simDt), after none.
+Next: main-toast-separators, main-auto-30hz-start, then the browser script (before = 9190186 extracted with git archive
+to scratchpad/fix-main-2/base, after = worktree), smoke.js, uicheck.js.

@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 1/6] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 01/16] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 2/6] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 02/16] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,10 +134,10 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 3/6] The setup preview is rebuilt only in setup, and starting
- a battle clears the pending rebuild: an edit committed in the same frame as
- Begin battle replaced the battle with a preview sim (no effects, no sandbox
- seed)
+Subject: [PATCH 03/16] The setup preview is rebuilt only in setup, and
+ starting a battle clears the pending rebuild: an edit committed in the same
+ frame as Begin battle replaced the battle with a preview sim (no effects, no
+ sandbox seed)
 
 preview-rebuild-mode-guard
 
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 4/6] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 04/16] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,9 +208,9 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 5/6] A formation's count is cut to the men the battle will put
- there, when it is placed and when its count is edited, and the ghost shows
- that number: requisition was charged for men who never appeared, and
+Subject: [PATCH 05/16] A formation's count is cut to the men the battle will
+ put there, when it is placed and when its count is edited, and the ghost
+ shows that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
 
 The fit uses the Sim's own strict test and repeats until it settles, because a smaller count is drawn up as a smaller block that can hold fewer still. Not covered: moving or rotating a formation onto ground with less room.
@@ -310,7 +310,7 @@ index a4959ce..bad3bd3 100644
 From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:19:45 +0000
-Subject: [PATCH 6/6] The range a wall walk adds is one rule, wallReach in
+Subject: [PATCH 06/16] The range a wall walk adds is one rule, wallReach in
  sim.js: the placement ring and the Weapon Range overlay had their own copies
  of the numbers
 
@@ -378,6 +378,527 @@ index 6ddb03c..cdec9ee 100644
      // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
      const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
      let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
+-- 
+2.43.0
+
+
+From da9bc46c59be002c3d6d7edc4cbe7eb48067ed23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:46:51 +0000
+Subject: [PATCH 07/16] Auto quality is told what each frame's stepping cost, 0
+ when nothing stepped: the figure from the last heavy tick stayed through a
+ pause, a dialog, the end of the battle and setup, so slow frames there were
+ excused and the level went up
+
+main-auto-stale-simms
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index 20eb256..28713bb 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1382,7 +1382,7 @@ function frame(now) {
+       }
+       fx.now = sim.time;
+       app.fxq.replay(fx);
+-      simMs = performance.now() - t0; app.simMs = simMs;
++      simMs = performance.now() - t0;
+       if (app.acc > DT * 2) app.acc = DT; // can't keep up: drop the backlog rather than spiral
+       alpha = Math.min(1, app.acc / DT);
+       const fdt = Math.min(0.25, rdt * app.speed * scale);
+@@ -1411,6 +1411,7 @@ function frame(now) {
+     }
+     sim.events.length = 0;
+   }
++  app.simMs = simMs; // (0 on a frame that stepped nothing: Auto must not go on reading a heavy tick through a pause, a dialog or setup)
+ 
+   // light: a stormy night that grays toward dawn, with the odd flash of lightning
+   let mood = MOOD.setup;
+-- 
+2.43.0
+
+
+From 153e2ec97a08d2699a2ce6b3e33efb5a443edd00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:47:06 +0000
+Subject: [PATCH 08/16] Auto quality counts at most one window's length as
+ clean running: time with the tab hidden was credited whole and stepped the
+ level up on the first frame back. The 'rdt < 0.25' test beside it could never
+ fail (rdt is clamped to 0.1) and is gone
+
+main-auto-gap-guard-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 28713bb..3468a1b 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1317,7 +1317,7 @@ function frame(now) {
+   // level back up after it has run clean for a while. A level that failed is not tried again at once, and waits longer
+   // each time it fails.
+   const g = app.gfx;
+-  if (g.auto && !document.hidden && rdt < 0.25) {
++  if (g.auto && !document.hidden) {
+     // (what a frame costs on this screen at best: a 30 Hz screen is not "slow" at 33 ms)
+     g.best = Math.min(rdt, g.best + rdt * 0.0005);
+     if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
+@@ -1331,7 +1331,7 @@ function frame(now) {
+           g.retryAt = now + g.backoff; g.calm = 0;
+           app.applyQuality(GFX_ORDER[at - 1]); g.holdUntil = now + 2500;
+         } else if (g.slow <= g.n / 40) {
+-          g.calm += now - g.w0;
++          g.calm += Math.min(now - g.w0, 2600); // (a window is at most this long: time away from the tab is not clean running)
+           if (now - g.raisedAt > 45000) g.backoff = 60000; // (the last step up has held: start afresh)
+           if (g.calm >= 20000 && at < GFX_ORDER.length - 1 && now >= g.retryAt) { /* twenty clean seconds */ g.calm = 0; g.raisedAt = now; app.applyQuality(GFX_ORDER[at + 1]); g.holdUntil = now + 2500; }
+         } else g.calm = 0;
+-- 
+2.43.0
+
+
+From 6c751ce899c55a5e41a568387515309a140c3161 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:47:16 +0000
+Subject: [PATCH 09/16] The artillery counts are refreshed on the HUD tick
+ during a battle: the panel's guns and ammo, the T button's state and "No
+ artillery left" read a cache that moved only while an overlay was drawn
+
+main-arty-cache-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/main.js b/src/main.js
+index 3468a1b..2eefdaf 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1446,6 +1446,7 @@ function frame(now) {
+   hudT += rdt;
+   if (hudT > 0.12) {
+     hudT = 0;
++    if (app.mode === 'battle') sim.updateArtillery(); // (the artillery panel, the T button and "No artillery left" read these counts: nothing else refreshes them unless an overlay is drawn)
+     ui.updateHud();
+     if (app.mode === 'battle') audio.setRoar(halted || sim.result ? 0 : Math.min(0.14, (sim.onField() / 9000) * 0.1 * Math.min(1, 0.4 + cam.zoom / 4)));
+   }
+-- 
+2.43.0
+
+
+From b5b3a799bea6ee2d82faaee302ed72090bf01381 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:47:20 +0000
+Subject: [PATCH 10/16] The Losses overlay's "Defenders lost" is the count of
+ the dead: a leftover guard printed 0 whenever reinforcements had landed more
+ men than had died
+
+main-losses-legend-zero
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index 2eefdaf..6c981d7 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1047,7 +1047,7 @@ function drawOverlay(dtReal) {
+     c.font = `700 11px ${FONT}`; c.textAlign = 'left';
+     c.fillStyle = 'rgba(10,13,16,0.82)'; c.beginPath(); c.roundRect(vw - 246, 62, 232, 44, 8); c.fill();
+     c.fillStyle = '#e8573d'; c.fillText(`● Attackers killed  ${fmt(sim.initial[1] - sim.count[ORC] - sim.stats.fled)}`, vw - 234, 80);
+-    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(sim.initial[0] - sim.defCombat < 0 ? 0 : Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
++    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
+   }
+   if (app.overlay.ranges) drawRanges(c);
+   else if (rangeCache.keyStr) { rangeCache.keyStr = ''; ui.setOverlayKey(null); }
+-- 
+2.43.0
+
+
+From b8100e4095a5a85b102d647641c526ea3625b180 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:47:39 +0000
+Subject: [PATCH 11/16] The selection drops a unit whose slot was refilled
+ within the frame's ticks: it tested only alive and team, so a reinforcement
+ or a crate that took a dead man's slot stayed selected in his place (control
+ groups already test the generation)
+
+main-selection-slot-reuse
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index 6c981d7..5477101 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1306,6 +1306,9 @@ function drawMinimap() {
+ 
+ // -------------------------------------------------------------------- loop
+ let last = performance.now(), hudT = 0;
++// the generation of each selected unit, taken when the selection changes: a slot can be refilled by another defender within a
++// frame's ticks (a reinforcement, a crate). app.selection is always replaced, never changed in place, or these go out of step.
++let selGenSrc = null, selGen = [];
+ const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+ function frame(now) {
+   requestAnimationFrame(frame);
+@@ -1361,6 +1364,7 @@ function frame(now) {
+   if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
+ 
+   const sim = app.sim;
++  if (selGenSrc !== app.selection) { selGenSrc = app.selection; selGen = app.selection.map((i) => sim.gen[i]); }
+   fx.view.x = cam.x; fx.view.y = cam.y; fx.view.zoom = cam.zoom; fx.view.cy = Math.cos(cam.yaw); fx.view.sy = Math.sin(cam.yaw);
+   // how far round the point of interest effects are worth their particles: what the screen shows at that depth, and more when the view lies low
+   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
+@@ -1439,7 +1443,7 @@ function frame(now) {
+   const rcam = { x: cam.x + Math.sin(app.clock * 71) * shk, y: cam.y + Math.cos(app.clock * 83) * shk, z: cam.z, zoom: cam.zoom * dpr, yaw: cam.yaw, tilt: cam.tilt, dpr, ground: map.terrZ };
+   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
+   // drop the fallen from the selection (a fresh array only when someone actually fell)
+-  if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
++  if (app.selection.length && app.selection.some((i, q) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== selGen[q])) app.selection = app.selection.filter((i, q) => sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === selGen[q]);
+   drawOverlay(rdt);
+   perf.frame(rdt, simMs);
+ 
+-- 
+2.43.0
+
+
+From b38cc495fcb9b4acf7f6e5afcc85d3a023ad0dfb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:48:15 +0000
+Subject: [PATCH 12/16] The battle report opens by itself once: the timer set
+ at the end put it back over the field after the player had already opened it
+ (Result, Enter) and closed it
+
+ui.showEnd records the battle it was shown for; a new battle or the return to setup lets the old one go.
+
+main-end-report-reopens
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js  | 6 +++---
+ src/ui/ui.js | 1 +
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 5477101..4e5dbc1 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -291,7 +291,7 @@ app.startBattle = () => {
+   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
+   app.overlay.zones = false; app.overlay.ranges = false; app.artyPanel = false; rangeCache.t = -1; rangeCache.keyStr = ''; ui.setOverlayKey(null);
+   app.tool = null; app.selGroup = null; app.selection = []; app.markers = []; app.drag = null; app.bolt = -1; app.nextBolt = 10;
+-  app.alerts = []; app.alertIdx = 0; app.groups = {};
++  app.alerts = []; app.alertIdx = 0; app.groups = {}; app.reportFor = null;
+   ui.setMode('battle'); ui.clearFeed(); ui.hint(null); ui.hideModal();
+   fitCamera();
+   ui.banner(app.sim.opt.dawn > 0 ? 'Hold until dawn' : app.sim.opt.rout > 0 ? 'Rout the horde' : 'Destroy the horde', 'warn');
+@@ -300,7 +300,7 @@ app.startBattle = () => {
+   ui.updateHud();
+ };
+ app.backToSetup = () => {
+-  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false;
++  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false; app.reportFor = null;
+   app.artyPanel = false; rangeCache.keyStr = ''; ui.setOverlayKey(null); ui.refreshArty();
+   fx.reset(); renderer.clearDecals(); audio.setRoar(0);
+   ui.setMode('setup'); ui.clearFeed(); ui.hint(null); ui.hideModal();
+@@ -1410,7 +1410,7 @@ function frame(now) {
+           if (!old || sc.total > old.score) { sc.newBest = true; best[app.presetKey] = { score: sc.total, medal: sc.medal ? sc.medal.key : null }; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch { /* private mode */ } ui.refreshPresets(best); }
+         }
+         app.lastScore = sc;
+-        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle') ui.showEnd(sim); }, 2600); ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
++        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle' && app.reportFor !== sim) ui.showEnd(sim); }, 2600); /* (not again, if Result or Enter has shown it already) */ ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
+       }
+     }
+     sim.events.length = 0;
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 3530e6f..b321ae8 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -679,6 +679,7 @@ export function buildUI(app, portraits) {
+   ui.closePopups = () => { const was = !menu.hidden || !coach.hidden; ui.toggleSettings(false); ui.hideCoach(); return was; };
+ 
+   ui.showEnd = (sim) => {
++    app.reportFor = sim; // (seen: the loop's delayed opening of it stands down)
+     const r = sim.result, st = sim.stats;
+     onModalClose = null;
+     modal.dataset.dismiss = '0';
+-- 
+2.43.0
+
+
+From 9c3754cf4bc2e572e26cf5642a741307736702bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:48:25 +0000
+Subject: [PATCH 13/16] Rain is taken from env.wet, the one place its formula
+ is written: the streaks and the rain in the scene read the ambient light with
+ the lightning flash in it, and stopped for most of every bolt
+
+main-rain-reads-flash
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 4e5dbc1..cc95bde 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1230,7 +1230,7 @@ function drawOverlay(dtReal) {
+     c.beginPath(); c.moveTo(p[0] - 9, p[1]); c.lineTo(p[0] + 9, p[1]); c.moveTo(p[0], p[1] - 9); c.lineTo(p[0], p[1] + 9); c.stroke();
+   }
+   // night rain, thinning out as the sky lightens
+-  const rainA = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6));
++  const rainA = app.env.wet; // (from the night's own light, not the lit one: a lightning flash must not stop the rain)
+   if (rainA > 0.03) {
+     if (!app.paused) app.rainT = (app.rainT || 0) + dtReal;
+     const rt = app.rainT || 0;
+@@ -1391,7 +1391,7 @@ function frame(now) {
+       alpha = Math.min(1, app.acc / DT);
+       const fdt = Math.min(0.25, rdt * app.speed * scale);
+       // rain in the scene itself where the view is close enough to see it fall (further out, the streaks over the picture carry it)
+-      const rainNow = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6)), nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
++      const rainNow = app.env.wet, nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
+       if (rainNow * nearK > 0.03 && renderer.quality !== 'low') fx.rain(cam.x, cam.y, heightAt, Math.max(18, Math.min(95, (0.62 * Math.max(innerWidth, innerHeight)) / cam.zoom)), rainNow * nearK, fdt);
+       fx.update(fdt);
+     } else if (sim.result) fx.update(rdt * 0.6);
+-- 
+2.43.0
+
+
+From 4e255da112c75fe448f9e0594b381b1e334288ca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:48:34 +0000
+Subject: [PATCH 14/16] G with a tool armed jumps to the alert but leaves the
+ hint bar to the tool: the alert's text replaced the tool's hint and nothing
+ put it back
+
+main-alert-hint-stuck
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/main.js b/src/main.js
+index cc95bde..4e0113e 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -428,6 +428,7 @@ app.jumpAlert = () => {
+   app.alertKeyT = app.clock;
+   const a = app.alerts[n - 1 - app.alertIdx];
+   app.jumpTo(a.x, a.y);
++  if (app.tool) return; // (the hint bar is the armed tool's: nothing would put its text back)
+   ui.hint(`<b>${a.text}</b>${n > 1 ? ' · <b>G</b> for the previous alert' : ''}`);
+   clearTimeout(app._alertHint); app._alertHint = setTimeout(() => { if (!app.tool) ui.hint(null); }, 2600);
+ };
+-- 
+2.43.0
+
+
+From 3984faef8212ddfdc7778519038aea7f9af54e9a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:48:41 +0000
+Subject: [PATCH 15/16] Map markers, the slow-motion beat and the rain streaks
+ stop while a dialog holds the battle, as they do on pause: support rings aged
+ out and a beat was spent behind Help
+
+The loop publishes its own test (paused or a dialog up) as app.halted.
+
+main-dialog-clocks
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 4e0113e..13776ab 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -60,6 +60,7 @@ const app = {
+   speed: 1, paused: false, tool: null, brushCount: 50,
+   selGroup: null, hoverGroup: null, selection: [], markers: [],
+   previewDirty: false, clock: 0, acc: 0, slowT: 0, showLosses: false,
++  halted: false, // the battle is paused or a dialog is up: the frame loop sets it, and the clocks kept outside the sim (markers, rain, slow motion) stop with it
+   overlay: { zones: false, ranges: false }, artyPanel: false,
+   env: { amb: MOOD.setup[0].slice(), sun: MOOD.setup[1].slice(), fog: MOOD.setup[2].slice(), lift: 0.03, flash: 0, shadows: true },
+   bolt: -1, nextBolt: 14,
+@@ -1058,7 +1059,7 @@ function drawOverlay(dtReal) {
+   // support / order markers
+   for (let k = app.markers.length - 1; k >= 0; k--) {
+     const mk = app.markers[k];
+-    mk.t += dtReal * (app.paused ? 0 : app.speed);
++    mk.t += dtReal * (app.halted ? 0 : app.speed);
+     if (mk.t > mk.dur) { app.markers.splice(k, 1); continue; }
+     const a = Math.min(1, (mk.dur - mk.t) * 2) * (0.55 + 0.25 * Math.sin(t * 6));
+     c.strokeStyle = `rgba(${mk.col},${a})`; c.lineWidth = 1.5;
+@@ -1233,7 +1234,7 @@ function drawOverlay(dtReal) {
+   // night rain, thinning out as the sky lightens
+   const rainA = app.env.wet; // (from the night's own light, not the lit one: a lightning flash must not stop the rain)
+   if (rainA > 0.03) {
+-    if (!app.paused) app.rainT = (app.rainT || 0) + dtReal;
++    if (!app.halted) app.rainT = (app.rainT || 0) + dtReal;
+     const rt = app.rainT || 0;
+     c.strokeStyle = `rgba(196,210,232,${0.16 * rainA * (renderer.quality === 'low' ? 1 : 1 - 0.8 * Math.max(0, Math.min(1, (app.cam.zoom - 3.5) / 4.5)))})`; c.lineWidth = 1; // (close in, the rain is in the scene: see fx.rain)
+     c.beginPath();
+@@ -1371,11 +1372,11 @@ function frame(now) {
+   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
+ 
+   let alpha = 1, simDt = 0, simMs = 0;
+-  const halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
++  const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
+   if (app.mode === 'battle') {
+     // a breath of slow motion when something momentous happens
+     let scale = 1;
+-    if (app.slowT > 0) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
++    if (app.slowT > 0 && !halted) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
+     fx.frame(app.speed);
+     if (!halted && !sim.result) {
+       app.acc += rdt * app.speed * scale;
+-- 
+2.43.0
+
+
+From 58bc4a3f057a40c0ed412a2875b8ae2669c7cdcd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:49:24 +0000
+Subject: [PATCH 16/16] Leftovers out of the overlay and the loop: three locals
+ and a tick sum nobody read (one cost a groupBounds per outlined formation per
+ frame), rangeCache's unused key for the keyStr it does use, noteAlert's
+ second test of what its caller already tests with the minimap colors that
+ could not occur, the Home key's copy of app.homeView, and a comment that gave
+ support five keys
+
+app.project stays as the console helper its comment says it is; perf.js's hiding of the dialog stays (startBattle's close can reopen the welcome dialog).
+
+main-dead-leftovers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 23 +++++++++++------------
+ 1 file changed, 11 insertions(+), 12 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 13776ab..d136d8a 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -415,11 +415,11 @@ app.recallGroup = (key) => {
+ 
+ // ---- alerts: anything the sim reports with a position can be pinged and jumped to
+ app.jumpTo = (x, y) => { app.cam.x = x; app.cam.y = y; clampCam(); };
+-function noteAlert(e) {
+-  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls || '', text: e.text });
++function noteAlert(e) { // (e.cls is 'bad' or 'warn': the frame loop, the only caller, passes nothing else)
++  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls, text: e.text });
+   if (app.alerts.length > 20) app.alerts.shift();
+   app.alertIdx = 0;
+-  if (e.cls === 'bad' || e.cls === 'warn') { audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74'); }
++  audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74');
+ }
+ /** Jump to the latest alert; pressing again soon after steps back through earlier ones. */
+ app.jumpAlert = () => {
+@@ -665,7 +665,7 @@ window.addEventListener('keydown', (e) => {
+   const k = e.key.toLowerCase();
+   if (ui.modalOpen()) { if (k === 'escape') ui.hideModal(); return; }
+   if (k === 'escape' && ui.closePopups()) return;
+-  // control groups live on 6-0 (1-5 call support): Shift+digit assigns, digit recalls, tap twice to look
++  // control groups live on 6-0 (1-4 call support): Shift+digit assigns, digit recalls, tap twice to look
+   if (app.mode === 'battle' && !app.sim.result && /^Digit[06-9]$/.test(e.code)) { const key = e.code.slice(5); if (e.shiftKey) app.assignGroup(key); else app.recallGroup(key); return; }
+   app.keys.add(k);
+   if (k === 'escape') {
+@@ -676,7 +676,7 @@ window.addEventListener('keydown', (e) => {
+   }
+   if (k === '?' || (k === '/' && e.shiftKey)) { ui.showHelp(); return; }
+   if (k === 'f2' || k === '`') { e.preventDefault(); perf.toggle(); return; }
+-  if (k === 'home') { app.cam.yaw = DEFAULT_YAW; fitCamera(); return; }
++  if (k === 'home') { app.homeView(); return; }
+   if (app.mode === 'battle' && app.sim.result) { if (k === 'enter') ui.showEnd(app.sim); return; }
+   if (app.mode === 'setup') {
+     if (k === 'enter') app.startBattle();
+@@ -756,7 +756,7 @@ function rangeRings(c, def, x, y, alpha) {
+ }
+ // ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
+ const rl = document.createElement('canvas'), rctx = rl.getContext('2d');
+-const rangeCache = { t: -1, zones: [], ranges: [], key: [] };
++const rangeCache = { t: -1, zones: [], ranges: [], keyStr: '' };
+ /** pts: [x, y, z, rOuter, rInner]. Fills the union of the annuli and outlines its edges. */
+ function unionArea(c, pts, col, fillA, lineA) {
+   if (!pts.length) return;
+@@ -829,14 +829,13 @@ function drawMissionMarks(c, zones, groups) {
+     drawMissionMark(c, a, app.artyColor(zn.k), !seen.has(k));
+     seen.set(k, (seen.get(k) || []).concat(a));
+   }
+-  const z = app.cam.zoom;
+   for (const list of seen.values()) {
+     const a = list[0], p = S(a.x, a.y, heightAt(a.x, a.y) + 0.3);
+     tag(c, p[0], p[1] - riseOf(a.x, a.y, heightAt(a.x, a.y) + 0.3, a.r) - 14, list.length > 1 ? `Artillery · ${list.length} batteries` : `${a.label} · target`, list.length > 1 ? '240,179,74' : app.artyColor(zones.findIndex((q) => q.a === a)));
+   }
+ }
+ function drawMissionMark(c, a, col, first) {
+-  const z = app.cam.zoom, h = heightAt(a.x, a.y) + 0.3;
++  const h = heightAt(a.x, a.y) + 0.3;
+   const from = S(a.cx, a.cy, heightAt(a.cx, a.cy) + 1), fx = from[0], fy = from[1];
+   const to = S(a.x, a.y, h), tx = to[0], ty = to[1];
+   c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(fx, fy); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]);
+@@ -923,7 +922,7 @@ function drawOverlay(dtReal) {
+     for (const g of app.setup.groups) {
+       const sel = g === app.selGroup, hov = g === app.hoverGroup && !app.tool;
+       if (g.phase > 0 || (!sel && !hov && z < 0.75)) continue;
+-      const b = groupBounds(g), col = g.team === DEF ? '94,200,242' : '232,87,61';
++      const col = g.team === DEF ? '94,200,242' : '232,87,61';
+       const ux = Math.cos(g.ang), uy = Math.sin(g.ang), gz = heightAt(g.x, g.y) + 0.3;
+       c.beginPath();
+       let top = 1e9, cxs = 0;
+@@ -1297,7 +1296,7 @@ function drawMinimap() {
+   for (const a of app.alerts) {
+     const age = app.clock - a.t;
+     if (age > 7) continue;
+-    const col = a.cls === 'bad' ? '255,110,90' : a.cls === 'warn' ? '240,179,74' : a.cls === 'good' ? '111,220,154' : '230,233,236';
++    const col = a.cls === 'bad' ? '255,110,90' : '240,179,74';
+     const u = (age % 1.75) / 1.75;
+     mctx.strokeStyle = `rgba(${col},${(1 - u) * Math.min(1, (7 - age) / 2)})`;
+     mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 2.5 + u * 13, 0, 6.2832); mctx.stroke();
+@@ -1371,7 +1370,7 @@ function frame(now) {
+   // how far round the point of interest effects are worth their particles: what the screen shows at that depth, and more when the view lies low
+   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
+ 
+-  let alpha = 1, simDt = 0, simMs = 0;
++  let alpha = 1, simMs = 0;
+   const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
+   if (app.mode === 'battle') {
+     // a breath of slow motion when something momentous happens
+@@ -1383,7 +1382,7 @@ function frame(now) {
+       const t0 = performance.now();
+       let ticks = 0;
+       while (app.acc >= DT && ticks < 10) {
+-        sim.step(); app.acc -= DT; ticks++; simDt += DT;
++        sim.step(); app.acc -= DT; ticks++;
+         if (performance.now() - t0 > 15) break;
+       }
+       fx.now = sim.time;
 -- 
 2.43.0
 

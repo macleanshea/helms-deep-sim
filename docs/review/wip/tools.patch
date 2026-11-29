@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/21] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/24] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/21] The silence check sets aside a surge called in a
+Subject: [PATCH 02/24] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/21] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/24] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/21] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/24] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/21] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/24] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/21] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/24] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/21] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/24] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/21] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/24] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/21] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/24] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/21] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/24] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/21] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/24] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/21] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/24] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/21] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/24] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/21] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/24] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/21] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/24] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/21] golden reports a recorded line that is no longer
+Subject: [PATCH 16/24] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/21] golden's header says which battles are hashed: the
+Subject: [PATCH 17/24] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/21] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/24] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/21] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/24] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/21] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/24] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -1000,7 +1000,7 @@ index b1ecf6f..f2b902e 100644
 From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:39:11 +0000
-Subject: [PATCH 21/21] shots and uicheck stop their server when Chromium will
+Subject: [PATCH 21/24] shots and uicheck stop their server when Chromium will
  not start, and uicheck refuses a port that is already held instead of testing
  whatever holds it
 
@@ -1147,6 +1147,128 @@ index bd7a138..7c12d63 100644
 +  server.kill();
  }
  process.exit(failed ? 1 : 0);
+-- 
+2.43.0
+
+
+From 85112c664cb1244b3d233056682e5648188cfde0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:51:12 +0000
+Subject: [PATCH 22/24] The lab's worth figure divides the threat points
+ stopped by the points fielded, both measured, instead of assuming 1,200 pts
+ against 1,200 x k
+
+A tank's worth in the open reads 1.55 where it read 1.75: new Worth tables are not comparable with the summaries recorded in docs/lab.
+
+lab-worth-uses-nominal-points
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 16642cd..3c42d93 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -197,13 +197,15 @@ export function summarize(rows) {
+           const best = Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
+           return `${best} ${pct(mean(q.map((r) => r.stop))).trim()}/${pct(mean(q.map((r) => r.surv))).trim()}`;
+         }).join(' · '));
+-        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => r.stop * r.k)), sv = mean(q.map((r) => r.surv));
++        // worth from what stood on the field, not the nominal sizes: whole units cost from 8% under BUDGET to 13% over,
++        // and a tower's load and the ladders added at the wall make a pack up to 38% larger than BUDGET * k
++        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => (r.tp0 - r.tpEnd) / Math.max(1, r.defPts0))), sv = mean(q.map((r) => r.surv));
+         (value.get(t) || value.set(t, []).get(t)).push({ setting, ms, sv, win: mean(q.map((r) => (r.out === 'L' ? 0 : 1))) });
+         L.push(`| ${t} | ${cells.join(' | ')} | ${ms.toFixed(2)} | ${pct(sv).trim()}% |`);
+       }
+       L.push('');
+     }
+-    L.push('### Worth by defender', '', 'Threat points stopped per requisition point (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
++    L.push('### Worth by defender', '', 'Threat points stopped per requisition point, both as fielded (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
+     for (const [t, v] of value) { const g = (s) => { const q = v.find((x) => x.setting === s); return q ? q.ms.toFixed(2) : '—'; }; L.push(`| ${t} | ${g('open')} | ${g('wire')} | ${g('ramp')} | ${g('wall')} | ${pct(mean(v.map((x) => x.win))).trim()}% |`); }
+     L.push('');
+   }
+-- 
+2.43.0
+
+
+From cc5db1440f5f99af8ff2482c66a336fa956de21f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:51:34 +0000
+Subject: [PATCH 23/24] The lab's marginal table prints a dash for the change
+ when the base rows were filtered out, not the value as a gain over zero
+
+lab-marginal-change-without-base
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 3c42d93..970639c 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -214,9 +214,11 @@ export function summarize(rows) {
+     L.push('## Marginal: a balanced 1,510 pt garrison on the wall, plus 400 pts of one thing', '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
+     for (const p of [...new Set(marg.map((r) => r.pack))]) {
+       const base = marg.filter((r) => r.pack === p && r.key === 'base'), b0 = mean(base.map((r) => r.stop)), s0 = mean(base.map((r) => r.surv));
++      // (with the base rows filtered out there is nothing to measure a change from: a dash, not the value against zero)
++      const chg = (k, v, v0) => (k === 'base' ? '' : !base.length ? '—' : (v - v0 >= 0 ? '+' : '') + Math.round((v - v0) * 100));
+       for (const k of [...new Set(marg.filter((r) => r.pack === p).map((r) => r.key))]) {
+         const q = marg.filter((r) => r.pack === p && r.key === k), st = mean(q.map((r) => r.stop)), sv = mean(q.map((r) => r.surv));
+-        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${k === 'base' ? '' : (st - b0 >= 0 ? '+' : '') + Math.round((st - b0) * 100)} | ${k === 'base' ? '' : (sv - s0 >= 0 ? '+' : '') + Math.round((sv - s0) * 100)} |`);
++        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${chg(k, st, b0)} | ${chg(k, sv, s0)} |`);
+       }
+     }
+     L.push('');
+-- 
+2.43.0
+
+
+From c246f0c4340a9d66f1697e655137252feebfb022 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:51:54 +0000
+Subject: [PATCH 24/24] The lab stops when no experiment matches or a set is
+ misnamed instead of overwriting lab-out/<tag>.json with nothing; --jobs with
+ a non-number uses every core; --list counts a search by preset
+
+lab-unguarded-arguments
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/lab.js | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/tools/lab.js b/tools/lab.js
+index 970639c..edb6e3e 100644
+--- a/tools/lab.js
++++ b/tools/lab.js
+@@ -359,13 +359,17 @@ if (!isMainThread) {
+     }
+     console.log(runExperiment(e, shoot));
+   } else {
+-    const sets = get('sets', 'duel,marginal,scale,threat').split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
++    const SETS = ['duel', 'marginal', 'scale', 'threat'];
++    const sets = get('sets', SETS.join(',')).split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
++    const odd = sets.filter((s) => !SETS.includes(s));
++    if (odd.length) { console.error(`tools/lab.js: no set named ${odd.join(', ')} (the sets: ${SETS.join(', ')})`); process.exit(1); }
+     const search = get('search', null);
+     let jobs = search ? [] : experiments(sets, seeds);
+     if (search) for (const pk of search.split(',')) for (let g = 1; g <= +get('n', 40); g++) for (let sd = 1; sd <= +get('seeds', 2); sd++) jobs.push({ search: true, preset: pk, g, seed: sd });
+     if (filter) jobs = jobs.filter((e) => JSON.stringify(e).includes(filter));
+-    if (args.includes('--list')) { const c = {}; for (const e of jobs) c[e.set] = (c[e.set] || 0) + 1; console.log(c, 'total', jobs.length); process.exit(0); }
+-    const N = Math.max(1, Math.min(+get('jobs', os.cpus().length), jobs.length)), rows = [], t0 = Date.now();
++    if (args.includes('--list')) { const c = {}; for (const e of jobs) { const k = e.set || e.preset; c[k] = (c[k] || 0) + 1; } console.log(c, 'total', jobs.length); process.exit(0); }
++    if (!jobs.length) { console.error('tools/lab.js: no experiments match'); process.exit(1); } // before lab-out/<tag>.json is overwritten with nothing
++    const N = Math.max(1, Math.min(+get('jobs', 0) || os.cpus().length, jobs.length)), rows = [], t0 = Date.now();
+     let next = 0, done = 0, failed = 0;
+     await new Promise((resolve) => {
+       for (let w = 0; w < N; w++) {
 -- 
 2.43.0
 

@@ -20,3 +20,22 @@ exact case of uicheck part 2.
    "server.js exited (1): port 5383 is in use (give another with --port)", exit 2; shots the same message, exit 1.
    Real browser runs of both come with the final checks.
 Next: shots-compare-vacuous-pass + shots-compare-stale-files (same loop, one commit).
+
+2. shots-compare-vacuous-pass + shots-compare-stale-files: EDITED, NOT YET COMMITTED (tools/shots.js is modified in
+   the worktree). main(): exit 2 "no reference set at <dir>" before serve() when the --compare directory is missing;
+   `shot` array filled by shoot(); compare loop runs over `shot`, counts `compared`, collects `missing` and `differ`;
+   prints "<n> compared, <m> without a reference", then DIFFERENT: ... / identical / nothing compared; a run that
+   compared nothing exits 1; 'page errors' no longer listed under DIFFERENT.
+   Test running in the background (waits for /tmp/hd-browser.lock): cases A, B-before, D-before, B-after, C, D, E ->
+   scratchpad/ftl/shots-compare-cases.out (before = /home/user/helms-deep-sim/tools/shots.js, read only, port 5385).
+   Commit tools/shots.js once the output shows: B-after "1 compared ... identical" exit 0 with no line for whole-map or
+   gatehouse; C exit 2; D "0 compared, 1 without a reference / nothing compared" exit 1; E DIFFERENT exit 1.
+   DO NOT edit tools/shots.js (header finding) until that job has finished.
+
+3. lab-worth-uses-nominal-points: FIXED (commit "The lab's worth figure divides ..."). lab.js summarize(): ms is now
+   mean((tp0 - tpEnd) / max(1, defPts0)); the Worth sentence says "both as fielded" so new summaries can be told from
+   the recorded ones. pack() untouched. Not added to docs/worklog.md (this stage may only correct wrong references
+   there): coordinator should note that Worth tables from this commit on are not comparable with docs/lab/*.md.
+   Checked: 40 tank duels run before the change (scratchpad/ftl/labcwd/lab-out/before-tank.json; Worth 1.75 1.75 1.70
+   1.64), re-summarized after with scratchpad/ftl/sum.mjs: 1.55 1.55 1.50 1.59 (checker predicted about 1.54).
+Next: lab-marginal-change-without-base, lab-unguarded-arguments, lab-worker-failures.
