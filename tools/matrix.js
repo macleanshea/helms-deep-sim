@@ -8,12 +8,21 @@ import os from 'node:os';
 import { errorLine } from './headless.js';
 
 const args = process.argv.slice(2);
+// every argument is a known flag and its value: a misspelled one (headless's --preset, --seed) would otherwise run the whole default table
+const FLAGS = ['presets', 'policies', 'seeds', 'opt', 'max', 'garrison', 'horde'];
+const stop = (m) => { console.error(`${m}\nusage: node tools/matrix.js [--presets a,b] [--policies none,auto] [--seeds n] [--max seconds] [--garrison ref|rifles|empty] [--horde n] [--opt key=value]`); process.exit(1); };
+for (let i = 0; i < args.length; i += 2) {
+  if (!args[i].startsWith('--') || !FLAGS.includes(args[i].slice(2))) stop(`unknown argument ${args[i]}`);
+  if (args[i + 1] === undefined || args[i + 1].startsWith('--')) stop(`missing value for ${args[i]}`);
+}
 const get = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const presets = get('presets', 'first-night,garrison,three-hundred,escalade,siege-train,flood').split(',');
 const policies = get('policies', 'none,auto').split(',');
-const seeds = Array.from({ length: +get('seeds', 3) }, (_, i) => i + 1);
+const nSeeds = Number(get('seeds', 3));
+if (!Number.isInteger(nSeeds) || nSeeds < 1) stop('--seeds wants a count (seeds 1 to n)');
+const seeds = Array.from({ length: nSeeds }, (_, i) => i + 1);
 const extra = [];
-for (let i = 0; i < args.length; i++) if (args[i] === '--opt' || args[i] === '--max' || args[i] === '--garrison') extra.push(args[i], args[i + 1]);
+for (let i = 0; i < args.length; i += 2) if (args[i] === '--opt' || args[i] === '--max' || args[i] === '--garrison' || args[i] === '--horde') extra.push(args[i], args[i + 1]);
 
 const jobs = [];
 for (const p of presets) for (const pol of policies) for (const s of seeds) jobs.push({ p, pol, s });
@@ -48,9 +57,10 @@ for (const r of results) {
 // one line per preset x policy
 console.log('');
 for (const p of presets) for (const pol of policies) {
-  const rs = results.filter((r) => !r.error && r.preset === p && r.policy === pol);
-  if (!rs.length) continue;
+  const cell = results.filter((r) => r.preset === p && r.policy === pol), rs = cell.filter((r) => !r.error), errs = cell.length - rs.length;
+  if (!rs.length) { if (errs) console.log(`${pad(p, 15)}${pad(pol, 8)}no result (${errs} failed)`); continue; }
   const wins = rs.filter((r) => r.win).length;
   const med = (f) => { const v = rs.map(f).sort((a, b) => a - b); return v[v.length >> 1]; };
-  console.log(`${pad(p, 15)}${pad(pol, 8)}wins ${wins}/${rs.length}   median end ${Math.round(med((r) => r.t))}s${rs[0].dawn ? ` (${med((r) => r.t / r.dawn).toFixed(2)} of dawn)` : ''}   median survivors ${Math.round(100 * med((r) => r.defEnd / r.def0))}%   ladders raised ${Math.round(100 * med((r) => r.siege.laddersUp / Math.max(1, r.siege.ladders)))}%   first at the wall ${rs[0].dawn ? med((r) => (r.siege.firstWallT < 0 ? 9 : r.siege.firstWallT / r.dawn)).toFixed(2) + ' of dawn' : Math.round(med((r) => r.siege.firstWallT)) + 's'}`);
+  console.log(`${pad(p, 15)}${pad(pol, 8)}wins ${wins}/${rs.length}${errs ? ` (${errs} failed)` : ''}   median end ${Math.round(med((r) => r.t))}s${rs[0].dawn ? ` (${med((r) => r.t / r.dawn).toFixed(2)} of dawn)` : ''}   median survivors ${Math.round(100 * med((r) => r.defEnd / r.def0))}%   ladders raised ${Math.round(100 * med((r) => r.siege.laddersUp / Math.max(1, r.siege.ladders)))}%   first at the wall ${rs[0].dawn ? med((r) => (r.siege.firstWallT < 0 ? 9 : r.siege.firstWallT / r.dawn)).toFixed(2) + ' of dawn' : Math.round(med((r) => r.siege.firstWallT)) + 's'}`);
 }
+process.exit(results.some((r) => r.error) ? 1 : 0);
