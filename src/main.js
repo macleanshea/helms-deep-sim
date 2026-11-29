@@ -603,7 +603,7 @@ overlay.addEventListener('pointerup', (e) => {
     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
     const want = g.count, n = fitCount(g);
-    if (!n) { ui.toast(`${def.name} can't be placed there`, 'warn'); audio.play('deny'); return; }
+    if (!n) { ui.toast("Can't place here", 'warn'); audio.play('deny'); return; }
     if (n < want && def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(want)}`, 'warn');
     app.setup.groups.push(g);
     audio.play('click');
