@@ -95,3 +95,14 @@ BEFORE (base checkout, scratchpad/fsmf/before.log): mats "a,b,mean,res,scale", l
 B after the breach: z 12 x12 with ground 0.9..1.2 under them, inTheAir 12; A: defendersBounced true, corpseMan 0, corpseOrc 6. Same ReadPixels
 warnings as after (so they are not from the fixes). golden --quick at a7b2711: all 6 identical.
 Next: smoke (assets on), smoke assets=0, uicheck.
+
+## Smoke at HEAD a7b2711
+smoke (assets on, scratchpad/smoke-render; log fsmf/smoke1.log): {"started":true,"t":120.3,"def":501,"orc":16766}, no page errors; screenshots sane.
+smoke assets=0 (scratchpad/smoke-render-noassets; fsmf/smoke2.log): {"started":true,"t":120.2,"def":501,"orc":16766}, no page errors; sane.
+uicheck: queued on /tmp/hd-browser.lock (background; log fsmf/uicheck.log). Then the final report.
+
+## Final checks at HEAD a7b2711 (worktree clean, 14 commits on ee3caa1, nothing pushed)
+uicheck: 9 of 9 PASS, "no errors on the page: none" (fsmf/uicheck.log). golden --quick: all 6 identical. Full golden (run for D5): all 13 identical.
+DONE. All 18 findings handled: 16 fixed by commits of this stage, D11 and D15's constants already fixed by the renderer stage (211d050, 0e47782).
+Not done, for the owner: D14's fuller fix (keep the fallen across shots.js's reset: changes battle screenshots against reference sets); the mid-ladder
+dead (seen by the checker, not on the list).
