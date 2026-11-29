@@ -1695,8 +1695,8 @@ export class Sim {
         return true;
       }
     }
-    if (this.rand() < (w.aoe > 8 ? 0.6 : 0.2)) {
-      // counter-battery: the guns, and now and then the mortars, answer a catapult that has just loosed
+    if (this.rand() < (w.aoe > 8 ? 0.6 : 0.35)) {
+      // counter-battery: the guns, and one round in three of the mortars', answer a catapult that has just loosed
       let best = -1, bd = r2;
       for (const e of this.engines) {
         if (!this.alive[e] || this.type[e] !== U.catapult || this.time - this.fireT[e] > 25) continue;
