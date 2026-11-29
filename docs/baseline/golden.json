@@ -5,11 +5,11 @@
   "map functions": "4d90e1ddfda9b0d4",
   "fortress mesh": "147090 c83bccd85d791b21",
   "fortress mesh, breached": "151596 168614bc5fdaf186",
-  "battle first-night, no orders, seed 1": "4ebe13cf loss at 581.5 s, 0/91 v 2479/4165",
-  "battle first-night, stand-in commander, seed 1": "4ecacb18 win at 600 s, 51/91 v 1582/4165",
-  "battle garrison, no orders, seed 1": "7a952c4a loss at 1037.5 s, 0/497 v 8013/18106",
-  "battle garrison, stand-in commander, seed 1": "3681979e win at 1200 s, 173/497 v 4541/18106",
-  "battle three-hundred, no orders, seed 1": "c08b68d3 loss at 665.5 s, 0/309 v 6507/10098",
-  "battle three-hundred, stand-in commander, seed 2": "8163993f loss at 769 s, 0/309 v 6039/10098",
-  "battle benchmark, no orders, seed 1, first 400 s": "efd41698 unfinished at 400 s, 965/965 v 23778/30242"
+  "battle first-night, no orders, seed 1": "1ebc117a loss at 546.5 s, 0/91 v 2431/4165",
+  "battle first-night, stand-in commander, seed 1": "a2c92072 win at 600 s, 64/91 v 1537/4165",
+  "battle garrison, no orders, seed 1": "6a7041af loss at 1061 s, 0/497 v 7622/18106",
+  "battle garrison, stand-in commander, seed 1": "ffcb4a6f win at 1200 s, 179/497 v 5275/18106",
+  "battle three-hundred, no orders, seed 1": "972723ea loss at 774 s, 0/309 v 6345/10098",
+  "battle three-hundred, stand-in commander, seed 2": "dfb45f51 loss at 737 s, 0/309 v 5720/10098",
+  "battle benchmark, no orders, seed 1, first 400 s": "d18e25f8 unfinished at 400 s, 965/965 v 23663/30242"
 }
