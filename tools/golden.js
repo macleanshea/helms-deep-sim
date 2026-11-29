@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildMap } from '../src/map.js';
 import { buildStructures } from '../src/render/structures.js';
+import { errorLine } from './headless.js';
 
 const args = process.argv.slice(2);
 const file = fileURLToPath(new URL('../docs/baseline/golden.json', import.meta.url));
@@ -60,7 +61,7 @@ function battle([preset, policy, seed, max]) {
     ch.stdout.on('data', (d) => { out += d; }); ch.stderr.on('data', (d) => { err += d; });
     ch.on('close', () => {
       try { const r = JSON.parse(out.trim().split('\n').pop()); resolve(`${r.hash} ${r.win === null ? 'unfinished' : r.win ? 'win' : 'loss'} at ${r.t} s, ${r.defEnd}/${r.def0} v ${r.orcEnd}/${r.orc0}`); }
-      catch { resolve(`ERROR ${err.trim().split('\n').pop() || 'no output'}`); }
+      catch { resolve(`ERROR ${errorLine(err)}`); }
     });
   });
 }

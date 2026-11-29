@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { errorLine } from './headless.js';
 
 const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
@@ -24,7 +25,7 @@ function run(job) {
     let out = '', err = '';
     ch.stdout.on('data', (d) => { out += d; });
     ch.stderr.on('data', (d) => { err += d; });
-    ch.on('close', () => { try { resolve(JSON.parse(out.trim().split('\n').pop())); } catch { resolve({ preset: job.p, policy: job.pol, seed: job.s, error: err.trim().split('\n').pop() || 'no output' }); } });
+    ch.on('close', () => { try { resolve(JSON.parse(out.trim().split('\n').pop())); } catch { resolve({ preset: job.p, policy: job.pol, seed: job.s, error: errorLine(err) }); } });
   });
 }
 

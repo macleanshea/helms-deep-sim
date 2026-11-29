@@ -17,6 +17,8 @@ import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
 
 let sharedMap = null;
+/** An error in how the tool was called: its message is the whole story. Any other error is a fault, and wants its stack. */
+const usage = (m) => Object.assign(new Error(m), { usage: true });
 // what --garrison and --opt may name: a misspelling would otherwise play a different battle without a word
 const GARRISONS = ['ref', 'rifles', 'empty'];
 const OPTION_KEYS = Object.keys(DEFAULT_OPTIONS).filter((k) => k !== 'support').concat('aimSector'); // (aimSector: the director reads it, for test battles)
@@ -24,10 +26,11 @@ const OPTION_KEYS = Object.keys(DEFAULT_OPTIONS).filter((k) => k !== 'support').
 /** Run one battle to its end (or `max` seconds) and return a summary object. */
 export function runBattle(cfg = {}) {
   const { preset = 'garrison', seed = 1, max = 2400, policy = 'none', opts = {}, hordeN = 0, log = null } = cfg;
-  if (!PRESETS.some((p) => p.key === preset)) throw new Error(`unknown preset "${preset}" (try ${PRESETS.map((p) => p.key).join(', ')})`);
-  if (cfg.garrison && !GARRISONS.includes(cfg.garrison)) throw new Error(`unknown garrison "${cfg.garrison}" (${GARRISONS.join(', ')})`);
+  if (!PRESETS.some((p) => p.key === preset)) throw usage(`unknown preset "${preset}" (try ${PRESETS.map((p) => p.key).join(', ')})`);
+  if (!['none', 'auto', 'dump'].includes(policy)) throw usage(`unknown policy "${policy}" (none, auto, dump)`);
+  if (cfg.garrison && !GARRISONS.includes(cfg.garrison)) throw usage(`unknown garrison "${cfg.garrison}" (${GARRISONS.join(', ')})`);
   for (const k of Object.keys(opts)) {
-    if (k.startsWith('support.') ? !(k.slice(8) in DEFAULT_OPTIONS.support) : !OPTION_KEYS.includes(k)) throw new Error(`unknown option "${k}" (${OPTION_KEYS.join(', ')}, support.${Object.keys(DEFAULT_OPTIONS.support).join('|')})`);
+    if (k.startsWith('support.') ? !(k.slice(8) in DEFAULT_OPTIONS.support) : !OPTION_KEYS.includes(k)) throw usage(`unknown option "${k}" (${OPTION_KEYS.join(', ')}, support.${Object.keys(DEFAULT_OPTIONS.support).join('|')})`);
   }
   const map = sharedMap || (sharedMap = buildMap());
   const setup = buildPreset(map, preset, false, cfg.garrison || 'ref');
@@ -107,20 +110,30 @@ export function runBattle(cfg = {}) {
   };
 }
 
+/**
+ * The one line that says what went wrong, from a child's stderr: the error and its first frame, or the usage message.
+ * (Not the last line: an uncaught error ends with the Node version, a printed stack with its deepest frame.)
+ */
+export function errorLine(stderr) {
+  const lines = stderr.split('\n').map((l) => l.trim()).filter(Boolean);
+  const m = lines.find((l) => /^(\w*Error\b|unknown |missing )/.test(l)) || lines[0] || 'no output', at = lines.find((l) => l.startsWith('at '));
+  return at && /Error/.test(m) ? `${m} (${at})` : m;
+}
+
 function parseArgs(argv) {
   const cfg = { opts: {} }, flags = {}, pos = [];
   // (a number that is not one must stop the run: NaN seconds ends the battle at t=0 with a summary that looks sound)
-  const num = (name, s) => { const n = Number(s); if (s === '' || !Number.isFinite(n)) throw new Error(`${name} wants a number, got "${s}"`); return n; };
+  const num = (name, s) => { const n = Number(s); if (s === '' || !Number.isFinite(n)) throw usage(`${name} wants a number, got "${s}"`); return n; };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) { pos.push(a); continue; }
     const k = a.slice(2);
     if (k === 'json' || k === 'quiet' || k === 'verify') { flags[k] = true; continue; }
     const v = argv[++i];
-    if (v === undefined || v.startsWith('--')) throw new Error(`missing value for --${k}`);
+    if (v === undefined || v.startsWith('--')) throw usage(`missing value for --${k}`);
     if (k === 'opt') {
       // numbers and true/false are parsed (dawn=900, morale=false); anything else stays a string
-      if (!v.includes('=')) throw new Error(`--opt wants key=value, got "${v}"`);
+      if (!v.includes('=')) throw usage(`--opt wants key=value, got "${v}"`);
       const [ok, ov = ''] = v.split('='), n = Number(ov);
       cfg.opts[ok] = ov === 'true' ? true : ov === 'false' ? false : ov !== '' && !Number.isNaN(n) ? n : ov;
     }
@@ -130,7 +143,7 @@ function parseArgs(argv) {
     else if (k === 'max') cfg.max = num('--max', v);
     else if (k === 'horde') cfg.hordeN = num('--horde', v);
     else if (k === 'garrison') cfg.garrison = v;
-    else throw new Error(`unknown flag --${k}`);
+    else throw usage(`unknown flag --${k}`);
   }
   if (pos[0]) cfg.preset = pos[0];
   if (pos[1]) cfg.max = num('max seconds', pos[1]);
@@ -144,7 +157,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     ({ cfg, flags } = parseArgs(process.argv.slice(2)));
     res = runBattle({ ...cfg, log: !flags.json && !flags.quiet ? (s) => console.log(s) : null });
-  } catch (err) { console.error(err.message); process.exit(1); }
+  } catch (err) { console.error(err.usage ? err.message : err.stack); process.exit(1); } // (a fault in the battle keeps its place: golden and matrix show it)
   if (flags.verify) {
     const again = runBattle(cfg);
     if (again.hash !== res.hash) { console.error(`NOT DETERMINISTIC: ${res.hash} vs ${again.hash}`); process.exit(1); }
