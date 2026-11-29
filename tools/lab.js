@@ -359,13 +359,17 @@ if (!isMainThread) {
     }
     console.log(runExperiment(e, shoot));
   } else {
-    const sets = get('sets', 'duel,marginal,scale,threat').split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
+    const SETS = ['duel', 'marginal', 'scale', 'threat'];
+    const sets = get('sets', SETS.join(',')).split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
+    const odd = sets.filter((s) => !SETS.includes(s));
+    if (odd.length) { console.error(`tools/lab.js: no set named ${odd.join(', ')} (the sets: ${SETS.join(', ')})`); process.exit(1); }
     const search = get('search', null);
     let jobs = search ? [] : experiments(sets, seeds);
     if (search) for (const pk of search.split(',')) for (let g = 1; g <= +get('n', 40); g++) for (let sd = 1; sd <= +get('seeds', 2); sd++) jobs.push({ search: true, preset: pk, g, seed: sd });
     if (filter) jobs = jobs.filter((e) => JSON.stringify(e).includes(filter));
-    if (args.includes('--list')) { const c = {}; for (const e of jobs) c[e.set] = (c[e.set] || 0) + 1; console.log(c, 'total', jobs.length); process.exit(0); }
-    const N = Math.max(1, Math.min(+get('jobs', os.cpus().length), jobs.length)), rows = [], t0 = Date.now();
+    if (args.includes('--list')) { const c = {}; for (const e of jobs) { const k = e.set || e.preset; c[k] = (c[k] || 0) + 1; } console.log(c, 'total', jobs.length); process.exit(0); }
+    if (!jobs.length) { console.error('tools/lab.js: no experiments match'); process.exit(1); } // before lab-out/<tag>.json is overwritten with nothing
+    const N = Math.max(1, Math.min(+get('jobs', 0) || os.cpus().length, jobs.length)), rows = [], t0 = Date.now();
     let next = 0, done = 0, failed = 0;
     await new Promise((resolve) => {
       for (let w = 0; w < N; w++) {
