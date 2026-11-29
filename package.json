@@ -7,6 +7,7 @@
   "engines": { "node": ">=22.2" },
   "scripts": {
     "start": "node server.js",
+    "test": "node tools/golden.js --quick && node tools/maplint.js",
     "sim": "node tools/headless.js",
     "matrix": "node tools/matrix.js",
     "checks": "node tools/checks.js",
