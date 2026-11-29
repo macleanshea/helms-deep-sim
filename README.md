@@ -2,8 +2,8 @@
 
 An RTS-style battle simulator for the browser: the Battle of the Hornburg, except the
 garrison is a modern combined-arms force. Garrison the fortress within your budget, press
-**Begin battle**, and hold the Deep until dawn against a horde that comes on in waves — with
-air strikes, artillery, resupply drops and direct orders — in a challenge the support is paid
+**Begin battle**, and hold the Deep until dawn against a horde that comes on in waves, with
+air strikes, artillery, resupply drops and direct orders. In a challenge the support is paid
 for from a limited pool of Command Points.
 
 It comfortably runs a thousand defenders against tens of thousands of attackers.
@@ -59,6 +59,7 @@ is measured, not guessed: see *Headless runs and balance* below. A Build challen
 its suggested garrison holds with a careful commander about half the nights or more, while the
 same points spent on riflemen alone do not.
 
+In a challenge:
 
 - The enemy and the battle options are fixed. The garrison is issued at its full
   **requisition**; open **Edit garrison** under Forces on the right to see the requisition
@@ -295,10 +296,14 @@ generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it
 
 ## How it works
 
-- `src/sim/` — the simulation, with no DOM dependencies (`morale.js` holds morale and
-  suppression, `support.js` the support calls and Command Points, `director.js` the pacing of
-  the horde's waves, `warlord.js` the horde's battle plan, `engines.js` crewed siege engines and
-  ladder throw-down). Units live in typed arrays, find each
+- `src/sim/` — the simulation, with no DOM dependencies. `sim.js` is the battle itself; beside it
+  `morale.js` holds morale and suppression, `support.js` the support calls and Command Points,
+  `director.js` the pacing of the horde's waves, `warlord.js` the horde's battle plan,
+  `company.js` the march of its companies in formation, `engines.js` crewed siege engines and
+  ladder throw-down, `lashed.js` the lashed ladders up the Hornburg's wall, `platoon.js` the
+  garrison's platoons, `posts.js` each man's line of fire, `flow.js` the flow-field solver, and
+  `fxqueue.js` the record of the effects a battle asks for, which the renderer plays back. Units
+  live in typed arrays, find each
   other through uniform grids, and the horde navigates with a congestion-aware flow field that
   is re-solved as walls are laddered or breached. It advances in fixed 0.1 s steps and the
   renderer interpolates between them.
@@ -334,6 +339,11 @@ generator's files, `build.js` to the game's), and `docs/roadmap.md` describes it
   support tables, the preset orders of battle and wave composition, the battlefield geometry,
   and the scoring rules. Tuning the game is mostly a matter of editing the tables in
   `config.js` and the presets in `scenarios.js`, then running `npm run matrix`.
+- `src/layout.js`, `src/rng.js` — every position on this map in one file, which `map.js` raises
+  the battlefield from, and the seeded random numbers that make a battle replayable.
+- `sw.js` — a service worker that keeps the files in `assets/game/` on the device, so the models
+  are downloaded once and load with no connection. The page and the code never pass through it.
+  `?sw=0` removes it (from the next load).
 
 ### Headless runs and balance
 
@@ -409,7 +419,10 @@ then prints the map's measurements; `npm run golden` hashes the map, the fortres
 battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
 meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
 fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
-earlier set (`-- --out /tmp/after --compare /tmp/before`). `npm test` runs the two that take seconds: the map and
+earlier set (`-- --out /tmp/after --compare /tmp/before`). A fourth, `npm run uicheck`, checks in
+the same headless browser that pointing at the picture still finds the right place and the right
+soldiers: a ground point projected to the screen and picked again, and a box drawn round
+defenders in battle. `npm test` runs the two that take seconds: the map and
 mesh hashes (`golden --quick`) and `maplint`. `docs/roadmap.md` is the plan these guard.
 
 `tools/checks.js` (`npm run checks`) is the other half: it plays instrumented battles and gives a
