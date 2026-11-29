@@ -996,7 +996,7 @@ function drawOverlay(dtReal) {
       rangeRings(c, def, g.x, g.y, 0.85);
       c.font = `600 12px ${FONT}`; c.textAlign = 'left';
       c.fillStyle = n ? '#fff' : '#ff8b73';
-      // requisition points are only spelled out once the order of battle is opened up (Advanced)
+      // requisition points are only spelled out once the order of battle is opened up (Edit garrison)
       const cost = def.cost && !app.isSandbox() ? n * def.cost : 0;
       const over = cost && forceCost(app.setup.groups) + cost > app.setup.budget;
       if (over) c.fillStyle = '#ff8b73';

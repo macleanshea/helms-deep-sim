@@ -197,7 +197,7 @@ export function buildUI(app, portraits) {
     attackSec.hidden = ws.length < 2;
     attackList.innerHTML = '';
     for (const w of ws) attackList.append(el('div', 'wrow', `<i>${w.k + 1}</i><div>${w.name}${w.k === 0 ? ' · on the field' : ''}<span>${w.note || 'infantry only'}</span></div><b>${fmt(w.size)}</b>`));
-    // in a challenge the order of battle folds away behind Advanced: the garrison is issued ready to fight
+    // in a challenge the order of battle folds away behind Edit garrison: the garrison is issued ready to fight
     btnAdv.hidden = sandbox;
     btnAdv.setAttribute('aria-expanded', String(open));
     btnAdv.classList.toggle('open', open);
