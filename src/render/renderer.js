@@ -983,7 +983,7 @@ export class Renderer {
     const bias = this.lodBias, zDot = L.dot * bias, zBox = L.box * bias, zHero = L.hero * bias, zClose = Math.max(L.hero * 3.2, 30) * bias; // zClose: from here in, a soldier stands some sixty pixels tall and earns the finest model
     const gz = this.map.gz, mseg = sim.mseg, segTop = sim.segTop, time = sim.time, um = this.unitMesh;
     const PFv = this.partF, PU = this.partU;
-    let dots = 0, drawn = 0;
+    let dots = 0, drawn = 0, torchN = 0; // dots: sprites written so far (torch glows and far-view dots share the buffer); torchN: the glows among them
     this._nHT = 0;
     // the side tint: none from WASH_FROM px per meter in, full by WASH_FULL, the same for every unit in view
     // Dots or figures is likewise one choice for the whole view, by the zoom: taken unit by unit, a tilted view drew the far
@@ -1017,16 +1017,16 @@ export class Renderer {
       const fl = time - hitT[i];
       const flash = fl < 0.12 ? ((1 - fl / 0.12) * (d.hp > 300 ? 70 : 220)) | 0 : 0;
       drawn++;
-      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && dots < 9000) {
+      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && torchN < 9000 && dots + 2 <= this.partMax) {
         // one in sixteen carries a torch: a flickering flame and a pool of light on the ground
         const fk = 0.8 + 0.2 * Math.sin(clock * 15 + i * 1.7) * Math.sin(clock * 6.3 + i);
         if (this._nHT < 2000) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
-        let o = dots++ * PF;
+        let o = dots++ * PF; torchN++;
         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + (st === S_CLIMB ? 1.5 : 2.5); PFv[o + 3] = PFv[o + 4] = Math.max(1.7, 7.5 / z0) * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
         PU[o + 7] = ((235 << 24) | (70 << 16) | (165 << 8) | 255) >>> 0;
         PFv[o + 8] = 1; PFv[o + 9] = 0; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
         if (el[i] === 0 && st !== S_CLIMB) {
-          o = dots++ * PF;
+          o = dots++ * PF; torchN++;
           PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + 0.25; PFv[o + 3] = PFv[o + 4] = 13 * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
           PU[o + 7] = ((46 << 24) | (60 << 16) | (140 << 8) | 255) >>> 0;
           PFv[o + 8] = 1; PFv[o + 9] = 2; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
