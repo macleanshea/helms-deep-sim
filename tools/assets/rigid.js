@@ -128,8 +128,8 @@ export function rigid(g, opts = {}) {
   // The shell is one piece, so some triangles have corners on both the hull and the turret, and would be stretched
   // into sheets as it turns. They go with the turret, as a skirt round its foot: their hull corners are copied for it.
   let { pos: P, nrm: N, uv: U, index: I } = M, J = joints, Wt = weights;
-  if (part && !opts.turret) {
-    // (the same for an arm or a log: a triangle with a corner on it goes with it whole)
+  if (names.length > 1) {
+    // (the same for an arm or a log, whichever second bone there is: a triangle with a corner on it goes with it whole)
     const copy = new Map(), extra = [], idx = Uint32Array.from(I);
     for (let t = 0; t < idx.length; t += 3) {
       const a = J[idx[t] * 4], b = J[idx[t + 1] * 4], c = J[idx[t + 2] * 4];
@@ -141,16 +141,6 @@ export function rigid(g, opts = {}) {
     for (let q = nv; q < n2; q++) J[q * 4] = 1;
   }
   if (opts.turret) {
-    const copy = new Map(), extra = [];
-    const idx = Uint32Array.from(I);
-    for (let t = 0; t < idx.length; t += 3) {
-      const a = J[idx[t] * 4], b = J[idx[t + 1] * 4], c = J[idx[t + 2] * 4];
-      if (a + b + c === 0 || a + b + c === 3) continue;
-      for (let k = 0; k < 3; k++) { const v = idx[t + k]; if (J[v * 4]) continue; if (!copy.has(v)) { copy.set(v, nv + extra.length); extra.push(v); } idx[t + k] = copy.get(v); }
-    }
-    const n2 = nv + extra.length, grow = (A, w) => { const B = new A.constructor(n2 * w); B.set(A); extra.forEach((v, q) => B.set(A.subarray(v * w, v * w + w), (nv + q) * w)); return B; };
-    P = grow(P, 3); N = grow(N, 3); U = grow(U, 2); J = grow(J, 4); Wt = grow(Wt, 4); I = idx;
-    for (let q = nv; q < n2; q++) J[q * 4] = 1;
     // The hull has no deck under the turret (the shell was one piece), and it shows when the turret turns. Lay one:
     // a disc at the height of the cut, as wide as the turret's foot, in the color of the deck beside it.
     const pv = pivots[1], cutY = pv[1];
