@@ -96,6 +96,9 @@ export const platoonMethods = {
       for (const i of a.ids) { this.grp[i] = r.g; this.gAlive[a.g]--; this.gN0[a.g]--; this.gAlive[r.g]++; this.gN0[r.g]++; }
       r.ids.push(...a.ids); a.ids = [];
     }
+    // a platoon is judged by its size once joined, as a formation is when placed: ten riflemen put down one by one are not ten
+    // lone specialists (without morale, pinning or moves of their own), and a small party beside a big one does not make it so
+    for (const a of list) if (a.ids.length) this.gExempt[a.g] = a.ids.length < 5 ? 1 : 0;
     // the line faces the horde as it stands on the field (or up the valley, toward its mouth, if none is in sight yet);
     // the ground taken by everyone who is not drawn up in a line (on the walls, the guns) is taken already
     const lined = new Set();
