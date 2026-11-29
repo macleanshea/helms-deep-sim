@@ -13,14 +13,17 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
    Fixes are made by three teams in git worktrees on local branches (`part6-render`, `part6-app`, `part6-tools`); until
    merged, their commits are kept as patches in `docs/review/wip/` (restore with `git am docs/review/wip/<team>.patch`
    on a branch cut from cb4870c). Steps, in order:
-   1. Finish checking the last sim areas (warlord-director, platoon-posts-morale, support-engines-misc, data-tables).
+   1. (Done.) The review is complete: 359 findings, every one checked: 348 confirmed, 6 refuted, 5 uncertain.
    2. Merge the three teams' branches into the working branch; run `npm run golden` (only the two "fortress mesh" lines
       may move, from the geometry fixes: re-record those after looking at the fortress with `?assets=0`),
       `npm run maplint`, `npm run uicheck` (needs `NODE_PATH` to reach Playwright), and look at the game in the browser.
-   3. Sim fixes that do not change battles (dead code, shared constants, comments): one team, golden must stay identical.
-   4. Sim fixes that change battles, one commit each, golden and `npm run checks` after each group; re-record golden
-      with the reason in the commit. The fire-control part of `src/sim/sim.js` (lines 1373 on) trips the model's safety
-      filter: give that part to another model.
+   3. A fourth team (`part6-sim`, patches in `docs/review/wip/sim.patch`) is fixing the simulation area by area:
+      first the fixes that do not change battles (golden identical), then the battle-changing ones, one commit each,
+      with each moved golden battle's outcome before and after in the commit message. It does not re-record golden.
+      The fire-control part of `src/sim/sim.js` (lines 1373 on) trips the model's safety filter and is given to
+      another model.
+   4. After merging the sim team: `npm run golden -- --update` once, with the reason; `npm run checks` (half an hour);
+      `node tools/matrix.js --policies auto` against `docs/lab/matrix-part5.txt` to see how far the difficulty moved.
    5. Owner's decisions, not made by the fixers: the Fall Back button against its tooltip; the ladder parties' section
       pick (`_pickLadderSeg` samples past the wall: fixing it makes First Night last about 50 s longer); unused asset
       files that ship (`assets/support/*.webp`, `assets/splash/loading-source.webp`); adding the Build challenges to golden.
@@ -130,7 +133,7 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
 - Started from main at 1c548d6 (pull request macleanshea/helms-deep-sim#14 merged). Baseline before any change:
   `npm run golden` all 13 identical, `npm run maplint` 8 of 8, `npm run checks` 25 of 25 (half an hour with the
   reviewers running beside it).
-- Review: 25 areas (the simulation in eight, the client in eight, tools, site, docs, and three cross-cutting sweeps:
+- Review: 24 areas (the simulation in eight, the client in eight, the tools in three, site, docs, and three cross-cutting sweeps:
   determinism, UI text, the sim's interface to its consumers), each read by one reviewer and each finding then checked
   by a second. Results as they finish, with each reviewer's running notes: `docs/review/part6-findings.md`,
   `part6-findings.json`, `docs/review/notes/`. Nothing in the code is changed until the review is in, so its line
