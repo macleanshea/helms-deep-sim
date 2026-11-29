@@ -915,7 +915,6 @@ export class Sim {
     const g = this.grp[i], gs = this.gState[g];
     if (st === S_FLEE || (gs >= 2 && !el && x < AP.rout)) {
       // broken: run for the valley mouth
-      if (st === S_DONE) return;
       if (crewed) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; } // nobody carries timber in a rout
       if (gs === 2 && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
         // a broken company falls back on its captain rather than quitting the field
@@ -979,7 +978,7 @@ export class Sim {
               return;
             }
           }
-          this.target[i] = t = -1;
+          this.target[i] = -1;
         }
         if (fm !== 1 && (this.tick + i) % 12 === 0) {
           const b = this.defBox, rg = w.range;
