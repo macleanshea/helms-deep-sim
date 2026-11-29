@@ -306,7 +306,7 @@ export const lashedMethods = {
       cost[c] = v;
     }
     this.srcBuf[0] = this.ringFoot[k].c;
-    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null }));
+    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround);
     ff.ver = this.structVersion; ff.t = this.time;
     return ff.dir;
   },

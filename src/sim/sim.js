@@ -126,6 +126,7 @@ export class Sim {
     this.gateDir = new Uint8Array(NC).fill(255);
     this.srcBuf = new Int32Array(8192); this.srcMark = new Uint8Array(NC);
     this.navOrc = { cz: this.cz, elev: this.elev, portal: this.portal, step: STEP, ladder: this.lad, virt: this.virt, way: this.way };
+    this.navGround = { ...this.navOrc, ladder: null, jump: null }; // the same rules for those who cannot climb
     this.navHeavy = { cz: this.cz, elev: this.elev, portal: this.portal, step: 1.6, way: this.way };
     this.navDef = { cz: this.cz, elev: this.elevD, portal: this.portal, step: STEP, way: this.way };
     this.navVeh = { cz: this.cz, elev: this.elevD, portal: this.portal, step: 1.6, way: this.way };

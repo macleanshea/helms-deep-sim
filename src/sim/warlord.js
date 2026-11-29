@@ -797,7 +797,7 @@ export const warlordMethods = {
     if (!ok) { fl.ready = false; fl.t = this.time; return; }
     // (the ground path to the postern knows no ladders: it goes through a breach, the culvert first of all)
     const ground = k === F_POSTG || (k === F_RING && !this.lashed.length);
-    this.solver.solve(cost, src, ok, fl.dir, ground ? (this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null })) : this.navOrc);
+    this.solver.solve(cost, src, ok, fl.dir, ground ? this.navGround : this.navOrc);
     // close to the postern the fight itself leads, straight in at the door
     const dist = this.solver.dist, close = fl.close, lim = k === F_HUNT ? 0 : k >= F_POST ? 40 : 150;
     for (let c = 0; c < NC; c++) close[c] = dist[c] < lim ? 1 : 0;
