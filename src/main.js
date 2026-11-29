@@ -370,7 +370,7 @@ app.retreat = (selected) => {
     return;
   }
   const n = app.sim.orderRetreat();
-  if (!n) ui.toast('Everyone is already in the Hornburg');
+  if (!n) ui.toast('Everyone already in the Hornburg');
   else { audio.horn(); app.markers.push({ x: KEEP.cx, y: KEEP.cy, z: 12, r: KEEP.r + 8, t: 0, dur: 6, col: '94,200,242', label: 'Fall Back' }); }
 };
 // ---- fire discipline and control groups
