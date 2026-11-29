@@ -287,15 +287,16 @@ const CHECKS = {
     verdict('alerts', worstMin <= 8 && worstRep <= 25, `most banners in any one minute: ${worstMin} (limit 8); most repeats of one message in a battle: ${worstRep} (limit 25)`, `banners per battle: ${per.join(', ')} · most repeated: "${worstText}"`);
   }],
   silence: ['A surge at a "silent" sector is only called when that sector really has stopped firing', () => {
-    let n = 0, bad = 0; const notes = [];
+    let n = 0, bad = 0, late = 0; const notes = [];
     for (const { key, seed, P } of battles()) for (const s of P.surges) {
-      n++;
       const k = s.sec, at = Math.round(s.t), log = P.shotLog, rate = (a, b) => (a < 0 || b >= log.length ? 0 : (log[b][k] - log[a][k]) / (b - a));
+      if (at >= log.length - 1) { late++; continue; } // called in the battle's last second: nothing after it to measure
+      n++;
       let peak = 0; for (let a = 0; a + 15 < at; a += 5) peak = Math.max(peak, rate(a, a + 15));
       const after = rate(at, Math.min(log.length - 1, at + 15));
       if (after > 0.4 * peak) { bad++; notes.push(`${key}/${seed} at ${at} s: still firing at ${pct(after / peak)} of its peak`); }
     }
-    verdict('silence', bad === 0, `${n} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s`, notes.join(' · ') || (n ? 'each was followed by quiet' : 'none called in these battles'));
+    verdict('silence', bad === 0, `${n} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s${late ? `; ${late} too late in the battle to judge` : ''}`, notes.join(' · ') || (n ? 'each was followed by quiet' : 'none called in these battles'));
   }],
   intel: ['The horde finds a stretch of wall left empty', () => {
     // strip every defender off the cliff end of the Deeping Wall and see where the main effort goes
