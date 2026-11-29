@@ -1382,7 +1382,7 @@ function frame(now) {
       }
       fx.now = sim.time;
       app.fxq.replay(fx);
-      simMs = performance.now() - t0; app.simMs = simMs;
+      simMs = performance.now() - t0;
       if (app.acc > DT * 2) app.acc = DT; // can't keep up: drop the backlog rather than spiral
       alpha = Math.min(1, app.acc / DT);
       const fdt = Math.min(0.25, rdt * app.speed * scale);
@@ -1411,6 +1411,7 @@ function frame(now) {
     }
     sim.events.length = 0;
   }
+  app.simMs = simMs; // (0 on a frame that stepped nothing: Auto must not go on reading a heavy tick through a pause, a dialog or setup)
 
   // light: a stormy night that grays toward dawn, with the odd flash of lightning
   let mood = MOOD.setup;
