@@ -116,10 +116,15 @@ function clampCam() {
   c.x = Math.max(-120, Math.min(WORLD_W + 120, c.x)); c.y = Math.max(-120, Math.min(WORLD_H + 120, c.y));
 }
 function zoomAt(sx, sy, f) {
-  const g0 = toGround(app.cam, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
-  app.cam.zoom *= f; clampCam();
-  const g1 = toGround(app.cam, vw, vh, sx, sy, 0, T2);
-  app.cam.x += x0 - g1[0]; app.cam.y += y0 - g1[1];
+  const c = app.cam, g0 = toGround(c, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
+  c.zoom *= f; clampCam();
+  const g1 = toGround(c, vw, vh, sx, sy, 0, T2);
+  let dx = x0 - g1[0], dy = y0 - g1[1];
+  // near the horizon of a lowered view the ground under the cursor is far off, or is sky after the step, and keeping it
+  // under the cursor threw the camera across the map: hold the shift to one camera distance
+  const cap = camState(c, vw, vh).dist, d = Math.hypot(dx, dy);
+  if (d > cap) { dx *= cap / d; dy *= cap / d; }
+  c.x += dx; c.y += dy;
   clampCam();
 }
 function resize() {
