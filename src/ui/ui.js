@@ -163,7 +163,7 @@ export function buildUI(app, portraits) {
       const cur = raiseCur = hordeSize();
       const box = el('div', 'raise', `<b>Raise a horde</b><span>Fills the valley with a mixed horde of this size.${cur ? ` Replaces the current ${fmt(cur)}.` : ''}</span>`);
       const row = el('div', 'row'), inp = el('input'), go = el('button', 'primary', cur ? 'Replace' : 'Raise');
-      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000;
+      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000; inp.setAttribute('aria-label', 'Horde size');
       go.addEventListener('click', () => { app.raiseHorde(Math.max(100, Math.min(40000, +inp.value | 0))); go.blur(); });
       row.append(inp, go); box.append(row); palette.append(box);
       // siege engines are the attackers' vehicles; everything on foot (or paw) is troops
@@ -231,7 +231,7 @@ export function buildUI(app, portraits) {
         if (!byType.has(d.key)) continue;
         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
         const ic = el('div', 'ico'); ic.append(icon(d, 26));
-        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key);
+        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key); inp.setAttribute('aria-label', d.name);
         inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, Math.min(60000, Math.round(+inp.value) || 0))));
         const x = el('button', 'x', '✕'); x.title = 'Remove all'; x.addEventListener('click', () => app.setTypeCount(d.key, 0));
         if (locked) { inp.disabled = true; x.style.visibility = 'hidden'; }
@@ -249,7 +249,7 @@ export function buildUI(app, portraits) {
     const d = UNITS[U[g.type]];
     insp.innerHTML = `<div class="sec-head"><h3>Formation</h3><i class="info" tabindex="0">?</i></div><div style="font-weight:700;margin-bottom:6px">${d.name}</div>`;
     bindTip(insp.querySelector('.info'), 'Formation', 'Drag on the map to move. <b>[</b> <b>]</b> rotate, <b>Del</b> deletes.');
-    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
+    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.setAttribute('aria-label', label); i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
     addNum('Count', g.count, 1, 20000, (v) => app.editGroup(g, { count: v | 0 }));
     if (d.cost && !app.isSandbox() && app.oobOpen) insp.append(el('div', 'opt', `<span>Cost</span><b>${fmt(d.cost * g.count)} pts</b>`));
     if (g.team === ORC) addNum('Advance after (s)', g.delay || 0, 0, 3600, (v) => app.editGroup(g, { delay: v }));
@@ -267,8 +267,10 @@ export function buildUI(app, portraits) {
     const o = app.setup.options, sb = !!o.sandbox;
     options.innerHTML = supportOpts.innerHTML = winOpts.innerHTML = '';
     // a challenge's options are part of the scenario and shown for reference; the sandbox's are the player's
+    // (a control's name is an aria-label, not a <label>: a click on a label would focus the control, and a focused control keeps the hotkeys)
     const sel = (box, label, cur, list, fn, tipText) => {
       const r = el('div', 'opt'), s = el('select');
+      s.setAttribute('aria-label', label);
       for (const [v, t] of list) { const op = el('option', null, t); op.value = v; s.append(op); }
       if (!list.some(([v]) => v === cur)) { const op = el('option', null, String(cur)); op.value = cur; s.append(op); }
       s.value = cur; s.disabled = !sb; s.addEventListener('change', () => { fn(+s.value); s.blur(); app.optionsChanged(); });
@@ -277,7 +279,7 @@ export function buildUI(app, portraits) {
     };
     const num = (box, label, val, min, max, fn, tipText) => {
       const r = el('div', 'opt'), i = el('input');
-      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb;
+      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb; i.setAttribute('aria-label', label);
       i.addEventListener('change', () => { const v = Math.max(min, Math.min(max, +i.value | 0)); i.value = v; fn(v); app.optionsChanged(); });
       r.append(el('span', null, label), i); box.append(r);
       if (tipText) bindTip(r, label, tipText);
@@ -601,7 +603,7 @@ export function buildUI(app, portraits) {
   ui.showWelcome = () => {
     modal.dataset.dismiss = '0';
     modal.hidden = false;
-    modal.innerHTML = `<div class="dialog welcome">
+    modal.innerHTML = `<div class="dialog welcome" role="dialog" aria-label="Helm’s Deep">
       <div class="wl-brand"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg><div><h1>Helm’s Deep</h1><small>Modern Defense Simulator</small></div></div>
       <p class="lead">A modern garrison defends the Hornburg and the Deeping Wall against a horde of Uruk-hai. Place your troops, then command the defense in real time.</p>
       <div class="wl-modes">
@@ -664,7 +666,7 @@ export function buildUI(app, portraits) {
     r.append(lab, seg); menu.append(r);
     // the sandbox's dice; a challenge always plays with its own
     const r2 = el('div', 'set-row set-inline'), inp = el('input');
-    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed;
+    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed; inp.setAttribute('aria-label', 'Random seed');
     inp.addEventListener('change', () => { const v = Math.max(1, Math.min(9999, +inp.value | 0 || 1)); inp.value = v; app.setSetting('seed', v); });
     r2.append(el('div', null, '<b>Random seed</b><span>Sandbox only. The same seed, setup and orders replay the same battle.</span>'), inp);
     menu.append(r2);
@@ -672,6 +674,7 @@ export function buildUI(app, portraits) {
   /** Auto has moved to another level: show it, if the menu is open. */
   ui.refreshSettings = () => { if (!menu.hidden) renderSettings(); };
   ui.toggleSettings = (on = menu.hidden) => {
+    btnSettings.setAttribute('aria-expanded', String(on));
     if (!on) { menu.hidden = true; btnSettings.classList.remove('open'); return; }
     renderSettings();
     menu.hidden = false; btnSettings.classList.add('open');
@@ -701,7 +704,7 @@ export function buildUI(app, portraits) {
         <div class="total"><small>Score</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
         <div class="lines">${sc.lines.map(([l, p, dt]) => `<div class="${p ? '' : 'zero'}"><span>${l}${dt ? ` <i>${dt}</i>` : ''}</span><b>${p ? '+' + fmt(p) : '—'}</b></div>`).join('')}</div></div>`;
     modal.hidden = false;
-    modal.innerHTML = `<div class="dialog">
+    modal.innerHTML = `<div class="dialog" role="dialog" aria-label="Battle report">
       <h1 class="${r.win ? 'win' : 'lose'}">${r.win ? 'Victory' : 'Defeat'}</h1>
       <p class="sub">${r.reason}</p>
       ${scoreHtml}
