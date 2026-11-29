@@ -16,7 +16,7 @@
 // ladder's foot to the wall walk it leans on (src/sim/flow.js `jump`). Raising, climbing and throwing down share the
 // ladder code in sim.js and engines.js.
 
-import { GW, GH, T, OB, U } from '../config.js';
+import { GW, GH, T, OB, U, UNITS } from '../config.js';
 import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
 import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slots; it imports sim.js: use these inside functions only)
 
@@ -117,7 +117,7 @@ export const lashedMethods = {
    * Returns true if it let go.
    */
   _ringRelease(i) {
-    const min = 2;
+    const min = UNITS[this.type[i]].crew.min;
     if (this.crewPts[i] >= min || !(this.eIdle[i] > 0) || this.time - this.eIdle[i] < 20) return false;
     this._unpair(i);
     const k = this.aux2[i];
@@ -129,7 +129,7 @@ export const lashedMethods = {
   _findMate(L) {
     this.lashT[L] = this.time;
     let best = -1, bd = 90 * 90; // (close by: the two carried in together, not one waiting alone at the foot for the other)
-    const min = 2; // (hands enough to carry it: a ladder crew's least)
+    const min = UNITS[this.type[L]].crew.min; // (hands enough to carry it: a ladder crew's least)
     for (const e of this.engines) {
       if (e === L || this.type[e] !== this.type[L] || !this.alive[e] || this.lashMate[e] >= 0 || this.isLashed[e]) continue;
       const st = this.state[e];
