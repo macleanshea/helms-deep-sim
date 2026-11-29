@@ -44,3 +44,17 @@ Next: full golden run 1 (must equal golden-last.txt), then finding 3 (kill: towe
 ## Golden run 1 (HEAD b56d269, the four neutral findings): notes/golden-sim-orc-1.txt
  Every line identical to golden-last.txt (run 7 of sim-setup-move): hashes 24bec815, af1ed8dc, 47fce2eb, 8bbaf082, e0875f25, 5bd6cfcd, 2aafa1eb; map and mesh lines "same".
 Next: finding 3 (sim-tower-survivors-exempt-group), in kill.
+
+## Finding 3 sim-tower-survivors-exempt-group: fix made (uncommitted while being measured)
+ sim.js kill(): `let tg = this.target[i]; if (tg < 0 && out > 0) { tg = this.newGroup(ORC); this.gType[tg] = U.uruk; }` in place of the miscGroup fallback.
+ Cure (so/tower.mjs, part C added): rocket kill: 25 survivors in a new group, exempt 0, gType uruk, gN0 25, force -1, morale 100; miscGroup[ORC] gAlive 0;
+   silent kill (the "stuck" branch): 50 in a new group; one aboard + rocket (out 0): no group made; spilled then killed: no second group.
+ headless first-night 300 auto --verify: b05a942a reproduced (unchanged: no tower dies there).
+ Golden run 2 (notes/golden-sim-orc-2.txt) against run 1: three battles moved, four identical.
+   garrison none:  loss 1074.5 s, 0/497 v 8015 -> loss 1091 s, 0/497 v 7789
+   garrison auto:  win 1200 s, 192/497 v 4930 -> LOSS 1196 s, 0/497 v 5427   (FLIP: large shift)
+   benchmark 400 s: 965 v 23639 -> 965 v 23583
+ Seeds 1-6 garrison auto with the fix (so/sweep-fix3-garrison.txt): loss 1196 s; win 227; win 10; win 242; win 118; win 133  (5 of 6)
+   before (sim-setup-move's record at 4604b6b, same battles as b56d269): 192, 56, 253, 271, 208, 108 (6 of 6)
+ Tools: so/one.mjs (one battle via runBattle), so/sweep.sh <worktree> <tag> <preset> <seeds>. Base copy for comparisons: so/at-b56d269 (git archive).
+Next: seeds 7-12 on base and fix to see whether the shift is a re-roll or a lean; then commit with the numbers.
