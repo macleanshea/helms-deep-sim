@@ -10,7 +10,7 @@ import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
 import { moraleMethods } from './morale.js';
 import { directorMethods } from './director.js';
-import { warlordMethods } from './warlord.js';
+import { warlordMethods, SEC_RING } from './warlord.js';
 import { engineMethods } from './engines.js';
 import { postMethods } from './posts.js';
 import { companyMethods } from './company.js';
@@ -1113,7 +1113,7 @@ export class Sim {
         if (k < 0 || this.segs[k].breached) {
           if (k >= 0) this.segs[k].claimed--;
           const fo = this.wl.forces[this.gForce[g]], fsec = fo ? this._wlSec(fo) : -1;
-          if (!tower && this.wl.abandoned && (fsec === 5 || fsec === 3)) {
+          if (!tower && this.wl.abandoned && (fsec === SEC_RING || fsec === 3)) {
             // the Deeping Wall given up for the Hornburg: two ladders lashed together, up the ring from the valley floor
             // (a stretch is claimed only once there are hands to carry the ladder there)
             k = this.crewPts[i] >= d.crew.min ? this._pickRingSeg(x, y, g) : -1; this.aux2[i] = k;
