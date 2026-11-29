@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/34] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/36] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/34] The silence check sets aside a surge called in a
+Subject: [PATCH 02/36] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/34] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/36] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/34] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/36] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/34] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/36] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/34] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/36] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/34] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/36] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/34] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/36] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/34] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/36] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/34] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/36] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/34] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/36] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/34] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/36] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/34] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/36] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/34] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/36] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/34] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/36] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/34] golden reports a recorded line that is no longer
+Subject: [PATCH 16/36] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/34] golden's header says which battles are hashed: the
+Subject: [PATCH 17/36] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/34] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/36] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/34] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/36] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/34] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/36] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -1000,7 +1000,7 @@ index b1ecf6f..f2b902e 100644
 From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:39:11 +0000
-Subject: [PATCH 21/34] shots and uicheck stop their server when Chromium will
+Subject: [PATCH 21/36] shots and uicheck stop their server when Chromium will
  not start, and uicheck refuses a port that is already held instead of testing
  whatever holds it
 
@@ -1154,7 +1154,7 @@ index bd7a138..7c12d63 100644
 From 85112c664cb1244b3d233056682e5648188cfde0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:12 +0000
-Subject: [PATCH 22/34] The lab's worth figure divides the threat points
+Subject: [PATCH 22/36] The lab's worth figure divides the threat points
  stopped by the points fielded, both measured, instead of assuming 1,200 pts
  against 1,200 x k
 
@@ -1197,7 +1197,7 @@ index 16642cd..3c42d93 100644
 From cc5db1440f5f99af8ff2482c66a336fa956de21f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:34 +0000
-Subject: [PATCH 23/34] The lab's marginal table prints a dash for the change
+Subject: [PATCH 23/36] The lab's marginal table prints a dash for the change
  when the base rows were filtered out, not the value as a gain over zero
 
 lab-marginal-change-without-base
@@ -1232,7 +1232,7 @@ index 3c42d93..970639c 100644
 From c246f0c4340a9d66f1697e655137252feebfb022 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:54 +0000
-Subject: [PATCH 24/34] The lab stops when no experiment matches or a set is
+Subject: [PATCH 24/36] The lab stops when no experiment matches or a set is
  misnamed instead of overwriting lab-out/<tag>.json with nothing; --jobs with
  a non-number uses every core; --list counts a search by preset
 
@@ -1276,7 +1276,7 @@ index 970639c..edb6e3e 100644
 From 3022713df5f3d14ac7026c43cf1d1491570a4fc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:53:39 +0000
-Subject: [PATCH 25/34] A lab run survives a worker that dies: the others carry
+Subject: [PATCH 25/36] A lab run survives a worker that dies: the others carry
  on, the rows fought are written, and the run exits 1 when any experiment
  failed or was not run
 
@@ -1333,7 +1333,7 @@ index edb6e3e..54cddbd 100644
 From 9460e35b14fff2cddd617bf75c8b078f89ba9544 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:54:01 +0000
-Subject: [PATCH 26/34] plot refuses a preset it does not know and a run with
+Subject: [PATCH 26/36] plot refuses a preset it does not know and a run with
  no times to draw; the lab's --search refuses a preset that is not a Build
  challenge
 
@@ -1393,7 +1393,7 @@ index dbbad92..bbf9874 100644
 From 5d0980dabac4ae7d0a7bbfe1ef344c3d3dc3cab9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:55:06 +0000
-Subject: [PATCH 27/34] lab and plot: drop imports never read (workerData, ORC,
+Subject: [PATCH 27/36] lab and plot: drop imports never read (workerData, ORC,
  U), the unused pad helper, a second V and randomGarrison's unread first
  parameter
 
@@ -1488,7 +1488,7 @@ index bbf9874..592160f 100644
 From 7e96d37bd1699795ea980022c68ff9d05b673dec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:05 +0000
-Subject: [PATCH 28/34] lab, maplint and uicheck read the rifleman's cost,
+Subject: [PATCH 28/36] lab, maplint and uicheck read the rifleman's cost,
  S_FLEE, SANDBOX_OPTIONS, the heavy step limit and the keep's ring from where
  they are defined, and the lab's set steps are named once
 
@@ -1663,7 +1663,7 @@ index 7c12d63..dc4cea2 100644
 From fd85d878e4aa456b3706accc1565b18ed0a0dc49 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:16 +0000
-Subject: [PATCH 29/34] The lab works out the balanced garrison's cost for its
+Subject: [PATCH 29/36] The lab works out the balanced garrison's cost for its
  heading: it said 1,510 pts, and the comment 1,470, of a garrison that costs
  1,430
 
@@ -1705,7 +1705,7 @@ index 52c05bf..4cd6681 100644
 From 59ae9444c5dd764eb0689c43e2fcd0850778b25f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:28 +0000
-Subject: [PATCH 30/34] The lab's header gives the scale set's real odds (1.5
+Subject: [PATCH 30/36] The lab's header gives the scale set's real odds (1.5
  times the defenders' worth, not six times their number) and names --search,
  --n, --jobs, --every, --box and --by
 
@@ -1748,7 +1748,7 @@ index 4cd6681..7a15211 100644
 From 7ef5e5f11ab9140f9ae59da668876886f76de55a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:58 +0000
-Subject: [PATCH 31/34] maplint and the tanks and layout checks stop passing
+Subject: [PATCH 31/36] maplint and the tanks and layout checks stop passing
  horde() a `layout` option that nothing reads
 
 maplint-dead-layout-option
@@ -1802,7 +1802,7 @@ index 4908535..8a949f1 100644
 From b6e312d10c022ef2d99d1c9ab8080d4cb135d09b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:14 +0000
-Subject: [PATCH 32/34] maplint stands the Build challenges' suggested
+Subject: [PATCH 32/36] maplint stands the Build challenges' suggested
  garrisons: their defender posts were never checked, because the challenges
  were built empty
 
@@ -1836,7 +1836,7 @@ index 8a949f1..2eba9d6 100644
 From c9e52053a8b982008a81c9c77e13651b207c9fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:40 +0000
-Subject: [PATCH 33/34] package.json and the README state the Node the tools
+Subject: [PATCH 33/36] package.json and the README state the Node the tools
  need (22.2 or later): plot.js writes its PNGs with zlib.crc32, which older
  releases lack
 
@@ -1881,7 +1881,7 @@ index 9cb1b12..06d09ff 100644
 From a49a266188e5d324c55b4986163ecb9207b87d69 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:25 +0000
-Subject: [PATCH 34/34] The README's lab and plot examples write their pictures
+Subject: [PATCH 34/36] The README's lab and plot examples write their pictures
  under shots/, which git ignores, not into out/, which it does not
 
 The other half of the finding is left for the owner: docs/baseline/shots is still cited as the reference set by the README, the roadmap and the shots.js header, though it was never committed and .gitignore's `shots/` would keep it out.
@@ -1909,6 +1909,154 @@ index 44f523e..92c5f73 100644
  node tools/headless.js --preset siege-train --garrison rifles --policy auto   # a Build challenge with the budget all in riflemen
  ```
  
+-- 
+2.43.0
+
+
+From f8dbb66e5e1911d101f55e5e2070d7aed92bab82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:11:41 +0000
+Subject: [PATCH 35/36] shots --compare compares the views this run shot, not
+ every picture in the output directory, and fails when it compared nothing
+
+A missing reference directory stops the run before any shooting; a set with no matching picture printed "identical" and exited 0.
+
+shots-compare-vacuous-pass, shots-compare-stale-files
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/shots.js | 22 +++++++++++++++-------
+ 1 file changed, 15 insertions(+), 7 deletions(-)
+
+diff --git a/tools/shots.js b/tools/shots.js
+index cf1b1b3..0267583 100644
+--- a/tools/shots.js
++++ b/tools/shots.js
+@@ -80,6 +80,7 @@ async function main() {
+   let chromium;
+   try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
+   catch { console.error('tools/shots.js needs Playwright where Node can find it (npm i -g playwright, or set NODE_PATH).'); process.exit(2); }
++  if (compare && !fs.existsSync(path.resolve(compare))) { console.error(`tools/shots.js: no reference set at ${path.resolve(compare)}`); process.exit(2); } // said before minutes are spent shooting
+   fs.mkdirSync(out, { recursive: true });
+   const server = await serve(root, port);
+   const fails = [];
+@@ -107,6 +108,7 @@ async function main() {
+       window.__settle = (n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); });
+     });
+     await page.addStyleTag({ content: HIDE_UI });
++    const shot = []; // the views this run wrote: --compare reads these, not whatever an earlier run left in the directory
+     const wanted = (name) => !only.length || only.some((o) => name === o || (o.endsWith('*') && name.startsWith(o.slice(0, -1))));
+     const shoot = async (name, at, opts = {}) => {
+       if (!wanted(name)) return;
+@@ -118,6 +120,7 @@ async function main() {
+       }, { at, ui: opts.ui });
+       const file = path.join(out, `${name}.${ext}`);
+       await page.screenshot(jpeg ? { path: file, type: 'jpeg', quality: +jpeg } : { path: file });
++      shot.push(name);
+       // what the view cost to draw: units in view, triangles spent on them, draw calls
+       const st = await page.evaluate(() => { const r = window.__renderer, s = r.stats; return [s.units, Math.round((s.tris.units + s.tris.shadows) / 1000), s.draws, +r.lodBias.toFixed(2)]; });
+       process.stdout.write(`  ${name.padEnd(26)} ${String(st[0]).padStart(6)} units  ${String(st[1]).padStart(5)}k unit triangles  ${String(st[2]).padStart(3)} draws${st[3] > 1 ? `  (detail pulled in x${st[3]})` : ''}\n`);
+@@ -157,12 +160,13 @@ async function main() {
+     if (errors.length) { console.error('page errors:\n  ' + errors.slice(0, 8).join('\n  ')); fails.push('page errors'); }
+ 
+     if (compare) {
+-      const ref = path.resolve(compare);
++      const ref = path.resolve(compare), differ = [], missing = [];
++      let compared = 0;
+       console.log(`\ncompared with ${path.relative(process.cwd(), ref)} (share of pixels that differ by more than 2/255 · largest difference)`);
+       const mime = (f) => (f.endsWith('.png') ? 'image/png' : 'image/jpeg');
+-      for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.' + ext)).sort()) {
+-        const stem = f.slice(0, -ext.length - 1), other = ['png', 'jpg'].map((e) => path.join(ref, `${stem}.${e}`)).find((p) => fs.existsSync(p));
+-        if (!other) { console.log(`  ${stem.padEnd(28)} (no reference)`); continue; }
++      for (const stem of shot.slice().sort()) {
++        const f = `${stem}.${ext}`, other = ['png', 'jpg'].map((e) => path.join(ref, `${stem}.${e}`)).find((p) => fs.existsSync(p));
++        if (!other) { console.log(`  ${stem.padEnd(28)} (no reference)`); missing.push(stem); continue; }
+         const a = `data:${mime(f)};base64,${fs.readFileSync(path.join(out, f)).toString('base64')}`;
+         const b = `data:${mime(other)};base64,${fs.readFileSync(other).toString('base64')}`;
+         const r = await page.evaluate(async ([a, b]) => {
+@@ -175,11 +179,15 @@ async function main() {
+           for (let i = 0; i < pa.length; i += 4) { const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2])); if (d > 2) n++; if (d > max) max = d; }
+           return { share: n / (pa.length / 4), max };
+         }, [a, b]);
+-        if (r.size) { console.log(`  ${stem.padEnd(28)} sizes differ: ${r.size}`); fails.push(stem); continue; }
++        compared++;
++        if (r.size) { console.log(`  ${stem.padEnd(28)} sizes differ: ${r.size}`); differ.push(stem); continue; }
+         console.log(`  ${stem.padEnd(28)} ${(r.share * 100).toFixed(3).padStart(8)}%   ${String(r.max).padStart(3)}`);
+-        if (r.share > +get('tolerance', 0)) fails.push(stem);
++        if (r.share > +get('tolerance', 0)) differ.push(stem);
+       }
+-      console.log(fails.length ? `\nDIFFERENT: ${fails.join(', ')}` : '\nidentical');
++      // a view with no reference is reported, not failed; a run that compared nothing has proved nothing, and fails
++      console.log(`\n${compared} compared, ${missing.length} without a reference`);
++      console.log(differ.length ? `DIFFERENT: ${differ.join(', ')}` : compared ? 'identical' : 'nothing compared');
++      fails.push(...differ); if (!compared) fails.push('nothing compared');
+     }
+   } finally {
+     if (browser) await browser.close();
+-- 
+2.43.0
+
+
+From f7e754fed87e501a2b1fa72ee1f2d4ea1e1e1689 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:11:41 +0000
+Subject: [PATCH 36/36] The headers of plot, shots and maplint name the options
+ the code takes (--by state, --seed, --max, --sandbox, --garrison; --tolerance
+ as a share, --port, --no-assets) and say the layout lives in src/layout.js
+
+plot-shots-maplint-headers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/maplint.js | 2 +-
+ tools/plot.js    | 3 ++-
+ tools/shots.js   | 2 ++
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tools/maplint.js b/tools/maplint.js
+index 2eba9d6..e57c1e4 100644
+--- a/tools/maplint.js
++++ b/tools/maplint.js
+@@ -4,7 +4,7 @@
+ //   node tools/maplint.js --json     the measurements as one JSON line (for diffing two layouts)
+ //
+ // It plays nothing: it builds the map, stands each preset's armies on it and solves a few paths.
+-// Run it after any change to the layout (src/map.js); `npm run checks` then says whether the siege
++// Run it after any change to the layout (src/layout.js, which src/map.js raises the map from); `npm run checks` then says whether the siege
+ // still behaves, and `npm run matrix` whether it is still balanced. It exits 1 if anything fails.
+ import { buildMap } from '../src/map.js';
+ import { buildPreset, groupPositions, horde, makeGroup, PRESETS, SANDBOX_OPTIONS } from '../src/scenarios.js';
+diff --git a/tools/plot.js b/tools/plot.js
+index 592160f..852f198 100644
+--- a/tools/plot.js
++++ b/tools/plot.js
+@@ -3,9 +3,10 @@
+ //   node tools/plot.js --preset garrison --at 120,240,360 --out shots/plot
+ //   node tools/plot.js --preset first-night --policy auto --every 60 --box 500,150,1150,860 --scale 2
+ //   node tools/plot.js --preset siege-train --policy auto --fall 1 --at 300,450   (the garrison in the Hornburg at 1 s)
++//   --seed 1 · --max 2400 (no picture after this time) · --sandbox 1 · --garrison ref|rifles|empty (a Build challenge's garrison)
+ //
+ // One PNG per time asked for: the ground by kind, wire and obstacles, every unit as a dot colored by
+-// what it is (and, for the horde, by company where --by company is given), ladders and breaches. No
++// what it is (and, for the horde, by company or morale state where --by company|state is given), ladders and breaches. No
+ // browser and no dependencies: it steps the simulation and writes the pixels itself.
+ import fs from 'node:fs';
+ import path from 'node:path';
+diff --git a/tools/shots.js b/tools/shots.js
+index 0267583..4f00171 100644
+--- a/tools/shots.js
++++ b/tools/shots.js
+@@ -5,6 +5,8 @@
+ //   node tools/shots.js --only keep-z9,battle-*  these views only (a trailing * matches the rest of a name)
+ //   node tools/shots.js --compare docs/baseline/shots     shoot, then report how far each view differs
+ //   node tools/shots.js --no-battle             setup views only (much quicker)
++//   --tolerance 0.001   with --compare: the share of pixels (0 to 1, not percent) a view may differ by and still pass
++//   --port 5187 · --no-assets (the built-in models only)
+ //
+ // It serves the repository itself (server.js on a spare port) and drives headless Chromium through
+ // Playwright, which must be installed where Node can find it (`npm i -g playwright`, or NODE_PATH).
 -- 
 2.43.0
 

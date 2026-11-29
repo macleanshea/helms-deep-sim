@@ -69,3 +69,14 @@ BUMP[6] stay (positional), with a comment on the enum. Browser check at the end 
 materials.js take only MAT or buildMaterials; TILE in ui/portraits.js and tools/portraits.py is another constant). Doc comment names mean and scale.
 ## D15: remaining pairs commented on the JS side (materials.js LAYERS, renderer.js lpos/lcol); the constants themselves were named by 0e47782.
 Next: D5 (src/sim/fxqueue.js; needs the full golden), D7 (src/audio.js), D14 (tools/shots.js); then the browser.
+
+## D14 (tools/shots.js, tools team's file): fixed with the minimum, commit 8babf08: two comments reworded (the replay line and the reset line). No code
+change, so the battle screenshots and any comparison with reference images are as before. The fuller fix (keep fx.fallen across the reset) was NOT made:
+it changes the battle pictures against older reference sets; left for the owner/tools team. The tools worktree has uncommitted edits to shots.js at
+other lines (80, 107, 118, 157+); mine are at 150 and 153, so the merge should be clean.
+## D7 (src/audio.js, app team's file): fixed, commit 2aeea98: one line deleted. grep `incoming` over src tools index.html css README docs sw.js server.js:
+only the definition. Names that reach play(): literals in fx.js/sim/ui and config's snd values; none is 'incoming'. The app worktree has not touched audio.js.
+## D5 (src/sim/fxqueue.js, outside src/render): fixed. `dropped` removed from the constructor, replay(), clear() and the limit test. grep `dropped`:
+the others are sim.stats.dropped (engines) and an aircraft's a.dropped. Full golden (flock /tmp/hd-cpu.lock node tools/golden.js, 9 min waiting on the
+lock): "all 13 identical" (scratchpad/fsmf/golden-d5.txt).
+All 18 findings handled in code. Next: browser checks: scratchpad/fsmf/page.mjs before (base checkout) and after (worktree), then smoke x2 and uicheck.

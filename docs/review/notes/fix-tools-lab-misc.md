@@ -142,3 +142,17 @@ tools/shots.js header lines (--tolerance, --port, --no-assets) added; tools/shot
   modified and UNCOMMITTED: commit shots.js compare change first (git add -p is not available: commit the compare
   code and the header separately by staging with `git apply --cached` of a partial diff, or commit the compare
   change + header together under all three finding ids if that is simpler), then plot.js/maplint.js headers.
+
+Compare job 2 finished (scratchpad/ftl/shots-compare-cases2.out): G (keep-z9 alone twice) 0.000% / "1 compared, 0
+without a reference / identical", exit 0; H (--tolerance 0.3 against the after-whole-map reference) prints 25.456%,
+"identical", exit 0 (tolerance is a share, as the header now says).
+2. shots-compare-vacuous-pass + shots-compare-stale-files: FIXED f8dbb66 (see the edit description above and the
+   two case files).
+16. plot-shots-maplint-headers: FIXED f7e754f (comments only; plot.js, shots.js, maplint.js).
+12 (cont.). `node tools/checks.js tanks layout` after 7ef5e5f: 2 of 2 passed, figures equal to the earlier stage's run
+   (282 blows, 1 of 4 destroyed, ifv at 329 s, 13117; 0/0/0/5/18/32 left out) -> scratchpad/ftl/checks-tanks-layout.txt.
+All 18 findings handled: 17 fixed, 1 partly fixed (shots-baseline-dir-missing: owner's choice for the rest), 0 skipped.
+Worktree clean at f7e754f. Nothing pushed.
+Next (final checks): node tools/golden.js --quick; browser smoke (port 5380) -> scratchpad/smoke-tools, read the
+screenshots; `flock /tmp/hd-browser.lock env NODE_PATH=/opt/node-tools/node_modules node tools/uicheck.js`
+(uicheck.js changed: serve() from browser.js, launch inside the try, K = LAYOUT.keep).
