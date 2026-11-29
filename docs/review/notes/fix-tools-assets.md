@@ -86,3 +86,7 @@ Loads the game in headless Chromium, reloads so the worker controls the page, fe
 Full build: exit 0, 25 units (was 22: the three aircraft are in), props horn/hallfront/gatehorse rebuilt: everything byte-identical to the committed assets/game except mg (new names mg.d806ec95fc.bin, mg.eaf0891b39.webp: the wrap fix). Worktree clean.
 
 Next: smoke.js on port 5380, look at its screenshots, then uicheck.js. Then StructuredOutput.
+
+## Browser: smoke.js (port 5380, worktree at a1f9efa)
+{"started":true,"t":120.3,"def":501,"orc":16766} / "no page errors; screenshots in .../scratchpad/smoke-tools" / exit 0. Looked at 2-setup.png and 3-battle.png: setup screen with map, panels and place names; battle at 02:00 with both forces, HUD and command bar. Sane.
+uicheck.js started in the background (log: scratchpad/uicheck-tools-assets.log); it waits its turn on /tmp/hd-browser.lock.
