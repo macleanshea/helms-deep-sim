@@ -219,7 +219,7 @@ export const horde = {
         n: 5, bulk: 1.0, noHead: true, noHands: true,
         pose: { pelvis: [-0.12, 0, 1.24], chest: [0.02, 0, 1.62], neck: [0.07, 0, 1.76], head: [0.11, 0, 1.87], hipL: [-0.12, 0.13, 1.22], kneeL: [0.14, 0.3, 1.02], ankleL: [0.06, 0.32, 0.66],
           shoulderL: [0.02, 0.24, 1.7], elbowL: [0.22, 0.28, 1.5], handL: [0.44, 0.14, 1.42], elbowR: [0.14, -0.32, 1.5], handR: [0.32, -0.3, 1.68] },
-        col: { legs: C.iron, torso: C.iron, arms: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
+        col: { legs: C.iron, torso: C.iron, skin: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
         parts: { thighL: 0, shinL: 0, thighR: 0, shinR: 0, armR: A, foreR: A },
       });
       m.mat = MAT.IRON; m.sphere(J.head, [0.125, 0.115, 0.12], C.ironLt, 0, 6, 4);
