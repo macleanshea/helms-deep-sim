@@ -156,10 +156,10 @@ export class Sim {
     this.miscGroup = [this.newGroup(DEF, true), this.newGroup(ORC, true)];
     // the defense is reported on by sector: three stretches of the Deeping Wall and the Hornburg
     // named by landmark rather than compass point, so the names hold whichever way the map is drawn
-    this.sectors = [['the wall by the keep', 'keep end'], ['the center of the wall', 'center'], ['the cliff end of the wall', 'cliff end'], ['the Hornburg', 'Hornburg']].map(([name, short], k) => {
-      if (k === 3) return { name, short, x: PO.hornburgFront[0], y: PO.hornburgFront[1] };
+    this.sectors = ['keep end', 'center', 'cliff end', 'Hornburg'].map((short, k) => {
+      if (k === 3) return { short, x: PO.hornburgFront[0], y: PO.hornburgFront[1] };
       const sg = this.segs[Math.floor(((k + 0.5) * N_WALL) / 3)];
-      return { name, short, x: sg.x, y: sg.y };
+      return { short, x: sg.x, y: sg.y };
     });
     this._alertT = new Map();
     this._initWarlord();
