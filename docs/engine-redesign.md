@@ -194,7 +194,7 @@ small probes of company state:
   Auto moves cost a path solve each, so the whole garrison is limited to two a look (2 s). On manual, a
   platoon holds the ground it was given.
 - **Remnants** of a platoon that has lost three men in four join the nearest platoon on their level
-  within 30 m.
+  (and in their court of the Hornburg) within 30 m.
 - **Reinforcements** landed by helicopter are one mixed platoon that forms a firing line on landing.
 
 ## 7. Rebalance

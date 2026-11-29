@@ -355,13 +355,13 @@ export const platoonMethods = {
     return n;
   },
 
-  /** A platoon reduced to a remnant joins the nearest platoon on its level within 30 m. */
+  /** A platoon reduced to a remnant joins the nearest platoon on its level, and in its court of the Hornburg, within 30 m. */
   _remnant(g, ids, mem) {
     if (this.gAlive[g] >= Math.max(4, this.gN0[g] * 0.25) || this.gN0[g] < 8) return;
-    const i0 = ids[0], lv = this.el[i0], cx = this.gCx[g], cy = this.gCy[g];
+    const i0 = ids[0], lv = this.el[i0], tr = this.tier[this.map.cellOf(this.x[i0], this.y[i0])], cx = this.gCx[g], cy = this.gCy[g];
     let best = -1, bd = 900;
     for (const [h, hs] of mem) {
-      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || !this._platoonable(UNITS[this.type[hs[0]]])) continue;
+      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || this.tier[this.map.cellOf(this.x[hs[0]], this.y[hs[0]])] !== tr || !this._platoonable(UNITS[this.type[hs[0]]])) continue; // (as at the opening join)
       const d2 = (this.gCx[h] - cx) ** 2 + (this.gCy[h] - cy) ** 2;
       if (d2 < bd) { bd = d2; best = h; }
     }
