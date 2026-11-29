@@ -19,7 +19,7 @@ const SWORD_ARM = { elbowR: [0.2, -0.36, 1.2], handR: [0.42, -0.3, 1.38] };
 const SHIELD_ARM = { elbowL: [0.22, 0.35, 1.2], handL: [0.42, 0.26, 1.24] };
 const LOOSE_ARM = { elbowL: [0.04, 0.37, 1.16], handL: [0.14, 0.33, 0.92] };
 // hip, shoulder x/z, swing, recoil, knee, -, elbow x/z
-const ANIM = (swing, recoil = 0) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, 1.2];
+const ANIM = (swing, recoil = 0, elbowZ = 1.2) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, elbowZ];
 const BULK = 1.18;
 
 /** Single-edged blade along +x from the hand, with the Uruk back-spike near the point. */
@@ -148,7 +148,7 @@ export const horde = {
   },
   // bare to the waist, a two-handed blade held high
   berserker: {
-    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
     build: (m) => {
       const J = uruk(m, { bare: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, noBracers: true, cloth: [0.2, 0.16, 0.14] });
       m.box(J.chest[0] + 0.165 * BULK, 0, 1.3, 0.012, 0.1, 0.22, [0.6, 0.12, 0.08]);                  // war paint
@@ -156,7 +156,7 @@ export const horde = {
     },
   },
   berserkerB: {
-    man: true, anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
     build: (m) => {
       const J = uruk(m, { bare: true, noHelm: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, cloth: [0.3, 0.1, 0.08] });
       m.box(J.head[0] + 0.095, 0, J.head[2] + 0.02, 0.02, 0.15, 0.1, WHITE);                           // the Hand across the face
