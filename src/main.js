@@ -1446,6 +1446,7 @@ function frame(now) {
   hudT += rdt;
   if (hudT > 0.12) {
     hudT = 0;
+    if (app.mode === 'battle') sim.updateArtillery(); // (the artillery panel, the T button and "No artillery left" read these counts: nothing else refreshes them unless an overlay is drawn)
     ui.updateHud();
     if (app.mode === 'battle') audio.setRoar(halted || sim.result ? 0 : Math.min(0.14, (sim.onField() / 9000) * 0.1 * Math.min(1, 0.4 + cam.zoom / 4)));
   }
