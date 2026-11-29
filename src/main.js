@@ -428,6 +428,7 @@ app.jumpAlert = () => {
   app.alertKeyT = app.clock;
   const a = app.alerts[n - 1 - app.alertIdx];
   app.jumpTo(a.x, a.y);
+  if (app.tool) return; // (the hint bar is the armed tool's: nothing would put its text back)
   ui.hint(`<b>${a.text}</b>${n > 1 ? ' · <b>G</b> for the previous alert' : ''}`);
   clearTimeout(app._alertHint); app._alertHint = setTimeout(() => { if (!app.tool) ui.hint(null); }, 2600);
 };
