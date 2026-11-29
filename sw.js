@@ -9,7 +9,8 @@
 const CACHE = 'unit-models-v1', DIR = '/assets/game/', HASHED = /\.[0-9a-f]{10}\.(bin|webp)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// a cache under an earlier version of the name is dropped here, so renaming CACHE to throw a bad one away leaves nothing behind
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('unit-models-') && k !== CACHE).map((k) => caches.delete(k)))).catch(() => {}).then(() => self.clients.claim())));
 
 async function prune(cache, manifest) {
   const keep = new Set();
