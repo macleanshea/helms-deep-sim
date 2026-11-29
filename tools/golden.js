@@ -6,9 +6,10 @@
 //
 // Three things are hashed: everything buildMap() returns that the game reads (nav grid, heights,
 // wall sections, stairs, ramps, fall-back places), the fortress mesh the renderer raises from it,
-// and the state of whole battles (each challenge with and without the stand-in commander, and the
-// opening of the benchmark). The simulation is deterministic, so identical hashes mean an identical
-// battle, tick for tick. A change that is meant to alter the map or the rules must re-record them.
+// and the state of whole battles (the three laid-out challenges with and without the stand-in
+// commander, and the opening of the benchmark; the Build challenges are not covered). The simulation
+// is deterministic, so identical hashes mean an identical battle, tick for tick. A change that is
+// meant to alter the map or the rules must re-record them.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
