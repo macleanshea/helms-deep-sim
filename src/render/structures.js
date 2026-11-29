@@ -477,8 +477,10 @@ function topLeans(prop, axis) {
  */
 function hornTower(m, x, y, r, z0, zt) {
   const n = 8, zb = zt - 11, rt = r * 0.74; // zb: the belfry floor
+  // (the eight sides are turned half a side, corners at 22.5 degrees and every 45 after: a face, not a corner, looks down each axis and diagonal, where the loops and buttresses stand)
+  const TURN = { capA: false, a0: Math.PI / 8, a1: TAU + Math.PI / 8 };
   m.lathe([[r + 3.2, z0 - 3], [r + 0.5, z0 + 9], [r + 0.5, z0 + 9], [r + 0.9, z0 + 9.3], [r + 0.9, z0 + 9.9], [r + 0.4, z0 + 10.2], [r + 0.4, z0 + 10.2],
-    [rt, zb - 2.4], [rt, zb - 2.4], [rt + 0.9, zb - 1.2], [rt + 0.9, zb], [rt + 0.9, zb], [0, zb, PAVE]], n, STONE, Math.PI / 8, [x, y, 0], 'z', { capA: false });
+    [rt, zb - 2.4], [rt, zb - 2.4], [rt + 0.9, zb - 1.2], [rt + 0.9, zb], [rt + 0.9, zb], [0, zb, PAVE]], n, STONE, 0, [x, y, 0], 'z', TURN);
   // four buttresses on the diagonals, climbing most of the way to the belfry
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
@@ -499,9 +501,9 @@ function hornTower(m, x, y, r, z0, zt) {
     const am = a + TAU / 16, cm = Math.cos(am), sm = Math.sin(am), ra = rp * Math.cos(Math.PI / 8);
     m.frame([x + cm * ra, y + sm * ra, zb + 6.3], [cm, sm], [-sm, cm], () => { m.box(0, 0, 0.55, 1.2, rp * 0.78, 0.9, STONE); m.box(0, -rp * 0.26, -0.2, 1.1, 0.8, 0.9, STONE); m.box(0, rp * 0.26, -0.2, 1.1, 0.8, 0.9, STONE); });
   }
-  m.lathe([[rp + 0.9, zb + 7.2], [rp + 1.3, zb + 7.6], [rp + 1.3, zb + 8.4], [rp + 1.3, zb + 8.4], [0, zb + 8.6, PAVE]], n, STONE, Math.PI / 8, [x, y, 0], 'z', { capA: false });
+  m.lathe([[rp + 0.9, zb + 7.2], [rp + 1.3, zb + 7.6], [rp + 1.3, zb + 8.4], [rp + 1.3, zb + 8.4], [0, zb + 8.6, PAVE]], n, STONE, 0, [x, y, 0], 'z', TURN);
   for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; m.box(x + Math.cos(a) * (rp + 0.95), y + Math.sin(a) * (rp + 0.95), zb + 9.2, 0.7, 1.1, 1.3, STONE_LT, 0, a); }
-  m.withMat(MAT.SLATE, () => m.lathe([[rp * 0.7, zb + 8.6], [rp * 0.35, zb + 10.4], [0, zb + 11]], 8, SLATE, Math.PI / 8, [x, y, 0], 'z', { capA: false }));
+  m.withMat(MAT.SLATE, () => m.lathe([[rp * 0.7, zb + 8.6], [rp * 0.35, zb + 10.4], [0, zb + 11]], 8, SLATE, 0, [x, y, 0], 'z', TURN));
   // the horn: a long dark trumpet, its mouth toward the valley (west)
   m.withMat(MAT.IRON, () => { m.tube([x + rt * 0.5, y, zb + 2.6], [x - rt * 0.2, y, zb + 2.9], 0.22, 0.4, 8, [0.3, 0.22, 0.1]); m.tube([x - rt * 0.2, y, zb + 2.9], [x - rt - 1.4, y, zb + 3.5], 0.4, 1.25, 10, [0.34, 0.25, 0.11]); });
   m.withMat(MAT.EMIT, () => m.sphere([x, y, zb + 4.6], 0.5, dim(LAMP, 0.9), 0, 8, 5));
@@ -682,7 +684,7 @@ function brazier(m, t) {
     m.box(t.x, t.y, t.z + 0.65, 0.12, 0.12, 1.3, IRON);
     m.lathe([[0.1, 1.25], [0.34, 1.55], [0.36, 1.72], [0.3, 1.72]], 8, IRON, 0, [t.x, t.y, t.z], 'z', { capA: false });
   });
-  m.withMat(MAT.EMIT, () => m.lathe([[0.28, 1.68], [0.2, 1.95], [0.07, 2.3], [0, 2.5]], 6, [1.0, 0.56, 0.16], 0.4, [t.x, t.y, t.z], 'z', { capA: false }));
+  m.withMat(MAT.EMIT, () => m.lathe([[0.28, 1.68], [0.2, 1.95], [0.07, 2.3], [0, 2.5]], 6, [1.0, 0.56, 0.16], 0, [t.x, t.y, t.z], 'z', { capA: false }));
 }
 
 /**
