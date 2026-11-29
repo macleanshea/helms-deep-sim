@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/11] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/14] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/11] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/14] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/11] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/14] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/11] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/14] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/11] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/14] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/11] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/14] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/11] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/14] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/11] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/14] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/11] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/14] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/11] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/14] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/11] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/14] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -883,6 +883,255 @@ index 441a36c..c124273 100644
      const hv = this.hvt, ca = this.caches, he = this.heavy, en = this.engines; hv.length = 0; ca.length = 0; he.length = 0; en.length = 0;
      this.cmds[0].length = 0; this.cmds[1].length = 0;
      const dg = this.danger; dg.fill(0);
+-- 
+2.43.0
+
+
+From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:40:13 +0000
+Subject: [PATCH 12/14] The arms of _orc for an engine without a crew are
+ removed: every engine has one, so they never ran
+
+The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
+times, the constant `crewed &&` tests in the ladder, tower, ram and catapult cases, and _ringLadder's `crewed`
+parameter. At the foot of the wall `|| this.gShield[g]` goes too: an engine's group is exempt, and the warlord never
+locks an exempt group's shields. The catapult's reload keeps its parentheses, so the product rounds as before.
+
+sim-orc-uncrewed-engine-remnants, sim-ladder-foot-gshield-never-true
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js |  6 +++---
+ src/sim/sim.js    | 32 +++++++++++++-------------------
+ 2 files changed, 16 insertions(+), 22 deletions(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index 2dbdcfb..ca7c0e1 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -177,7 +177,7 @@ export const lashedMethods = {
+    * A ladder bound for a stretch of the ring (k): carried to the foot of the rock below it, where it waits for its mate;
+    * the two are lashed together there and heaved up (see the S_ACT branch of the ladder case in Sim._orc).
+    */
+-  _ringLadder(i, d, k, speed, crewed) {
++  _ringLadder(i, d, k, speed) {
+     const f = this.ringFoot[k], x = this.x[i], y = this.y[i];
+     // the garrison is back on the Deeping Wall: the ring is not the plan any more
+     if (!this.wl.abandoned) { this.segs[k].claimed--; this.aux2[i] = -1; this._unpair(i); return; }
+@@ -193,14 +193,14 @@ export const lashedMethods = {
+       // a mate that is not closing (its carriers cut down on the way) is given up for another
+       if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT) { this._unpair(i); this._findMate(i); return; }
+       // both ladders at the foot and hands to work them: lash them together and heave the long ladder up
+-      if (!near || (crewed && (speed <= 0 || this.crewPts[i] < LASHED_HANDS))) return;
++      if (!near || speed <= 0 || this.crewPts[i] < LASHED_HANDS) return;
+       this.fx.dust(this.x[m], this.y[m], this.map.groundZ(this.x[m], this.y[m]), 2);
+       this.hp[i] = Math.min(1800, this.hp[i] + this.hp[m]); // (the timber of both)
+       this._unpair(i); this.kill(m, null, true); // (its timber is now part of this one; its carriers go back to the fight)
+       this.state[i] = S_ACT; this.aux[i] = this.time + LASHED_RAISE; this.rot[i] = Math.atan2(-this.segs[k].ny, -this.segs[k].nx);
+       return;
+     }
+-    if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
++    if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+     this._carryTo(i, d, k, f, dx, dy, l, speed);
+   },
+ 
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index c124273..da3bec6 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -1089,7 +1089,7 @@ export class Sim {
+         if (!tower && st !== S_ACT && k < 0 && this.lashMate[i] >= 0 && this._mateStep(i, d, speed)) return;
+         const ring = k >= 0 && this.segs[k].group === 1;
+         if (st === S_ACT) {
+-          if (crewed && !tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
++          if (!tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
+           if (this.time >= this.aux[i]) {
+             const s = this.segs[k];
+             if (s.breached) { this.state[i] = S_MOVE; s.claimed--; this.aux2[i] = -1; return; }
+@@ -1126,7 +1126,7 @@ export class Sim {
+             k = this._pickLadderSeg(aim); this.aux2[i] = k; if (k >= 0) this.segs[k].claimed++;
+           }
+         }
+-        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed, crewed, g); return; }
++        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed); return; }
+         if (k < 0) { if (speed > 0 && this._flow(x, y)) this._move(i, this.fdx, this.fdy, speed, d.sz, 0); return; }
+         const s = this.segs[k];
+         const ax = s.ox + (tower ? s.nx * 2.2 : 0), ay = s.oy + (tower ? s.ny * 2.2 : 0);
+@@ -1139,11 +1139,11 @@ export class Sim {
+           else this._alert('ladIn' + this.segSector(k), 30, `Ladder crews approaching · ${where}`, 'warn', x, y);
+         }
+         if (l < 2.5) {
+-          if (crewed && (speed <= 0 || this.gShield[g])) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
++          if (speed <= 0) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
+           this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return;
+         }
+         let bc = -1;
+-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
++        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
+         else {
+           let mx = dx / l, my = dy / l;
+           // far out, follow the path to that stretch of wall; close in, make straight for the chosen spot
+@@ -1155,8 +1155,8 @@ export class Sim {
+           if (bc >= 0 && (this.ob[bc] & OB.AV) && (this.tick & 15) === 0) this.fx.dust((bc % GW) * CELL + 2, ((bc / GW) | 0) * CELL + 2, this.cz[bc], 3); // (see _move: being held up is what wears the obstacle down)
+           // a tower that cannot get forward lets its company out where it stands
+           if (Math.abs(this.x[i] - this.bx[i]) + Math.abs(this.y[i] - this.by[i]) > 1.5) { this.bx[i] = this.x[i]; this.by[i] = this.y[i]; this.linkT[i] = this.time; }
+-          else if (this.time - this.linkT[i] > (crewed ? 40 : 9)) {
+-            if (crewed && speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
++          else if (this.time - this.linkT[i] > 40) {
++            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
+             else {
+               this._alert(null, 0, 'Siege tower stuck · its troops are dismounting', 'good', x, y);
+               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
+@@ -1168,26 +1168,20 @@ export class Sim {
+       }
+       case R.RAM: {
+         const gseg = this.segs[this.map.GATE];
+-        if (this.gateDir[c] !== 255) this.linkT[i] = this.time;
+-        if (gseg.breached || (!crewed && this.time - this.linkT[i] > 12)) {
+-          if (!crewed) for (let k = 0; k < 8; k++) { const j = this.spawn(U.uruk, x + (this.rand() - 0.5) * 6, y + (this.rand() - 0.5) * 6, this.rot[i], g); if (j >= 0) this.state[j] = S_MOVE; }
+-          this.kill(i, null, true);
+-          return;
+-        }
++        if (gseg.breached) { this.kill(i, null, true); return; }
+         const dx = gseg.ox - x, dy = gseg.oy - y, l = Math.sqrt(dx * dx + dy * dy);
+         if (l < 140 && !this.ammo2[i]) { this.ammo2[i] = 1; this._alert('ramIn', 20, 'Battering ram on the causeway', 'bad', x, y); }
+         if (l < 5.5) {
+-          this.linkT[i] = this.time;
+           this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-gseg.ny, -gseg.nx);
+-          if (this.cd[i] <= 0 && !(crewed && this.crewPts[i] < d.crew.min)) {
+-            this.cd[i] = crewed ? 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 2.5; this.fireT[i] = this.time;
++          if (this.cd[i] <= 0 && this.crewPts[i] >= d.crew.min) {
++            this.cd[i] = 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]); this.fireT[i] = this.time;
+             this.fx.dust(gseg.ox - gseg.nx * 3, gseg.oy - gseg.ny * 3, this.cz[c] + 2, 4); this.fx.sound('ram', gseg.ox, gseg.oy, 1);
+             this.damageSeg(this.map.GATE, d.sdmg);
+           }
+           return;
+         }
+         const k = this.gateDir[c];
+-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
++        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+         if (k !== 255 && l > 10) this._move(i, DXN[k], DYN[k], speed, 2, 0); else this._move(i, dx / l, dy / l, speed, 2, 0);
+         return;
+       }
+@@ -1226,9 +1220,9 @@ export class Sim {
+         const w = d.wdef;
+         if (st === S_ACT) {
+           if (this.cd[i] > 0) return;
+-          if (crewed && this.crewPts[i] < d.crew.min) return; // nobody to wind it
++          if (this.crewPts[i] < d.crew.min) return; // nobody to wind it
+           if (!this._catTarget(i, w)) { this.state[i] = S_MOVE; return; }
+-          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (crewed ? d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 1); this.fireT[i] = this.time;
++          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (d.crew.need / Math.min(d.crew.need, this.crewPts[i])); this.fireT[i] = this.time;
+           const tx = this.tx[i] + (this.rand() - 0.5) * 2 * w.scatter, ty = this.ty[i] + (this.rand() - 0.5) * 2 * w.scatter;
+           this.rot[i] = Math.atan2(ty - y, tx - x);
+           this._launch(x, y, this.cz[c] + 3, tx, ty, this.surfZ(tx, ty), w, ORC, 3, w.flight);
+@@ -1239,7 +1233,7 @@ export class Sim {
+           return;
+         }
+         if ((this.tick + i) % 10 === 0 && this._catTarget(i, w)) { this.state[i] = S_ACT; this.vx[i] = this.vy[i] = 0; this.cd[i] = 2 + this.rand() * 3; return; }
+-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
++        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+         if (this.catWary && !this.wl.allIn) {
+           // rockets have found one of them: the rest keep beyond their reach (until everything is thrown in)
+           const fd = this._fortDist(x, y);
+-- 
+2.43.0
+
+
+From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:40:32 +0000
+Subject: [PATCH 13/14] _orc: a store to `t` that is never read and a test for
+ a raised ladder in a rout that can never be true are removed
+
+Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
+and the next line stops every engine in any case. (The sixth argument passed to _ringLadder went with the commit before.)
+
+sim-orc-small-dead-bits
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index da3bec6..cd1b85a 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -915,7 +915,6 @@ export class Sim {
+     const g = this.grp[i], gs = this.gState[g];
+     if (st === S_FLEE || (gs >= 2 && !el && x < AP.rout)) {
+       // broken: run for the valley mouth
+-      if (st === S_DONE) return;
+       if (crewed) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; } // nobody carries timber in a rout
+       if (gs === 2 && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
+         // a broken company falls back on its captain rather than quitting the field
+@@ -979,7 +978,7 @@ export class Sim {
+               return;
+             }
+           }
+-          this.target[i] = t = -1;
++          this.target[i] = -1;
+         }
+         if (fm !== 1 && (this.tick + i) % 12 === 0) {
+           const b = this.defBox, rg = w.range;
+-- 
+2.43.0
+
+
+From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 20:41:07 +0000
+Subject: [PATCH 14/14] The ladder case of _orc names the ring objective by
+ warlord.js's SEC_RING, now exported, in place of a bare 5
+
+sim-ladder-sec-ring-magic
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js     | 4 ++--
+ src/sim/warlord.js | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index cd1b85a..db66d1c 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -10,7 +10,7 @@ import { KEEP, N_WALL } from '../map.js';
+ import { supportMethods } from './support.js';
+ import { moraleMethods } from './morale.js';
+ import { directorMethods } from './director.js';
+-import { warlordMethods } from './warlord.js';
++import { warlordMethods, SEC_RING } from './warlord.js';
+ import { engineMethods } from './engines.js';
+ import { postMethods } from './posts.js';
+ import { companyMethods } from './company.js';
+@@ -1113,7 +1113,7 @@ export class Sim {
+         if (k < 0 || this.segs[k].breached) {
+           if (k >= 0) this.segs[k].claimed--;
+           const fo = this.wl.forces[this.gForce[g]], fsec = fo ? this._wlSec(fo) : -1;
+-          if (!tower && this.wl.abandoned && (fsec === 5 || fsec === 3)) {
++          if (!tower && this.wl.abandoned && (fsec === SEC_RING || fsec === 3)) {
+             // the Deeping Wall given up for the Hornburg: two ladders lashed together, up the ring from the valley floor
+             // (a stretch is claimed only once there are hands to carry the ladder there)
+             k = this.crewPts[i] >= d.crew.min ? this._pickRingSeg(x, y, g) : -1; this.aux2[i] = k;
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index cdfd77a..58b1b51 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -25,7 +25,7 @@ const OBSERVE = 450;             // how far off the horde can count heads on a w
+ const F_CULVERT = 3, F_HUNT = 4, F_GATE = 9; // field slots (0-2 are the three sectors); F_GATE is the ram's own field
+ const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
+ const F_RING = 7;              // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
+-const SEC_RING = 5;            // a force's objective: the valley side of the Hornburg's ring, by lashed ladders
++export const SEC_RING = 5;     // a force's objective: the valley side of the Hornburg's ring, by lashed ladders
+ const FORM_OFF = 470;            // the forming-up line lies this far short of the works (m): beyond the machine guns' reach
+ const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
+ const SHIELD_FAR = 430;          // shields are locked this far out to begin with (m from the works)
 -- 
 2.43.0
 

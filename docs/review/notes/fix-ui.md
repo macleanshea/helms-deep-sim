@@ -33,3 +33,5 @@ Next: ui-text-vocabulary, ui-help-hardcoded-supply-radius, ui-arty-range-rule-du
 Next: ui-strength-duplicate-and-stale-comment (config.js strengthOf + ui.js + sim.js _per + scenarios.js), then full golden, then browser checks.
 - ui-strength-duplicate-and-stale-comment: PARTLY. 430e844 fixes the stale comment in ui.js only. Sharing strengthOf would change code in sim.js/scenarios.js (outside text/dead-names remit); left for later.
 Next: smoke.js + uicheck.js, then a Playwright check of arty rows across two battles and the raise box.
+- smoke.js: "no page errors"; screenshots 2-setup.png and 3-battle.png look sane (command bar labels fit).
+- uicheck.js running (background task bw84k35hq). Then: scratchpad/fixui-check.mjs <worktree> 5341 (trimmed copy of the checker's /tmp/verify-ui-Np48/ui.mjs: E roster total, H best score, B arty rows across battles, G orcForce title, F raise box after Clear).

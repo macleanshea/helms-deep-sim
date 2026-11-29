@@ -90,3 +90,10 @@ Next: smoke.js on port 5380, look at its screenshots, then uicheck.js. Then Stru
 ## Browser: smoke.js (port 5380, worktree at a1f9efa)
 {"started":true,"t":120.3,"def":501,"orc":16766} / "no page errors; screenshots in .../scratchpad/smoke-tools" / exit 0. Looked at 2-setup.png and 3-battle.png: setup screen with map, panels and place names; battle at 02:00 with both forces, HUD and command bar. Sane.
 uicheck.js started in the background (log: scratchpad/uicheck-tools-assets.log); it waits its turn on /tmp/hd-browser.lock.
+
+## Browser: uicheck.js (worktree at a1f9efa)
+9 PASS, 0 FAIL, "PASS  no errors on the page / none", exit 0 (log: scratchpad/uicheck-tools-assets.log).
+
+## DONE. Ten commits on part6-tools, 0ebd9ce..a1f9efa. Golden not run: no file under src, tools/golden.js or tools/headless.js was touched by this stage.
+Result per finding: fixed 9 (build-all-skips-aircraft-prop-flag, sw-prune-drops-props-textures, build-manifest-stale-on-failure, legacy-unpainted-texture-path, asset-tools-unread-values, rigid-duplicated-skirt-block, generate-key-on-command-line, prop-comment-names-wrong-key, readme-unit-models-stale); partly fixed 1 (build-wrap-uv-one: mg not rebuilt); skipped 2 (the two src/render/assets.js findings: already fixed on part6-render).
+Left for the coordinator: (a) rebuild mg (`node tools/assets/build.js mg`) and commit its three files if the corrected picture is to ship; (b) the `done` count in loadUnitPacks on part6-render; (c) the README paragraph here is a copy of part6-render's: if that branch changes it again, take theirs.

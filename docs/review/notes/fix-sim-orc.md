@@ -16,3 +16,31 @@ Plan:
  tower.mjs: tower 1 m from its dock, no crew: 50 aboard at t = 100 (finding 4 reproduces); tower 12 m short: 'Siege tower abandoned' at 40.0.
             rocket kill: 25 survivors in group 1 = miscGroup[ORC], exempt 1 (finding 3 reproduces).
 Next: neutral commits 5+6, 7, 8.
+
+## Neutral commits (CHANGES BATTLES: no)
+ a006cbe sim-orc-uncrewed-engine-remnants + sim-ladder-foot-gshield-never-true: sim.js _orc (ladder/tower, ram, catapult cases) and lashed.js _ringLadder.
+   All `crewed &&` / `crewed ?` in those cases gone, ram's uruk spawn + linkT writes gone, 9 s timer -> 40, foot check is `if (speed <= 0)`,
+   _ringLadder(i, d, k, speed) (its only caller passes four). `crewed` stays for the S_WAIT, rout, speed and order lines at the top of _orc.
+   Checked: config.js all four engines have crew; nothing in src or tools removes it; linkT is read nowhere outside sim.js/engines.js; engine groups
+   exempt (sim.js newGroup(... d.sz > 0 ...)), warlord _wlShields zeroes gShield for exempt groups. Catapult reload keeps `* (need / min)`.
+ 4d29197 sim-orc-small-dead-bits: `this.target[i] = -1;` in the archer case; `if (st === S_DONE) return;` deleted from the rout branch. (Third part,
+   the sixth argument to _ringLadder, went in a006cbe.)
+ (next commit) sim-ladder-sec-ring-magic: warlord.js `export const SEC_RING`, sim.js imports it, `(fsec === SEC_RING || fsec === 3)`. Both import orders load.
+Next: full golden run 1 (must equal golden-last.txt), then finding 3 (kill: tower survivors' group), then finding 4.
+
+## Neutral commits (CHANGES BATTLES: no)
+ a006cbe sim-orc-uncrewed-engine-remnants + sim-ladder-foot-gshield-never-true: sim.js _orc (ladder/tower, ram, catapult cases) and lashed.js _ringLadder.
+   All `crewed &&` / `crewed ?` in those cases gone, ram's uruk spawn + linkT writes gone, 9 s timer -> 40, foot check is `if (speed <= 0)`,
+   _ringLadder(i, d, k, speed) (its only caller passes four). `crewed` stays for the S_WAIT, rout, speed and order lines at the top of _orc.
+   Checked: config.js all four engines have crew; nothing in src or tools removes it; linkT is read nowhere outside sim.js/engines.js; engine groups
+   exempt (sim.js newGroup(... d.sz > 0 ...)), warlord _wlShields zeroes gShield for exempt groups. Catapult reload keeps `* (need / min)`.
+ 4d29197 sim-orc-small-dead-bits: `this.target[i] = -1;` in the archer case; `if (st === S_DONE) return;` deleted from the rout branch. (Third part,
+   the sixth argument to _ringLadder, went in a006cbe.)
+ (commit after 4d29197) sim-ladder-sec-ring-magic: warlord.js `export const SEC_RING`, sim.js imports it, `(fsec === SEC_RING || fsec === 3)`.
+   Importing sim.js first loads. Importing warlord.js first fails ("Cannot access 'warlordMethods' before initialization") before AND after this
+   change (the cycle sim.js <-> warlord.js); nothing imports warlord.js but sim.js, so no entry point starts there.
+Next: full golden run 1 (must equal golden-last.txt), then finding 3 (kill: tower survivors' group), then finding 4.
+
+## Golden run 1 (HEAD b56d269, the four neutral findings): notes/golden-sim-orc-1.txt
+ Every line identical to golden-last.txt (run 7 of sim-setup-move): hashes 24bec815, af1ed8dc, 47fce2eb, 8bbaf082, e0875f25, 5bd6cfcd, 2aafa1eb; map and mesh lines "same".
+Next: finding 3 (sim-tower-survivors-exempt-group), in kill.
