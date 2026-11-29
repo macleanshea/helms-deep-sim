@@ -5,7 +5,7 @@ import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_
 import { buildMap, KEEP, WALL_HALF } from './map.js';
 import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
 import { scoreBattle } from './score.js';
-import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H } from './sim/sim.js';
+import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
 import { drawAtlas } from './render/atlas.js';
 import { Renderer, HERO_SCALE_DEFAULT } from './render/renderer.js';
@@ -739,7 +739,7 @@ function rangeRings(c, def, x, y, alpha) {
   // (a mine's ring is its blast: it has no reach of its own)
   const w = def.wdef || (def.ob === 'claymore' ? WEAPONS.claymore : def.ob === 'mine' ? { range: WEAPONS.mine.aoe } : def.pool ? { range: SUPPLY_R, supply: true } : null);
   if (!w || !w.range) return;
-  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? (heightAt(x, y) > 15 ? 1.2 : 1.12) : 1;
+  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? wallReach(heightAt(x, y)) : 1;
   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
   if (w.range * k < 1500) {
     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
@@ -793,7 +793,7 @@ function refreshRangeCache() {
     const w = UNITS[sim.type[i]].wdef;
     if (!w || w.arc || !w.range) continue;
     const c = app.map.cellOf(sim.x[i], sim.y[i]), el = sim.elevD[c];
-    const r = el ? w.range * (sim.segTop[sim.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
+    const r = el ? w.range * wallReach(sim.segTop[sim.mseg[c]]) : w.range;
     (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
   }
   rangeCache.ranges = Object.entries(by).map(([k, pts]) => {

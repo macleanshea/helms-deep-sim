@@ -33,6 +33,8 @@ export const LOSS_CELL = OCS, LOSS_W = OW, LOSS_H = OH;
 export const S_IDLE = 0, S_MOVE = 1, S_ACT = 2, S_DONE = 3, S_FLEE = 4, S_WAIT = 5, S_CLIMB = 6;
 export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to climb a ladder, a siege tower, a lashed ladder up the Hornburg's ring
 export const WIRE_COST = 70; // what a section of standing wire adds to the cost of a path through its cell (open ground is 10)
+/** How much further a man on a wall walk reaches, by the height of its top: more from the Hornburg's higher walls. */
+export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);
 // direction index for a (dy+1)*3+(dx+1) neighbor offset
 const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
 
@@ -1481,7 +1483,7 @@ export class Sim {
       return;
     }
     const tA = slot ? this.target2 : this.target;
-    const range = el ? w.range * (this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
+    const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;
     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
     let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
