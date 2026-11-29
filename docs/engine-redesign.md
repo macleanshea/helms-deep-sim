@@ -445,6 +445,27 @@ noise. On the wall, marksmen fell from 1.31 to 0.97 threat stopped per point (an
 time, from 88%) and anti-armor teams from 1.30 to 0.95; tanks rose from 1.33 to 1.61. In the marginal table
 400 pts of marksmen add little to a balanced garrison. Leads for the next rebalance, not acted on.
 
+## 9b. Part 5: men on foot, volleys, and the open items
+
+Section 3 has the company movement (ranks follow the front's trail; column on the approach, line for the
+assault; rallying as a body) and the crossbow volleys. Also in this part:
+
+- The stand-in commander strikes a catapult that keeps firing (after rams and towers), and mortars answer a firing
+  catapult one round in three (was one in five): the catapults check passes (rocks 31-42% of losses where they
+  had reached 55-62%).
+- Marksman and anti-armor gunner 30 pts (were 35): on the wall 1.08 and 1.05 threat stopped per point (were 0.97
+  and 0.95; `docs/lab/after3.md`).
+- The wall is judged empty only where fewer than three men are seen on a sector (the threshold had scaled with the
+  garrison, and the Hornburg Garrison's horde called the wall empty with 13 men on it).
+- Defender fixes the checks turned up: moving men claim the places they are going to; a platoon whose move jammed
+  re-forms round the heap; the Hornburg's reserve holds the Hornburg instead of sallying out by stair and door.
+- The top bar no longer wraps or overflows at narrow widths (checked at 1400, 1280 and 1024 px); the new alerts fit
+  on one line.
+
+**Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
+3/3, 70% (3/3, 80%); Hornburg Garrison 3/3, 41% (2/3, 29%); Three Hundred 1/3, 0% (2/3, 9%); Escalade 3/3, 82%
+(3/3, 89%); Siege Train 3/3, 58% (new suggested garrison); Flood 3/3, 40% (2/3, 31%).
+
 ## 10. Still open
 
 - Crossbows halt at volley range but do not yet time their volleys to the ladders going up.

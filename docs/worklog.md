@@ -6,13 +6,12 @@ from **Next**.
 
 ## Next
 
-1. **The Three Hundred** (laid out, Hard) now holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`),
-   seed 2 lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
+1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
+   seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
    If that is too hard, trim its horde in `src/scenarios.js` (preset `three-hundred`) and rerun
    `node tools/matrix.js --presets three-hundred --policies auto`.
-2. **Falling back on short nights**: First Night (and the Siege Train, which the owner asked to leave) still fall back
-   for free (`npm run checks keep` reports it open): their hordes cannot storm the Hornburg; the score's "Wall held"
-   carries the cost. Leave unless the owner asks.
+2. **The Siege Train's fall-back** is free (`npm run checks keep`, open): its towers and trolls cannot touch the
+   Hornburg. The owner asked to leave it; the score's "Wall held" carries the cost.
 3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
    garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
    changing their cost.
@@ -96,5 +95,11 @@ from **Next**.
 - Bugs: the wall judged empty with 13 men seen on it (threshold scaled with the garrison: now three men, deep check);
   a reserve jammed at a choke stood 13 to a 2 m cell (room check: a stranded platoon now re-forms where it stopped);
   the top bar wrapped and overflowed at 1024 px (checked at 1400, 1280, 1024 px; the new alerts fit on one line).
-- Matrix (`docs/lab/matrix-part5.txt`, stand-in, 3 seeds): First Night 3/3 59%, Hornburg Garrison 3/3 26%, Three
-  Hundred 1/3 0%, Escalade 3/3 69%, Siege Train 3/3 61%, Flood 2/3 24%. Golden re-recorded; it reproduces.
+- More defender fixes found by the checks: a stranded platoon re-forms only when heaped after a move of its own (the
+  first version reshuffled every wall line at the start); moving men claim the places they are going to (two
+  platoons were given the same parapet); the Hornburg's reserve no longer sallies out by stair and door (it jammed
+  on the stair); mortars answer a firing catapult one round in three (rocks had done 55-62% of the Hornburg
+  Garrison's losses on some seeds).
+- Matrix (`docs/lab/matrix-part5.txt`, stand-in, 3 seeds): First Night 3/3 70%, Hornburg Garrison 3/3 41%, Three
+  Hundred 1/3 0%, Escalade 3/3 82%, Siege Train 3/3 58%, Flood 3/3 40%. Keep check: open on the Siege Train only.
+  Golden re-recorded; it reproduces.
