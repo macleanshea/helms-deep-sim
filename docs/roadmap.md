@@ -514,11 +514,12 @@ scene GPU ≤ 3.5 ms.
 
 ### 12. Caching and polish
 
-**Done:** `sw.js`, a service worker that touches only `/assets/game/`. A model's files carry a hash of
+**Done:** `sw.js`, a service worker that touches only `assets/game/`. A model's files carry a hash of
 their contents in their names, so once fetched they are kept and never asked for again; the manifest is
 asked of the network each time (and kept as a fallback for when there is none), and files it no longer
 names are dropped. The page and the code never pass through it, so a new version of the game is never held
-back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` leaves it off.
+back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` removes the
+worker (from the next load; the files it kept stay on the device), and a visit without it puts it back.
 The models are 12 MB in all today; they load after the game has started, the built-in ones standing in
 until each arrives.
 
