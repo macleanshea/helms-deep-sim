@@ -83,3 +83,70 @@ Next: F5 ram plan (t7).
   while routing), waveInfo, warlord.js:575 (_wlAdapt, only called from _director). main.js:947/1265 and ui.js:426 handle next == null. d.W kept.
   HUD then shows "Final wave" during the rout; alternative is blanking the note while sim.routing in ui.js:438.
 Next: F8 (late wheel), waiting on v4_all.txt (instrumented pass over the other six golden battles, running in background).
+
+## Instrumented pass over all 7 golden battles (vwl/v4.mjs, output vwl/v4_all.txt + garrison auto above), unpatched repo
+- abandoned true->false: 0 in all 7 (abandoned became true in 3). F1 fix cannot move any golden.
+- Plans [2,1,3] with main 1 (F5 case): three-hundred/none/1 wave 2 (t=487) and benchmark/none/1 wave 1 (t=51). F5 fix moves those two goldens.
+- Late wheel (F8): a supporting force entered the 330-470 m band first, with the main-effort forces still on plan.main, in
+  garrison/none/1 wave 1 (t=391: lane 0 sec 2 at 468 m, main 0, lanes 1,2 at 472 and 480 m) and three-hundred/none/1 wave 0
+  (t=108: lane 2 sec 0 at 469 m, main 2, lanes 1,0 at 473 and 494 m). So the look IS lost in shipped battles; the swap moves at least those two goldens
+  (_weakSector draws rand2 three times, so one extra look shifts the stream).
+- _forceAimY fallback (dir.aimY path, F10): 0 uses in all 7 (14..4723 calls each).
+- A forming wave with no living line troops (F2 part B): 0 in all 7.
+- Idle captains (F4), captain-seconds with nothing to follow / of which with a live force having fewer captains: first-night none 337/337,
+  first-night auto 395/395, garrison none 3356/6, garrison auto 4679/264, three-hundred none 924/39, three-hundred auto(2) 1381/129, benchmark 0/0.
+
+## F8 wl-late-wheel-marked-before-check (warlord.js:525) -> CONFIRMED (low, debt) and stronger than reported: observed lost in two golden battles (above).
+- Fix: move the `plan.main` test above the marking line. Changes battles (garrison/none/1 and three-hundred/none/1 at least): re-record goldens, run checks.
+
+## F9 wl-stepoff-leftovers (warlord.js:34) -> CONFIRMED (low, dead)
+- grep: travel( only defined; gdef only at 48, 72, 233; _wlStagger only in docs/engine-redesign.md:134 as "removed".
+- vwl/v9.mjs: snapshot around _wlStart, hand-placed setup with all 11 attacker types and delays 0, 0.3, 0.5, 0.6, 25, 40, 90, plus all presets
+  normal and sandbox: 0 unit state changes, 0 aux changes; gWaitT changed only for unformed groups (troll, ladder, sapper, catapult, tower),
+  and gWaitT is read only for formed companies (company.js:387 needs F_MARCH, :418 is after `if (!fm) continue`) and by tools/checks.js:129.
+- Fix as proposed: delete travel(), gdef (48, 72), and lines 224, 228, 230-238; keep `for (const f of wl.forces) if (f.wave === 0) this._wlAim(f);`.
+  Fix comments: header line 6, _wlStart doc, director.js:103-104. No battle change.
+
+## F10 dir-dead-fields-and-import (director.js:42) -> CONFIRMED (low, dead)
+- left/depth: only written (director.js:42,47,48,120,176; warlord.js:579). C: not used in director.js. waveInfo eta/lullS/next.note: no reader
+  (ui.js:426-440, main.js:947,1265 read W,k,name,phase,reserve,sector,next.name/in/forming/sector; headless.js:88 reads sim.dir.lullS directly).
+- dir.aimY: only reader sim.js:1091 fallback when _forceAimY < 0. Ladders spawn only through _spawnGroup -> _wlAdd (other spawns are Uruk-hai),
+  non-reserve forces always have sector >= 0 once planned, plan exists before any step. 0 fallback uses in all 7 goldens. Safe to remove.
+
+## F11 wl-captain-tot-plan-kind (warlord.js:657) -> CONFIRMED (low, dead): tot written only; plan.kind never read (readers use .main, .sec; checks.js:309 .main).
+## F12 dir-weaksector-magic-16 (director.js:151) -> CONFIRMED (low, debt): loss grid is OW*OH with OCS=16 (sim.js:25,92), LOSS_* exported (sim.js:31). Imports must be used inside functions only (director.js <-> sim.js cycle, as warlord.js already does).
+## F13 wl-comments-out-of-step (warlord.js:538) -> CONFIRMED (low, doc): comment "two looks running", code `++wl.quiet[k] < 7`; waveInfo doc lacks lullS, sector, next.sector.
+Next: sanity-test a candidate F4 rule on t8; then final verdicts.
+
+## Extra tests in the scratch copy (vwl/repo; vwl/repo0 is the untouched copy)
+- F1 mirror fix in _wlAim tested (p_v1.mjs): forces of wave 2 created at t=187 now get sectors 1 and 2 (NATURAL), 0 "wrong" samples. Lane 2 keeps sector 3
+  (gate) even without a ram, as the existing taken-back branch (line 474) also leaves sector-3 forces alone.
+- F4 candidate rule tested on t8 only (p_t8.mjs): "a force with captains and no living non-exempt company of 5+ is spare; its captain goes to `lo` whatever the gap":
+  the captain joins force #1 at once and follows it. Not run on full battles. Reverted in the scratch copy afterwards.
+- Now running the 7 golden battles on the scratch copy with ALL fixes claimed not to move goldens applied together:
+  F1 mirror, F2 A, F2 B (with a guard: only when the director has finished bringing the wave on, state COMMITTED), F3 spawn split + guard, F6, F7,
+  F9 deletions, F10 (left, depth, C, aimY and the sim.js:1091 fallback, waveInfo eta/lullS/next.note), F11 (tot, kind), F12 (LOSS_* in _weakSector).
+  Output: vwl/golden_patched.txt; compare with docs/baseline/golden.json.
+  Not applied (they change battles): F4, F5, F8.
+- Note for F10: once w.left goes, the `w` parameter of _arrive(w, g) is unused (call at director.js:70).
+
+## Golden check of the combined no-change fixes: ALL 7 MATCH docs/baseline/golden.json
+- vwl/golden_patched.txt: 1ebc117a, a2c92072, bb9e5886, 22e10e92, 972723ea, 4488350e, d18e25f8 (same hashes, times and counts as the baseline).
+- The exact patch tested is vwl/nochange.diff (diff of vwl/repo0/src against vwl/repo/src): F1 mirror, F2 A + guarded B, F3 spawn split + guard,
+  F6, F7, F9, F10, F11, F12. The repository itself was not touched.
+
+## FINAL VERDICTS
+F1 wl-plan-stale-after-wall-retaken: confirmed. Changes battles only after give-up-then-retake; goldens unmoved (run).
+F2 wl-no-line-troops-never-attacks: confirmed. A alone fixes both repros; B only with the COMMITTED guard. Goldens unmoved (run).
+F3 wl-captain-group-ping-pong: confirmed; reviewer's fix incomplete (captains then never shared) -> add spawn split. Goldens unmoved (run).
+F4 wl-captain-of-dead-force-idle: uncertain (behavior real and common; intent is the owner's call; any fix moves 6 of 7 goldens).
+F5 wl-plan-ram-center-one-force: confirmed; fix moves three-hundred/none/1 and benchmark/none/1.
+F6 wl-waiting-note-while-hunting: confirmed; alert only.
+F7 dir-next-wave-after-rout: confirmed; HUD only.
+F8 wl-late-wheel-marked-before-check: confirmed, observed in garrison/none/1 and three-hundred/none/1; fix moves those goldens.
+F9 wl-stepoff-leftovers: confirmed dead.
+F10 dir-dead-fields-and-import: confirmed dead (aimY included).
+F11 wl-captain-tot-plan-kind: confirmed dead.
+F12 dir-weaksector-magic-16: confirmed debt.
+F13 wl-comments-out-of-step: confirmed doc.
+Memory: no memory notes were used. Nothing new worth saving beyond the facts above.

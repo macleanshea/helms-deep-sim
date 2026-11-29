@@ -2158,7 +2158,7 @@
  {
   "key": "warlord-director",
   "find": "done",
-  "verify": "running or queued",
+  "verify": "done",
   "summary": "The horde's plan (src/sim/warlord.js) and wave pacing (src/sim/director.js) hold up in the shipped scenarios, but I confirmed four defects with small scripted runs: a wave planned while the wall was given up still goes for the Hornburg after the wall is manned again, a horde with no line troops never attacks, a formation of several captains is passed back and forth between forces every 31 s, and the captain of a wiped-out force stands idle for the rest of the battle. The rest is smaller: a plan slip with a ram, two HUD and alert slips, leftovers of the old per-formation step-off timing, and a few fields written and never read. The repro scripts are outside the repo in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/wl/ (t1 to t9 .mjs); nothing in the repository was changed, and no memory notes were used.",
   "findings": [
    {
@@ -2172,7 +2172,19 @@
     "fix": "In _wlAim, after line 91, add the mirror case: `else if ((f.sector === 4 || f.sector === SEC_RING) && !this.wl.abandoned) f.sector = NATURAL[f.lane];`. Alternatively, in the taken-back branch at line 474, also rewrite 4 and SEC_RING to NATURAL[lane] in every wl.plans[w].sec.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-plan-stale-after-wall-retaken",
+     "title": "A wave planned while the wall was given up still goes for the Hornburg after the wall is manned again",
+     "file": "src/sim/warlord.js",
+     "line": 91,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Read warlord.js in full. _wlPlan line 131 stores _keepSecs() ([4,5,3]) in the plan while wl.abandoned; the taken-back branch at line 474 redirects only forces that exist; _wlAdd line 78 aims a new force from the stored plan and _wlAim line 91 corrects only wall -> Hornburg. Intent is stated in tools/checks.js:95 (\"forces sent round to the postern while the Deeping Wall is still manned (there should be none)\"). Own repro /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/vwl/v1.mjs (120 rifles on the wall, horde(1500, 4 waves), orderRetreat at t=0, orderMove back at abandonment +0 s and +15 s): wave 2 planned at t=165 with sec [4,5,3], abandoned -> false at t=168/187, forces #9 (lane 1, sector 5) and #10 (lane 0, sector 4) created at t=187 with the wall manned and still bound for the ring and postern at t=370 (122 and 123 strong). Tested the mirror fix in a scratch copy: the same forces get sectors 1 and 2, 0 wrong samples. Instrumented all 7 golden battles: abandoned never goes back to false in any, and the 7 hashes match the baseline with the fix applied.",
+     "fixPlan": "src/sim/warlord.js, _wlAim, directly after line 91 (`if (f.sector >= 0 && f.sector < 3 && this.wl.abandoned) f.sector = this._keepSecs()[f.lane];`) add: `else if ((f.sector === 4 || f.sector === SEC_RING) && !this.wl.abandoned) f.sector = NATURAL[f.lane];`. Nothing else needs to change (line 91 already covers a second abandonment). Sector 3 (gate) is left alone, as the existing taken-back branch at line 474 also leaves it. Run npm run golden and npm run checks.",
+     "changesBattles": true,
+     "risk": "Changes only battles in which the wall is given up and then re-manned with a wave planned in between; no golden battle does that (all 7 hashes verified unchanged with the fix). A wave without a ram planned during the abandonment still sends its lane-2 force to the gate after the wall is retaken; that matches existing behavior for forces already on the field and is not addressed here."
+    }
    },
    {
     "id": "wl-no-line-troops-never-attacks",
@@ -2185,7 +2197,19 @@
     "fix": "Line 286: let a reserve with no line troops ever on the field go in: `(!waiting && res > 0 && (!line0 || line < 0.25 * line0))`. The all-in block already sets every waveGo, which also frees the hunt case. For a wave whose line troops all die before it steps off while other waves still wait, also release it in _wlForm: when `!any` and some non-reserve force of the wave has n0 > 0, set `wl.waveGo[w] = this.time`. Shipped scenarios all have line troops on the field at the start, so golden hashes should not move.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-no-line-troops-never-attacks",
+     "title": "A horde with only warg riders never attacks, and wargs loosed to hunt halt at the forming-up line for good",
+     "file": "src/sim/warlord.js",
+     "line": 286,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Ran the reviewer's scripts wl/t2.mjs and wl/t3.mjs against the repo. t2 (sandbox, dawn 0, 240 wargs): mean x 200, gOrder 1, waveGo -1 from t=0 to t=900, no result. t3 (12 rifles in the open): wargs loosed at 1 s, then halted at the forming-up line (gForm 3, gHold 1, x about 330) from t=40 to t=400; with a line company added everything is normal. Cause is as stated: line 286 requires line0 > 0; _wlForm line 628 `if (!any) continue;` never sets waveGo, so company.js:328 halts and :302 never releases. Reachable: sandbox default is dawn 0 (scenarios.js:532) and attackers are hand placed (main.js:586). README:105 describes the reserve of a horde that has line troops; nothing documents an all-cavalry horde standing still. gAlive is kept incrementally (sim.js:244, 304) so line0 is correct on the first _warlord call and the change cannot fire in a normal battle. Tested fix A in a scratch copy: all-in at 0.6 s, wargs attack in both repros. A forming wave with no living line troops occurred 0 times in the 7 golden battles; the 7 hashes match the baseline with A and a guarded B applied.",
+     "fixPlan": "A (sufficient for both repros): src/sim/warlord.js line 286, change `(!waiting && res > 0 && line0 > 0 && line < 0.25 * line0)` to `(!waiting && res > 0 && (!line0 || line < 0.25 * line0))`. B (optional, for a wave whose line troops all die before it steps off while other waves still wait): the reviewer's version is incomplete, because it would also release a wave whose first rank died while later ranks are still marching on. If B is wanted, in _wlForm replace line 628 `if (!any) continue;` with `if (!any) { if ((!this.dir || this.dir.waves[w].state === 3) && wl.forces.some((f) => f.wave === w && !f.reserve && f.n0 > 0)) wl.waveGo[w] = this.time; continue; }` (3 is COMMITTED in director.js; better to export the constant than repeat the number). Run npm run golden.",
+     "changesBattles": false,
+     "risk": "With A, an all-warg sandbox horde goes all-in at once: the banner 'The whole horde is attacking' shows at 1 s and hand-set 'advance after' delays on those wargs are cut to 3 s by the all-in block. Wargs cannot climb, so such a battle can still stall at the wall foot when dawn is 0; that is a separate matter. B touches a path that never occurred in the golden battles."
+    }
    },
    {
     "id": "wl-captain-group-ping-pong",
@@ -2198,7 +2222,19 @@
     "fix": "Move a group only when the move narrows the gap. In the candidate loop at lines 377 to 381 skip groups holding too many captains: `if (2 * this.gAlive[this.grp[ci]] > hc - lc) continue;`. For single-captain groups this is the present rule, so golden hashes do not move.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-captain-group-ping-pong",
+     "title": "A formation of two or more captains is handed back and forth between forces every 31 s",
+     "file": "src/sim/warlord.js",
+     "line": 375,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "confirmed",
+     "how": "Ran wl/t1.mjs against the repo with 2 and with 4 captains in one hand-placed formation: the group changes force at t=0.6, 31.6, 62.6, 94.6, ... (8 moves in 240 s) and 'Uruk captain rallying leaderless companies' repeats every 64 s; with 1 captain there are 0 moves. Cause as stated: captains are not _formable (company.js:96), so sim.js:193 puts n captains in one group, and lines 383 to 385 move the whole group while line 375 compares head-counts. Reachable only by hand placement (main.js:586 uses app.brushCount for any type); horde() places captains singly (scenarios.js:294). Tested the reviewer's fix in a scratch copy: 0 moves for n=2 and n=4, so the ping-pong stops, but the captains then all stay with one force and the leaderless force never gets one. Tested a root fix (one group per captain at spawn): n=2 ends 1/1 after one move, n=3 ends 2/1, n=4 ends 2/2 after two moves, no further moves. The 7 golden hashes match the baseline with both applied.",
+     "fixPlan": "The reviewer's guard is correct but incomplete. Do both: (1) root cause, src/sim/sim.js line 193: `const parts = this._formable(d) && n >= 8 ? this._companySplit(d, pos, n, Math.cos(g.ang), Math.sin(g.ang), gx, g.y) : d.cmd && d.team === ORC && n > 1 ? Array.from({ length: n }, (_, k) => [k]) : [null];` and line 216: `if (part && !d.cmd) { this._formCompany(gid, list, 1, 0); ... }` so each captain is a group of his own, as horde() already places them. (2) guard, src/sim/warlord.js in the candidate loop after line 378: `if (2 * this.gAlive[this.grp[ci]] > hc - lc) continue;` so a multi-captain group that still arises is never moved past the balance point. Run npm run golden.",
+     "changesBattles": false,
+     "risk": "The spawn split makes one group per hand-placed captain; a formation of several thousand captains would exhaust MAXG (4096), where newGroup falls back to sharing the last group (the guard then still prevents ping-pong). Each captain's lane is then taken from his own y, so a wide captain formation can spread over two lanes."
+    }
    },
    {
     "id": "wl-captain-of-dead-force-idle",
@@ -2211,7 +2247,19 @@
     "fix": "Treat a captain with no men left as spare. In the loop at lines 367 to 374, when a non-reserve force has `c > 0 && f.n <= c`, prefer it as `hi`; at line 375 let such a `hi` lend with any gap (`hc - lc >= (hi.n <= hc ? 1 : 2)`, or always when `lo` has fewer). Battles in which a force dies before its captain will change, so the goldens need re-recording.",
     "changesBattles": true,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "wl-captain-of-dead-force-idle",
+     "title": "The captain of a wiped-out force stands idle for the rest of the battle while the force beside him has none",
+     "file": "src/sim/warlord.js",
+     "line": 375,
+     "category": "bug",
+     "severity": "medium",
+     "verdict": "uncertain",
+     "how": "The behavior is real and common; what I could not settle is whether it is unintended. Ran wl/t8.mjs: the captain stands at (246,197) from t=40 to t=320 with his force at n=1 while the other force (120 down to 56 men) has no captain. Instrumented all 7 golden battles (vwl/v4.mjs): captain-seconds spent in a force with no company of 5+ to follow, and of those with a live force (n >= 30) holding fewer captains: first-night none 337/337, first-night auto 395/395, garrison none 3356/6, garrison auto 4679/264, three-hundred none 924/39, three-hundred auto 1381/129, benchmark 0/0; over 90% of that time the captain does not move, longest single spell 802 s. Docs: README:191 says a captain follows his own companies and is where broken companies rally; the comment at warlord.js:361 says a force with captains to spare lends one. Nothing says what a captain with no men left does, and he still serves as a rally point and a bounty target. The reviewer's fix is also incomplete: with a gap of 1 required he stays idle whenever the neighbor already has a captain. What would settle it: the owner's decision on the rule.",
+     "fixPlan": "Do not apply as a mechanical fix; it is a rule change. If the owner wants it: in the sharing block (lines 366 to 375) track a spare force, `if (c > 0 && !spare && !f.groups.some((h) => this.gAlive[h] >= 5 && !this.gExempt[h])) spare = f;` (no gState test, so the captain of a routed force stays to rally it), then before line 375 `if (spare && lo && lo !== spare) { hi = spare; hc = cnt.get(spare.id); }` and change the test to `if (lo && hi && lo !== hi && (hi === spare || hc - lc >= 2))`. Tested on t8 only in a scratch copy (the captain joins the other force at once and follows it); not run on full battles. Re-record the goldens and run npm run checks (it has captain checks) afterwards.",
+     "changesBattles": true,
+     "risk": "Moves thousands of captain-seconds per battle: 6 of the 7 golden battles would change, and balance shifts (more forces led, so fewer routs and faster orders; fewer isolated captains to kill for bounty). This is tuning the owner has done over many sessions."
+    }
    },
    {
     "id": "wl-plan-ram-center-one-force",
@@ -2224,7 +2272,19 @@
     "fix": "When the wave has a ram and the gate stands, the force that joins the center must be lane 0: compute `const ram = hasRam && !this.segs[this.map.GATE].breached;` and use `own === 1 ? (ram ? 0 : this.rand2() < 0.5 ? 0 : 2) : 1`. To keep the rand2 stream aligned, draw the number first and then ignore it when `ram`. Plans for such waves change, so golden hashes can move.",
     "changesBattles": true,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-plan-ram-center-one-force",
+     "title": "With a ram and the center as main effort, half the plans put one force on the main sector, not two",
+     "file": "src/sim/warlord.js",
+     "line": 128,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lines 121 to 136: with main = 1, line 128 picks lane 0 or lane 2 by rand2 to join the center and line 129 then overwrites lane 2 with the gate, giving [2,1,3]. Ran wl/t7.mjs: main 1 with a ram gave [1,1,3] 194 times and [2,1,3] 206 times of 400; main 0 always [2,0,0]; main 2 always [2,2,3]. README:102 and the doc comment at lines 117 to 120 say two forces of three go against the main sector and the third covers the ram; no doc says otherwise. In the golden battles the one-force plan occurs in three-hundred/no orders/seed 1 (wave 2, t=487) and benchmark/seed 1 (wave 1, t=51).",
+     "fixPlan": "src/sim/warlord.js lines 127 to 129, replace with: `const own = 2 - main, ram = hasRam && !this.segs[this.map.GATE].breached;` then `if (own === 1) { const r = this.rand2(); sec[ram || r < 0.5 ? 0 : 2] = main; } else sec[1] = main;` then `if (ram && main !== 0) sec[2] = 3;`. The draw is still made exactly when it was before, so the rand2 stream stays aligned. Re-record the goldens (npm run golden -- --update) and run npm run checks.",
+     "changesBattles": true,
+     "risk": "Changes the plan of every ram wave aimed at the center that drew the lane-2 side: at least two golden battles (three-hundred no orders seed 1, benchmark) move. It puts a second force on the center where there was a supporting attack on the cliff end, a small balance shift."
+    }
    },
    {
     "id": "wl-waiting-note-while-hunting",
@@ -2237,7 +2297,19 @@
     "fix": "Add the state to the condition: `if (!wl.notedRes && this.time > 25 && wl.resOut === 0)`. The note then appears once they are back in reserve. Alert only; no effect on the battle.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-waiting-note-while-hunting",
+     "title": "'Warg riders waiting for a breach' is announced while they are out hunting",
+     "file": "src/sim/warlord.js",
+     "line": 317,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lines 299 to 322: the one-time note is inside `else if (wl.resOut !== 1)` with only `!wl.notedRes && this.time > 25`, so it also fires with resOut === 2. My run of wl/t3.mjs on the repo printed '[1s] Warg riders hunting troops outside the walls' then '[26s] Warg riders waiting for a breach' with resOut=2. _alert only pushes an event (sim.js:269), hash() covers units only (sim.js:2102) and tools/autopilot.js reads no events, so the change cannot alter a battle. The 7 golden hashes match the baseline with the fix applied.",
+     "fixPlan": "src/sim/warlord.js line 317: `if (!wl.notedRes && this.time > 25 && wl.resOut === 0) {`. The note then appears once, when the riders are in reserve (after a hunt ends, if they started out hunting).",
+     "changesBattles": false,
+     "risk": "None for the simulation. The note can now appear later than 25 s in a battle that opens with a hunt."
+    }
    },
    {
     "id": "dir-next-wave-after-rout",
@@ -2250,7 +2322,19 @@
     "fix": "In _dropReserves, after the loop, drop the waves that will never come: `d.waves.length = d.cur + 1;` (d.W is kept for the pips). waveInfo then reports no next wave and the HUD shows 'Final wave'. _director already returns while routing, so nothing in the battle changes.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "dir-next-wave-after-rout",
+     "title": "During a rout the HUD still counts down to a wave that has melted away",
+     "file": "src/sim/director.js",
+     "line": 176,
+     "category": "bug",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read _dropReserves, waveInfo, sim.js _checkEnd (the rout lasts 14 s before the result) and ui.js:438 (`nx ? `Next wave in ${mmss(nx.in)}` : 'Final wave'`). Ran wl/t9.mjs on the repo: while routing, waveInfo() reported reserve 0 and next = 'Main assault' in 279 down to 267 s. Applied the fix in a scratch copy: next = none. Checked every reader of d.waves (director.js, warlord.js:575 in _wlAdapt which is only called from _director, which returns while routing) and of waveInfo().next (ui.js:433 to 440, main.js:1266 to 1270): all handle a null next. The 7 golden hashes match the baseline with the fix applied.",
+     "fixPlan": "src/sim/director.js, _dropReserves, after the loop at line 176 add `d.waves.length = d.cur + 1;` (d.W is kept, so the pips stay). The HUD note then reads 'Final wave' during the rout; if an empty note is preferred, change ui.js:438 to `sim.result || sim.routing ? '' : ...` instead or as well.",
+     "changesBattles": false,
+     "risk": "HUD only. During the 14 s of a rout the box shows 'Wave 1 of 3' with 'Final wave', which is accurate but a little odd; blanking the note is the alternative."
+    }
    },
    {
     "id": "wl-late-wheel-marked-before-check",
@@ -2263,7 +2347,19 @@
     "fix": "Swap the two lines so that only a main-effort force spends the look: test `if (!plan || plan.main < 0 || f.sector !== plan.main) continue;` first, then set `q.wheel = true` for the wave. This changes a battle only where the supporting force wins the race, so run the goldens after it.",
     "changesBattles": true,
     "confidence": "low",
-    "verify": null
+    "verify": {
+     "id": "wl-late-wheel-marked-before-check",
+     "title": "The late wheel marks the whole wave as done before checking that the force looking is on the main effort",
+     "file": "src/sim/warlord.js",
+     "line": 525,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read lines 522 to 534: line 525 sets wheel on every force of the wave before line 526 tests `f.sector !== plan.main`, so the first force into the 330 to 470 m band spends the look even if it is the supporting one; the comment at 521 says the main effort looks again. The reviewer had not seen the race lost; I did, by logging the first force into the band in all 7 golden battles (vwl/v4.mjs): garrison/no orders/seed 1 wave 1 at t=391 (lane 0, sector 2, at 468 m; main 0; the two main-effort forces at 472 and 480 m) and three-hundred/no orders/seed 1 wave 0 at t=108 (lane 2, sector 0, at 469 m; main 2; main-effort forces at 473 and 494 m). In both the main effort never looks again. In the other waves a main-effort force was first, by 0 to 30 m.",
+     "fixPlan": "src/sim/warlord.js lines 525 and 526: swap them, so `if (!plan || plan.main < 0 || f.sector !== plan.main) continue;` comes first and `for (const q of wl.forces) if (q.wave === f.wave) q.wheel = true;` second. Nothing else reads f.wheel. Re-record the goldens (npm run golden -- --update) and run npm run checks.",
+     "changesBattles": true,
+     "risk": "At least two golden battles move (garrison no orders seed 1, three-hundred no orders seed 1): the extra look calls _weakSector, which draws rand2 three times and may shift the main effort ('Horde shifting'). A wave with no main effort (the probe) now never sets wheel and re-tests each second while in the band, which is cheap."
+    }
    },
    {
     "id": "wl-stepoff-leftovers",
@@ -2276,7 +2372,19 @@
     "fix": "Delete travel(), wl.gdef (lines 48 and 72) and lines 224, 228 and 230 to 238 of _wlStart, keeping `this._wlAim(f)` for wave-0 forces. Reword the header and the _wlStart doc to say the wave halts at the forming-up line (_wlForm). Run npm run golden to confirm nothing moves.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-stepoff-leftovers",
+     "title": "Leftovers of per-formation step-off timing: travel(), wl.gdef and the wait loop in _wlStart",
+     "file": "src/sim/warlord.js",
+     "line": 34,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep over src, tools, index.html and docs: travel( appears only at its definition; gdef only at warlord.js:48, 72 and 233; _wlStagger only in docs/engine-redesign.md:134 as 'removed'. Own test vwl/v9.mjs snapshots state, aux and gWaitT around _wlStart for a hand-placed setup with all 11 attacker types and delays of 0, 0.3, 0.5, 0.6, 25, 40 and 90 s, and for every preset in normal and sandbox form: 0 unit states and 0 aux values changed; gWaitT changed only for unformed groups (troll, ladder, sapper, catapult, tower), and gWaitT is read only for formed companies (company.js:387 requires F_MARCH, :418 follows `if (!fm) continue`) and by tools/checks.js:129. _spawnGroup (sim.js:214, 216) already sets the same waits. The 7 golden hashes match the baseline with the code removed.",
+     "fixPlan": "src/sim/warlord.js: delete travel() and its doc (lines 33 to 42); remove `gdef: []` at line 48 and line 72; in _wlStart replace lines 224 to 238 with `for (const f of wl.forces) if (f.wave === 0) this._wlAim(f);`. Keep the S_WAIT import (still used at line 291). Reword the header (line 6: the wave halts at a forming-up line and steps off together), the _wlStart doc ('plan for the troops on the field'), and director.js:103 to 105 (drop 'the warlord also holds the quicker formations back'). Run npm run golden.",
+     "changesBattles": false,
+     "risk": "Low. Unformed attacker groups placed by hand with a delay no longer get gWaitT set; only tools/checks.js:129 reads it for such groups, and the checks use presets, which have no delays."
+    }
    },
    {
     "id": "dir-dead-fields-and-import",
@@ -2289,7 +2397,19 @@
     "fix": "Remove `left` and `depth` and their updates (director.js:42, 47, 48, 120, 176; warlord.js:579), drop `C` from the import, and drop `eta`, `lullS` and `next.note` from waveInfo's result (tools/headless.js reads sim.dir.lullS directly). Remove dir.aimY and the fallback at sim.js:1091 only after an instrumented run confirms it is never taken.",
     "changesBattles": false,
     "confidence": "medium",
-    "verify": null
+    "verify": {
+     "id": "dir-dead-fields-and-import",
+     "title": "Director state written and never read: wave.left, wave.depth, dir.aimY in practice, the import of C",
+     "file": "src/sim/director.js",
+     "line": 42,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "grep over src and tools: wave.left and wave.depth are only written (director.js:42, 47, 48, 120, 176; warlord.js:579); C is imported and not used in director.js; waveInfo's eta, lullS and next.note have no reader (ui.js:426 to 440 and main.js:947, 1265 read W, k, name, phase, reserve, sector and next.name/in/forming/sector; tools/headless.js:88 reads sim.dir.lullS directly). dir.aimY: its one reader is the fallback at sim.js:1091 when _forceAimY < 0; ladders are spawned only through _spawnGroup and so always belong to a force, a non-reserve force always has sector >= 0 once its wave is planned, and the plan exists before any step. I instrumented _forceAimY in all 7 golden battles: the fallback was taken 0 times in about 5,100 calls. The 7 golden hashes match the baseline with all of it removed.",
+     "fixPlan": "src/sim/director.js: line 12 drop `C` from the import; line 42 drop `left: 0, depth: 0`; delete lines 47 and 48; line 58 drop `aimY: -1`; delete line 100; line 120 drop `w.left -= g.count * per;` (the `w` parameter of _arrive is then unused: drop it there and at the call on line 70); line 176 drop `w.left = 0;`; in waveInfo drop `eta`, `lullS` and `next.note`. src/sim/warlord.js:579 drop `q.left -= g.count; w.left += g.count;`. src/sim/sim.js:1091 becomes `const aim = fy >= 0 && i % 5 < 4 ? fy : y;`. Keep d.lullS itself (headless.js reads it). Update the waveInfo doc comment to the fields returned. Run npm run golden.",
+     "changesBattles": false,
+     "risk": "Low. The aimY fallback is unreachable for ladders today; if a later change spawns a ladder outside a force with a director present, it would aim at its own y, which is what the fallback already does for 2 crews in 5."
+    }
    },
    {
     "id": "wl-captain-tot-plan-kind",
@@ -2302,7 +2422,19 @@
     "fix": "Drop `tot` (line 657 and line 661), and fold the shared filter of `scan` and `use` into one helper `ok(h)`. Drop `kind` from the plan record.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-captain-tot-plan-kind",
+     "title": "`tot` in _captain and `kind` in a wave's plan are written and never read",
+     "file": "src/sim/warlord.js",
+     "line": 657,
+     "category": "dead",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read _captain (lines 650 to 695): tot is declared at 657, added to at 661 and never used. grep for readers of wl.plans: warlord.js:78, 88, 524, 636 and tools/checks.js:309 read only .main and .sec; plan.kind is read nowhere. scan and use do repeat the same four-part filter. The 7 golden hashes match the baseline with tot and kind removed.",
+     "fixPlan": "src/sim/warlord.js: line 657 drop `, tot = 0`; delete line 661 (`tot += a;`); line 133 `wl.plans[wave] = { main, sec };`. Optionally fold the shared test of scan and use into one local helper; keep `use`'s extra `lead - 90` test.",
+     "changesBattles": false,
+     "risk": "None beyond a typo in the refactor; the helper is optional."
+    }
    },
    {
     "id": "dir-weaksector-magic-16",
@@ -2315,7 +2447,19 @@
     "fix": "In director.js import `LOSS_CELL, LOSS_W, LOSS_H` from './sim.js' (warlord.js already imports from sim.js the same way) and use them in place of 16, cw and ch. Export `SEC_GATE = 3, SEC_POST = 4, SEC_RING = 5` from warlord.js and use them at the listed places. Same values, so no change to battles.",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "dir-weaksector-magic-16",
+     "title": "_weakSector hard-codes the loss grid's cell size, and the plan's sector codes are bare numbers in four files",
+     "file": "src/sim/director.js",
+     "line": 151,
+     "category": "debt",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read director.js lines 150 to 158 and sim.js lines 25, 31, 92 and 309: this.loss is OW x OH with OCS = 16, exported as LOSS_CELL, LOSS_W, LOSS_H (used by engines.js, main.js, tools/autopilot.js), while _weakSector repeats 16 four times. grep confirms the bare objective codes at sim.js:1083, company.js:239 to 243, tools/checks.js:95 and warlord.js:95, 110, 111, 149. Applied the LOSS_* part in a scratch copy: all 7 golden hashes match the baseline.",
+     "fixPlan": "src/sim/director.js: add `import { LOSS_CELL, LOSS_W, LOSS_H } from './sim.js';`, drop WORLD_W and WORLD_H from the config import (no other use in the file), and in _weakSector use `const cw = LOSS_W, ch = LOSS_H;`, `(cy + 0.5) * LOSS_CELL`, `(AP.bled[0] / LOSS_CELL) | 0` and `cx * LOSS_CELL`. For the sector codes: `export const SEC_GATE = 3, SEC_POST = 4, SEC_RING = 5;` in warlord.js and use them at the listed places (company.js and tools/checks.js import from warlord.js; sim.js already imports warlordMethods from it).",
+     "changesBattles": false,
+     "risk": "director.js and sim.js import each other, as warlord.js and sim.js already do: the imported constants must be used only inside functions, never at module top level, or the load fails. The sector-code half touches four files for no behavior change; it can be left out."
+    }
    },
    {
     "id": "wl-comments-out-of-step",
@@ -2328,7 +2472,19 @@
     "fix": "Change the surge comment to 'seven looks running'. Update the waveInfo doc to list the fields actually returned (after removing the unused ones per dir-dead-fields-and-import).",
     "changesBattles": false,
     "confidence": "high",
-    "verify": null
+    "verify": {
+     "id": "wl-comments-out-of-step",
+     "title": "Comments that disagree with the code: the surge's 'two looks running', and waveInfo's result shape",
+     "file": "src/sim/warlord.js",
+     "line": 538,
+     "category": "doc",
+     "severity": "low",
+     "verdict": "confirmed",
+     "how": "Read warlord.js:538 to 540: the comment says 'two looks running', the code is `if (++wl.quiet[k] < 7) continue;` (seven calls of _wlTier2, one a second). Read director.js:182 to 196: the doc lists eta and next.note and omits lullS, sector and next.sector, and main.js:1270 uses both sector fields. tools/checks.js tests surges against the code as it is, so the comment is what is wrong.",
+     "fixPlan": "src/sim/warlord.js:538: change 'two looks running' to 'seven looks running'. src/sim/director.js:184: list what is returned after the dead fields go: `{ W, k, name, phase: 'approach'|'engaged'|'lull'|'last', reserve, sector, next: { name, in, forming, sector } | null }`.",
+     "changesBattles": false,
+     "risk": "None (comments only)."
+    }
    }
   ]
  },

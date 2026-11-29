@@ -1,0 +1,822 @@
+From 022f29ee71fa86365414574936eea2f3e3da9f71 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 17:59:02 +0000
+Subject: [PATCH 01/14] The HDR fallback builds its 8-bit targets instead of
+ throwing every frame: the half-built set it hands back for freeing has an
+ (empty) bloom list, and a canvas of no area skips post-processing rather than
+ turning HDR off for the session
+
+render-hdr-fallback-throws
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 7a1772f..0518222 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -640,7 +640,7 @@ export class Renderer {
+       for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+     }
+     const samples = Math.min(want, gl.getParameter(gl.MAX_SAMPLES));
+-    const p = { w, h, want, hdr };
++    const p = { w, h, want, hdr, bloom: [] }; // (bloom from the start: the fallback below frees a half-built set)
+     p.msFbo = gl.createFramebuffer(); p.msColor = gl.createRenderbuffer(); p.msDepth = gl.createRenderbuffer();
+     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msColor); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, hdr ? gl.RGBA16F : gl.RGBA8, w, h);
+     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msDepth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
+@@ -875,7 +875,7 @@ export class Renderer {
+     }
+ 
+     const q = this.quality;
+-    const post = q === 'low' ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2);
++    const post = q === 'low' || !vw || !vh ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2); // (a canvas of no area has no complete target: it would turn HDR off for good)
+     this._setHDR(!!(post && post.hdr));
+     gl.bindFramebuffer(gl.FRAMEBUFFER, post ? post.msFbo : null);
+     gl.viewport(0, 0, vw, vh);
+-- 
+2.43.0
+
+
+From 363db449c82b6a7e093ca69a61c85fc5466ea8cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 17:59:23 +0000
+Subject: [PATCH 02/14] Dropping to Low gives back the post-processing targets
+ (they were kept, unused, at the old canvas size until quality went up again)
+
+render-low-quality-keeps-post-targets
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 16 +++++++++++-----
+ 1 file changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 0518222..3e93922 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -631,14 +631,19 @@ export class Renderer {
+     return { dot, box: Math.sqrt(dot * hero), hero };
+   }
+ 
++  /** Give back the post-processing targets (multisampled, half-float: on the order of 100 MB at a large canvas). */
++  _freePost() {
++    const gl = this.gl, p = this.post;
++    if (!p) return;
++    gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
++    for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
++    this.post = null;
++  }
++
+   _ensurePost(w, h, want) {
+     const gl = this.gl, hdr = this.hdrOK;
+     if (this.post && this.post.w === w && this.post.h === h && this.post.want === want && this.post.hdr === hdr) return this.post;
+-    if (this.post) {
+-      const p = this.post;
+-      gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
+-      for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+-    }
++    this._freePost();
+     const samples = Math.min(want, gl.getParameter(gl.MAX_SAMPLES));
+     const p = { w, h, want, hdr, bloom: [] }; // (bloom from the start: the fallback below frees a half-built set)
+     p.msFbo = gl.createFramebuffer(); p.msColor = gl.createRenderbuffer(); p.msDepth = gl.createRenderbuffer();
+@@ -875,6 +880,7 @@ export class Renderer {
+     }
+ 
+     const q = this.quality;
++    if (q === 'low' && this.post) this._freePost(); // (Low draws straight to the canvas: a machine that was stepped down to it needs the memory back)
+     const post = q === 'low' || !vw || !vh ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2); // (a canvas of no area has no complete target: it would turn HDR off for good)
+     this._setHDR(!!(post && post.hdr));
+     gl.bindFramebuffer(gl.FRAMEBUFFER, post ? post.msFbo : null);
+-- 
+2.43.0
+
+
+From 0a86f7e8ffba4e80f2c761966a5942132cb6f0d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 17:59:44 +0000
+Subject: [PATCH 03/14] Renderer: remove heroZoom (no caller), the write-only
+ camF, stats.parts, stats.dots and the assets' height, and reset the mesh
+ counters in one loop
+
+render-dead-fields
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 16 ++++++----------
+ 1 file changed, 6 insertions(+), 10 deletions(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 3e93922..faca175 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -196,9 +196,9 @@ export class Renderer {
+     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
+     this.vp = new Float32Array(16);
+     this.lpos = new Float32Array(24); this.lcol = new Float32Array(18);
+-    this.stats = { units: 0, parts: 0, dots: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
++    this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
+-    this.lodBias = 1; this._tier = 0; this.camF = 1; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
++    this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+   }
+@@ -266,7 +266,7 @@ export class Renderer {
+   addUnitAsset(name, pack, image) {
+     const gl = this.gl, unit = UNITS.findIndex((d) => d.key === name);
+     if (!pack.lods.length || !image) return; // (a pack that is no unit's is an aircraft: drawn by name, see _fillDynamic)
+-    const a = { name, clip: pack.clip, height: pack.height, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
++    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
+       lists: [0, 1, 2, 3].map(() => { const idata = new ArrayBuffer(64 * ISTRIDE); return { cap: 64, n: 0, f: new Float32Array(idata), u8: new Uint8Array(idata) }; }) };
+     // every frame of every clip: a row a frame, three texels a bone
+     a.bones = gl.createTexture();
+@@ -623,8 +623,6 @@ export class Renderer {
+   }
+ 
+   setQuality(q) { this.quality = q; }
+-  /** Zoom (CSS px per meter) at which full models take over from stand-ins at the current settings. */
+-  heroZoom(q = this.quality) { return this.lod(q).hero; }
+   /** Zooms below which units are dots, boxes and stand-ins; full models from `hero` up. */
+   lod(q = this.quality) {
+     const dot = DOT_ZOOM * Math.sqrt(this.heroScale), hero = Math.max(dot * 1.5, HERO_ZOOM[q] * this.heroScale);
+@@ -861,7 +859,7 @@ export class Renderer {
+     const cs = camState(cam, vw, vh);
+     this._dpr = cam.dpr || 1;
+     viewProj(cam, vw, vh, this.vp);
+-    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez; this.camF = cs.f;
++    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez;
+     // the air: clear out to a little beyond the point of interest, then thickening toward the horizon
+     this.haze[0] = Math.max(140, cs.dist * 1.25); this.haze[1] = 1 / (700 + cs.dist * 0.6); this.haze[2] = 0.94; this.haze[3] = 420;
+     // at night the mist lies in the valley floor: thicker, nearer, and thinning quickly with height, so the walls and the
+@@ -908,12 +906,11 @@ export class Renderer {
+     let dots = 0;
+     this._time('units');
+     if (sim) {
+-      for (const name in this.meshes) this.meshes[name].n = 0;
+       const L = this.lod(q);
+       // the level of detail at the middle of the view (props are drawn at it; each unit takes its own from its distance)
+       const tier = zc < L.dot ? 3 : zc < L.box ? 2 : zc < L.hero ? 1 : 0;
+       st.tier = tier;
+-      for (const name in this.meshes) { const ls = this.meshes[name].lists; ls[0].n = ls[1].n = ls[2].n = 0; }
++      for (const name in this.meshes) { const m = this.meshes[name], ls = m.lists; m.n = ls[0].n = ls[1].n = ls[2].n = 0; }
+       for (const name in this.assets) { const a = this.assets[name], ls = a.lists; a.n = ls[0].n = ls[1].n = ls[2].n = ls[3].n = 0; }
+       // how much battle time has passed since the last frame (none while paused, eightfold at 8x): strides advance by it
+       { const t = sim.time + (al - 1) * 0.1, dt = t - this._simT; this._simT = t; this.animDt = dt > 0 && dt < 1 ? dt : 0; this._cs = cs; this._L = L; }
+@@ -953,7 +950,6 @@ export class Renderer {
+     if (dots) this._drawParticles(dots, 2.6, [1, 1, 1], cs.f, vw, vh);
+     if (fx) {
+       const n = fx.fill(this.partF, this.partU, this.partMax, sim);
+-      st.parts = n;
+       this._drawParticles(n, 1.6, [env.amb[0] * 0.6 + 0.4, env.amb[1] * 0.6 + 0.4, env.amb[2] * 0.6 + 0.4], cs.f, vw, vh);
+     }
+     gl.depthMask(true); gl.disable(gl.BLEND);
+@@ -1136,7 +1132,7 @@ export class Renderer {
+       else this._put(m, xi, yi, zi, yaw, sc, phase, r, g, b, flash, walk, atk, 0, team[i] === DEF && !walk ? poseOf[i] : 0);
+       if (um_i.turret) this._put(um_i.turret, xi, yi, zi, trot[i], um_i.scale, 0, v, v, v, flash, 0, atk, 0);
+     }
+-    this.stats.units = drawn; this.stats.dots = dots;
++    this.stats.units = drawn;
+     return dots;
+   }
+ 
+-- 
+2.43.0
+
+
+From 10f2101f42edbdbb4e59b27d6786e7bb01c26c47 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:00:01 +0000
+Subject: [PATCH 04/14] The torch cap counts torch sprites, not every sprite:
+ in the far view, where each unit's dot shares the counter, a horde past some
+ 8,000 lost its torches part-way through
+
+render-torch-cap-shares-dot-counter
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index faca175..a6a8247 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -983,7 +983,7 @@ export class Renderer {
+     const bias = this.lodBias, zDot = L.dot * bias, zBox = L.box * bias, zHero = L.hero * bias, zClose = Math.max(L.hero * 3.2, 30) * bias; // zClose: from here in, a soldier stands some sixty pixels tall and earns the finest model
+     const gz = this.map.gz, mseg = sim.mseg, segTop = sim.segTop, time = sim.time, um = this.unitMesh;
+     const PFv = this.partF, PU = this.partU;
+-    let dots = 0, drawn = 0;
++    let dots = 0, drawn = 0, torchN = 0; // dots: sprites written so far (torch glows and far-view dots share the buffer); torchN: the glows among them
+     this._nHT = 0;
+     // the side tint: none from WASH_FROM px per meter in, full by WASH_FULL, the same for every unit in view
+     // Dots or figures is likewise one choice for the whole view, by the zoom: taken unit by unit, a tilted view drew the far
+@@ -1017,16 +1017,16 @@ export class Renderer {
+       const fl = time - hitT[i];
+       const flash = fl < 0.12 ? ((1 - fl / 0.12) * (d.hp > 300 ? 70 : 220)) | 0 : 0;
+       drawn++;
+-      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && dots < 9000) {
++      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && torchN < 9000 && dots + 2 <= this.partMax) {
+         // one in sixteen carries a torch: a flickering flame and a pool of light on the ground
+         const fk = 0.8 + 0.2 * Math.sin(clock * 15 + i * 1.7) * Math.sin(clock * 6.3 + i);
+         if (this._nHT < 2000) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
+-        let o = dots++ * PF;
++        let o = dots++ * PF; torchN++;
+         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + (st === S_CLIMB ? 1.5 : 2.5); PFv[o + 3] = PFv[o + 4] = Math.max(1.7, 7.5 / z0) * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
+         PU[o + 7] = ((235 << 24) | (70 << 16) | (165 << 8) | 255) >>> 0;
+         PFv[o + 8] = 1; PFv[o + 9] = 0; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
+         if (el[i] === 0 && st !== S_CLIMB) {
+-          o = dots++ * PF;
++          o = dots++ * PF; torchN++;
+           PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + 0.25; PFv[o + 3] = PFv[o + 4] = 13 * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
+           PU[o + 7] = ((46 << 24) | (60 << 16) | (140 << 8) | 255) >>> 0;
+           PFv[o + 8] = 1; PFv[o + 9] = 2; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
+-- 
+2.43.0
+
+
+From 74fdba9fa902713610582f50baddde7e9991dc20 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:00:15 +0000
+Subject: [PATCH 05/14] The minimap's ground snapshot is taken without the
+ horde's torchlight of the moment (the torch map is blanked for it and put
+ back)
+
+render-thumb-horde-torchlight
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index a6a8247..3202403 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -1205,7 +1205,8 @@ export class Renderer {
+   /** Small top-down RGBA snapshot of terrain and fortress for the minimap. */
+   terrainThumb(w, h, sim) {
+     this._setHDR(false); // (a plain 8-bit snapshot)
+-    const gl = this.gl;
++    const gl = this.gl, nHT = this._nHT;
++    this._nHT = 0; this._bakeHordeTorches(); // (a picture of the ground, not of this moment's torchlight: the map is put back below)
+     if (sim && sim.structVersion !== this.structVersion) { this.structVersion = sim.structVersion; this._updateStructures(sim); }
+     const tex = this._tex(gl.LINEAR);
+     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+@@ -1227,6 +1228,7 @@ export class Renderer {
+     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+     gl.deleteFramebuffer(fbo); gl.deleteTexture(tex); gl.deleteRenderbuffer(depth);
++    this._nHT = nHT; this._bakeHordeTorches();
+     return px;
+   }
+ }
+-- 
+2.43.0
+
+
+From 211d0506e3133fae6533f2ab350ff4d1b1a68ef3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:01:08 +0000
+Subject: [PATCH 06/14] The six scene lights are the strongest flashes alive
+ (by reach and remaining life), as the comment said, not the six newest: a
+ large blast no longer goes dark once six flickers of a fire have been lit
+ after it. This changes how battles are lit, not how they play.
+
+render-lights-newest-not-brightest
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 21 +++++++++++++++------
+ 1 file changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 3202403..bf333db 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -195,7 +195,7 @@ export class Renderer {
+ 
+     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
+     this.vp = new Float32Array(16);
+-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18);
++    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, and scratch for choosing them)
+     this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
+     this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+@@ -866,14 +866,23 @@ export class Renderer {
+     // rock stand up out of it
+     { const night = Math.max(0, Math.min(1, ((env.lift || 0) - 0.03) / 0.2)); this.haze[0] *= 1 - 0.45 * night; this.haze[1] *= 1 + 1.3 * night; this.haze[3] = 420 - 330 * night; }
+ 
+-    // brightest few flashes become real lights
++    // the strongest few flashes become real lights: by reach and what is left of their life, the newer of two equals (taken
++    // newest first, a large blast went dark as soon as six flickers of a fire had been lit after it)
+     this.lpos.fill(0); this.lcol.fill(0);
+     if (fx) {
+-      const ls = fx.lights; let k = 0;
+-      for (let i = ls.length - 1; i >= 0 && k < 6; i--) {
+-        const l = ls[i], f = Math.max(0, l.life / l.max);
++      const ls = fx.lights, top = this._ltop, ts = this._ltopS; let n = 0;
++      for (let i = ls.length - 1; i >= 0; i--) {
++        const l = ls[i], s = l.rad * Math.max(0, l.life / l.max);
++        let j = n; while (j > 0 && ts[j - 1] < s) j--;
++        if (j >= 6) continue;
++        if (n < 6) n++;
++        for (let m = n - 1; m > j; m--) { top[m] = top[m - 1]; ts[m] = ts[m - 1]; }
++        top[j] = l; ts[j] = s;
++      }
++      for (let k = 0; k < n; k++) {
++        const l = top[k], f = Math.max(0, l.life / l.max);
+         this.lpos[k * 4] = l.x; this.lpos[k * 4 + 1] = l.y; this.lpos[k * 4 + 2] = l.z; this.lpos[k * 4 + 3] = l.rad;
+-        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; k++;
++        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; top[k] = null;
+       }
+     }
+ 
+-- 
+2.43.0
+
+
+From 0e47782c04ad4c46334f3d30bd12552f76e5545a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:01:31 +0000
+Subject: [PATCH 07/14] The decal queue's length, the particle instance's float
+ count and the torch cap are named once (DECAL_MAX and PART_FLOATS in fx.js,
+ TORCH_MAX in renderer.js) where renderer.js and fx.js each carried the bare
+ numbers
+
+render-fx-shared-magic-numbers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/fx.js       |  8 +++++---
+ src/render/renderer.js | 10 ++++++----
+ 2 files changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/src/render/fx.js b/src/render/fx.js
+index dbdb1b2..dde1dab 100644
+--- a/src/render/fx.js
++++ b/src/render/fx.js
+@@ -7,6 +7,8 @@ import { UNITS, DEF, ORC, R, C, TR } from '../config.js';
+ import { SPR } from './atlas.js';
+ 
+ const MAXP = 30000;
++/** Decals that can wait for one frame's stamping, and the floats in one particle instance: the renderer sizes its buffers from these. */
++export const DECAL_MAX = 16384, PART_FLOATS = 13;
+ const FALLEN_MAX = 2500; // bodies kept as models; older ones become marks on the ground
+ const G = 26; // gravity for debris, m/s^2
+ 
+@@ -20,7 +22,7 @@ export class Fx {
+     this.drag = F(); this.ax = F(); this.ay = F(); this.az = F(); this.str = F(); this.a = F();
+     this.spr = B(); this.add = B(); this.fade = B(); this.mode = B(); this.r = B(); this.g = B(); this.b = B();
+     this.cursor = 0; this.live = 0;
+-    this.decals = new Float32Array(7 * 16384); this.decalCount = 0;
++    this.decals = new Float32Array(7 * DECAL_MAX); this.decalCount = 0;
+     this.emitters = []; this.lights = []; this.chunks = [];
+     this.shake = 0;
+     this.view = { x: 0, y: 0, rad: 1000, zoom: 1 };
+@@ -47,7 +49,7 @@ export class Fx {
+   }
+ 
+   decal(spr, x, y, size, rot, r, g, b, a) {
+-    if (this.decalCount >= 16384) return;
++    if (this.decalCount >= DECAL_MAX) return;
+     const o = this.decalCount++ * 7, d = this.decals;
+     d[o] = x; d[o + 1] = y; d[o + 2] = size; d[o + 3] = rot; d[o + 4] = spr; d[o + 5] = r | (g << 8) | (b << 16); d[o + 6] = a;
+   }
+@@ -160,7 +162,7 @@ export class Fx {
+     let a = this.a[i];
+     const fd = this.fade[i];
+     if (fd === 0) a *= 1 - t; else if (fd === 1) a *= Math.min(1, t * 7) * (1 - t) * (1 - t); else if (fd === 2) a *= t < 0.8 ? 1 : (1 - t) * 5;
+-    const o = k * 13, md = this.mode[i];
++    const o = k * PART_FLOATS, md = this.mode[i];
+     F[o] = this.px[i]; F[o + 1] = this.py[i]; F[o + 2] = this.pz[i]; F[o + 3] = this.w[i]; F[o + 4] = this.h[i]; F[o + 5] = this.rot[i]; F[o + 6] = this.spr[i];
+     U[o + 7] = (((a > 1 ? 1 : a) * 255) << 24 | (this.b[i] << 16) | (this.g[i] << 8) | this.r[i]) >>> 0;
+     F[o + 8] = pass; F[o + 9] = md;
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index bf333db..7877db1 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -17,11 +17,13 @@ import { buildMaterials } from './materials.js';
+ import { buildStructures, torchSites } from './structures.js';
+ import { viewProj, orthoMatrix, camState, FOV } from './camera.js';
+ import { UNIT_TRI_BUDGET } from './perf.js';
++import { DECAL_MAX, PART_FLOATS } from './fx.js';
+ import { S_DONE, S_CLIMB, MAX_UNITS } from '../sim/sim.js';
+ import * as SH from './shaders.js';
+ import { LAYOUT } from '../layout.js';
+ 
+-const PSTRIDE = 52, PF = 13;         // particle instance: bytes / floats
++const PF = PART_FLOATS, PSTRIDE = PF * 4; // particle instance: floats / bytes
++const TORCH_MAX = 2000;              // horde torches that light the ground in one frame
+ const ISTRIDE = 32;                  // mesh instance bytes
+ const GRID = 4;                      // terrain mesh spacing (m)
+ const SUN = (() => { const v = [-0.5, 0.4, 0.77], l = Math.hypot(...v); return v.map((q) => q / l); })();
+@@ -121,7 +123,7 @@ export class Renderer {
+     for (const [loc, n, type, norm, off] of pa) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, type, norm, PSTRIDE, off); gl.vertexAttribDivisor(loc, 1); }
+ 
+     // decal stamps
+-    this.stampData = new ArrayBuffer(16384 * 24);
++    this.stampData = new ArrayBuffer(DECAL_MAX * 24);
+     this.stampF = new Float32Array(this.stampData); this.stampU = new Uint32Array(this.stampData);
+     this.stampBuf = gl.createBuffer();
+     this.vaoStamp = gl.createVertexArray();
+@@ -148,7 +150,7 @@ export class Renderer {
+     this._bakeTerrain();
+     this._buildTerrainMesh();
+     this._bakeTorches();
+-    this._HT = new Float32Array(6000); this._nHT = 0; this._bakeHordeTorches();
++    this._HT = new Float32Array(TORCH_MAX * 3); this._nHT = 0; this._bakeHordeTorches();
+ 
+     // decal layer over the playable world
+     this.decalW = WORLD_W * this.texScale; this.decalH = WORLD_H * this.texScale;
+@@ -1029,7 +1031,7 @@ export class Renderer {
+       if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && torchN < 9000 && dots + 2 <= this.partMax) {
+         // one in sixteen carries a torch: a flickering flame and a pool of light on the ground
+         const fk = 0.8 + 0.2 * Math.sin(clock * 15 + i * 1.7) * Math.sin(clock * 6.3 + i);
+-        if (this._nHT < 2000) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
++        if (this._nHT < TORCH_MAX) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
+         let o = dots++ * PF; torchN++;
+         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + (st === S_CLIMB ? 1.5 : 2.5); PFv[o + 3] = PFv[o + 4] = Math.max(1.7, 7.5 / z0) * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
+         PU[o + 7] = ((235 << 24) | (70 << 16) | (165 << 8) | 255) >>> 0;
+-- 
+2.43.0
+
+
+From d500335ac26e6047b55a6f93f9aaa9f9fc2c7df8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:01:44 +0000
+Subject: [PATCH 08/14] camState's cache key includes the camera's dpr and
+ ground function, which both change its result (latent: no caller reuses a
+ camera across a change of either)
+
+camera-cache-key-incomplete
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/camera.js | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/render/camera.js b/src/render/camera.js
+index db56df6..7c13cdb 100644
+--- a/src/render/camera.js
++++ b/src/render/camera.js
+@@ -36,16 +36,16 @@ export function pitchFor(zoom) {
+  */
+ export function camState(cam, vw, vh) {
+   let q = cam._q;
+-  const tz = cam.z || 0, tilt = cam.tilt || 0;
+-  if (q && q.kx === cam.x && q.ky === cam.y && q.kzoom === cam.zoom && q.kyaw === cam.yaw && q.ktilt === tilt && q.kz === tz && q.kvw === vw && q.kvh === vh) return q;
++  const tz = cam.z || 0, tilt = cam.tilt || 0, dpr = cam.dpr || 1;
++  if (q && q.kx === cam.x && q.ky === cam.y && q.kzoom === cam.zoom && q.kyaw === cam.yaw && q.ktilt === tilt && q.kz === tz && q.kvw === vw && q.kvh === vh && q.kdpr === dpr && q.kground === cam.ground) return q;
+   if (!q) {
+     q = { ex: 0, ey: 0, ez: 0, rx: 0, ry: 0, ux: 0, uy: 0, uz: 0, fx: 0, fy: 0, fz: 0, f: 1, dist: 1, pitch: 0, near: 1, far: 2 };
+     Object.defineProperty(cam, '_q', { value: q, enumerable: false, writable: true }); // (not copied by a spread of the camera)
+   }
+-  q.kx = cam.x; q.ky = cam.y; q.kzoom = cam.zoom; q.kyaw = cam.yaw; q.ktilt = tilt; q.kz = tz; q.kvw = vw; q.kvh = vh;
++  q.kx = cam.x; q.ky = cam.y; q.kzoom = cam.zoom; q.kyaw = cam.yaw; q.ktilt = tilt; q.kz = tz; q.kvw = vw; q.kvh = vh; q.kdpr = dpr; q.kground = cam.ground;
+   const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
+   const f = (vh / 2) / Math.tan(FOV / 2), dist = f / cam.zoom;
+-  let p = pitchFor(cam.zoom / (cam.dpr || 1)) + tilt;
++  let p = pitchFor(cam.zoom / dpr) + tilt;
+   p = p < PITCH_MIN ? PITCH_MIN : p > PITCH_MAX ? PITCH_MAX : p;
+   // screen right is (c, s); the view looks along (s, -c) over the ground
+   let cp, sp, ex, ey, ez;
+-- 
+2.43.0
+
+
+From e265eeaa985b50795a4dfe4dea63e1e85b2a0f1f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:02:21 +0000
+Subject: [PATCH 09/14] loadUnitPacks waits for the fortress pieces and the
+ extra texture as well as the unit packs, so tools/shots.js (which waits on
+ it) cannot take a picture before they are in
+
+assets-props-textures-not-awaited
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/assets.js | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/render/assets.js b/src/render/assets.js
+index 219c710..fe47a08 100644
+--- a/src/render/assets.js
++++ b/src/render/assets.js
+@@ -41,14 +41,15 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
+   let manifest;
+   try { const r = await fetch(`${BASE}manifest.json`, { cache: 'no-cache' }); if (!r.ok) return 0; manifest = await r.json(); } catch { return 0; }
+   const names = Object.keys(manifest.units || {});
++  const extras = []; // the fortress pieces and textures: waited for with the units, so that the promise means everything is in
+   let done = 0;
+   if (onTexture) for (const [name, t] of Object.entries(manifest.textures || {})) {
+-    fetch(BASE + t.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => onTexture(name, im)).catch((err) => console.warn(`texture "${name}" did not load`, err));
++    extras.push(fetch(BASE + t.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => onTexture(name, im)).catch((err) => console.warn(`texture "${name}" did not load`, err)));
+   }
+   if (onProp) for (const [name, p] of Object.entries(manifest.props || {})) {
+-    fetch(BASE + p.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => onProp(name, parseProp(b))).catch((err) => console.warn(`fortress piece "${name}" did not load; the built-in one stays`, err));
++    extras.push(fetch(BASE + p.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => onProp(name, parseProp(b))).catch((err) => console.warn(`fortress piece "${name}" did not load; the built-in one stays`, err)));
+   }
+-  await Promise.all(names.map(async (name) => {
++  await Promise.all([...extras, ...names.map(async (name) => {
+     const u = manifest.units[name];
+     try {
+       const [pack, image] = await Promise.all([
+@@ -58,6 +59,6 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
+       onUnit(name, pack, image);
+     } catch (err) { console.warn(`unit model "${name}" did not load; its built-in model stays`, err); }
+     if (progress) progress(++done, names.length);
+-  }));
++  })]);
+   return done;
+ }
+-- 
+2.43.0
+
+
+From f9b4da7904df7a6b580c0871c5d79ec8338c0885 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:02:22 +0000
+Subject: [PATCH 10/14] assets.js: loadUnitPacks' doc comment sits above
+ loadUnitPacks (it had drifted above parseProp) and covers onProp, onTexture
+ and the return value
+
+assets-orphan-jsdoc
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/assets.js | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/src/render/assets.js b/src/render/assets.js
+index fe47a08..011cb18 100644
+--- a/src/render/assets.js
++++ b/src/render/assets.js
+@@ -1,8 +1,9 @@
+ // Unit models that come from files rather than from code (built by tools/assets/build.js into assets/game/).
+ //
+ // `loadUnitPacks` fetches the manifest, then each unit's pack and color texture, and hands each to `onUnit` as it
+-// arrives: the game starts on its built-in models and takes these up when they are ready. Nothing here is needed
+-// for the game to run: a pack that fails to load leaves that unit on its built-in model.
++// arrives: the game starts on its built-in models and takes these up when they are ready. The manifest also lists
++// sculpted pieces of the fortress and an extra texture, handed over the same way. Nothing here is needed for the
++// game to run: a pack or piece that fails to load leaves the built-in model in its place.
+ 
+ const BASE = 'assets/game/';
+ 
+@@ -20,10 +21,6 @@ export function parsePack(buf) {
+   };
+ }
+ 
+-/**
+- * @param onUnit    (name, pack, image) called once for each unit as it finishes loading
+- * @param progress  optional (done, total)
+- */
+ /** A sculpted piece of the fortress (tools/assets/prop.js): its shape alone, to be drawn in the game's own stone. */
+ export function parseProp(buf) {
+   const dv = new DataView(buf);
+@@ -37,6 +34,14 @@ export function parseProp(buf) {
+   return { ...h, pos, nrm, shade, index };
+ }
+ 
++/**
++ * Fetch the manifest and everything it lists; resolves when all of it has arrived or failed.
++ * @param onUnit     (name, pack, image) called once for each unit as it finishes loading
++ * @param progress   optional (done, total), units only
++ * @param onProp     optional (name, prop) for each sculpted fortress piece
++ * @param onTexture  optional (name, image) for each extra texture
++ * @returns the number of unit packs attempted (0 if there is no manifest)
++ */
+ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
+   let manifest;
+   try { const r = await fetch(`${BASE}manifest.json`, { cache: 'no-cache' }); if (!r.ok) return 0; manifest = await r.json(); } catch { return 0; }
+-- 
+2.43.0
+
+
+From fee40c0e878856b419691ef9b38d91086923f688 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:03:18 +0000
+Subject: [PATCH 11/14] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
+ =?UTF-8?q?:=20the=20renderer=20stops=20drawing=20and=20tells=20the=20page?=
+ =?UTF-8?q?,=20which=20pauses=20and=20shows=20"Graphics=20lost=20=C2=B7=20?=
+ =?UTF-8?q?reload=20the=20page";=20the=20page=20reloads=20when=20the=20con?=
+ =?UTF-8?q?text=20comes=20back=20(everything=20on=20the=20GPU=20is=20built?=
+ =?UTF-8?q?=20at=20start-up).=20The=20minimap=20keeps=20its=20ground=20pic?=
+ =?UTF-8?q?ture=20rather=20than=20reading=20back=20black.=20Two=20lines=20?=
+ =?UTF-8?q?in=20src/main.js=20(the=20hook=20and=20the=20minimap=20test)=20?=
+ =?UTF-8?q?are=20outside=20src/render.?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+render-no-context-loss-handling
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js            | 4 +++-
+ src/render/renderer.js | 7 +++++++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index a26f1e5..20e8c4c 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1235,7 +1235,7 @@ function drawOverlay(dtReal) {
+ let mmBase = null, mmImg = null, mmVersion = -1, mmFrame = 0;
+ function drawMinimap() {
+   const sim = app.sim, W = mm.width, H = mm.height;
+-  if (!mmBase || mmVersion !== sim.structVersion) {
++  if (!mmBase || (mmVersion !== sim.structVersion && !renderer.lost)) { // (a lost context reads back black: keep the picture there is)
+     const px = renderer.terrainThumb(W, H, sim);
+     mmBase = new ImageData(W, H); mmImg = new ImageData(W, H); mmVersion = sim.structVersion;
+     for (let k = 0; k < W * H; k++) { mmBase.data[k * 4] = px[k * 4] * 0.85; mmBase.data[k * 4 + 1] = px[k * 4 + 1] * 0.85; mmBase.data[k * 4 + 2] = px[k * 4 + 2] * 0.85; mmBase.data[k * 4 + 3] = 255; }
+@@ -1495,6 +1495,8 @@ ui.refreshPresets(loadBest());
+ resize();
+ app.loadPreset('empty', true, true); // an empty field behind the welcome screen, until a mode is chosen
+ fitCamera();
++renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); };
++if (renderer.lost) renderer.onLost();
+ requestAnimationFrame((t) => { last = t; frame(t); loading.set(100); loading.done(params.has('bench') ? 0 : 800); });
+ if (!params.has('bench')) ui.showWelcome();
+ 
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 7877db1..55f50ae 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -75,6 +75,12 @@ export class Renderer {
+     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+     if (!gl) throw new Error('WebGL2 is required');
+     this.gl = gl;
++    // The browser can take the context away (a driver reset, a tab put aside on a phone). Everything on the GPU is built at
++    // start-up, so there is nothing to draw with until the page loads again: stop drawing, tell the page (onLost), and
++    // reload when the context comes back.
++    this.lost = false; this.onLost = null;
++    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; if (this.onLost) this.onLost(); });
++    canvas.addEventListener('webglcontextrestored', () => location.reload());
+     // HDR: the picture kept in true light values (half floats) until one tone curve at the end. Needs float color buffers;
+     // ?hdr=0 turns it off; the 'low' quality draws straight to the screen and never uses it.
+     this.hdrOK = !!gl.getExtension('EXT_color_buffer_float') && !/[?&]hdr=0\b/.test(typeof location !== 'undefined' ? location.search : '');
+@@ -851,6 +857,7 @@ export class Renderer {
+    * @param env  {amb, sun, fog: [r,g,b], lift, flash, shadows}
+    */
+   render(cam, sim, fx, al, env, clock) {
++    if (this.lost) return;
+     const gl = this.gl, vw = this.canvas.width, vh = this.canvas.height, st = this.stats, t0 = performance.now();
+     this.clock = clock;
+     st.draws = 0; st.tris.units = st.tris.shadows = st.tris.fx = 0;
+-- 
+2.43.0
+
+
+From c3406bba7d19079157a0bb28d7057ce5ef6f3ad8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:03:30 +0000
+Subject: [PATCH 12/14] The performance overlay and benchmark record the real
+ frame interval, not the step clamped to 100 ms for the battle: a long hitch
+ showed as 100.0 ms
+
+perf-frame-time-clamped
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index 20e8c4c..faa9787 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1290,7 +1290,7 @@ let last = performance.now(), hudT = 0;
+ const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+ function frame(now) {
+   requestAnimationFrame(frame);
+-  const rdt = Math.min(0.1, (now - last) / 1000);
++  const real = (now - last) / 1000, rdt = Math.min(0.1, real); // (the battle, camera and effects take the clamped step; the frame-time record takes the real one)
+   last = now;
+   app.clock += rdt;
+ 
+@@ -1421,7 +1421,7 @@ function frame(now) {
+   // drop the fallen from the selection (a fresh array only when someone actually fell)
+   if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
+   drawOverlay(rdt);
+-  perf.frame(rdt, simMs);
++  perf.frame(real, simMs);
+ 
+   hudT += rdt;
+   if (hudT > 0.12) {
+-- 
+2.43.0
+
+
+From ca9256b07cf48eb92dc75c387862a37b4101aa4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:04:24 +0000
+Subject: [PATCH 13/14] Wheel zoom with the cursor just under the horizon of a
+ lowered view no longer throws the camera across the map: the shift that keeps
+ the ground under the cursor is held to one camera distance
+
+camera-zoom-anchor-near-horizon
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index faa9787..b60956c 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -116,10 +116,15 @@ function clampCam() {
+   c.x = Math.max(-120, Math.min(WORLD_W + 120, c.x)); c.y = Math.max(-120, Math.min(WORLD_H + 120, c.y));
+ }
+ function zoomAt(sx, sy, f) {
+-  const g0 = toGround(app.cam, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
+-  app.cam.zoom *= f; clampCam();
+-  const g1 = toGround(app.cam, vw, vh, sx, sy, 0, T2);
+-  app.cam.x += x0 - g1[0]; app.cam.y += y0 - g1[1];
++  const c = app.cam, g0 = toGround(c, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
++  c.zoom *= f; clampCam();
++  const g1 = toGround(c, vw, vh, sx, sy, 0, T2);
++  let dx = x0 - g1[0], dy = y0 - g1[1];
++  // near the horizon of a lowered view the ground under the cursor is far off, or is sky after the step, and keeping it
++  // under the cursor threw the camera across the map: hold the shift to one camera distance
++  const cap = camState(c, vw, vh).dist, d = Math.hypot(dx, dy);
++  if (d > cap) { dx *= cap / d; dy *= cap / d; }
++  c.x += dx; c.y += dy;
+   clampCam();
+ }
+ function resize() {
+-- 
+2.43.0
+
+
+From a51d75c63c329c2d72858a3083dcd912c3230402 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:05:04 +0000
+Subject: [PATCH 14/14] README: most units and the aircraft are drawn from
+ packs (it said only the Uruk-hai), and dots are one choice for the whole view
+ at 1.3 times the table's figure (it said the far end of a horde in a closer
+ view was dots)
+
+readme-file-models-and-dots-stale
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md | 22 +++++++++++++---------
+ 1 file changed, 13 insertions(+), 9 deletions(-)
+
+diff --git a/README.md b/README.md
+index 2567012..9375b15 100644
+--- a/README.md
++++ b/README.md
+@@ -271,18 +271,22 @@ log scale. In screen pixels per meter:
+ | Ultra | 0.9 | 1.5 | 2.5 |
+ 
+ The scale is measured where each unit stands, so in a low view the nearest
+-ranks are full models while the far end of the same host is boxes and dots; and if a view would
+-still spend more than 2.5 million triangles on units, every level is pulled in closer until it
+-does not.
++ranks are full models while the far end of the same horde is boxes. Dots are one choice for the
++whole view, taken from the zoom at its center: below 1.3 times the Dots figure every unit but
++the largest engines is a dot, and above it none is. If a view would still spend more than
++2.5 million triangles on units, every level is pulled in closer until it does not.
+ 
+ ### Unit models from files
+ 
+-The Uruk-hai are drawn from a model made outside the game (a painted concept, turned into a rigged,
+-animated mesh by Meshy) rather than built in code: `assets/game/` holds its pack (four levels of
+-detail and its clips baked to bone matrices) and a small texture, loaded after start-up. Everything
+-else still uses the built-in models, and so does the whole game with `?assets=0` or if a pack fails
+-to load. `tools/assets/` is the pipeline that makes the packs (`import.js` from the generator's
+-files, `build.js` to the game's), and `docs/roadmap.md` describes it.
++Most units are drawn from models made outside the game (a painted concept, turned into a rigged,
++animated mesh by Meshy) rather than built in code: every soldier and beast, vehicle and siege
++engine, the scaling ladder and the four aircraft. `assets/game/` holds a pack (four levels of
++detail and the clips baked to bone matrices) and a small texture for each, 25 at present, loaded
++after start-up.
++The Ammo Cache, the ammo crate and the field works (wire, obstacles, mines, claymores) use the
++built-in models, and so does the whole game with `?assets=0`, or any unit whose pack fails to load.
++`tools/assets/` is the pipeline that makes the packs (`import.js` from the generator's files,
++`build.js` to the game's), and `docs/roadmap.md` describes it.
+ 
+ ## How it works
+ 
+-- 
+2.43.0
+
