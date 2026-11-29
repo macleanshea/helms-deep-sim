@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 01/16] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 01/18] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 02/16] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 02/18] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 03/16] The setup preview is rebuilt only in setup, and
+Subject: [PATCH 03/18] The setup preview is rebuilt only in setup, and
  starting a battle clears the pending rebuild: an edit committed in the same
  frame as Begin battle replaced the battle with a preview sim (no effects, no
  sandbox seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 04/16] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 04/18] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -208,7 +208,7 @@ index a1858ed..a4959ce 100644
 From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:17:05 +0000
-Subject: [PATCH 05/16] A formation's count is cut to the men the battle will
+Subject: [PATCH 05/18] A formation's count is cut to the men the battle will
  put there, when it is placed and when its count is edited, and the ghost
  shows that number: requisition was charged for men who never appeared, and
  attackers were taken on ground the Sim does not start them on
@@ -310,7 +310,7 @@ index a4959ce..bad3bd3 100644
 From 9190186a724c32f636fa7f107cade3cede9adf9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:19:45 +0000
-Subject: [PATCH 06/16] The range a wall walk adds is one rule, wallReach in
+Subject: [PATCH 06/18] The range a wall walk adds is one rule, wallReach in
  sim.js: the placement ring and the Weapon Range overlay had their own copies
  of the numbers
 
@@ -385,7 +385,7 @@ index 6ddb03c..cdec9ee 100644
 From da9bc46c59be002c3d6d7edc4cbe7eb48067ed23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:46:51 +0000
-Subject: [PATCH 07/16] Auto quality is told what each frame's stepping cost, 0
+Subject: [PATCH 07/18] Auto quality is told what each frame's stepping cost, 0
  when nothing stepped: the figure from the last heavy tick stayed through a
  pause, a dialog, the end of the battle and setup, so slow frames there were
  excused and the level went up
@@ -426,7 +426,7 @@ index 20eb256..28713bb 100644
 From 153e2ec97a08d2699a2ce6b3e33efb5a443edd00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:06 +0000
-Subject: [PATCH 08/16] Auto quality counts at most one window's length as
+Subject: [PATCH 08/18] Auto quality counts at most one window's length as
  clean running: time with the tab hidden was credited whole and stepped the
  level up on the first frame back. The 'rdt < 0.25' test beside it could never
  fail (rdt is clamped to 0.1) and is gone
@@ -468,7 +468,7 @@ index 28713bb..3468a1b 100644
 From 6c751ce899c55a5e41a568387515309a140c3161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:16 +0000
-Subject: [PATCH 09/16] The artillery counts are refreshed on the HUD tick
+Subject: [PATCH 09/18] The artillery counts are refreshed on the HUD tick
  during a battle: the panel's guns and ammo, the T button's state and "No
  artillery left" read a cache that moved only while an overlay was drawn
 
@@ -499,7 +499,7 @@ index 3468a1b..2eefdaf 100644
 From b5b3a799bea6ee2d82faaee302ed72090bf01381 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:20 +0000
-Subject: [PATCH 10/16] The Losses overlay's "Defenders lost" is the count of
+Subject: [PATCH 10/18] The Losses overlay's "Defenders lost" is the count of
  the dead: a leftover guard printed 0 whenever reinforcements had landed more
  men than had died
 
@@ -531,7 +531,7 @@ index 2eefdaf..6c981d7 100644
 From b8100e4095a5a85b102d647641c526ea3625b180 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:47:39 +0000
-Subject: [PATCH 11/16] The selection drops a unit whose slot was refilled
+Subject: [PATCH 11/18] The selection drops a unit whose slot was refilled
  within the frame's ticks: it tested only alive and team, so a reinforcement
  or a crate that took a dead man's slot stayed selected in his place (control
  groups already test the generation)
@@ -582,7 +582,7 @@ index 6c981d7..5477101 100644
 From b38cc495fcb9b4acf7f6e5afcc85d3a023ad0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:15 +0000
-Subject: [PATCH 12/16] The battle report opens by itself once: the timer set
+Subject: [PATCH 12/18] The battle report opens by itself once: the timer set
  at the end put it back over the field after the player had already opened it
  (Result, Enter) and closed it
 
@@ -647,7 +647,7 @@ index 3530e6f..b321ae8 100644
 From 9c3754cf4bc2e572e26cf5642a741307736702bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:25 +0000
-Subject: [PATCH 13/16] Rain is taken from env.wet, the one place its formula
+Subject: [PATCH 13/18] Rain is taken from env.wet, the one place its formula
  is written: the streaks and the rain in the scene read the ambient light with
  the lightning flash in it, and stopped for most of every bolt
 
@@ -688,7 +688,7 @@ index 4e5dbc1..cc95bde 100644
 From 4e255da112c75fe448f9e0594b381b1e334288ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:34 +0000
-Subject: [PATCH 14/16] G with a tool armed jumps to the alert but leaves the
+Subject: [PATCH 14/18] G with a tool armed jumps to the alert but leaves the
  hint bar to the tool: the alert's text replaced the tool's hint and nothing
  put it back
 
@@ -719,7 +719,7 @@ index cc95bde..4e0113e 100644
 From 3984faef8212ddfdc7778519038aea7f9af54e9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:48:41 +0000
-Subject: [PATCH 15/16] Map markers, the slow-motion beat and the rain streaks
+Subject: [PATCH 15/18] Map markers, the slow-motion beat and the rain streaks
  stop while a dialog holds the battle, as they do on pause: support rings aged
  out and a beat was spent behind Help
 
@@ -784,7 +784,7 @@ index 4e0113e..13776ab 100644
 From 58bc4a3f057a40c0ed412a2875b8ae2669c7cdcd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:49:24 +0000
-Subject: [PATCH 16/16] Leftovers out of the overlay and the loop: three locals
+Subject: [PATCH 16/18] Leftovers out of the overlay and the loop: three locals
  and a tick sum nobody read (one cost a groupBounds per outlined formation per
  frame), rangeCache's unused key for the keyStr it does use, noteAlert's
  second test of what its caller already tests with the minimap colors that
@@ -899,6 +899,117 @@ index 13776ab..d136d8a 100644
          if (performance.now() - t0 > 15) break;
        }
        fx.now = sim.time;
+-- 
+2.43.0
+
+
+From 23fbaefa5bb3cfc6e5e739efa2fa517cdcfc7bb1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:01:00 +0000
+Subject: [PATCH 17/18] =?UTF-8?q?Two=20toasts=20and=20the=20placement=20la?=
+ =?UTF-8?q?bel=20use=20the=20"=20=C2=B7=20"=20separator=20like=20every=20o?=
+ =?UTF-8?q?ther=20label:=20"Fire=20mode=20=C2=B7=20at=20will",=20"Air=20St?=
+ =?UTF-8?q?rike=20=C2=B7=20none=20left",=20and=20single=20spaces=20round?=
+ =?UTF-8?q?=20the=20dot=20by=20the=20cursor?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+main-toast-separators
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index d136d8a..9881a79 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -315,7 +315,7 @@ app.armSupport = (k) => {
+   if (app.mode !== 'battle' || app.sim.result) return;
+   const s = app.sim.support[k];
+   if (app.tool && app.tool.kind === 'support' && app.tool.name === k) { app.tool = null; ui.hint(null); return; }
+-  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name}: none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
++  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name} · none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
+   if (app.sim.time < s.ready) { ui.toast(`${SUPPORT[k].name} ready in ${Math.ceil(s.ready - app.sim.time)} s`, 'warn'); audio.play('deny'); return; }
+   app.tool = { kind: 'support', name: k };
+   audio.play('click');
+@@ -380,7 +380,7 @@ app.cycleStance = () => {
+   const cur = app.sim.holdR[app.selection[0]];
+   const nx = STANCES[(STANCES.findIndex((q) => q[0] === cur) + 1) % STANCES.length];
+   app.sim.setStance(app.selection, nx[0]);
+-  audio.play('click'); ui.toast(`Fire mode: ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
++  audio.play('click'); ui.toast(`Fire mode · ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
+   ui.updateHud();
+ };
+ /** Auto or manual for the selected platoons: the opposite of what most of them are now. */
+@@ -999,9 +999,9 @@ function drawOverlay(dtReal) {
+       const cost = def.cost && !app.isSandbox() ? n * def.cost : 0;
+       const over = cost && forceCost(app.setup.groups) + cost > app.setup.budget;
+       if (over) c.fillStyle = '#ff8b73';
+-      const pts = cost && app.oobOpen ? `  ·  ${fmt(cost)} pts` : '';
+-      const where = q.lock ? 'On the wall  ·  ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court  ·  ' : 'Inner court  ·  ') : '';
+-      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? '  ·  over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
++      const pts = cost && app.oobOpen ? ` · ${fmt(cost)} pts` : '';
++      const where = q.lock ? 'On the wall · ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court · ' : 'Inner court · ') : '';
++      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? ' · over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
+     }
+     return;
+   }
+-- 
+2.43.0
+
+
+From 32ae4aecc1764fbc74f5dea3252319b99a126cc6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:01:20 +0000
+Subject: [PATCH 18/18] README and the loop's comment say what Auto does on a
+ 30 Hz screen: it learns the rate in about 8 s and can step down once before
+ then (they said such a screen is never taken for a slow machine)
+
+Wording only. README.md is the tools team's file: one sentence, because the finding is that sentence. Whether the start-up step should be held back or not stored is a tuning choice left to the owner.
+
+main-auto-30hz-start
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md   | 5 +++--
+ src/main.js | 3 ++-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index 2567012..9e9dd86 100644
+--- a/README.md
++++ b/README.md
+@@ -239,8 +239,9 @@ Orders can be given while paused. The battle waits while a dialog is open.
+ Ultra. Each level sets both how the picture is drawn (its resolution, anti-aliasing, glow and HDR, rain
+ in the scene) and how far out soldiers are drawn in full detail. **Auto**, the default, starts where it
+ last settled and moves by the frame rate: one level down when a third of recent frames run under about
+-50 fps (frames the battle's own arithmetic made long are not counted, and a 30 Hz screen is not taken
+-for a slow machine), one level back up after twenty clean seconds. A level that fails is not tried
++50 fps (frames the battle's own arithmetic made long are not counted, and a screen that refreshes at
++only 30 Hz is recognized within about 8 s, after one step down at most), one level back up after twenty
++clean seconds. A level that fails is not tried
+ again for a minute, and for twice as long each time it fails again. The choice is kept in the browser.
+ Add `?q=low`, `?q=medium` or `?q=high` to the URL to hold the rendering quality for a test.
+ 
+diff --git a/src/main.js b/src/main.js
+index 9881a79..4ed70e2 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1322,7 +1322,8 @@ function frame(now) {
+   // each time it fails.
+   const g = app.gfx;
+   if (g.auto && !document.hidden) {
+-    // (what a frame costs on this screen at best: a 30 Hz screen is not "slow" at 33 ms)
++    // (what a frame costs on this screen at best, learned over a few seconds: a 30 Hz screen stops being "slow" at 33 ms once it
++    // is known, about 8 s in, which can be one step down too late)
+     g.best = Math.min(rdt, g.best + rdt * 0.0005);
+     if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
+       g.n++;
 -- 
 2.43.0
 

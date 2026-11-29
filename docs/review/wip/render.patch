@@ -1,7 +1,7 @@
 From 022f29ee71fa86365414574936eea2f3e3da9f71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:02 +0000
-Subject: [PATCH 01/19] The HDR fallback builds its 8-bit targets instead of
+Subject: [PATCH 01/28] The HDR fallback builds its 8-bit targets instead of
  throwing every frame: the half-built set it hands back for freeing has an
  (empty) bloom list, and a canvas of no area skips post-processing rather than
  turning HDR off for the session
@@ -43,7 +43,7 @@ index 7a1772f..0518222 100644
 From 363db449c82b6a7e093ca69a61c85fc5466ea8cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:23 +0000
-Subject: [PATCH 02/19] Dropping to Low gives back the post-processing targets
+Subject: [PATCH 02/28] Dropping to Low gives back the post-processing targets
  (they were kept, unused, at the old canvas size until quality went up again)
 
 render-low-quality-keeps-post-targets
@@ -98,7 +98,7 @@ index 0518222..3e93922 100644
 From 0a86f7e8ffba4e80f2c761966a5942132cb6f0d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:44 +0000
-Subject: [PATCH 03/19] Renderer: remove heroZoom (no caller), the write-only
+Subject: [PATCH 03/28] Renderer: remove heroZoom (no caller), the write-only
  camF, stats.parts, stats.dots and the assets' height, and reset the mesh
  counters in one loop
 
@@ -191,7 +191,7 @@ index 3e93922..faca175 100644
 From 10f2101f42edbdbb4e59b27d6786e7bb01c26c47 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:01 +0000
-Subject: [PATCH 04/19] The torch cap counts torch sprites, not every sprite:
+Subject: [PATCH 04/28] The torch cap counts torch sprites, not every sprite:
  in the far view, where each unit's dot shares the counter, a horde past some
  8,000 lost its torches part-way through
 
@@ -243,7 +243,7 @@ index faca175..a6a8247 100644
 From 74fdba9fa902713610582f50baddde7e9991dc20 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:15 +0000
-Subject: [PATCH 05/19] The minimap's ground snapshot is taken without the
+Subject: [PATCH 05/28] The minimap's ground snapshot is taken without the
  horde's torchlight of the moment (the torch map is blanked for it and put
  back)
 
@@ -284,7 +284,7 @@ index a6a8247..3202403 100644
 From 211d0506e3133fae6533f2ab350ff4d1b1a68ef3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:08 +0000
-Subject: [PATCH 06/19] The six scene lights are the strongest flashes alive
+Subject: [PATCH 06/28] The six scene lights are the strongest flashes alive
  (by reach and remaining life), as the comment said, not the six newest: a
  large blast no longer goes dark once six flickers of a fire have been lit
  after it. This changes how battles are lit, not how they play.
@@ -346,7 +346,7 @@ index 3202403..bf333db 100644
 From 0e47782c04ad4c46334f3d30bd12552f76e5545a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:31 +0000
-Subject: [PATCH 07/19] The decal queue's length, the particle instance's float
+Subject: [PATCH 07/28] The decal queue's length, the particle instance's float
  count and the torch cap are named once (DECAL_MAX and PART_FLOATS in fx.js,
  TORCH_MAX in renderer.js) where renderer.js and fx.js each carried the bare
  numbers
@@ -453,7 +453,7 @@ index bf333db..7877db1 100644
 From d500335ac26e6047b55a6f93f9aaa9f9fc2c7df8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:44 +0000
-Subject: [PATCH 08/19] camState's cache key includes the camera's dpr and
+Subject: [PATCH 08/28] camState's cache key includes the camera's dpr and
  ground function, which both change its result (latent: no caller reuses a
  camera across a change of either)
 
@@ -497,7 +497,7 @@ index db56df6..7c13cdb 100644
 From e265eeaa985b50795a4dfe4dea63e1e85b2a0f1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:21 +0000
-Subject: [PATCH 09/19] loadUnitPacks waits for the fortress pieces and the
+Subject: [PATCH 09/28] loadUnitPacks waits for the fortress pieces and the
  extra texture as well as the unit packs, so tools/shots.js (which waits on
  it) cannot take a picture before they are in
 
@@ -547,7 +547,7 @@ index 219c710..fe47a08 100644
 From f9b4da7904df7a6b580c0871c5d79ec8338c0885 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:22 +0000
-Subject: [PATCH 10/19] assets.js: loadUnitPacks' doc comment sits above
+Subject: [PATCH 10/28] assets.js: loadUnitPacks' doc comment sits above
  loadUnitPacks (it had drifted above parseProp) and covers onProp, onTexture
  and the return value
 
@@ -608,7 +608,7 @@ index fe47a08..011cb18 100644
 From fee40c0e878856b419691ef9b38d91086923f688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:18 +0000
-Subject: [PATCH 11/19] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
+Subject: [PATCH 11/28] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
  =?UTF-8?q?:=20the=20renderer=20stops=20drawing=20and=20tells=20the=20page?=
  =?UTF-8?q?,=20which=20pauses=20and=20shows=20"Graphics=20lost=20=C2=B7=20?=
  =?UTF-8?q?reload=20the=20page";=20the=20page=20reloads=20when=20the=20con?=
@@ -684,7 +684,7 @@ index 7877db1..55f50ae 100644
 From c3406bba7d19079157a0bb28d7057ce5ef6f3ad8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:30 +0000
-Subject: [PATCH 12/19] The performance overlay and benchmark record the real
+Subject: [PATCH 12/28] The performance overlay and benchmark record the real
  frame interval, not the step clamped to 100 ms for the battle: a long hitch
  showed as 100.0 ms
 
@@ -725,7 +725,7 @@ index 20e8c4c..faa9787 100644
 From ca9256b07cf48eb92dc75c387862a37b4101aa4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:24 +0000
-Subject: [PATCH 13/19] Wheel zoom with the cursor just under the horizon of a
+Subject: [PATCH 13/28] Wheel zoom with the cursor just under the horizon of a
  lowered view no longer throws the camera across the map: the shift that keeps
  the ground under the cursor is held to one camera distance
 
@@ -768,7 +768,7 @@ index faa9787..b60956c 100644
 From 6e3453da7ece0b2119b2b438eb2c3d20225fc426 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:04 +0000
-Subject: [PATCH 14/19] README: most units and the aircraft are drawn from
+Subject: [PATCH 14/28] README: most units and the aircraft are drawn from
  packs (it said only the Uruk-hai), and dots are one choice for the whole view
  at 1.3 times the table's figure (it said the far end of a horde in a closer
  view was dots)
@@ -822,7 +822,7 @@ index 2567012..dc8fd9f 100644
 From ee3caa12371c63d485b19ec6062560f1598b2111 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:16 +0000
-Subject: [PATCH 15/19] The performance overlay's detail label says dots
+Subject: [PATCH 15/28] The performance overlay's detail label says dots
  whenever dots are drawn (it used the table's zoom, not the 1.3 times of it at
  which the view switches)
 
@@ -854,7 +854,7 @@ index 55f50ae..614605a 100644
 From 1e7d0801a3b8f77919acde139b2e2d50947e347c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:08 +0000
-Subject: [PATCH 16/19] A defender thrown by a blast lands as a corpse, as an
+Subject: [PATCH 16/28] A defender thrown by a blast lands as a corpse, as an
  attacker does: the chunk's body flag is the team, and the tests took DEF (0)
  for no body, so it bounced like rubble and left nothing
 
@@ -890,7 +890,7 @@ index dde1dab..de3b487 100644
 From c84a0afad0d35d8318f86ae5d94d1d075ff98a76 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:20 +0000
-Subject: [PATCH 17/19] The fallen who lay on a wall section come down to the
+Subject: [PATCH 17/28] The fallen who lay on a wall section come down to the
  ground when it is breached: their models kept the height they died at and
  hung in the air over the gap
 
@@ -932,7 +932,7 @@ index de3b487..06f30e9 100644
 From 0a988c4368f62a7dfbd401eca312ada7e65d2c1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:06 +0000
-Subject: [PATCH 18/19] A fallen troll counts toward the cap on the fallen and
+Subject: [PATCH 18/28] A fallen troll counts toward the cap on the fallen and
  leaves a troll's mark when it ages out (it was pushed past the cap, and
  trimmed as an oversized orc corpse); the warg test in the beasts' branch
  could never be reached and is gone
@@ -999,7 +999,7 @@ index 06f30e9..50af101 100644
 From 00019445bafb883952787004a48abdfc9be67d66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:50 +0000
-Subject: [PATCH 19/19] Fx: remove the particle count nothing read (live), the
+Subject: [PATCH 19/28] Fx: remove the particle count nothing read (live), the
  chunk field nothing set (lift), the blend test that could not fail in fill(),
  and the fourth argument the renderer passed to fill()
 
@@ -1079,6 +1079,365 @@ index 614605a..0b20f4d 100644
        this._drawParticles(n, 1.6, [env.amb[0] * 0.6 + 0.4, env.amb[1] * 0.6 + 0.4, env.amb[2] * 0.6 + 0.4], cs.f, vw, vh);
      }
      gl.depthMask(true); gl.disable(gl.BLEND);
+-- 
+2.43.0
+
+
+From d720326e8a9eae09de7ee27e3a86433d9a692ea5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:58:57 +0000
+Subject: [PATCH 20/28] Fx.death says what its NaN test is for: Number.isNaN in
+ place of comparing bx with itself (the same answer for every value)
+
+shaders-materials-fx D13
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/fx.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/fx.js b/src/render/fx.js
+index 67dea40..51347c1 100644
+--- a/src/render/fx.js
++++ b/src/render/fx.js
+@@ -283,7 +283,7 @@ export class Fx {
+   death(type, x, y, z, rot, bx, by, bp) {
+     const d = UNITS[type];
+     const a = rot + (this.rnd() - 0.5) * 2.5;
+-    const blast = bx === bx; // not NaN
++    const blast = !Number.isNaN(bx); // a blast killed it: bx, by is where it went off
+     if (d.team === ORC && d.sz === 0 || d.team === DEF && d.cls === C.INF) {
+       const orc = d.team === ORC;
+       if (blast && this.chunks.length < 260 && this.inView(x, y)) {
+-- 
+2.43.0
+
+
+From c0e491c0142ae93eaac67eee9dc73b6d0d89fa03 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:59:08 +0000
+Subject: [PATCH 21/28] Fx.breach takes the height the gates stand at from
+ PLATEAU_Z, not a bare 12
+
+shaders-materials-fx D10
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/fx.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/render/fx.js b/src/render/fx.js
+index 51347c1..98ecfac 100644
+--- a/src/render/fx.js
++++ b/src/render/fx.js
+@@ -3,7 +3,7 @@
+ // permanent ground decals, smoke emitters and camera shake. The simulation drives all of it
+ // through a small interface (tracer, muzzle, explosion, death, breach ...).
+ 
+-import { UNITS, DEF, ORC, R, C, TR, CELL } from '../config.js';
++import { UNITS, DEF, ORC, R, C, TR, CELL, PLATEAU_Z } from '../config.js';
+ import { SPR } from './atlas.js';
+ 
+ const MAXP = 30000;
+@@ -347,7 +347,7 @@ export class Fx {
+     const gate = s.kind === 'gate' || s.kind === 'postern' || s.kind === 'door';
+     this.addShake(s.x, s.y, quiet ? 0.5 : 1.3);
+     this.sound(gate ? 'gatebreak' : 'collapse', s.x, s.y, 1);
+-    const rn = () => this.rnd(), top = s.top, base = gate ? 12 : 0;
++    const rn = () => this.rnd(), top = s.top, base = gate ? PLATEAU_Z : 0; // (the gates and the door stand on the Hornburg's rock)
+     // the dead who lay on its walk come down with it: the ground under them is already the gap's (a box round the section finds them, the height decides)
+     const reach = s.len / 2 + s.half + CELL;
+     for (const c of this.fallen) { if (Math.abs(c.x - s.x) > reach || Math.abs(c.y - s.y) > reach) continue; const g = this.groundFn(c.x, c.y); if (g < c.z) c.z = g; }
+-- 
+2.43.0
+
+
+From a6366b7c4a3362ee20794cc070e6b8cd07c24546 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:59:47 +0000
+Subject: [PATCH 22/28] Shaders: remove rockFace, a GLSL function nothing
+ called (the noise functions it used stay: the bake shader calls them)
+
+shaders-materials-fx D6
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/shaders.js | 13 -------------
+ 1 file changed, 13 deletions(-)
+
+diff --git a/src/render/shaders.js b/src/render/shaders.js
+index de268dc..a46f9f4 100644
+--- a/src/render/shaders.js
++++ b/src/render/shaders.js
+@@ -14,19 +14,6 @@ vec2 voro(vec2 p){
+   for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++){ vec2 g = mg + vec2(x,y), r = g + hash2(i+g) - f; if (dot(mr-r,mr-r) > 1e-4) md = min(md, dot(0.5*(mr+r), normalize(r-mr))); }
+   return vec2(md, hash(i+mg));
+ }
+-// weathered rock face, seen side-on: big fractured blocks, finer cracks, bedding, lichen and rain streaks
+-vec3 rockFace(vec2 q){
+-  vec2 b = voro(q*vec2(0.075, 0.11) + fbm3(q*0.02)*1.3);
+-  vec2 s = voro(q*vec2(0.24, 0.32));
+-  float grain = fbm(q*0.55);
+-  vec3 c = mix(vec3(0.29,0.285,0.28), vec3(0.50,0.49,0.465), 0.35 + 0.5*b.y);
+-  c *= mix(0.45, 1., smoothstep(0., 0.09, b.x)) * mix(0.72, 1., smoothstep(0., 0.06, s.x));
+-  c *= 0.8 + 0.38*grain;
+-  c *= 0.9 + 0.1*sin(q.y*0.7 + fbm3(q*0.05)*9.);
+-  c = mix(c, vec3(0.37,0.38,0.27), smoothstep(0.62, 0.82, fbm3(q*0.06 + 7.))*0.32);
+-  c *= 1. - 0.3*smoothstep(0.58, 0.95, noise(vec2(q.x*0.3, q.y*0.012 + 3.)));
+-  return c;
+-}
+ `;
+ 
+ // Lighting. Colors come in and go out in display space; the sums are done in linear light:
+-- 
+2.43.0
+
+
+From f0f010cc2e7176e5c12de107c82dfc0fa4f1a81f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:59:57 +0000
+Subject: [PATCH 23/28] shade(): the grazing-angle term cubes a clamped base
+ instead of calling pow on one that rounding can make slightly negative
+ (undefined in GLSL, NaN on some drivers); the same value wherever the old one
+ was defined
+
+shaders-materials-fx D12b
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/shaders.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/shaders.js b/src/render/shaders.js
+index a46f9f4..384132d 100644
+--- a/src/render/shaders.js
++++ b/src/render/shaders.js
+@@ -53,7 +53,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wp, float rough, float spec, float ao){
+   ao *= 1. - 0.88*closed;
+   vec3 l = mix(uAmb*vec3(0.62,0.57,0.5), uAmb, n.z*0.5+0.5)*ao + uSunCol*ndl*mix(0.1, 1., sh)*(1. - 0.5*closed);
+   vec3 s = uSunCol*pow(max(dot(n, normalize(uSun+uView)),0.), pw)*sk*sh*step(1e-4, ndl);
+-  s += uAmb*spec*gl*0.35*pow(1.-max(dot(n,uView),0.), 3.);                 // the sky caught at grazing angles
++  { float fz = 1. - clamp(dot(n,uView), 0., 1.); s += uAmb*spec*gl*0.35*fz*fz*fz; }   // the sky caught at grazing angles (no pow: rounding can put the dot of two unit vectors past 1, and pow of a negative is undefined)
+   for (int i=0;i<6;i++){
+     vec3 d = uLPos[i].xyz - wp; float r = uLPos[i].w; float att = max(0., 1. - dot(d,d)/(r*r)); att *= att;
+     if (att <= 0.) continue;
+-- 
+2.43.0
+
+
+From 3575dab655bc99306e65359dd66327569ce143f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:00:38 +0000
+Subject: [PATCH 24/28] Materials: layer 6 (gravel) is no longer generated at
+ start-up: no vertex and no shader names it, so its pattern was drawn twice
+ and never sampled. The layer keeps its number and draws plain
+
+shaders-materials-fx D8
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/materials.js | 11 +----------
+ 1 file changed, 1 insertion(+), 10 deletions(-)
+
+diff --git a/src/render/materials.js b/src/render/materials.js
+index b66120b..7fa7b76 100644
+--- a/src/render/materials.js
++++ b/src/render/materials.js
+@@ -5,7 +5,7 @@
+ // Each layer tiles seamlessly; TILE gives its size in meters on the surface.
+ 
+ export const MAT = {
+-  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8,
++  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8, // (GRAVEL keeps its number but has no pattern: nothing uses it, and it would draw plain)
+   IRON: 9, PAINT: 10, CLOTH: 11, CAMO: 12, HIDE: 13, SKIN: 14, GLASS: 15,
+   // not layers of their own: handled in the shaders
+   EMIT: 16,      // unlit and bright (tracers, flames)
+@@ -136,15 +136,6 @@ const FN = {
+   m.alb = c; m.rough = mix(0.82, 0.9, peb); m.spec = 0.2;
+   return m;
+ }
+-`,
+-  6: `M matOf(vec2 uv){
+-  vec3 p = pvoro(uv*22., vec2(22.)), q = pvoro(uv*60.+.3, vec2(60.));
+-  float st = smoothstep(0., 0.2, p.x);
+-  M m; m.h = st*(0.5+0.4*p.y) + smoothstep(0.,0.2,q.x)*0.15;
+-  m.alb = vec3(0.5)*(0.62+0.7*p.y)*mix(0.45,1.,st)*(0.9+0.2*q.y)*mix(vec3(1.05,1.,0.93), vec3(0.95,1.,1.05), fract(p.y*5.1));
+-  m.rough = 0.9; m.spec = 0.15;
+-  return m;
+-}
+ `,
+   7: `M matOf(vec2 uv){
+   // eight planks across the tile, grain running along u
+-- 
+2.43.0
+
+
+From 3dc1feb4bbfd566aae637b7904cc989de75ae6fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:00:53 +0000
+Subject: [PATCH 25/28] Materials: buildMaterials no longer returns res
+ (nothing read it), and LAYERS and TILE are no longer exported (nothing
+ outside the file imports them)
+
+shaders-materials-fx D9
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/materials.js | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/render/materials.js b/src/render/materials.js
+index 7fa7b76..ac97fa5 100644
+--- a/src/render/materials.js
++++ b/src/render/materials.js
+@@ -11,9 +11,9 @@ export const MAT = {
+   EMIT: 16,      // unlit and bright (tracers, flames)
+   TIMBER_V: 17,  // timber with the planks running the other way
+ };
+-export const LAYERS = 16;
++const LAYERS = 16;
+ /** Meters covered by one repeat of each layer. */
+-export const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
++const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
+ /** How strongly each layer's height field turns into a normal map. */
+ const BUMP = [0, 3.2, 2.6, 4.2, 1.6, 2.2, 3.0, 2.2, 2.6, 1.1, 0.5, 0.9, 0.9, 1.5, 0.3, 0];
+ 
+@@ -243,7 +243,8 @@ const FS_TAIL = `void main(){
+ 
+ 
+ /**
+- * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating).
++ * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating), with each layer's
++ * average color (`mean`) and repeats per meter (`scale`) for the shaders.
+  * `compile` and `vaoFull` come from the renderer: a program builder and a full-screen quad.
+  */
+ export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
+@@ -293,5 +294,5 @@ export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
+   for (const pr of progs) gl.deleteProgram(pr.p);
+   gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+   gl.enable(gl.DEPTH_TEST);
+-  return { a, b, res, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
++  return { a, b, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
+ }
+-- 
+2.43.0
+
+
+From f05e75784d56f0a6ca3332cd069a8ef25e99f0ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:00:53 +0000
+Subject: [PATCH 26/28] The two sizes still shared as bare numbers with the
+ shaders (six lights, sixteen material layers) name their counterpart where
+ they are set
+
+shaders-materials-fx D15
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/materials.js | 2 +-
+ src/render/renderer.js  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/render/materials.js b/src/render/materials.js
+index ac97fa5..f91910e 100644
+--- a/src/render/materials.js
++++ b/src/render/materials.js
+@@ -11,7 +11,7 @@ export const MAT = {
+   EMIT: 16,      // unlit and bright (tracers, flames)
+   TIMBER_V: 17,  // timber with the planks running the other way
+ };
+-const LAYERS = 16;
++const LAYERS = 16; // (uMatScale[16] and uMatMean[16] in shaders.js are this long)
+ /** Meters covered by one repeat of each layer. */
+ const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
+ /** How strongly each layer's height field turns into a normal map. */
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 0b20f4d..f34387e 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -203,7 +203,7 @@ export class Renderer {
+ 
+     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
+     this.vp = new Float32Array(16);
+-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, and scratch for choosing them)
++    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them)
+     this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
+     this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+-- 
+2.43.0
+
+
+From 8babf08fbec407db8f6d3ead3882c214fcd0b240 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:01:31 +0000
+Subject: [PATCH 27/28] tools/shots.js: the comments on the battle views say
+ what the reset really leaves (marks already stamped stay; the fallen models
+ and unstamped marks are cleared with the flashes). Comments only: the
+ pictures do not change
+
+shaders-materials-fx D14
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/shots.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/shots.js b/tools/shots.js
+index 12e3301..655c878 100644
+--- a/tools/shots.js
++++ b/tools/shots.js
+@@ -147,10 +147,11 @@ async function main() {
+         const sim = app.sim;
+         while (sim.time < t && !sim.result) {
+           for (let k = 0; k < 100 && sim.time < t && !sim.result; k++) { sim.step(); sim.events.length = 0; }
+-          if (app.fxq) app.fxq.replay(window.__fx); // the ground keeps the dead and the craters of the battle so far
++          if (app.fxq) app.fxq.replay(window.__fx); // (the marks a frame has stamped by now, the dead and the craters, stay on the ground)
+           await new Promise((r) => setTimeout(r, 0));
+         }
+-        // stepping the battle with the picture frozen piles up hours of muzzle flashes: clear them, then let a moment's worth happen
++        // stepping the battle with the picture frozen piles up hours of muzzle flashes: clear them (the fallen who lie as models and
++        // the marks no frame has stamped yet go with them), then let a moment's worth happen
+         window.__fx.reset();
+         for (let k = 0; k < 6 && !sim.result; k++) { sim.step(); sim.events.length = 0; }
+         if (app.fxq) app.fxq.replay(window.__fx);
+-- 
+2.43.0
+
+
+From 2aeea98b91b2d19cdebcde67b1297662c1a16e6c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:01:47 +0000
+Subject: [PATCH 28/28] Audio: remove the sound 'incoming', which nothing plays
+
+shaders-materials-fx D7
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/audio.js | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/audio.js b/src/audio.js
+index 8994d52..0d0fa01 100644
+--- a/src/audio.js
++++ b/src/audio.js
+@@ -24,7 +24,6 @@ const DEFS = {
+   ladder:     { n: ['bandpass', 900, 500, 3],     d: 0.18, g: 0.4, gap: 0.3 },
+   catapult:   { n: ['bandpass', 400, 1400, 2],    d: 0.4, g: 0.35, gap: 0.3, slow: true },
+   fuse:       { n: ['highpass', 4000, 6000, 1],   d: 1.4, g: 0.15, gap: 0.5 },
+-  incoming:   { t: ['sine', 1900, 500],           d: 0.6, g: 0.1, gap: 0.2 },
+   jet:        { n: ['bandpass', 300, 2600, 0.9],  d: 3.6, g: 0.8, gap: 1, slow: true, swell: true },
+   cargo:      { n: ['lowpass', 260, 180, 1],      t: ['sawtooth', 70, 62], d: 7, g: 0.4, gap: 2, swell: true },
+   helo:       { n: ['lowpass', 320, 260, 1],      d: 6, g: 0.6, gap: 2, chop: 13, swell: true },
 -- 
 2.43.0
 

@@ -38,3 +38,34 @@ fsmf/rs.mjs (6000 mixed deaths, breaches, updates; compares fx.rs): C leaves the
 (rs 2096853709 both). A does move it against the base (812943904): a defender's thrown body leaves the chunk list sooner and the chunk caps gate
 rnd() calls. Visual only (Fx is not in the sim).
 Next: D1 D2 D3 D13 D10 in fx.js (one commit each or grouped as dead code), D4 renderer.js.
+
+## D1 D2 D3 D4 (dead code in fx.js and the fill() call in renderer.js): fixed, one commit 0001944
+Greps over src, tools, index.html, css, docs, README.md: `.live` only fx.js (docs hits are docs/review only); chunk `lift` only read at fx.js (other
+`lift` is env.lift/uLift); fx.fill has one caller. fsmf/add.mjs: 198,307 particles through every sim-facing call, add values seen: 0,1.
+Changed: fx.js constructor (no this.live), update() (no counter), chunk ground (no c.lift), fill() (no `ad` test; `if (add[i])`); renderer.js fill call
+drops `sim`.
+Check: fsmf/fillcmp.mjs <dir of the Fx before> : same calls on the Fx before and after: 7341 instances both, 0 floats differ, chunks equal, rs equal.
+
+## D13 (fx.js death()): fixed, commit d720326. `!Number.isNaN(bx)`; callers pass NaN or a number (sim.js:150/351/1128/1761/1782). a.mjs/bc.mjs as before.
+## D10 (fx.js breach()): fixed. PLATEAU_Z imported (config.js:18 = 12). fillcmp: identical.
+Next: D11 and D15 were touched by the renderer stage: verify at HEAD. Then D6 D12b (shaders.js), D8 D9 (materials.js), D5 (fxqueue, full golden),
+D7 (audio.js, app team's file), D14 (tools/shots.js, tools team's file).
+
+## D11 (renderer.js comment on the lights): already fixed at HEAD by the renderer stage's 211d050: the code now takes the strongest six (by reach
+and remaining life) and the comment says so ("the strongest few flashes become real lights ..."). Nothing to change; no new commit.
+## D15 (sizes repeated as literals): the checker's step is already in by the renderer stage's 0e47782 (DECAL_MAX and PART_FLOATS exported from fx.js,
+TORCH_MAX in renderer.js). Left: six lights (shaders uLPos[6]/uLCol[6] vs renderer lpos/lcol) and 16 layers (shaders uMatScale[16] vs materials LAYERS):
+will add the one-line counterpart comments on the JS side after D9 (same line of materials.js).
+## D6 (shaders.js rockFace): fixed, commit a6366b7. grep rockFace over src tools docs README index.html css: only the definition (and docs/review).
+Deleted the comment and the function (13 lines) from NOISE; hash, noise, fbm, fbm3, hash2, voro stay. node --check ok. Shader compile is checked in the browser at the end.
+## D12b (shaders.js shade()): fixed. `{ float fz = 1. - clamp(dot(n,uView), 0., 1.); s += uAmb*spec*gl*0.35*fz*fz*fz; }`. Browser check at the end.
+Next: D8, D9 in materials.js.
+
+## D8 (materials.js FN[6]): fixed, commit 3575dab. Re-derived: layers are sampled only by vertex id (aColor.a) or the literals 2/3/4/5/7 in shaders.js
+(matA/matB calls at :92-138, :271, :370); MAT.GRAVEL is used nowhere (grep MAT.[A-Z_]* over src and tools; no numeric mat assignments: mesh.js, figure.js
+take MAT names); asset packs are textured, not material-indexed. Deleted the `6:` entry of FN (9 lines); layer 6 falls to FN_PLAIN; MAT.GRAVEL, TILE[6],
+BUMP[6] stay (positional), with a comment on the enum. Browser check at the end (materials compile at start-up).
+## D9 (materials.js): fixed. `res` out of buildMaterials' return (renderer reads mats.a/b/scale/mean only), LAYERS and TILE not exported (importers of
+materials.js take only MAT or buildMaterials; TILE in ui/portraits.js and tools/portraits.py is another constant). Doc comment names mean and scale.
+## D15: remaining pairs commented on the JS side (materials.js LAYERS, renderer.js lpos/lcol); the constants themselves were named by 0e47782.
+Next: D5 (src/sim/fxqueue.js; needs the full golden), D7 (src/audio.js), D14 (tools/shots.js); then the browser.

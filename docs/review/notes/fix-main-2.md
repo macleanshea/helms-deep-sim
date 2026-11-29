@@ -57,3 +57,24 @@ perf.js and tools/shots.js: kept), groupBounds (still imported: used twice more 
 main.js (config in scratchpad/fix-main-2/eslint.config.mjs): before 4 warnings (z, z, b, simDt), after none.
 Next: main-toast-separators, main-auto-30hz-start, then the browser script (before = 9190186 extracted with git archive
 to scratchpad/fix-main-2/base, after = worktree), smoke.js, uicheck.js.
+
+Step 12. main-toast-separators: FIXED, commit 23fbaef. main.js armSupport "`${name} · none left`", cycleStance
+"Fire mode · ${...}", placement label (drawOverlay setup branch) single spaces round each dot. Grep of tools, README,
+docs: no tool reads these strings. Still to look at on screen (label wrapping/cramped): if cramped, restore the wide
+spacing in the label only (a follow-up commit).
+Step 13. main-auto-30hz-start: FIXED (wording only), next commit ("README and the loop's comment say what Auto does on a
+30 Hz screen..."). src/main.js comment above g.best; README.md lines 242-244 (the tools team's file; no finding in
+find-docs/verify-docs covers this sentence, so it was changed here, one sentence, own commit so it can be dropped at
+merge). Replica: steady 30 Hz gives DOWN at 5.5 s, UP at 65.7 s, as the checker measured. No code change (owner's choice).
+Already fixed by the main-1 stage, re-read in the code at HEAD:
+ - main-preview-rebuild-in-battle: startBattle sets app.previewDirty = false; frame() rebuilds only in setup. (dad4da0)
+ - main-tool-drag-null: pointerup 'place' returns unless app.tool === d.tool; 'tool' fires only if app.tool === d.tool. (e51129d)
+ - main-focus-ring-nan: drawOverlay's `td` (drag only if kind 'tool' and this tool's) is used for the anchor, the focus
+   radius and the air strike's direction. (e51129d)
+ - main-wall-reach-duplicated: wallReach exported from sim.js, used in the firing line, rangeRings and the V overlay;
+   golden identical per the main-1 notes. (9190186)
+Skipped: ui-fallback-button-everyone (owner's choice: button to retreat(true), or reword the tooltip).
+Browser: scratchpad/fix-main-2/repro.mjs <dir> <port> <out>; 'before' tree = git archive of 9190186 in
+scratchpad/fix-main-2/base (port 5341, output before.out and before/), 'after' = the worktree (port 5342, after.out, after/).
+The 'before' run was started at 18:50 and is waiting for /tmp/hd-browser.lock (other teams hold it).
+Next: read before.out; run after; look at the screenshots; smoke.js (port 5340); tools/uicheck.js; final report.

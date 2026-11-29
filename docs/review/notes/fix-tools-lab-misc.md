@@ -121,3 +121,24 @@ In the compare test, keep-z9 shot ALONE by the original code differs from keep-z
 code in 25.456% of pixels (max 174). Same src in both. Either a view's picture depends on the views shot before it
 in the run (frames elapsed: something eases), or two runs do not agree. B-after (worktree code, keep-z9 alone, against
 the same reference) will tell; then shoot a reference with the same --only and compare again.
+
+Compare job 1 finished (scratchpad/ftl/shots-compare-cases.out):
+  D-before (original code, empty reference dir): lists gatehouse, keep-z9, whole-map as "(no reference)", prints
+    "identical", exit 0  -> both defects shown (stale files compared; vacuous pass).
+  B-before (original, stale gatehouse.png + whole-map.png in out): compares all three files.
+  B-after: only keep-z9 compared; "1 compared, 0 without a reference / DIFFERENT: keep-z9", exit 1 (see below).
+  C-after (missing dir): "tools/shots.js: no reference set at .../nosuch", exit 2, no browser started.
+  D-after (empty dir): "0 compared, 1 without a reference / nothing compared", exit 1.
+  E-after (another picture as the reference): 98.581%, DIFFERENT, exit 1.
+ORDER EFFECT CONFIRMED (pre-existing, not on the list): keep-z9 shot alone differs from keep-z9 shot after whole-map
+  in 25.456% of pixels, max 174: the same figure with the original code (B-before) and with the worktree code
+  (B-after), same src. The two PNGs look alike to the eye (scratchpad/ftl/sh-ref/keep-z9.png, sh-out/keep-z9.png);
+  the difference is in shading detail. So `--only X --compare <full set>` reports a difference that is not there.
+  Not fixed (cause not found; would need work in shots.js's settle or in the renderer).
+Compare job 2 RUNNING in the background (scratchpad/ftl/cases2.sh -> shots-compare-cases2.out): F shoot keep-z9
+  alone to sh-ref3; G shoot again and compare (expect "1 compared ... identical", exit 0); H --tolerance 0.3 against
+  sh-ref (expect 25.456% printed and "identical", exit 0).
+tools/shots.js header lines (--tolerance, --port, --no-assets) added; tools/shots.js, plot.js, maplint.js are
+  modified and UNCOMMITTED: commit shots.js compare change first (git add -p is not available: commit the compare
+  code and the header separately by staging with `git apply --cached` of a partial diff, or commit the compare
+  change + header together under all three finding ids if that is simpler), then plot.js/maplint.js headers.
