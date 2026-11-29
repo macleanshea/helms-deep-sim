@@ -1205,7 +1205,8 @@ export class Renderer {
   /** Small top-down RGBA snapshot of terrain and fortress for the minimap. */
   terrainThumb(w, h, sim) {
     this._setHDR(false); // (a plain 8-bit snapshot)
-    const gl = this.gl;
+    const gl = this.gl, nHT = this._nHT;
+    this._nHT = 0; this._bakeHordeTorches(); // (a picture of the ground, not of this moment's torchlight: the map is put back below)
     if (sim && sim.structVersion !== this.structVersion) { this.structVersion = sim.structVersion; this._updateStructures(sim); }
     const tex = this._tex(gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -1227,6 +1228,7 @@ export class Renderer {
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fbo); gl.deleteTexture(tex); gl.deleteRenderbuffer(depth);
+    this._nHT = nHT; this._bakeHordeTorches();
     return px;
   }
 }
