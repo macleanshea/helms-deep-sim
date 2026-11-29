@@ -504,8 +504,9 @@ export class Sim {
     const c1 = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
     if (c1 !== c0) {
       const orc = !mode;
-      // (someone shoved onto the edge of a rock face may always step off it onto open ground)
-      if (!this.canEnter(c0, c1, sz, orc) && !(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1])) {
+      // (someone shoved onto the edge of a rock face may always step off it onto open ground level with it or below it;
+      // not up onto higher ground, or men pushed onto the Hornburg's rock climb it to the shelf under the ring wall)
+      if (!this.canEnter(c0, c1, sz, orc) && !(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1] && this.cz[c1] <= this.cz[c0])) {
         blocked = c1;
         if (orc) {
           // held up by wire or an obstacle: those at the front tear at it (it shows in its health, and goes when that is spent)
