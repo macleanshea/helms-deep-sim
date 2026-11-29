@@ -28,7 +28,7 @@ const cellXY = (c) => [(c % GW) * CELL + CELL / 2, ((c / GW) | 0) * CELL + CELL 
   const rows = []; let ok = true;
   for (const p of PRESETS) {
     if (p.key === 'empty') continue;
-    const setup = buildPreset(map, p.key, false);
+    const setup = buildPreset(map, p.key, false, 'ref'); // a Build challenge with its suggested garrison: left empty, its posts were never stood
     let want = 0, got = 0; const short = [];
     for (const g of setup.groups) {
       if (g.team === ORC && g.phase > 0) continue; // later waves wait off the map until the director brings them on
