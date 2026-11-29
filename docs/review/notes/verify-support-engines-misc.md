@@ -17,3 +17,11 @@ Instruments F2 (carriers in elev cells / released there / el=1 after _orc), F5 (
 Read so far: sim.js 134-182 (stats literal, support table, cpStats), 222-248 spawn, 296-352 kill, 673-697 _buildAux, 733-760 step, 864-880 _orc head, 1090-1135 ladder/tower docking, 1333-1370 damageSeg/breachSeg.
 Facts for F9: sim.js:1367 is the only non-silent kill with w=null besides damage(...,null) at sim.js:844 (fall from a ladder). BOUNTY = chief 4, tower 4, ram 3, catapult 2, troll 1 (config.js:180); no ladder bounty. Only W.rock has sdmg, damageSeg callers are all horde-side (sim.js 1029, 1043, 1151, 1324, 1783) -> only the horde breaches.
   Reviewer's fix `if (w && ...)` would also drop the bounty for a captain who dies of the fall when a ladder goes from under him (sim.js:844 damage(i, .., null)): narrower fix is a flag on the one call at 1367.
+
+## Battle result (battle-siege.json; siege-train seed 1, no commander, lost at 829.5 s, hash e835e242, 19.7 s CPU)
+- F2: 8 carriers stood in elev (standing wall) cells while crewing (308 carrier-ticks); all 8 were released there and had el=1 after that same _orc call (sim.js:879-880), i.e. on the walk without S_CLIMB. 5 engines (all S_DONE at release), 18 ladders raised. => F2 REPRODUCED (reviewer saw 5 carriers / 13 ladders; other skeptic 27 in three-hundred).
+- F5: 2276 drafts (after the eNoDraft gate); 722 had eligible hands within 45 m outside the 3x3 block; 144 returned at line 75 for want of hands though enough stood within 45 m; the `d2 > DRAFT_R2` test rejected nobody inside the block in the whole battle (0 calls). Reviewer: 2932 / 905 / 145. => facts REPRODUCED.
+- F4: caches list never held a live non-cache slot in this battle (0 samples). Rare, needs direct test.
+- F6: 8 bounty payments were counted while cp was clipped (1.625 CP counted but not banked; 2 of them >= 0.15, i.e. drew "+N CP"). cpStats.earned 21.625 with cp 20 and spent 0. => F6 REPRODUCED in a real battle.
+- F9: no engine fell inside breachSeg (4 wall sections breached, no tower docked). Needs direct test.
+Next: direct scripts for F3, F4, F6, F8, F9; then patched copy to test F2 fix; an auto-policy battle to see whether F3's fall-through or F4 occurs in a golden battle.
