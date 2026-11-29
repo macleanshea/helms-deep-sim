@@ -81,17 +81,20 @@ if (args.includes('--update')) {
   if (failed.length) { for (const k of failed) console.error(`${k}: ${now[k]}`); console.error('not recorded: a battle failed'); process.exit(1); }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  fs.writeFileSync(file, JSON.stringify({ ...old, ...now }, null, 2) + '\n');
+  // (a map-only re-record keeps the battles it did not play; a full one drops whatever is no longer produced)
+  fs.writeFileSync(file, JSON.stringify(args.includes('--quick') ? { ...old, ...now } : now, null, 2) + '\n');
   console.log(`recorded ${Object.keys(now).length} hashes in docs/baseline/golden.json`);
   process.exit(0);
 }
 if (!fs.existsSync(file)) { console.error('no docs/baseline/golden.json yet: run with --update'); process.exit(1); }
 const ref = JSON.parse(fs.readFileSync(file, 'utf8'));
-let bad = 0;
+let bad = 0, stale = 0;
 for (const k of Object.keys(now)) {
   const same = ref[k] === now[k];
   if (!same) bad++;
   console.log(`${same ? 'same     ' : 'DIFFERENT'}  ${k}${same ? '' : `\n             was ${ref[k]}\n             now ${now[k]}`}`);
 }
-console.log(bad ? `\n${bad} of ${Object.keys(now).length} differ` : `\nall ${Object.keys(now).length} identical`);
-process.exit(bad ? 1 : 0);
+// a line recorded for a battle since removed or renamed proves nothing: say so (--quick plays no battles, so it cannot tell)
+if (!args.includes('--quick')) for (const k of Object.keys(ref)) if (!(k in now)) { stale++; console.log(`STALE      ${k}`); }
+console.log(bad || stale ? `\n${bad} of ${Object.keys(now).length} differ${stale ? `; ${stale} recorded but no longer produced` : ''}` : `\nall ${Object.keys(now).length} identical`);
+process.exit(bad || stale ? 1 : 0);
