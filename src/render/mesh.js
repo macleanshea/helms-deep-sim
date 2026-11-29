@@ -215,8 +215,8 @@ export class MeshBuilder {
   /**
    * Skin a row of rings with smooth normals. A ring is { c, u, v, col? }: its points are
    * c + u cos t + v sin t. Repeat a ring to put a hard crease there; a ring of zero radius closes
-   * the surface to a point. Options: capA / capB (default true), flat, n0 / n1 to skin only part
-   * of the way round (an open shell, lit on both sides).
+   * the surface to a point. Options: capA / capB (default true), flat, a0 / a1 (start and end angle,
+   * radians) to skin only part of the way round (an open shell, lit on both sides).
    */
   loft(rings, n, col, part = 0, o = {}) {
     const m = rings.length, a0 = o.a0 || 0, a1 = o.a1 == null ? TAU : o.a1, closed = Math.abs(a1 - a0 - TAU) < 1e-6;
