@@ -104,3 +104,8 @@ from **Next**.
   Hundred 1/3 0%, Escalade 3/3 82%, Siege Train 3/3 58%, Flood 3/3 40%. Golden re-recorded; it reproduces.
 - Checks: 25 of 25. Keep passes only because the Siege Train fall-back lost one night of three this run (88% left
   on the other two against 58% holding): it is bimodal and still pays there, as accepted.
+
+### Part 6 (asked by the owner: review the repository, clean up the code, address tech debt, fix bugs found)
+
+- Started from main at 1c548d6 (pull request macleanshea/helms-deep-sim#14 merged). Baseline before any change:
+  `npm run golden`, `npm run maplint`, `npm run checks` (results recorded below once run).
