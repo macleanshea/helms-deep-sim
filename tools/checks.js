@@ -100,7 +100,7 @@ function play(setup, opts = {}) {
       if (!d.crew) continue;
       const k = e * 65536 + sim.gen[e];
       let r = P.engines.get(k);
-      if (!r) P.engines.set(k, (r = { key: d.key, life: 0, idle: 0, idleEdge: 0, crewed: false, x0: sim.x[e] }));
+      if (!r) P.engines.set(k, (r = { key: d.key, life: 0, idle: 0, idleEdge: 0, crewed: false }));
       const st = sim.state[e];
       if (st === S_DONE || st === S_WAIT) continue;
       r.life++;
@@ -144,7 +144,7 @@ function play(setup, opts = {}) {
         const d = UNITS[sim.type[i]];
         if (d.cls !== C.INF) continue;
         if (sim.state[i] !== S_MOVE) { const k = (((sim.y[i] / 2) | 0) * FINE_W + ((sim.x[i] / 2) | 0)) * 2 + sim.el[i], v = (cells.get(k) || 0) + 1; cells.set(k, v); if (v > P.lanes.maxCell) P.lanes.maxCell = v; }
-        if (!moved[i] && sim.gen[i] === g0[i] && i < x0.length) { const w = Math.hypot(sim.x[i] - x0[i], sim.y[i] - y0[i]); if (w > P.lanes.wander) P.lanes.wander = w; }
+        if (!moved[i] && sim.gen[i] === g0[i]) { const w = Math.hypot(sim.x[i] - x0[i], sim.y[i] - y0[i]); if (w > P.lanes.wander) P.lanes.wander = w; }
         const w = d.wdef;
         if (!w || w.arc || w.key === 'gl' || sim.ammo[i] < 1 || sim.state[i] === S_MOVE) continue;
         if (sim.x[i] - sim.orcMaxX < w.range) { if (P.lanes.firstContact < 0) P.lanes.firstContact = t; if (t > P.lanes.firstContact + 30) { P.lanes.inReach++; if (sim.rank[i] > 2) P.lanes.blocked++; } }
@@ -308,7 +308,7 @@ const CHECKS = {
         const probe = new Sim(map, s, null);
         s.groups = s.groups.filter((g) => !(g.team === DEF && UNITS[U[g.type]].cls === C.INF && map.seg[map.cellOf(g.x, g.y)] >= 0 && probe.sectorAt(g.x, g.y) === 2));
         const P = play(s, { policy: 'auto', max: 700 });
-        P.sim.wl.plans.forEach((p, w) => { if (p && p.main >= 0) picks.push(p.main); });
+        P.sim.wl.plans.forEach((p) => { if (p && p.main >= 0) picks.push(p.main); });
       }
       return picks;
     };
