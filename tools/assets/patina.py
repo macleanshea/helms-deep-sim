@@ -46,7 +46,7 @@ if dst == "install":
     for old in glob.glob(os.path.join(out, "patina.*.webp")): os.remove(old)
     open(os.path.join(out, name), "wb").write(data)
     mf = os.path.join(out, "manifest.json"); man = json.load(open(mf))
-    man.setdefault("textures", {})["patina"] = {"file": name, "bytes": len(data)}
+    man.setdefault("textures", {})["patina"] = {"file": name}
     open(mf, "w").write(json.dumps(man, indent=2) + "\n")
     dst = name
 else:

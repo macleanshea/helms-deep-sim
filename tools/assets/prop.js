@@ -66,6 +66,6 @@ const bin = Buffer.concat(parts), file = `${name}-prop.${crypto.createHash('sha2
 for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}-prop.`)) fs.unlinkSync(path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, file), bin);
 const mf = path.join(OUT, 'manifest.json'), manifest = JSON.parse(fs.readFileSync(mf, 'utf8'));
-manifest.props = manifest.props || {}; manifest.props[name] = { file, bytes: bin.length };
+manifest.props = manifest.props || {}; manifest.props[name] = { file };
 fs.writeFileSync(mf, JSON.stringify(manifest, null, 2) + '\n');
 console.log(`${name}: ${file} ${(bin.length / 1024).toFixed(0)} KB (${np} places, ${tris.length / 3} triangles; stands out ${reach.toFixed(3)} of its height at most, ${foot.toFixed(3)} at its foot)`);

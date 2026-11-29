@@ -426,7 +426,7 @@ function buildUnit(name) {
   fs.writeFileSync(path.join(OUT, packFile), pack);
   for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}.`) && f !== packFile && f !== texFile) fs.unlinkSync(path.join(OUT, f)); // (the unit's earlier files go only once the new ones are there: a build that fails leaves the old ones in place)
   console.log(`${name}: ${packFile} ${(pack.length / 1024).toFixed(0)} KB (${lods.map((l) => `${l.triangles} tris / ${l.vertices} verts`).join(', ')}; ${nb} bones, ${frames.length} frames in ${clips.length} clips: ${clips.map((c) => `${c.name} ${c.frames}${c.stride ? ` stride ${c.stride} m` : ''}`).join(', ')})${texFile ? `, ${texFile} ${(fs.statSync(path.join(OUT, texFile)).size / 1024).toFixed(0)} KB` : ''}`);
-  return { pack: packFile, texture: texFile, bytes: pack.length };
+  return { pack: packFile, texture: texFile };
 }
 
 const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
