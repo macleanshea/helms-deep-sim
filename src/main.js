@@ -1317,7 +1317,7 @@ function frame(now) {
   // level back up after it has run clean for a while. A level that failed is not tried again at once, and waits longer
   // each time it fails.
   const g = app.gfx;
-  if (g.auto && !document.hidden && rdt < 0.25) {
+  if (g.auto && !document.hidden) {
     // (what a frame costs on this screen at best: a 30 Hz screen is not "slow" at 33 ms)
     g.best = Math.min(rdt, g.best + rdt * 0.0005);
     if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
@@ -1331,7 +1331,7 @@ function frame(now) {
           g.retryAt = now + g.backoff; g.calm = 0;
           app.applyQuality(GFX_ORDER[at - 1]); g.holdUntil = now + 2500;
         } else if (g.slow <= g.n / 40) {
-          g.calm += now - g.w0;
+          g.calm += Math.min(now - g.w0, 2600); // (a window is at most this long: time away from the tab is not clean running)
           if (now - g.raisedAt > 45000) g.backoff = 60000; // (the last step up has held: start afresh)
           if (g.calm >= 20000 && at < GFX_ORDER.length - 1 && now >= g.retryAt) { /* twenty clean seconds */ g.calm = 0; g.raisedAt = now; app.applyQuality(GFX_ORDER[at + 1]); g.holdUntil = now + 2500; }
         } else g.calm = 0;
