@@ -203,7 +203,7 @@ export class Renderer {
 
     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
     this.vp = new Float32Array(16);
-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them)
+    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float64Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them: the scores as doubles, so that equal ones compare equal)
     this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
     this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
