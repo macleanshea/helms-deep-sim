@@ -313,7 +313,7 @@ export const platoonMethods = {
       if (this.state[L] !== S_DONE && this.state[L] !== S_ACT) continue;
       const sg = this.segs[k], ring = sg.group === 1, f = ring ? this.ringFoot[k] : null;
       if (ring && !f) continue;
-      const hx = ring ? f.hx : sg.x + sg.nx * (sg.half - 1.6), hy = ring ? f.hy : sg.y + sg.ny * (sg.half - 1.6), wg = sg.group;
+      const h = ring ? null : this._wallHead(k), hx = ring ? f.hx : h.x, hy = ring ? f.hy : h.y, wg = sg.group;
       if (this._defNear(hx, hy, 6, 1) || this._attAt(hx, hy) >= 2) continue; // (someone is at its head already: his own men, or its climbers)
       // the nearest man of an auto platoon on that wall, standing at his post
       let bi = -1, bd = PARTY_R * PARTY_R;

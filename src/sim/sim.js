@@ -107,6 +107,7 @@ export class Sim {
     this.deadG = new Uint8Array(NC);  // ground hugging the foot of a wall: hard to hit from on top of it
     this.orcBlock = new Uint8Array(NC);
     this.ladderAt = new Int32Array(NC).fill(-1); this.lad = new Uint8Array(NC);
+    this.wallHead = [];               // where a ladder or tower against each stretch of the Deeping Wall lands its men (see _wallHead)
     for (let c = 0; c < NC; c++) if (this.mtype[c] === T.DOOR) this.orcBlock[c] = 1;
     // field works
     this.ob = new Uint8Array(NC); this.wireHp = new Int16Array(NC); this.avHp = new Int16Array(NC); this.mines = new Uint8Array(NC);
@@ -860,10 +861,22 @@ export class Sim {
       // (off a lashed ladder he steps exactly onto the walk: the ring's walk is narrow against its 4 m cells)
       const j = long ? 0 : 1;
       this.x[i] = this.tx[i] + (this.rand() - 0.5) * j; this.y[i] = this.ty[i] + (this.rand() - 0.5) * j;
+      if (!this.elev[this.map.cellOf(this.x[i], this.y[i])]) { this.x[i] = this.tx[i]; this.y[i] = this.ty[i]; } // (a step to the side that would put him off the walk: he is back on the ground the next tick)
       this.state[i] = S_MOVE; this.target2[i] = -1; this.el[i] = 1; this.target[i] = -1;
       return;
     }
     this.x[i] = this.bx[i] + (this.tx[i] - this.bx[i]) * u; this.y[i] = this.by[i] + (this.ty[i] - this.by[i]) * u;
+  }
+
+  /**
+   * Where on the walk a ladder or tower against stretch k of the Deeping Wall lands its men: a pace inside the parapet,
+   * stepped inward until it stands squarely in the stretch's own cells (as for the ring: see _ringHeadAt). On a 4 m grid
+   * the point a fixed 1.6 m inside the face lies in a ground cell on some stretches, and nobody could start up a ladder there.
+   */
+  _wallHead(k) {
+    let h = this.wallHead[k];
+    if (!h) { const s = this.segs[k]; h = this.wallHead[k] = this._ringHeadAt(k) || { x: s.x + s.nx * (s.half - 1.6), y: s.y + s.ny * (s.half - 1.6) }; }
+    return h;
   }
 
   _unlink(L) {
@@ -1076,7 +1089,7 @@ export class Sim {
             const off = tower ? 4.6 : 2.8;
             this.x[i] = s.x + s.nx * (s.half + off); this.y[i] = s.y + s.ny * (s.half + off);
             this.px[i] = this.x[i]; this.py[i] = this.y[i];
-            this.tx[i] = s.x + s.nx * (s.half - 1.6); this.ty[i] = s.y + s.ny * (s.half - 1.6);
+            { const h = this._wallHead(k); this.tx[i] = h.x; this.ty[i] = h.y; }
             this.rot[i] = Math.atan2(-s.ny, -s.nx);
             const cw = this.map.cellOf(this.tx[i], this.ty[i]);
             this.ladderAt[cw] = i; this.lad[cw] = 1; this.navDirty = true;
@@ -1235,7 +1248,9 @@ export class Sim {
     const k = this.aux2[i], s = this.segs[k];
     const a = (this.rand() - 0.5) * 3;
     this.ammo[i]--; this.count[ORC]--;
-    const j = this.spawn(U.uruk, this.tx[i] + s.tx * a, this.ty[i] + s.ty * a, this.rot[i], this.target[i]);
+    let ux = this.tx[i] + s.tx * a, uy = this.ty[i] + s.ty * a;
+    if (!this.elev[this.map.cellOf(ux, uy)]) { ux = this.tx[i]; uy = this.ty[i]; } // (off the end of the walk: he steps out at the head itself)
+    const j = this.spawn(U.uruk, ux, uy, this.rot[i], this.target[i]);
     if (j >= 0) { this.state[j] = S_MOVE; this.el[j] = 1; }
   }
 

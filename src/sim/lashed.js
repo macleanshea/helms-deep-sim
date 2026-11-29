@@ -271,7 +271,7 @@ export const lashedMethods = {
       // the head: on the Hornburg's ring for a lashed ladder, else on the Deeping Wall's walk
       const s = this.segs[k], ring = s.group === 1, f = ring ? this.ringFoot[k] : null;
       if (ring && !f) continue;
-      const hx = ring ? f.hx : s.x + s.nx * (s.half - 1.6), hy = ring ? f.hy : s.y + s.ny * (s.half - 1.6);
+      const h = ring ? null : this._wallHead(k), hx = ring ? f.hx : h.x, hy = ring ? f.hy : h.y;
       if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
       const cx = (hx / DCS) | 0, cy = (hy / DCS) | 0;
       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
