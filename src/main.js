@@ -1297,6 +1297,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const real = (now - last) / 1000, rdt = Math.min(0.1, real); // (the battle, camera and effects take the clamped step; the frame-time record takes the real one)
   last = now;
+  if (renderer.lost && (!app.paused || !lostNote || !lostNote.isConnected)) renderer.onLost(); // (the pause can be undone and the notice cleared: hold the battle and say why again)
   app.clock += rdt;
 
   // Graphics quality on Auto: one level down when this machine is not holding the frame rate at the present one, one
@@ -1500,7 +1501,8 @@ ui.refreshPresets(loadBest());
 resize();
 app.loadPreset('empty', true, true); // an empty field behind the welcome screen, until a mode is chosen
 fitCamera();
-renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); };
+let lostNote = null; // (the notice of a lost context: held on screen, where a banner fades after four seconds, since the page stays dead until it is reloaded)
+renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); lostNote = document.querySelector('#banner div'); if (lostNote) lostNote.style.animation = 'none'; };
 if (renderer.lost) renderer.onLost();
 requestAnimationFrame((t) => { last = t; frame(t); loading.set(100); loading.done(params.has('bench') ? 0 : 800); });
 if (!params.has('bench')) ui.showWelcome();
