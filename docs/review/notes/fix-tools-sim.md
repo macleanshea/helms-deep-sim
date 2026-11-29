@@ -65,3 +65,44 @@ Step 4. headless.js (golden baseline done, so it may be edited). Case script scr
 Next: headless-error-path-drops-stack (headless catch + errorLine shared with golden.js and matrix.js),
 golden-update-records-errors, golden-stale-keys-never-reported, golden-header-each-challenge,
 matrix-args-silently-ignored, matrix-header-example-recon; then full golden under the lock.
+
+Step 5.
+- headless-error-path-drops-stack: FIXED 5f85620. headless.js: `usage()` marks call errors (preset, policy
+  (now validated in runBattle), garrison, option, flag, numbers); catch prints err.stack for anything else;
+  exported `errorLine(stderr)` used by golden.js and matrix.js. Test: scratch headless with sim.stepp():
+  before "sim.stepp is not a function", after the stack; errorLine on it gives
+  "TypeError: sim.stepp is not a function (at runBattle (...:58:9))"; on an uncaught error's stderr it gives the
+  TypeError line where the old pick gave "Node.js v22.23.5" (scratchpad/fts/errline.mjs).
+- golden-update-records-errors: FIXED 0d43e71. Scratch copies (file redirected to scratchpad/fts/golden-scratch.json,
+  BATTLES replaced; they never name docs/baseline): before `--update` with an unknown preset recorded "ERROR ..."
+  and exit 0, compare "all 7 identical"; after: prints the failed key, "not recorded: a battle failed", exit 1,
+  file not written.
+- golden-stale-keys-never-reported: FIXED 423802d. Compare without --quick prints `STALE <key>` and exits 1
+  ("0 of 8 differ; 1 recorded but no longer produced"); `--quick --update` still merges; full `--update` writes
+  `now` alone (stale key gone). Shown on the scratch copy, before and after.
+- golden-header-each-challenge: FIXED d433966 (comment). `golden --quick`: all 6 identical.
+- checks-keep-replays-shared-battles: MEASURED. first-night-only scratch, `deep keep`: before prints the keep verdict
+  twice, 4 m 20 s; after once, 2 m 31 s; keep row identical ("fell back 3/3, 95% left; held the wall 3/3, 70% left"),
+  deep row identical.
+- checks-tanks-layout-depend-on-order: FIXED (commit "The tanks and layout checks number their groups from 1").
+  scratchpad/fts/ids.out: before, tanks alone 282 blows but after layout 1459 (4 of 4 destroyed); after the fix
+  282 in both orders; layout rows identical in all four runs.
+- MISTAKE to report: scratchpad/fts/mcases.sh had a last case `matrix.js first-night` (a bare word). The old
+  matrix ignores it and ran the full default 36 battles on all 4 cores, outside the cpu lock (several minutes).
+  Case removed. It does show the defect (unknown arguments ignored).
+Next: matrix-args-silently-ignored, matrix-header-example-recon; full golden; checks run
+(crews rifles silence stuck lanes captains); browser smoke + uicheck.
+
+Step 6.
+- matrix-args-silently-ignored: FIXED f278484. matrix.js: argument walk (known flag + value, else usage and exit 1),
+  --seeds must be a positive integer, --horde forwarded, per-cell "(n failed)" / "no result (n failed)", exit 1 when
+  any battle failed. Cases in scratchpad/fts/mcases.sh; mcases-before.out / mcases-after.out. After: `--seeds 2,3`,
+  `--seeds` (no value), `--preset ...`, bare `first-night`, `--seeds 0`, `--seeds 1.5` all exit 1 with usage;
+  `--horde 500` now gives 499/499 attackers (was the stock 4165); a recon row gives "no result (2 failed)", exit 1.
+- matrix-header-example-recon: FIXED 63a02fb. Example uses first-night,garrison "(seeds 1-5)"; default presets from
+  PRESETS (same six, same order: printed and compared). `matrix --policies none --seeds 1 --max 1` runs all six.
+All 20 findings handled (20 fixed, 0 skipped). Deviation from the checker's plan: tanks/layout fixed inside
+tools/checks.js (renumber) instead of exporting resetGroupIds from src/scenarios.js.
+Running in the background now: full golden -> scratchpad/fts/golden-final.txt, then
+`node tools/checks.js crews rifles silence stuck lanes captains tanks layout` -> scratchpad/fts/checks-final.txt.
+Then: browser smoke (port 5380) and tools/uicheck.js under /tmp/hd-browser.lock; read the screenshots.

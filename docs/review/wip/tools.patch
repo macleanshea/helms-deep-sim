@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/17] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/20] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/17] The silence check sets aside a surge called in a
+Subject: [PATCH 02/20] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/17] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/20] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/17] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/20] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/17] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/20] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/17] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/20] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/17] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/20] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/17] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/20] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/17] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/20] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/17] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/20] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/17] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/20] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/17] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/20] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/17] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/20] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/17] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/20] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/17] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/20] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/17] golden reports a recorded line that is no longer
+Subject: [PATCH 16/20] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/17] golden's header says which battles are hashed: the
+Subject: [PATCH 17/20] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -835,6 +835,164 @@ index 945d939..a7962c7 100644
  import { spawn } from 'node:child_process';
  import { createHash } from 'node:crypto';
  import { fileURLToPath } from 'node:url';
+-- 
+2.43.0
+
+
+From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:15:17 +0000
+Subject: [PATCH 18/20] The tanks and layout checks number their groups from 1,
+ so they play the same battle whatever ran before them
+
+Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
+after layout 1459. Done in the check (as the door check does), so src/scenarios.js is not touched.
+
+checks-tanks-layout-depend-on-order
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/checks.js | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/checks.js b/tools/checks.js
+index 6fa593e..c1e2e1a 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -171,6 +171,8 @@ function crowded(sim, i) {
+   return full >= 2;
+ }
+ 
++/** Number a hand-built scenario's groups from 1: formation jitter is seeded by group id, and the ids run on from whatever was built before. */
++const renumber = (groups) => { groups.forEach((g, k) => { g.id = k + 1; }); return groups; };
+ const preset = (key, seed, sandbox = false) => { const s = buildPreset(map, key, sandbox, 'ref'); s.options.seed = seed; return s; }; // (a Build challenge with its suggested garrison)
+ const results = [];
+ /** `open`: a known, unsolved problem. It is reported as OPEN and does not fail the run. */
+@@ -327,7 +329,7 @@ const CHECKS = {
+     for (const t of [0.3, 0.5, 0.7]) { const p = map.wallAt(t); groups.push(makeGroup('rifle', 30, p.x, p.y, p.ang, 60)); }
+     groups.push(makeGroup('tank', 2, mid.x - 200, mid.y - 40, Math.PI / 2, 40), makeGroup('ifv', 2, mid.x - 200, mid.y + 50, Math.PI / 2, 40));
+     groups.push(...horde(3000, { waves: 1, layout: true, catapults: 0, rams: 0, towers: 0 }));
+-    const P = play({ groups, options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
++    const P = play({ groups: renumber(groups), options: { sandbox: true, dawn: 0, rout: 0.01, seed: 1 } }, { policy: 'none', max: 420 });
+     const dead = P.fwd.filter((f) => f.diedT >= 0), melee = P.fwd.reduce((a, f) => a + (f.hitsBy.smash || 0) + (f.hitsBy.melee || 0), 0);
+     verdict('forward armor', melee >= 20, `four vehicles 200 m in front of the wall took ${melee} blows from the horde's blades and trolls (wanted 20 or more: they were attacked, not walked past)`,
+       `${dead.length} of ${P.fwd.length} destroyed${dead.length ? ' (' + dead.map((f) => `${f.key} at ${Math.round(f.diedT)} s by ${f.by}`).join(', ') + ')' : ''} · attacker-seconds spent beyond them while they lived: ${P.past}`);
+@@ -431,7 +433,7 @@ const CHECKS = {
+     const rows = [];
+     let ok = true;
+     for (const n of [500, 2000, 8000, 20000, 30000, 40000]) {
+-      const groups = [makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })];
++      const groups = renumber([makeGroup('rifle', 10, AP.testRifles[0], AP.testRifles[1]), ...horde(n, { waves: 1, layout: true })]);
+       const sim = new Sim(map, { groups, options: { sandbox: true, dawn: 0, rout: 0.01 } }, null);
+       let want = 0, engines = 0; for (const g of groups) if (g.team === ORC) { const d = UNITS[U[g.type]]; want += g.count * sim._per(d); if (d.crew) engines += g.count; }
+       let placedE = 0; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && UNITS[sim.type[i]].crew) placedE++;
+-- 
+2.43.0
+
+
+From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:15:46 +0000
+Subject: [PATCH 19/20] matrix refuses an unknown argument or a bad --seeds,
+ passes --horde on, counts failed battles in its summary and exits 1 when one
+ failed
+
+matrix-args-silently-ignored
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/matrix.js | 20 +++++++++++++++-----
+ 1 file changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/tools/matrix.js b/tools/matrix.js
+index 1016761..b1ecf6f 100644
+--- a/tools/matrix.js
++++ b/tools/matrix.js
+@@ -8,12 +8,21 @@ import os from 'node:os';
+ import { errorLine } from './headless.js';
+ 
+ const args = process.argv.slice(2);
++// every argument is a known flag and its value: a misspelled one (headless's --preset, --seed) would otherwise run the whole default table
++const FLAGS = ['presets', 'policies', 'seeds', 'opt', 'max', 'garrison', 'horde'];
++const stop = (m) => { console.error(`${m}\nusage: node tools/matrix.js [--presets a,b] [--policies none,auto] [--seeds n] [--max seconds] [--garrison ref|rifles|empty] [--horde n] [--opt key=value]`); process.exit(1); };
++for (let i = 0; i < args.length; i += 2) {
++  if (!args[i].startsWith('--') || !FLAGS.includes(args[i].slice(2))) stop(`unknown argument ${args[i]}`);
++  if (args[i + 1] === undefined || args[i + 1].startsWith('--')) stop(`missing value for ${args[i]}`);
++}
+ const get = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+ const presets = get('presets', 'first-night,garrison,three-hundred,escalade,siege-train,flood').split(',');
+ const policies = get('policies', 'none,auto').split(',');
+-const seeds = Array.from({ length: +get('seeds', 3) }, (_, i) => i + 1);
++const nSeeds = Number(get('seeds', 3));
++if (!Number.isInteger(nSeeds) || nSeeds < 1) stop('--seeds wants a count (seeds 1 to n)');
++const seeds = Array.from({ length: nSeeds }, (_, i) => i + 1);
+ const extra = [];
+-for (let i = 0; i < args.length; i++) if (args[i] === '--opt' || args[i] === '--max' || args[i] === '--garrison') extra.push(args[i], args[i + 1]);
++for (let i = 0; i < args.length; i += 2) if (args[i] === '--opt' || args[i] === '--max' || args[i] === '--garrison' || args[i] === '--horde') extra.push(args[i], args[i + 1]);
+ 
+ const jobs = [];
+ for (const p of presets) for (const pol of policies) for (const s of seeds) jobs.push({ p, pol, s });
+@@ -48,9 +57,10 @@ for (const r of results) {
+ // one line per preset x policy
+ console.log('');
+ for (const p of presets) for (const pol of policies) {
+-  const rs = results.filter((r) => !r.error && r.preset === p && r.policy === pol);
+-  if (!rs.length) continue;
++  const cell = results.filter((r) => r.preset === p && r.policy === pol), rs = cell.filter((r) => !r.error), errs = cell.length - rs.length;
++  if (!rs.length) { if (errs) console.log(`${pad(p, 15)}${pad(pol, 8)}no result (${errs} failed)`); continue; }
+   const wins = rs.filter((r) => r.win).length;
+   const med = (f) => { const v = rs.map(f).sort((a, b) => a - b); return v[v.length >> 1]; };
+-  console.log(`${pad(p, 15)}${pad(pol, 8)}wins ${wins}/${rs.length}   median end ${Math.round(med((r) => r.t))}s${rs[0].dawn ? ` (${med((r) => r.t / r.dawn).toFixed(2)} of dawn)` : ''}   median survivors ${Math.round(100 * med((r) => r.defEnd / r.def0))}%   ladders raised ${Math.round(100 * med((r) => r.siege.laddersUp / Math.max(1, r.siege.ladders)))}%   first at the wall ${rs[0].dawn ? med((r) => (r.siege.firstWallT < 0 ? 9 : r.siege.firstWallT / r.dawn)).toFixed(2) + ' of dawn' : Math.round(med((r) => r.siege.firstWallT)) + 's'}`);
++  console.log(`${pad(p, 15)}${pad(pol, 8)}wins ${wins}/${rs.length}${errs ? ` (${errs} failed)` : ''}   median end ${Math.round(med((r) => r.t))}s${rs[0].dawn ? ` (${med((r) => r.t / r.dawn).toFixed(2)} of dawn)` : ''}   median survivors ${Math.round(100 * med((r) => r.defEnd / r.def0))}%   ladders raised ${Math.round(100 * med((r) => r.siege.laddersUp / Math.max(1, r.siege.ladders)))}%   first at the wall ${rs[0].dawn ? med((r) => (r.siege.firstWallT < 0 ? 9 : r.siege.firstWallT / r.dawn)).toFixed(2) + ' of dawn' : Math.round(med((r) => r.siege.firstWallT)) + 's'}`);
+ }
++process.exit(results.some((r) => r.error) ? 1 : 0);
+-- 
+2.43.0
+
+
+From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:15:48 +0000
+Subject: [PATCH 20/20] matrix takes its default presets from PRESETS, and its
+ usage example names presets that exist
+
+matrix-header-example-recon
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/matrix.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/matrix.js b/tools/matrix.js
+index b1ecf6f..f2b902e 100644
+--- a/tools/matrix.js
++++ b/tools/matrix.js
+@@ -1,11 +1,12 @@
+ // Balance matrix: every preset x policy x seed, run in parallel, printed as a table.
+ //
+ //   node tools/matrix.js                       all challenge presets, policies none+auto, seeds 1-3
+-//   node tools/matrix.js --presets recon,garrison --seeds 5 --policies auto --opt cpRate=0.03
++//   node tools/matrix.js --presets first-night,garrison --seeds 5 --policies auto --opt cpRate=0.03   (seeds 1-5)
+ import { spawn } from 'node:child_process';
+ import { fileURLToPath } from 'node:url';
+ import os from 'node:os';
+ import { errorLine } from './headless.js';
++import { PRESETS } from '../src/scenarios.js';
+ 
+ const args = process.argv.slice(2);
+ // every argument is a known flag and its value: a misspelled one (headless's --preset, --seed) would otherwise run the whole default table
+@@ -16,7 +17,7 @@ for (let i = 0; i < args.length; i += 2) {
+   if (args[i + 1] === undefined || args[i + 1].startsWith('--')) stop(`missing value for ${args[i]}`);
+ }
+ const get = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+-const presets = get('presets', 'first-night,garrison,three-hundred,escalade,siege-train,flood').split(',');
++const presets = get('presets', PRESETS.filter((p) => !p.hidden && p.key !== 'empty').map((p) => p.key).join(',')).split(',');
+ const policies = get('policies', 'none,auto').split(',');
+ const nSeeds = Number(get('seeds', 3));
+ if (!Number.isInteger(nSeeds) || nSeeds < 1) stop('--seeds wants a count (seeds 1 to n)');
 -- 
 2.43.0
 

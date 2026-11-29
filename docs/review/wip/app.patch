@@ -1,7 +1,7 @@
 From e51129d0168d525e80a259f3e1819d5829804a8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:47 +0000
-Subject: [PATCH 1/4] A place or tool drag is tied to the tool it began with:
+Subject: [PATCH 1/5] A place or tool drag is tied to the tool it began with:
  canceling or changing the tool mid-drag (Escape, F, T, 1-4) ends the drag
  instead of throwing on release or firing the other tool
 
@@ -94,7 +94,7 @@ index a26f1e5..ae0d979 100644
 From 8aff3838a886a81b9803a5464fab5941b754ff32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 2/4] A canceled pointer ends the drag on the map and on the
+Subject: [PATCH 2/5] A canceled pointer ends the drag on the map and on the
  minimap (no pointerup follows it, so the drag went on following the pointer
  with no button held)
 
@@ -134,7 +134,7 @@ index ae0d979..f760477 100644
 From dad4da0d02a33c2aa5fe587c1ab2c5b400d2411e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:04 +0000
-Subject: [PATCH 3/4] The setup preview is rebuilt only in setup, and starting
+Subject: [PATCH 3/5] The setup preview is rebuilt only in setup, and starting
  a battle clears the pending rebuild: an edit committed in the same frame as
  Begin battle replaced the battle with a preview sim (no effects, no sandbox
  seed)
@@ -175,7 +175,7 @@ index f760477..a1858ed 100644
 From 31c3137cae1a27cdb928ff8e2b2dd4a15b6d2062 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:16 +0000
-Subject: [PATCH 4/4] Load suggested garrison keeps the ids of the measured
+Subject: [PATCH 4/5] Load suggested garrison keeps the ids of the measured
  build: renumbering them moved every formation's scatter off the layout the
  challenge was measured with
 
@@ -201,6 +201,108 @@ index a1858ed..a4959ce 100644
    app.setup.groups = app.setup.groups.filter((g) => g.team !== DEF).concat(ref);
    app.selGroup = null; groupsChanged(); ui.refreshPalette();
  };
+-- 
+2.43.0
+
+
+From 20b8bf2505de8469c683e88a7dfca3a5eca03c61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:17:05 +0000
+Subject: [PATCH 5/5] A formation's count is cut to the men the battle will put
+ there, when it is placed and when its count is edited, and the ghost shows
+ that number: requisition was charged for men who never appeared, and
+ attackers were taken on ground the Sim does not start them on
+
+The fit uses the Sim's own strict test and repeats until it settles, because a smaller count is drawn up as a smaller block that can hold fewer still. Not covered: moving or rotating a formation onto ground with less room.
+
+edit-count-unclamped, orc-place-nonstrict
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 26 ++++++++++++++++++++------
+ 1 file changed, 20 insertions(+), 6 deletions(-)
+
+diff --git a/src/main.js b/src/main.js
+index a4959ce..bad3bd3 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -141,6 +141,11 @@ function groupsChanged(roster = true) {
+   if (roster) ui.refreshRoster();
+   ui.refreshInspector();
+ }
++/**
++ * Cut a formation to the men who will stand there in the battle. The Sim spawns min(count, room), and a smaller count
++ * is drawn up as a smaller block that may hold fewer still, so cut until it settles. Returns the count (0: no room).
++ */
++function fitCount(g) { for (;;) { const n = groupPositions(map, g, true).length / 2; if (n >= g.count) return g.count; g.count = n; } }
+ /** Sandbox or challenge, read off the setup being edited. */
+ app.isSandbox = () => !!(app.setup && app.setup.options.sandbox);
+ /**
+@@ -198,6 +203,9 @@ app.setTypeCount = (type, n) => {
+   else {
+     let acc = 0, done = 0;
+     for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; }
++    // (later waves wait off the map and are brought on elsewhere: they are not fitted to where they are stored)
++    let got = 0; for (const g of gs) { if (g.count > 0 && !(g.phase > 0)) fitCount(g); got += g.count; }
++    if (got < n) ui.toast(`Room for only ${fmt(got)} of ${fmt(n)}`, 'warn');
+     app.setup.groups = app.setup.groups.filter((g) => g.count > 0);
+   }
+   if (app.selGroup && !app.setup.groups.includes(app.selGroup)) app.selGroup = null;
+@@ -211,7 +219,12 @@ app.useSuggested = () => {
+   app.selGroup = null; groupsChanged(); ui.refreshPalette();
+ };
+ app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
+-app.editGroup = (g, patch) => { Object.assign(g, patch); if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2; groupsChanged(); };
++app.editGroup = (g, patch) => {
++  Object.assign(g, patch);
++  if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
++  if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }
++  groupsChanged();
++};
+ app.removeGroup = (g) => { app.setup.groups = app.setup.groups.filter((q) => q !== g); if (app.selGroup === g) app.selGroup = null; groupsChanged(); };
+ 
+ /** The band of wall walk a group posted along a wall takes up: its length, and how far out and in from the wall's center line it reaches. */
+@@ -230,7 +243,7 @@ function groupExtent(g) {
+   const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.spread || 1},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
+   let e = extents.get(g);
+   if (e && e.key === key) return e;
+-  const d = UNITS[U[g.type]], pos = groupPositions(map, g), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
++  const d = UNITS[U[g.type]], pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
+   let a0 = 1e9, a1 = -1e9, p0 = 1e9, p1 = -1e9;
+   for (let k = 0; k < n; k++) { const dx = pos[k * 2] - g.x, dy = pos[k * 2 + 1] - g.y, a = dx * ux + dy * uy, q = -dx * uy + dy * ux; if (a < a0) a0 = a; if (a > a1) a1 = a; if (q < p0) p0 = q; if (q > p1) p1 = q; }
+   if (!n) { const b = groupBounds(g); a0 = -b.hw; a1 = b.hw; p0 = -b.hd; p1 = b.hd; } else { const pad = Math.max(1.2, Math.min(d.spacing * 0.5, 5), (d.rad || 0) + 0.8); a0 -= pad; a1 += pad; p0 -= pad; p1 += pad; }
+@@ -586,9 +599,9 @@ overlay.addEventListener('pointerup', (e) => {
+     const def = UNITS[U[app.tool.type]], q = placement(d);
+     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
+     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
+-    const n = groupPositions(map, g).length / 2;
++    const want = g.count, n = fitCount(g);
+     if (!n) { ui.toast(`${def.name} can't be placed there`, 'warn'); audio.play('deny'); return; }
+-    if (n < g.count) { if (def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(g.count)}`, 'warn'); g.count = n; }
++    if (n < want && def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(want)}`, 'warn');
+     app.setup.groups.push(g);
+     audio.play('click');
+     // (adding to a challenge's garrison opens its order of battle: what was added, and what it costs, is there to see)
+@@ -962,7 +975,8 @@ function drawOverlay(dtReal) {
+       const def = UNITS[U[app.tool.type]], q = placement(d), line = q.line;
+       const g = { id: 0, type: def.key, team: def.team, count: app.brushCount, x: q.x, y: q.y, ang: q.ang, w: q.w, ...q.extra };
+       if (line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4;
+-      const pos = groupPositions(map, g), n = Math.min(g.count, pos.length / 2);
++      const want = g.count; fitCount(g); // (what the click will put down: see fitCount)
++      const pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2);
+       const col = def.team === DEF ? '94,200,242' : '232,87,61';
+       c.fillStyle = `rgba(${col},0.8)`;
+       const step = Math.max(1, Math.ceil(n / 1500)), rr = Math.max(1.3, def.rad * z);
+@@ -986,7 +1000,7 @@ function drawOverlay(dtReal) {
+       if (over) c.fillStyle = '#ff8b73';
+       const pts = cost && app.oobOpen ? `  ·  ${fmt(cost)} pts` : '';
+       const where = q.lock ? 'On the wall  ·  ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court  ·  ' : 'Inner court  ·  ') : '';
+-      c.fillText(n ? `${where}${fmt(n)}${n < g.count && def.cls !== C.OBST ? ' / ' + fmt(g.count) : ''}${pts}${over ? '  ·  over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
++      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? '  ·  over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
+     }
+     return;
+   }
 -- 
 2.43.0
 
