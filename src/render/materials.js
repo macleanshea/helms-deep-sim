@@ -5,7 +5,7 @@
 // Each layer tiles seamlessly; TILE gives its size in meters on the surface.
 
 export const MAT = {
-  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8,
+  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8, // (GRAVEL keeps its number but has no pattern: nothing uses it, and it would draw plain)
   IRON: 9, PAINT: 10, CLOTH: 11, CAMO: 12, HIDE: 13, SKIN: 14, GLASS: 15,
   // not layers of their own: handled in the shaders
   EMIT: 16,      // unlit and bright (tracers, flames)
@@ -134,15 +134,6 @@ const FN = {
   vec3 c = vec3(0.5)*(0.76+0.48*f)*(0.92+0.12*rut);
   c = mix(c, vec3(0.62,0.60,0.56)*(0.8+0.4*p.y), peb*0.85);
   m.alb = c; m.rough = mix(0.82, 0.9, peb); m.spec = 0.2;
-  return m;
-}
-`,
-  6: `M matOf(vec2 uv){
-  vec3 p = pvoro(uv*22., vec2(22.)), q = pvoro(uv*60.+.3, vec2(60.));
-  float st = smoothstep(0., 0.2, p.x);
-  M m; m.h = st*(0.5+0.4*p.y) + smoothstep(0.,0.2,q.x)*0.15;
-  m.alb = vec3(0.5)*(0.62+0.7*p.y)*mix(0.45,1.,st)*(0.9+0.2*q.y)*mix(vec3(1.05,1.,0.93), vec3(0.95,1.,1.05), fract(p.y*5.1));
-  m.rough = 0.9; m.spec = 0.15;
   return m;
 }
 `,
