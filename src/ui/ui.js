@@ -94,7 +94,7 @@ export function buildUI(app, portraits) {
   /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
   ui.showBest = () => {
     const b = !app.isSandbox() && bestScores[preset.value], out = $('presetBest');
-    out.textContent = b ? `Best ${b.score}${b.medal ? ' ★' : ''}` : '';
+    out.textContent = b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '';
     out.hidden = !b;
   };
   ui.refreshPresets = (best) => { bestScores = best; ui.refreshPresetList(); };
