@@ -413,7 +413,7 @@ export const companyMethods = {
       if (this.gState[g] >= 2 || this.gOrder[g]) { this.gFree[g] = 1; continue; }
       if (this.gFree[g]) { this.gFree[g] = 0; if (fm !== F_LOOSE) { this.gForm[g] = F_MARCH; this._reanchor(g); } }
       if ((this.tick + g) % 5 === 0) this._companyThink(g);
-      if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; continue; }
+      if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; this.gStallT[g] = -1; continue; } // (a halt ends a stall: the clock starts again when it marches on)
       if (this.time < this.gWaitT[g]) { this.gSpd[g] = 0; continue; }
       const d = UNITS[this.gType[g]];
       // --- wheel toward the wanted heading, no faster than the outer flank can run
