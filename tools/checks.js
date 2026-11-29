@@ -299,7 +299,7 @@ const CHECKS = {
       const after = rate(at, Math.min(log.length - 1, at + 15));
       if (after > 0.4 * peak) { bad++; notes.push(`${key}/${seed} at ${at} s: still firing at ${pct(after / peak)} of its peak`); }
     }
-    verdict('silence', bad === 0, `${n} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s${late ? `; ${late} too late in the battle to judge` : ''}`, notes.join(' · ') || (n ? 'each was followed by quiet' : 'none called in these battles'));
+    verdict('silence', bad === 0, `${n + late} surges called; ${bad} at a sector still firing at over 40% of its peak in the next 15 s${late ? `; ${late} too late in the battle to judge` : ''}`, notes.join(' · ') || (n ? 'each was followed by quiet' : late ? 'none could be judged' : 'none called in these battles'));
   }],
   intel: ['The horde finds a stretch of wall left empty', () => {
     // strip every defender off the cliff end of the Deeping Wall and see where the main effort goes
