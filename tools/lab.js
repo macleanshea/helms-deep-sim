@@ -4,7 +4,9 @@
 //   node tools/lab.js --sets duel,scale --seeds 2 --tag before
 //   node tools/lab.js --sets duel --filter wall --md docs/lab/duel.md
 //   node tools/lab.js --list                  how many experiments each set holds
-//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir]
+//   node tools/lab.js --search escalade,siege-train --n 40 --seeds 2   random garrisons within a Build challenge's budget (see "garrison search" below)
+//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir --every 30 --box x0,y0,x1,y1 --by type|company|state]
+//   --jobs N   worker threads (default: every core)
 //
 // An experiment is a garrison and a horde put down in one of four settings on the real map and
 // fought to a finish (or to a time limit) with nobody giving orders:
@@ -15,7 +17,7 @@
 // Sets:
 //   duel      one kind of defender, a fixed requisition's worth, against one kind of attack, light and heavy
 //   marginal  a balanced garrison on the wall, plus 400 pts of one thing: what does the addition buy?
-//   scale     1 to 250 of one kind against six times their number, drawn up as a block or as a line
+//   scale     1 to 250 of one kind against 1.5 times their worth of Uruk-hai, drawn up as a block or as a line
 //   threat    the balanced garrison against equal "threat points" of each kind of attack
 // The horde is sized in threat points (TP below), a rough worth per attacker, so that unlike attacks can
 // be compared; a defender's worth is its requisition cost.
