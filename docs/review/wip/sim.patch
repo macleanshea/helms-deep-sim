@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 1/4] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 1/5] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 2/4] orderSeq removed (never read); _nearDef loses its unused
+Subject: [PATCH 2/5] orderSeq removed (never read); _nearDef loses its unused
  first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 3/4] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 3/5] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 4/4] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 4/5] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -208,6 +208,287 @@ index 4d78cf3..7229617 100644
          const mx = nx, my = ny;
          this.timed.push({ t: this.time, f: () => this.explode(mx, my, W.mine.aoe, W.mine.dmg, W.mine, DEF, false) });
        }
+-- 
+2.43.0
+
+
+From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:32:19 +0000
+Subject: [PATCH 5/5] The defender grid, the wire path cost, the fine-cell
+ capacity and the state numbers are imported from sim.js where modules had
+ copied them as literals
+
+sim.js exports DEF_CELL, DEF_W, DEF_H and CAP. lashed.js's look round a ladder head now bounds yy as well as xx.
+support.js keeps its own copy of the defender grid: main.js and ui.js import it directly, and an import of
+sim.js there would make it fail to load unless sim.js came first.
+
+sim-grid-constants-copied-across-modules
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/company.js  |  6 +++---
+ src/sim/director.js | 11 ++++++-----
+ src/sim/engines.js  |  5 ++---
+ src/sim/lashed.js   | 14 +++++++-------
+ src/sim/platoon.js  |  5 +----
+ src/sim/posts.js    |  3 +--
+ src/sim/sim.js      |  3 ++-
+ src/sim/support.js  |  4 +++-
+ src/sim/warlord.js  |  6 +++---
+ 9 files changed, 28 insertions(+), 29 deletions(-)
+
+diff --git a/src/sim/company.js b/src/sim/company.js
+index 892f6e0..84f7a7d 100644
+--- a/src/sim/company.js
++++ b/src/sim/company.js
+@@ -23,13 +23,13 @@
+ 
+ import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
+ import { N_WALL } from '../map.js';
++import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+ 
+ const MAXG = 4096;
+ export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
+ const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
+ const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
+ const SIGHT = 420;          // how far off a company makes out troops standing in the open
+-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
+ const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
+ const COLUMN = 4;           // on the approach march a company is this many files either side of its middle (eight abreast)
+ const DEPLOY = 120;         // it deploys from column into line over the last this many meters before its forming-up line
+@@ -311,7 +311,7 @@ export const companyMethods = {
+       if (!go) {
+         const fo = this.gForce[g];
+         for (const e of this.engines) {
+-          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== 2 && this.state[e] !== 3)) continue;
++          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== S_ACT && this.state[e] !== S_DONE)) continue;
+           if ((this.x[e] - x) ** 2 + (this.y[e] - y) ** 2 < 22500) { go = true; break; }
+         }
+       }
+@@ -375,7 +375,7 @@ export const companyMethods = {
+       ladOf.fill(-1, 0, wl.forces.length);
+       const lmin = UNITS[U.ladder].crew.min;
+       for (const e of this.engines) {
+-        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== 1 || this.crewPts[e] < lmin) continue;
++        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== S_MOVE || this.crewPts[e] < lmin) continue;
+         const k = this.aux2[e], fi = this.gForce[this.grp[e]];
+         if (k < 0 || fi < 0) continue;
+         const r = Math.hypot(this.segs[k].ox - this.x[e], this.segs[k].oy - this.y[e]);
+diff --git a/src/sim/director.js b/src/sim/director.js
+index 6dc38e8..48375cb 100644
+--- a/src/sim/director.js
++++ b/src/sim/director.js
+@@ -9,10 +9,11 @@
+ // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
+ // own "advance after" delay exactly as before.
+ 
+-import { WORLD_W, WORLD_H, DEF, ORC, UNITS, U, C } from '../config.js';
++import { DEF, ORC, UNITS, U, C } from '../config.js';
+ import { LAYOUT } from '../layout.js';
+ import { groupBounds, waveSummary } from '../scenarios.js';
+ import { G_ROUT } from './morale.js';
++import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+ 
+ const TAIL = 330;        // the final wave steps off this long before dawn (s)
+ const MARCH = 3.2;       // pace at which a wave's ranks come over the map edge (m/s)
+@@ -148,13 +149,13 @@ export const directorMethods = {
+       }
+     }
+     const y0 = this.map.wallJoin.y, y1 = this.map.wallTop.y, lo = this.loss, mark = d ? d.lossMark : null;
+-    const cw = WORLD_W / 16, ch = WORLD_H / 16;
++    const cw = OW, ch = OH; // (the grid losses are counted on)
+     for (let cy = 0; cy < ch; cy++) {
+-      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * 16 - y0) / (y1 - y0)) * 3)));
+-      for (let cx = (AP.bled[0] / 16) | 0; cx < cw; cx++) {
++      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * OCS - y0) / (y1 - y0)) * 3)));
++      for (let cx = (AP.bled[0] / OCS) | 0; cx < cw; cx++) {
+         const c = cy * cw + cx;
+         fell[q] += lo[DEF][c];
+-        if (cx * 16 < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
++        if (cx * OCS < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
+       }
+     }
+     const mx = (a) => Math.max(1, a[0], a[1], a[2]);
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index 5f0d41b..0bb7ba5 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -9,12 +9,11 @@
+ //
+ // Also here: defenders throwing a raised ladder back off the wall.
+ 
+-import { WORLD_W, WORLD_H, DT, ORC, UNITS, U, R, C, T } from '../config.js';
+-import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
++import { DT, ORC, UNITS, U, R, C, T } from '../config.js';
++import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+ 
+ import { LASHED_GAP } from './lashed.js';
+ 
+-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
+ const DRAFT_R2 = 45 * 45;
+ 
+ export const engineMethods = {
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index 3787c83..afbe3d1 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -16,8 +16,8 @@
+ // ladder's foot to the wall walk it leans on (src/sim/flow.js `jump`). Raising, climbing and throwing down share the
+ // ladder code in sim.js and engines.js.
+ 
+-import { GW, GH, T, OB, U, WORLD_W } from '../config.js';
+-import { S_DONE, S_ACT } from './sim.js';
++import { GW, GH, T, OB, U } from '../config.js';
++import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
+ 
+ const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
+ const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
+@@ -132,7 +132,7 @@ export const lashedMethods = {
+     for (const e of this.engines) {
+       if (e === L || this.type[e] !== this.type[L] || !this.alive[e] || this.lashMate[e] >= 0 || this.isLashed[e]) continue;
+       const st = this.state[e];
+-      if (st !== 1 && st !== 5) continue;               // (on the move or waiting: one raised or being raised stays where it is)
++      if (st !== S_MOVE && st !== S_WAIT) continue;     // (on the move or waiting: one raised or being raised stays where it is)
+       if (this.crewPts[e] < min) continue;              // (one lying with nobody to carry it is no use)
+       const k = this.aux2[e];
+       // one still bound for the Deeping Wall is taken only if it is a long way from it; one bound for the ring with no
+@@ -273,9 +273,9 @@ export const lashedMethods = {
+       if (ring && !f) continue;
+       const hx = ring ? f.hx : s.x + s.nx * (s.half - 1.6), hy = ring ? f.hy : s.y + s.ny * (s.half - 1.6);
+       if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
+-      const cx = (hx / 8) | 0, cy = (hy / 8) | 0, DW = WORLD_W / 8; // (the defender grid: 8 m cells)
++      const cx = (hx / DCS) | 0, cy = (hy / DCS) | 0;
+       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
+-        if (xx < 0 || yy < 0 || xx >= DW) continue;
++        if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;
+         for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) {
+           if (!this.alive[j] || !this.el[j]) continue;
+           if ((this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2 > 100) continue;
+@@ -301,7 +301,7 @@ export const lashedMethods = {
+       if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = 0; continue; }
+       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
+       const o = ob[c];
+-      if (o) v += (o & OB.WIRE ? 70 : 0) + (o & OB.AV ? 6 : 0);
++      if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
+       cost[c] = v;
+     }
+     this.srcBuf[0] = this.ringFoot[k].c;
+@@ -323,7 +323,7 @@ export const lashedMethods = {
+    */
+   _lashedLoad(L) {
+     let on = 1; // (the man stepping on)
+-    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === 6 /* S_CLIMB */) on++;
++    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === S_CLIMB) on++;
+     if (on >= 4 && this.rand() < 0.05 * (on - 3)) {
+       const k = this.aux2[L], x = this.x[L], y = this.y[L];
+       this._alert('lashBreak', 20, 'Lashed ladder collapsed · Hornburg', 'good', x, y);
+diff --git a/src/sim/platoon.js b/src/sim/platoon.js
+index a7efcd1..e87cf46 100644
+--- a/src/sim/platoon.js
++++ b/src/sim/platoon.js
+@@ -25,7 +25,7 @@
+ // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
+ 
+ import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
+-import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
++import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
+ import { SUPPLY_R } from './support.js';
+ import { KEEP } from '../map.js';
+ 
+@@ -41,9 +41,6 @@ const PARTY_R = 35;        // a ladder going up unwatched this close along the w
+ const PARTY_N = 3;         // men in it: enough to heave a ladder off
+ const PARTY_T = 40;        // seconds before a party gives it up and goes back to its post
+ 
+-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
+-const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS; // the attacker grid
+-
+ export const platoonMethods = {
+   _initPlatoons() {
+     this.gAuto = new Uint8Array(MAXG).fill(1); this.gFaceX = new Float32Array(MAXG).fill(-1); this.gFaceY = new Float32Array(MAXG);
+diff --git a/src/sim/posts.js b/src/sim/posts.js
+index 3bb4874..2a45c05 100644
+--- a/src/sim/posts.js
++++ b/src/sim/posts.js
+@@ -14,13 +14,12 @@
+ // Lobbed and indirect weapons (grenade launchers, mortars) go over friends' heads and are exempt.
+ 
+ import { WORLD_W, WORLD_H, DEF, ORC, T, UNITS, C } from '../config.js';
+-import { S_MOVE, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
++import { S_MOVE, CAP as FULL, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js'; // (FULL: bodies that fit in one fine cell, as for the attackers)
+ 
+ const LANE = 6;            // how far ahead a friend still blocks (m)
+ const LANE_HALF = 0.5;     // half the width of the lane
+ const REACH2 = 30 * 30;    // a man will not go further than this from his post for a firing position
+ const ARC2 = 0.067;        // cos^2 of 75 degrees
+-const FULL = 4;            // bodies that fit in one fine cell (as for the attackers)
+ 
+ export const postMethods = {
+   /**
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 7229617..33ef084 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -25,10 +25,11 @@ const FINE = 2, FW = WORLD_W / FINE, FH = WORLD_H / FINE; // separation / blast
+ const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS;   // coarse grid of attackers
+ const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;    // coarse grid of defenders
+ const BCS = 8, BW = WORLD_W / BCS, BH = WORLD_H / BCS;    // grid of big bodies (trolls, engines)
+-const CAP = 4;            // most foot soldiers that fit in one fine cell (about one a square meter)
++export const CAP = 4;     // most foot soldiers that fit in one fine cell (about one a square meter)
+ const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300, DOOR_COST = 310; // the Hornburg's doors and the crossing price of the door in a path (map.js holds the stone defaults)
+ export const FINE_CELL = FINE, FINE_W = FW, FINE_H = FH;
+ export const LOSS_CELL = OCS, LOSS_W = OW, LOSS_H = OH;
++export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;
+ 
+ export const S_IDLE = 0, S_MOVE = 1, S_ACT = 2, S_DONE = 3, S_FLEE = 4, S_WAIT = 5, S_CLIMB = 6;
+ export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to climb a ladder, a siege tower, a lashed ladder up the Hornburg's ring
+diff --git a/src/sim/support.js b/src/sim/support.js
+index 9e19a25..6aad196 100644
+--- a/src/sim/support.js
++++ b/src/sim/support.js
+@@ -5,7 +5,9 @@ import { WORLD_W, WORLD_H, DT, DEF, UNITS, U, WEAPONS, TR, C } from '../config.j
+ import { canPlace } from '../scenarios.js';
+ 
+ const W = WEAPONS;
+-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // must match the defender grid in sim.js
++// The defender grid: must match DEF_CELL in sim.js. Not imported from there: main.js and ui.js import this module for SUPPLY_R, and it
++// must load whether or not sim.js has been loaded first (sim.js imports it back).
++const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;
+ export const SUPPLY_R = 60; // re-arm radius of caches and supply drops (m)
+ 
+ // cruising height of each kind of aircraft over open ground, and how far it keeps above the hills
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 4e00bf0..cdfd77a 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -12,7 +12,7 @@
+ 
+ import { CELL, GW, GH, DEF, ORC, T, OB, UNITS, U, C } from '../config.js';
+ import { KEEP } from '../map.js';
+-import { S_WAIT, S_DONE } from './sim.js';
++import { S_MOVE, S_WAIT, S_DONE, WIRE_COST } from './sim.js';
+ import { LAYOUT } from '../layout.js';
+ 
+ const HOLD = 1, BACK = 2;        // company orders
+@@ -460,7 +460,7 @@ export const warlordMethods = {
+       if (gone) {
+         // ladder crews still a long way from the Deeping Wall turn for the Hornburg: they will lash their ladders in pairs
+         for (const e of this.engines) {
+-          if (this.type[e] !== U.ladder || !this.alive[e] || (this.state[e] !== 1 && this.state[e] !== 5)) continue;
++          if (this.type[e] !== U.ladder || !this.alive[e] || (this.state[e] !== S_MOVE && this.state[e] !== S_WAIT)) continue;
+           const k = this.aux2[e];
+           if (k >= 0 && this.segs[k].group === 0 && Math.hypot(this.segs[k].ox - this.x[e], this.segs[k].oy - this.y[e]) > 100) { this.segs[k].claimed--; this.aux2[e] = -1; }
+         }
+@@ -757,7 +757,7 @@ export const warlordMethods = {
+       if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = this.orcBlock[c] && t === T.DOOR ? 310 : 0; continue; } // (as in _nav)
+       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
+       const o = ob[c];
+-      if (o) v += (o & OB.WIRE ? 70 : 0) + (o & OB.AV ? 6 : 0);
++      if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
+       cost[c] = v;
+     }
+     const src = this.srcBuf;
 -- 
 2.43.0
 

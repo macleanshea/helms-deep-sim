@@ -106,3 +106,16 @@ tools/checks.js (renumber) instead of exporting resetGroupIds from src/scenarios
 Running in the background now: full golden -> scratchpad/fts/golden-final.txt, then
 `node tools/checks.js crews rifles silence stuck lanes captains tanks layout` -> scratchpad/fts/checks-final.txt.
 Then: browser smoke (port 5380) and tools/uicheck.js under /tmp/hd-browser.lock; read the screenshots.
+
+Step 7. Final checks (all at HEAD 63a02fb, worktree clean).
+- Full `flock /tmp/hd-cpu.lock node tools/golden.js`: all 13 identical, exit 0; output is byte-identical to the
+  baseline taken before any edit (scratchpad/fts/golden-final.txt vs scratchpad/golden-tools-sim-base.txt).
+- `node tools/checks.js crews rifles silence stuck lanes captains tanks layout` (7 m 42 s under the cpu lock):
+  15 of 15 passed (scratchpad/fts/checks-final.txt). stuck: n60 2, worst 90 s (the checker's numbers with the
+  tick test). rifles: 1% far (86% exposed, 13% near shields of 145,967). silence: 7 surges, none late.
+  captains: "air strikes by the hunter 3, by the stand-in 4". lanes text shows "(limit 0.1%)" and "(limit 31)".
+  tanks 282 blows. keep/deep not run whole (29 battles); measured on the one-preset scratch copy instead.
+- Browser smoke (port 5380): {"started":true,"t":120.3,"def":501,"orc":16766}, no page errors; screenshots
+  1-welcome, 2-setup, 3-battle in scratchpad/smoke-tools look right (setup panel and map; battle at 02:00 with HUD).
+- `tools/uicheck.js`: every line PASS, "no errors on the page", exit 0.
+Done: 20 fixed, 0 skipped, no golden line moved. Nothing pushed.

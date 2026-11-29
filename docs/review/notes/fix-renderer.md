@@ -116,3 +116,9 @@ HDR fallback fault injection       10 page errors in 10 frames (p.bloom)    0 er
 context lost                       not paused, no notice, never restored    renderer.lost, paused, banner "Graphics lost · reload the page" (bad), 0 errors
 context restored                   (no event)                               page reloaded, fresh context
 Next: look at the screenshots, smoke x2, uicheck.
+
+Screenshots looked at (fr/after 1..6): night battle sane, blast light shows, 8-bit fallback picture matches the HDR one,
+"GRAPHICS LOST · RELOAD THE PAGE" banner on one line, welcome screen after the reload.
+golden --quick: all 6 identical (no fix touched structures/mesh/map/layout; none touched src/sim, so the full golden is not required).
+smoke (assets on): {"started":true,"t":120.2,"def":501,"orc":16766}, no page errors; 3-battle.png matches the base run's picture.
+smoke assets=0: queued behind other teams on /tmp/hd-browser.lock (background task); then uicheck.

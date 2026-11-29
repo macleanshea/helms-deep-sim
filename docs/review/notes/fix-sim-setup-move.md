@@ -27,3 +27,29 @@ av then wire, av cleared -> av:0 wire:1; wire cleared -> both 0. (Before: the ot
 sim.js: this.mineProps (Map cell -> props) filled in _addWork; in _move's mine trigger the last prop of the cell gets alive = 0 and propVersion++.
 Check: scratchpad/fsm/mines.mjs three-hundred 400: mines armed 45, mine props 54, alive 45 (before: all 54 alive).
 Next: sim-grid-constants-copied-across-modules, part 1 guards of slot reuse, then golden run 1.
+
+## sim-grid-constants-copied-across-modules: FIXED, one exception (commit "The defender grid, the wire path cost ...")
+sim.js: export DEF_CELL/DEF_W/DEF_H (beside LOSS_*), export CAP.
+engines.js, company.js, platoon.js: local DCS/DW/DH (and platoon's OCS/OW/OH) deleted, imported aliased from sim.js (used inside methods only).
+lashed.js: imports S_MOVE, S_WAIT, S_CLIMB, WIRE_COST, DEF_*; inline 8 replaced; `|| yy >= DH` added in _headTarget's grid loop; literal 70 -> WIRE_COST.
+warlord.js: WIRE_COST and S_MOVE/S_WAIT. company.js: S_MOVE/S_ACT/S_DONE. director.js: /16 -> LOSS_CELL etc. posts.js: FULL is CAP imported.
+EXCEPTION support.js: left with its own DCS copy and a comment. Reason found by test: main.js and ui.js import support.js directly for SUPPLY_R;
+with `import ... from './sim.js'` in support.js, loading support.js before sim.js throws "Cannot access 'supportMethods' before initialization"
+(sim.js's Object.assign at the bottom runs while support.js is still in its dead zone). Today main.js imports sim.js first, but it is a trap.
+Checks: every src/sim file passes node --check; headless first-night 300 s auto --verify: hash 4612598b reproduced (same as main checkout); maplint 8 of 8.
+Next: slot-reuse part 1 guards (neutral?), then golden run 1.
+
+## Golden run 1 (after the 5 neutral commits, HEAD 3e1884d): all 13 identical to docs/baseline/golden.json
+Output kept in notes/golden-sim-setup-move-1.txt and copied to golden-last.txt.
+Baseline outcomes (docs/baseline/golden.json):
+ first-night none: 1ebc117a loss at 546.5 s, 0/91 v 2431/4165 | first-night auto: a2c92072 win at 600 s, 64/91 v 1537/4165
+ garrison none: bb9e5886 loss at 1073.5 s, 0/497 v 7585/18106 | garrison auto: 22e10e92 win at 1200 s, 220/497 v 5427/18106
+ three-hundred none: 972723ea loss at 774 s, 0/309 v 6345/10098 | three-hundred auto s2: 4488350e loss at 764 s, 0/309 v 5468/10098
+ benchmark 400 s: d18e25f8 unfinished, 965/965 v 23663/30242
+
+## sim-slot-reused-in-tick-of-death: decision
+Part 2 (deferred release of freed slots, at the top of _buildAux) removes the hazard at its root for the grids and the 5-tick lists alike,
+so part 1 (per-reader guards) is not added. Part 2 changes battles: done last of the battle-changing fixes.
+
+Order of battle-changing fixes: (1) sim-move-enters-refused-cells, (2) engines-crew-snap-through-wall, (3) sim-ladder-head-outside-wall-cells,
+(4) sim-unlink-leaves-second-ladder-unregistered, (5) sim-startclimb-ignores-lashed-collapse, (6) sim-slot-reused-in-tick-of-death part 2.
