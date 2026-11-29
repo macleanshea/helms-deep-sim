@@ -494,6 +494,7 @@ export class Sim {
     let nx = x + vx * DT, ny = y + vy * DT;
     if (nx < 2) nx = 2; else if (nx > WORLD_W - 2) nx = WORLD_W - 2;
     if (ny < 2) ny = 2; else if (ny > WORLD_H - 2) ny = WORLD_H - 2;
+    nx = Math.fround(nx); ny = Math.fround(ny); // (as it will be stored: a double a hair short of a cell line rounds onto it, into a cell not tested below)
     let blocked = -1;
     const c1 = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
     if (c1 !== c0) {
@@ -518,7 +519,12 @@ export class Sim {
             const gx0 = (x / CELL) | 0, gy0 = (y / CELL) | 0, qx = dirx > 0.2 ? 1 : dirx < -0.2 ? -1 : 0, qy = diry > 0.2 ? 1 : diry < -0.2 ? -1 : 0;
             if (orc && qx && qy && gx0 + qx >= 0 && gx0 + qx < GW && gy0 + qy >= 0 && gy0 + qy < GH && this.canEnter(c0, (gy0 + qy) * GW + gx0 + qx, sz, true)) {
               const ex = (gx0 + (qx > 0 ? 1 : 0)) * CELL + qx * 0.2 - x, ey = (gy0 + (qy > 0 ? 1 : 0)) * CELL + qy * 0.2 - y, el2 = Math.sqrt(ex * ex + ey * ey) || 1, stp = Math.min(el2, speed * DT + 0.05);
-              nx = x + (ex / el2) * stp; ny = y + (ey / el2) * stp; blocked = -1;
+              nx = Math.fround(x + (ex / el2) * stp); ny = Math.fround(y + (ey / el2) * stp); blocked = -1;
+              // (standing nearer one edge, the line to the corner crosses the cell beside it first: then close on the corner along one axis, inside his own cell)
+              const cc = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
+              if (cc !== c0 && cc !== (gy0 + qy) * GW + gx0 + qx) {
+                if (((y / CELL) | 0) * GW + ((nx / CELL) | 0) === c0) ny = y; else if (((ny / CELL) | 0) * GW + ((x / CELL) | 0) === c0) nx = x; else { nx = x; ny = y; }
+              }
             } else { vx = 0; vy = 0; }
           }
         }
@@ -538,8 +544,10 @@ export class Sim {
         let to = f1;
         if (!free && !this._room(f1, lt, i)) {
           const fa = fy * FW + ((nx / FINE) | 0), fb = ((ny / FINE) | 0) * FW + fx;
-          if (fa !== f0 && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
-          else if (fb !== f0 && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
+          // (a slide may end in the cell beside the one tested above: it has to be one he may enter too, or the press carries him through a wall face)
+          const cN = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0), cA = ((y / CELL) | 0) * GW + ((nx / CELL) | 0), cB = ((ny / CELL) | 0) * GW + ((x / CELL) | 0);
+          if (fa !== f0 && (cA === c0 || cA === cN || this.canEnter(c0, cA, 0, true)) && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
+          else if (fb !== f0 && (cB === c0 || cB === cN || this.canEnter(c0, cB, 0, true)) && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
           else { nx = x; ny = y; vx *= 0.25; vy *= 0.25; to = f0; if (this.stuck[i] < 250) this.stuck[i]++; }
         }
         if (to !== f0) {
