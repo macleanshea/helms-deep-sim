@@ -33,3 +33,13 @@ Full golden on the combined tree (HEAD 7e9631e + sim.js, warlord.js, config.js, 
 - UT-18 be37bb8 (config.js SUPPORT.air.desc; ui.js Target Artillery body ends '<i class="cost">Free</i>').
 Working tree clean at be37bb8. Every finding on the list is now either committed or was already fixed.
 Next: browser. (1) scratchpad/fix-ut/ut-check.js <dir> <port> <out> (help rows and line counts, tooltips, top bar at 1280/1100/1024) on the worktree (port 5341) and on the original checkout for the "before" (port 5342, read-only serve); (2) smoke.js on port 5340; (3) tools/uicheck.js.
+
+## Browser, after (HEAD be37bb8), scratchpad/fix-ut/after.txt and fix-ut/after/*.png
+ut-check.js on the worktree, port 5341: no page errors. Title 'Helm’s Deep · Modern Defense Simulator'. Quality tips: Low 'Fastest · no anti-aliasing, glow or HDR'. Help rows (lines): Victory 2, Command points 2, the seven Controls rows end with a period and are 1-2 lines, The postern 2, The wall door 2. Not touched by this list: Tips > Lashed ladders is 3 lines (over the two-line rule; not a finding here).
+Tooltips at 300 px: Air Strike body 1 line + cost line (was 3 lines of body per the checker); Target Artillery body 2 lines + 'Free' on the cost line, in the accent color (looked at tip-Target-Artillery.png). Attackers bar title 'The horde routs at 8% strength (white mark).'
+Top bar with #btnResult shown and #waveBox hidden: 'View report' 97 px; header scrollWidth == clientWidth at 1280, 1100, 1024; rightmost edge 14 px inside.
+Running / queued behind the browser lock (other agents hold it): fix-ut/topbar.js (screenshots of the bar with the button pinned visible, out fix-ut/after/topbar-result-*.png); then smoke.js (fix-ut/smoke.txt, screenshots scratchpad/smoke-app) and tools/uicheck.js (fix-ut/uicheck.txt). Also `node tools/checks.js alerts` under the cpu lock (fix-ut/checks-alerts.txt): the check that reads alert texts.
+Next: read those outputs and the screenshots; if anything fails, find the commit and take it out; then the final report (one item per finding).
+
+topbar.js done (fix-ut/after/topbar-result-{1280,1100,1024,960}.png, looked at 1024): 'View report' sits between Sound and End battle, nothing overlaps; the spacer keeps 192 px at 1280, 152 at 1100, 76 at 1024, 12 at 960; header never scrolls. The only clipped text is #orcLbl 'Attackers · 14,323 to come' (ellipsis), which is clipped at 1280 too and without the button (seen in tip screenshots): not from this change.
+Still queued: smoke.js then uicheck (browser lock, ~9 waiters), checks.js alerts (cpu lock).
