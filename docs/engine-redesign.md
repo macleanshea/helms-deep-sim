@@ -187,7 +187,7 @@ the challenge matrix:
 | --- | --- | --- |
 | Anti-Armor Gunner | With no troll or engine in reach, fires a high-explosive rocket (300 damage, 4.5 m) into a cell of 7+ attackers; 10 rockets instead of 8 | Never paid for itself: 0.05–0.41 threat stopped per point, wiped out in two thirds of its duels. After: 1.3–1.6 (measured with the full warhead, since reduced) |
 | Rifleman | Hit chance 0.6 close (was 0.55), 0.21 at full range (was 0.18) | The weakest infantry per point (about 1.1). After: 1.04–1.60 |
-| Marksman | 35 pts (was 25); reach 300 m (was 360); 35% at full range (was 75%) | The best value of all, and four of them killed 207 ladder carriers in one battle, out to 400 m at night |
+| Marksman | 30 pts (was 25; 35 for a while); reach 300 m (was 360); 35% at full range (was 75%) | The best value of all, and four of them killed 207 ladder carriers in one battle, out to 400 m at night |
 | Wire | A man on foot tears at it two ticks in five, and not at all while his company is pinned; 3 pts a section (was 5) | Companies now meet wire on a frontage, many men at once: wire bought nothing; still poor value in the first search |
 | Claymore | 10 pts (was 15) | Poor value in the garrison search |
 | Main Battle Tank | 340 pts (was 420) | Strong in the open, but behind the wall it cannot fire over it: the worst buy in both searches |
