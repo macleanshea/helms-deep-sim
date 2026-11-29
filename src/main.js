@@ -206,8 +206,7 @@ app.setTypeCount = (type, n) => {
 /** A design challenge: replace the garrison with the one the challenge was measured with. */
 app.useSuggested = () => {
   const ref = buildPreset(map, app.presetKey, false, 'ref').groups.filter((g) => g.team === DEF);
-  let id = 0; for (const g of app.setup.groups) if (g.id > id) id = g.id;
-  for (const g of ref) g.id = ++id; // (a fresh build numbers its groups from 1 again)
+  // (the groups keep the ids the build gave them: an id seeds its formation's scatter, and the challenge was measured with these)
   app.setup.groups = app.setup.groups.filter((g) => g.team !== DEF).concat(ref);
   app.selGroup = null; groupsChanged(); ui.refreshPalette();
 };
