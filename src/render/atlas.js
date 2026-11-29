@@ -1,7 +1,7 @@
 // Procedural sprite atlas. Everything is drawn top-down, facing +x, into 128 px cells.
 
-export const ATLAS_SIZE = 2048;
-export const CELLPX = 128;
+const ATLAS_SIZE = 2048;
+const CELLPX = 128;
 export const COLS = ATLAS_SIZE / CELLPX;
 
 export const SPR = {
