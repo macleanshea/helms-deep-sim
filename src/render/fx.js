@@ -3,7 +3,7 @@
 // permanent ground decals, smoke emitters and camera shake. The simulation drives all of it
 // through a small interface (tracer, muzzle, explosion, death, breach ...).
 
-import { UNITS, DEF, ORC, R, C, TR, CELL } from '../config.js';
+import { UNITS, DEF, ORC, R, C, TR, CELL, PLATEAU_Z } from '../config.js';
 import { SPR } from './atlas.js';
 
 const MAXP = 30000;
@@ -347,7 +347,7 @@ export class Fx {
     const gate = s.kind === 'gate' || s.kind === 'postern' || s.kind === 'door';
     this.addShake(s.x, s.y, quiet ? 0.5 : 1.3);
     this.sound(gate ? 'gatebreak' : 'collapse', s.x, s.y, 1);
-    const rn = () => this.rnd(), top = s.top, base = gate ? 12 : 0;
+    const rn = () => this.rnd(), top = s.top, base = gate ? PLATEAU_Z : 0; // (the gates and the door stand on the Hornburg's rock)
     // the dead who lay on its walk come down with it: the ground under them is already the gap's (a box round the section finds them, the height decides)
     const reach = s.len / 2 + s.half + CELL;
     for (const c of this.fallen) { if (Math.abs(c.x - s.x) > reach || Math.abs(c.y - s.y) > reach) continue; const g = this.groundFn(c.x, c.y); if (g < c.z) c.z = g; }
