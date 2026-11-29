@@ -78,3 +78,17 @@ Browser: scratchpad/fix-main-2/repro.mjs <dir> <port> <out>; 'before' tree = git
 scratchpad/fix-main-2/base (port 5341, output before.out and before/), 'after' = the worktree (port 5342, after.out, after/).
 The 'before' run was started at 18:50 and is waiting for /tmp/hd-browser.lock (other teams hold it).
 Next: read before.out; run after; look at the screenshots; smoke.js (port 5340); tools/uicheck.js; final report.
+
+Step 14. Browser, before (tree of 9190186, before-1.out) and after (worktree at 32ae4ae, after-1.out), sections LHBDCTFGI
+of repro.mjs. Frames take about 2 s each here (software GL, shared CPU), so waits are counted in frames or app.clock.
+ H simMs after a paused frame (set to 12): before 12, after 0.
+ B artillery panel, first battery's 5 guns killed, no overlay: before row "5 guns · 100% ammo · 650 m" cachedN 5; after "Destroyed", 0.
+ D selection [0,1], unit 0 killed and a spawn takes slot 0 (gen 1 to 2): before selection [0,1]; after [1].
+ C losses legend with 6 dead and 40 landed (initial 497, defCombat 532): before "Defenders lost 0", after "Defenders lost 6" (losses-legend.png).
+ T toasts: before "Fire mode: hold to 150 m", "Air Strike: none left"; after "Fire mode · hold to 150 m", "Air Strike · none left" (after/toasts.png, one line each).
+ L placement label on the Deeping Wall: after "On the wall · 40 · 400 pts · over budget", reads well, not cramped (label-wall.png both dirs): kept.
+ F G with Focus Fire armed: before the hint bar holds "Wall breached · center" 3 s later; after it holds the Focus Fire hint; camera jumped both times; with no tool the alert shows and clears.
+ G marker (and slowT) behind Help: before (dur 1.5, 3 s of clock) markers 0, slowT 0; after (dur 0.5, 1.2 s of clock) marker still there, slowT 0.5 of 0.6; gone 0.8 s after closing.
+ I bolt held at full: lit ambient 0.8, old formula gives rain 0, env.wet 0.84; before/rain-in-flash.png has no streaks, after/ has them.
+ No page errors in either run.
+Next: section E (report) before and after: `node repro.mjs <dir> <port> <out> E`; then smoke.js and tools/uicheck.js.

@@ -91,3 +91,7 @@ AFTER (worktree at a7b2711; log scratchpad/fsmf/after.log, screenshots scratchpa
 - The script's "4 error(s)" are console *warnings* my filter caught ("GPU stall due to ReadPixels": the materials' mean read-back), not page errors.
 BEFORE (base checkout /home/user/helms-deep-sim): running in the background -> scratchpad/fsmf/before.log.
 Next: read before.log; smoke (assets on, then assets=0) into scratchpad/smoke-render and scratchpad/smoke-render-noassets; uicheck; golden --quick.
+BEFORE (base checkout, scratchpad/fsmf/before.log): mats "a,b,mean,res,scale", layer 6 mean 0.388 (gravel generated), fx.live present;
+B after the breach: z 12 x12 with ground 0.9..1.2 under them, inTheAir 12; A: defendersBounced true, corpseMan 0, corpseOrc 6. Same ReadPixels
+warnings as after (so they are not from the fixes). golden --quick at a7b2711: all 6 identical.
+Next: smoke (assets on), smoke assets=0, uicheck.
