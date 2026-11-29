@@ -390,11 +390,12 @@ door from the wall, and a large horde lashes ladders together and scales the Hor
 well. `npm run checks keep` plays every challenge on three seeds with the stand-in commander falling
 back at once, against the same commander holding the wall, and calls the fall-back free where it wins
 every night, at least as often as holding the wall, with a quarter or more of the garrison more left.
-No challenge is free by that rule. Against the large hordes (the Hornburg Garrison, Three Hundred
-Rifles) falling back loses; on First Night it still keeps more men alive than the wall does, by less
-than the margin; on the Siege Train it wins outright or loses outright from night to night and pays
-when it wins, which is accepted: its cost there is the score's "Wall held". The figures are in
-section 9 of `docs/engine-redesign.md` and in `docs/worklog.md`.
+Against the large hordes (the Hornburg Garrison, Three Hundred Rifles) falling back loses; on First
+Night it still keeps more men alive than the wall does, by less than the margin. The Siege Train is
+the open case: falling back there wins outright or loses outright from night to night and pays when
+it wins, so a run in which it wins all three reads as free. That is accepted: its cost there is the
+score's "Wall held". The figures are in section 9 of `docs/engine-redesign.md` and in
+`docs/worklog.md`.
 
 **The lab.** `tools/lab.js` runs many small battles in parallel, each on the real map with nobody
 giving orders, to learn what each unit is worth against what and where: one kind of defender against
