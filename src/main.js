@@ -632,6 +632,8 @@ overlay.addEventListener('pointerup', (e) => {
     ui.updateHud();
   }
 });
+// a pointer the browser takes back (a touch or pen gesture, a system gesture) sends no pointerup: the drag ends there and does nothing
+overlay.addEventListener('pointercancel', () => { const d = app.drag; app.drag = null; if (d && d.kind === 'moveGroup' && d.moved) groupsChanged(false); });
 overlay.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0014)); }, { passive: false });
 
 const mmJump = (e) => { const r = mm.getBoundingClientRect(); app.cam.x = ((e.clientX - r.left) / r.width) * WORLD_W; app.cam.y = ((e.clientY - r.top) / r.height) * WORLD_H; clampCam(); };
@@ -639,6 +641,7 @@ let mmDown = false;
 mm.addEventListener('pointerdown', (e) => { mmDown = true; mm.setPointerCapture(e.pointerId); mmJump(e); });
 mm.addEventListener('pointermove', (e) => { if (mmDown) mmJump(e); });
 mm.addEventListener('pointerup', () => { mmDown = false; });
+mm.addEventListener('pointercancel', () => { mmDown = false; });
 
 window.addEventListener('keydown', (e) => {
   if (!ui) return; // still starting up
