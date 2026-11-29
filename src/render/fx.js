@@ -3,7 +3,7 @@
 // permanent ground decals, smoke emitters and camera shake. The simulation drives all of it
 // through a small interface (tracer, muzzle, explosion, death, breach ...).
 
-import { UNITS, DEF, ORC, R, C, TR } from '../config.js';
+import { UNITS, DEF, ORC, R, C, TR, CELL } from '../config.js';
 import { SPR } from './atlas.js';
 
 const MAXP = 30000;
@@ -346,6 +346,9 @@ export class Fx {
     this.addShake(s.x, s.y, quiet ? 0.5 : 1.3);
     this.sound(gate ? 'gatebreak' : 'collapse', s.x, s.y, 1);
     const rn = () => this.rnd(), top = s.top, base = gate ? 12 : 0;
+    // the dead who lay on its walk come down with it: the ground under them is already the gap's (a box round the section finds them, the height decides)
+    const reach = s.len / 2 + s.half + CELL;
+    for (const c of this.fallen) { if (Math.abs(c.x - s.x) > reach || Math.abs(c.y - s.y) > reach) continue; const g = this.groundFn(c.x, c.y); if (g < c.z) c.z = g; }
     const n = quiet ? 16 : gate ? 26 : 60;
     for (let k = 0; k < n; k++) {
       const u = (rn() - 0.5) * s.len, side = rn() < 0.5 ? -1 : 1, out = rn() * 5;
