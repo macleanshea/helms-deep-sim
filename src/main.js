@@ -1230,7 +1230,7 @@ function drawOverlay(dtReal) {
     c.beginPath(); c.moveTo(p[0] - 9, p[1]); c.lineTo(p[0] + 9, p[1]); c.moveTo(p[0], p[1] - 9); c.lineTo(p[0], p[1] + 9); c.stroke();
   }
   // night rain, thinning out as the sky lightens
-  const rainA = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6));
+  const rainA = app.env.wet; // (from the night's own light, not the lit one: a lightning flash must not stop the rain)
   if (rainA > 0.03) {
     if (!app.paused) app.rainT = (app.rainT || 0) + dtReal;
     const rt = app.rainT || 0;
@@ -1391,7 +1391,7 @@ function frame(now) {
       alpha = Math.min(1, app.acc / DT);
       const fdt = Math.min(0.25, rdt * app.speed * scale);
       // rain in the scene itself where the view is close enough to see it fall (further out, the streaks over the picture carry it)
-      const rainNow = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6)), nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
+      const rainNow = app.env.wet, nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
       if (rainNow * nearK > 0.03 && renderer.quality !== 'low') fx.rain(cam.x, cam.y, heightAt, Math.max(18, Math.min(95, (0.62 * Math.max(innerWidth, innerHeight)) / cam.zoom)), rainNow * nearK, fdt);
       fx.update(fdt);
     } else if (sim.result) fx.update(rdt * 0.6);
