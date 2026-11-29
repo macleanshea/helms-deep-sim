@@ -27,3 +27,11 @@ Next: keep-sectors-stale (solver + navDef), then ordermove-blockmove, counterbat
 ### Measured keep-sectors (scratchpad/vsdf/keep.mjs, garrison seed 1; 'early' builds _keepSectors at t=1; breach 3 wall sections nearest wallAt(0.5) at t=5; orderRetreat the 241 infantry on the Deeping Wall)
 - early (stale): t=60 wall 111/keep 128; t=120 wall 111/keep 129; t=240 wall 94/keep 143.
 - fresh: t=60 wall 84/keep 128; t=120 wall 0/keep 241.  => keep-sectors-stale CONFIRMED. structVersion only bumps in breachSeg (sim.js:1362), so keying the cache on it is exact.
+### ordermove-blockmove-keeps-task
+- sim.js 1885-1889: only the slot branch clears gTask/gHomeX (and sets gFace). platoon.js:380 (task 3, ammo>0.8) and :450 (any task, 30 s no fire) send the platoon back to gHomeX.
+- Measured (scratchpad/vsdf/block2.mjs, garrison seed 1 t=1, 79-man platoon, 192 accepted manual orders over keep slots and a 40 m grid): 1 took _blockMove (940,740) and left gTask 3, gHomeX 1000. Rare but real. CONFIRMED.
+- The slot branch also sets gFaceX/Y; the block branch does not (minor, not in finding).
+### counterbattery-unfired-catapults
+- sim.js:1702 condition `time - fireT[e] > 25`; fireT init -10 (sim.js:236). Measured (scratchpad/vsdf/cb.mjs garrison seed 1): howitzer picked catapult 3068 with fireT=-10 at t=0.9 (d 1007 m) and t=10.6. CONFIRMED. Fix: add `this.fireT[e] < 0 ||` (do NOT change the -10 sentinel: posts.js:99 and sim.js:1561 read fireT too). Moves golden for garrison/three-hundred (catapults + howitzers at start).
+### hash-coverage-doc
+- hash() 2102-2108 mixes tick, count[0], count[1], defCombat, and i/x*16/y*16/hp of living units. golden.js:62 records hash + win + time + defEnd/orcEnd. Comment "whole battle state" is inaccurate. CONFIRMED as doc-only; reword comment. Mixing more in would force re-recording docs/baseline/golden.json; low value since divergence cascades into positions.

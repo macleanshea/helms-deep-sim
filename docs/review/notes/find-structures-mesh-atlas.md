@@ -112,3 +112,20 @@ in npm run golden (also in --quick). Battle hashes are not affected by render co
 - quantify S1 with numbers; check whether the horn prop ships (assets) so hornTower is fallback only.
 - mesh.js _n(): normals transformed by M (not inverse transpose) - check non-uniform scale users.
 - scan unit models built with MeshBuilder for zero normals / NaN (mesh.js robustness).
+
+- FINDING F4 (bug, fallback path only; high confidence on mechanism): S1 confirmed by scr/s2.mjs. In the 'ward' piece built without props
+  (the built-in tower), all 324 vertices of the 9 loop slits (3 of them lit, MAT.EMIT) lie inside the octagonal shaft (best case 4 cm
+  below the face); if the shaft is turned PI/8 they all stand outside, up to 0.31 m proud. So the `Math.PI / 8` passed as lathe's 4th
+  argument (structures.js:480, :501, :503) was meant as a turn; it is `part`, truncated to 0 in build(). Loops (a = k*45deg, apothem
+  rr*cos(PI/8)), belfry piers (k*45+22.5) and haunches (k*45, rp*cos(PI/8)) all assume octagon corners at 22.5+k*45.
+  Same slip at :684 brazier flame `..., [1.0, 0.56, 0.16], 0.4, [t.x, t.y, t.z], ...` (0.4 as part; no visible effect on a 6-sided flame).
+  Reach: assets/game ships horn-prop, hallfront-prop, gatehorse-prop, so hornTower() shows only until the prop loads or when its fetch fails
+  (assets.js warns "the built-in one stays"), and in tools/golden.js (no props) -> "fortress mesh" hashes include it.
+  Fix: pass 0 as part and turn through loft's own options: `{ capA: false, a0: Math.PI / 8, a1: TAU + Math.PI / 8 }` (loft treats
+  a1 - a0 == TAU as closed, mesh.js:222) on the three tower lathes; brazier: replace 0.4 with 0 (byte-identical) or likewise a0/a1.
+  Golden: the tower turn moves "fortress mesh" and "fortress mesh, breached" (not battle hashes); replacing 0.4 by 0 moves nothing.
+- Part ids in the whole fortress mesh: only 0 (script) - the fractional parts all truncate to 0.
+- _n() (mesh.js:68) transforms normals with M's linear part, right for rotations/mirrors/uniform scale; wrong for non-uniform scale.
+  Only non-uniform user: structures.js:587 hall rock lumps `.scale(sz*(0.8..1.3), sz*(0.65..1.05), sz*(0.9..1.6))` on m.sphere (smooth normals).
+  Candidate F5 (bug, low severity): shading on those lumps tilts toward the long axis instead of away. Fix = inverse-transpose in _n
+  (cofactor matrix, sign by determinant); moves fortress mesh hashes.
