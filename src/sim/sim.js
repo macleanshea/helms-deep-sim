@@ -112,6 +112,7 @@ export class Sim {
     this.cover = new Uint8Array(NC); this.dyn = new Uint8Array(NC);
     this.propAt = new Int32Array(NC * 2).fill(-1); // a cell's wire prop (slot c * 2) and its obstacle prop (c * 2 + 1): the two can share a cell
     this.props = []; this.clays = []; this.propVersion = 0;
+    this.mineProps = new Map(); // cell -> the props of the mines still armed in it, so one can be taken off the map when it goes off
     this._syncWalls();
     this.structVersion = 1;
 
@@ -397,7 +398,7 @@ export class Sim {
     const prop = { kind, x, y, ang, alive: 1 };
     if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c * 2] = this.props.length; }
     else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c * 2 + 1] = this.props.length; }
-    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; }
+    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; let l = this.mineProps.get(c); if (!l) this.mineProps.set(c, l = []); l.push(prop); }
     else if (kind === 'claymore') {
       // face the enemy: the perpendicular to the laid line that points down the valley
       let dx = -Math.sin(ang), dy = Math.cos(ang);
@@ -522,6 +523,7 @@ export class Sim {
         }
       } else if (orc && this.mines[c1] && this.rand() < 0.55) {
         this.mines[c1]--;
+        { const l = this.mineProps.get(c1), p = l && l.pop(); if (p) { p.alive = 0; this.propVersion++; } }
         const mx = nx, my = ny;
         this.timed.push({ t: this.time, f: () => this.explode(mx, my, W.mine.aoe, W.mine.dmg, W.mine, DEF, false) });
       }
