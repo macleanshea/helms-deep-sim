@@ -18,6 +18,8 @@ function reachOf(d) {
   return null;
 }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// what command points are, said the same way in the setup options, on the purse in battle, and in Help
+const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
 
 const RANGE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="6" cy="6" r="1.3" fill="currentColor"/></svg>';
 const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -291,9 +293,8 @@ export function buildUI(app, portraits) {
     if (sb) for (const k in SUPPORT) num(supportOpts, SUPPORT[k].name, o.support[k], 0, 99, (v) => { o.support[k] = v; }, SUPPORT[k].desc);
     else {
       // the same rows as the sandbox, read-only: the pool, then what each call costs from it
-      const cpTip = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
-      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, cpTip);
-      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, cpTip);
+      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, CP_TIP);
+      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, CP_TIP);
       for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, SUPPORT[k].desc);
     }
     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
@@ -321,7 +322,7 @@ export function buildUI(app, portraits) {
   };
   // the purse every challenge support call is paid from (the sandbox counts uses instead)
   const cpBox = el('div', 'cpbox', '<small>Command</small><b id="cpVal">0</b><div class="bar"><i id="cpBar"></i></div><small id="cpRate"></small>');
-  bindTip(cpBox, 'Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.');
+  bindTip(cpBox, 'Command points', CP_TIP);
   cmdbar.append(cpBox);
   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
   const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
@@ -532,7 +533,7 @@ export function buildUI(app, portraits) {
       ])}
       <h4>Challenges</h4>${rows([
         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
-        ['Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.'],
+        ['Command points', CP_TIP],
         ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
       ])}`],
     ['controls', 'Controls', `
