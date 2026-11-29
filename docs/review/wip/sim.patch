@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 1/8] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/10] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,8 +35,8 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 2/8] orderSeq removed (never read); _nearDef loses its unused
- first parameter, at its two callers and in tools/checks.js
+Subject: [PATCH 02/10] orderSeq removed (never read); _nearDef loses its
+ unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
 
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 3/8] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/10] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 4/8] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/10] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 5/8] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/10] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,8 +496,8 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 6/8] _move no longer puts a man into a cell canEnter refused:
- crowd slides, the corner step and float32 rounding
+Subject: [PATCH 06/10] _move no longer puts a man into a cell canEnter
+ refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
 on it inside his own cell where the straight line would cross the cell beside it; the new position is rounded to
@@ -567,8 +567,8 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 7/8] A carrier in his place on an engine is no longer set down
- inside a wall face: he stays beside a cell he may not enter
+Subject: [PATCH 07/10] A carrier in his place on an engine is no longer set
+ down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
 without a canEnter test; when the ladder went up they were released standing in a wall cell and so on the wall
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 8/8] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/10] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -738,6 +738,86 @@ index ff76a73..52b28f7 100644
      if (j >= 0) { this.state[j] = S_MOVE; this.el[j] = 1; }
    }
  
+-- 
+2.43.0
+
+
+From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:20:23 +0000
+Subject: [PATCH 09/10] When the ladder registered at a head is lost, another
+ still standing there is registered in its place
+
+A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
+tower standing at the same head, which then could not be climbed until yet another was raised there.
+
+Golden battles: one moved, the rest are identical to the run before.
+garrison, stand-in commander: win at 1200 s, 188/497 v 4489/18106 -> win at 1200 s, 189/497 v 4490/18106
+
+sim-unlink-leaves-second-ladder-unregistered
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 52b28f7..e6cc56a 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -882,7 +882,14 @@ export class Sim {
+   _unlink(L) {
+     if (this.isLashed[L]) this.jumpDirty = true; // (its path link from the foot goes with it: see lashed.js)
+     const c = this.map.cellOf(this.tx[L], this.ty[L]);
+-    if (this.ladderAt[c] === L) { this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true; }
++    if (this.ladderAt[c] !== L) return;
++    this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true;
++    // another ladder or tower standing at the same head takes its place (the cell holds one: the last raised)
++    for (let j = 0; j < this.n; j++) {
++      if (j === L || !this.alive[j] || this.state[j] !== S_DONE) continue; // (L itself may still be alive and raised: _throwCheck unlinks before it drops it)
++      const r = UNITS[this.type[j]].role;
++      if ((r === R.LADDER || r === R.TOWER) && this.map.cellOf(this.tx[j], this.ty[j]) === c) { this.ladderAt[c] = j; this.lad[c] = 1; break; }
++    }
+   }
+ 
+   _orc(i) {
+-- 
+2.43.0
+
+
+From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 19:22:29 +0000
+Subject: [PATCH 10/10] A man stepping onto a lashed ladder that gives way
+ under him does not start the climb
+
+_lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
+63 hit points the next tick while standing at the foot. Now _startClimb returns false and he carries on on foot.
+
+Golden battles: none moved (no lashed ladder gives way in them).
+
+sim-startclimb-ignores-lashed-collapse
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index e6cc56a..441a36c 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -829,7 +829,7 @@ export class Sim {
+     if (L < 0 || !this.alive[L] || this.state[L] !== S_DONE || this.time < this.linkT[L]) return false;
+     const tower = this.type[L] === U.tower;
+     this.linkT[L] = this.time + (tower ? 0.35 : this.isLashed[L] ? LASHED_GAP : 0.75);
+-    if (this.isLashed[L]) this._lashedLoad(L);
++    if (this.isLashed[L] && this._lashedLoad(L)) return false; // (the lashing gave way as he stepped on: it is gone, and he is still on the ground)
+     this.state[i] = S_CLIMB; this.aux[i] = this.time; this.target2[i] = L; this.climbLong[i] = this.isLashed[L];
+     if (this.isLashed[L]) {
+       // up 24 m of lashed timber that flexes under him: now and then a man loses his footing (and where on the climb)
 -- 
 2.43.0
 

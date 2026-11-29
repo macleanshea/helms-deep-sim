@@ -80,3 +80,14 @@ only the definition. Names that reach play(): literals in fx.js/sim/ui and confi
 the others are sim.stats.dropped (engines) and an aircraft's a.dropped. Full golden (flock /tmp/hd-cpu.lock node tools/golden.js, 9 min waiting on the
 lock): "all 13 identical" (scratchpad/fsmf/golden-d5.txt).
 All 18 findings handled in code. Next: browser checks: scratchpad/fsmf/page.mjs before (base checkout) and after (worktree), then smoke x2 and uicheck.
+
+## Browser check of the fixes (scratchpad/fsmf/page.mjs <root> <port> <out> [quality]; 960x540, swiftshader, ?q=high&sw=0, garrison battle)
+AFTER (worktree at a7b2711; log scratchpad/fsmf/after.log, screenshots scratchpad/fsmf/after/1..5):
+- loaded: quality high, hdrOK true, glError 0, mats keys "a,b,mean,scale" (no res), layer 6 mean 0.502 (plain), `live` not on fx. So every shader
+  compiled (D6, D12b) and the materials built (D8, D9).
+- B: 12 defenders killed on wall section 5 (top 12): fallen z 12 each; after sim.breachSeg(5) + replay: z 0.9..1.2 = surfZ under each, inTheAir 0.
+- A: 6 riflemen + 6 Uruk-hai thrown by a blast: defendersBounced false, attackersBounced false, all landed, marks corpseMan 6, corpseOrc 6.
+- glError 0 at the end. Screenshots looked at: wall close-up textured and lit as before, the breach with rubble and dust, wide night view sane.
+- The script's "4 error(s)" are console *warnings* my filter caught ("GPU stall due to ReadPixels": the materials' mean read-back), not page errors.
+BEFORE (base checkout /home/user/helms-deep-sim): running in the background -> scratchpad/fsmf/before.log.
+Next: read before.log; smoke (assets on, then assets=0) into scratchpad/smoke-render and scratchpad/smoke-render-noassets; uicheck; golden --quick.

@@ -118,3 +118,21 @@ Golden run 4 (notes/golden-sim-setup-move-4.txt, copied to golden-last.txt), aga
  three-hundred auto s2: win 104/309 v 3923 -> win 105/309 v 4618
  benchmark: same. As expected the horde gets onto the wall a little faster; no flips.
 Next: sim-unlink-leaves-second-ladder-unregistered.
+
+## sim-unlink-leaves-second-ladder-unregistered: FIXED (commit "When the ladder registered at a head is lost ...")
+sim.js _unlink: after clearing the cell, scan all slots for another alive S_DONE ladder or tower (not L) whose head cell is c and register it.
+Callers checked: kill (aux2 >= 0, S_DONE), _throwCheck (L alive, hence j === L), the breach loop (each ladder of the stretch is unlinked then killed at
+once, so the cell ends cleared), _lashedLoad.
+Cure: scratchpad/fsm/unlink.mjs (the checker's): after the registered ladder is destroyed ladderAt = the first ladder, lad 1, _startClimb true
+(before: ladderAt -1, lad 0, false). Whether a second ladder should be a second way up stays the owner's question (not changed).
+headless first-night 300 auto --verify: 7b9af524 reproduced (unchanged). Golden run 5 (notes/golden-sim-setup-move-5.txt -> golden-last.txt):
+only garrison auto moved: 5d236973 win 188/497 v 4489 -> 25df91a1 win 189/497 v 4490. The other six identical to run 4.
+Next: sim-startclimb-ignores-lashed-collapse.
+
+## sim-startclimb-ignores-lashed-collapse: FIXED (commit "A man stepping onto a lashed ladder that gives way ...")
+sim.js _startClimb: `if (this.isLashed[L] && this._lashedLoad(L)) return false;`.
+Cure: scratchpad/fsm/lash.mjs (the checker's, with _climb called only for a man in S_CLIMB, as _orc does):
+ before: _startClimb true, ladder dead, lashClimbed 1, man S_CLIMB on the dead ladder, 2 rand draws; next tick hp 130 -> 66.8.
+ after:  _startClimb false, lashClimbed 0, man not climbing, 1 rand draw; hp stays 130.
+headless verify 7b9af524 reproduced. Golden run 6 (notes/golden-sim-setup-move-6.txt -> golden-last.txt): identical to run 5 on all 7 battles.
+Next: sim-slot-reused-in-tick-of-death part 2 (kill pushes to this.freed; released at the top of _buildAux).
