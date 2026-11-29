@@ -35,3 +35,6 @@ Next: ui-strength-duplicate-and-stale-comment (config.js strengthOf + ui.js + si
 Next: smoke.js + uicheck.js, then a Playwright check of arty rows across two battles and the raise box.
 - smoke.js: "no page errors"; screenshots 2-setup.png and 3-battle.png look sane (command bar labels fit).
 - uicheck.js running (background task bw84k35hq). Then: scratchpad/fixui-check.mjs <worktree> 5341 (trimmed copy of the checker's /tmp/verify-ui-Np48/ui.mjs: E roster total, H best score, B arty rows across battles, G orcForce title, F raise box after Clear).
+- uicheck.js: exit 0, all PASS, "no errors on the page".
+- fixui-check.mjs (after): roster Defenders 497 = top bar 497; "Best 1,012 ★"; battle 2 rows fresh (5 guns, 0 disabled buttons) after battery 0 destroyed in battle 1; rows show "60–650 m" / "map-wide"; orcForce title "" in setup; raise box after Clear reads "Fills the valley..." with "Raise". No page errors.
+DONE: all findings handled; only the structured report remains.

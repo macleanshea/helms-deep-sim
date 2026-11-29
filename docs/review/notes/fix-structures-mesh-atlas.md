@@ -69,3 +69,5 @@ smoke.js, assets on (port 5300, out scratchpad/smoke-render): {"started":true,"t
 Queued next in one background job, output in scratchpad/sma/browser.log: smoke.js assets=0 (out scratchpad/smoke-render-noassets), tools/uicheck.js, then scratchpad/sma/look.js on the worktree (port 5301, out sma/look-after) and on an export of the start commit a7b2711 (sma/before, port 5302, out sma/look-before): tower, hall lumps, wall section 5 whole and breached, battle effects at 300 s.
 smoke.js assets=0 (out scratchpad/smoke-render-noassets): {"started":true,"t":120.2,"def":501,"orc":16766}; "no page errors". Looked at 2-setup.png and 3-battle.png of both runs: whole-map views, fortress, horde torch glows and UI as expected (too far out to judge the tower or the lumps: look.js does that).
 Waiting (background job, log scratchpad/sma/browser.log): uicheck, look-after, look-before.
+uicheck (flock, NODE_PATH=/opt/node-tools/node_modules, from the worktree): 9 of 9 PASS, last line "PASS  no errors on the page / none", exit 0.
+Still waiting: look-after (port 5301), look-before (port 5302).

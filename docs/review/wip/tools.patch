@@ -1,7 +1,7 @@
 From a9d2dd5939e2ddf6d8dee1a0946ee9ddaacc63f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:17 +0000
-Subject: [PATCH 01/49] The stuck check samples every ten seconds by tick: the
+Subject: [PATCH 01/56] The stuck check samples every ten seconds by tick: the
  float clock skipped 144 of the 240 marks
 
 checks-stuck-sample-float-time
@@ -32,7 +32,7 @@ index 4138844..829f490 100644
 From 1a272e82296121f0660e7fe07fd75083110bbed5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:26 +0000
-Subject: [PATCH 02/49] The silence check sets aside a surge called in a
+Subject: [PATCH 02/56] The silence check sets aside a surge called in a
  battle's last second instead of reading past the shot log
 
 checks-silence-index-past-log
@@ -74,7 +74,7 @@ index 829f490..0207282 100644
 From 0ac53989d7a559513e9a6d4409c9f9e1648e1b23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:37 +0000
-Subject: [PATCH 03/49] The captains check counts the hunter's own air strikes
+Subject: [PATCH 03/56] The captains check counts the hunter's own air strikes
  beside the stand-in's
 
 checks-hunter-air-count
@@ -121,7 +121,7 @@ index 0207282..bfaf46c 100644
 From c275df02c1a66382d9c3308ecf0aa6c2f2708b11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:38 +0000
-Subject: [PATCH 04/49] The rifles check files a round that killed a shielded
+Subject: [PATCH 04/56] The rifles check files a round that killed a shielded
  target under shields, not under exposed targets
 
 checks-rifles-killed-target-counted-open
@@ -152,7 +152,7 @@ index bfaf46c..f773f3d 100644
 From 3d16f2ab844a4ddeaf07c11683a9c69db0b44001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:56 +0000
-Subject: [PATCH 05/49] Checks: drop an engine record's unread x0, a bounds
+Subject: [PATCH 05/56] Checks: drop an engine record's unread x0, a bounds
  test that is always true and an unused parameter
 
 checks-dead-bits
@@ -201,7 +201,7 @@ index f773f3d..9cf3ed2 100644
 From ee2297abf5869c2c2e54b2ab6cf64bb7672dc608 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 06/49] The keep check reads the seven shared battles instead
+Subject: [PATCH 06/56] The keep check reads the seven shared battles instead
  of playing them again, and runs once when deep has already run it
 
 checks-keep-replays-shared-battles
@@ -239,7 +239,7 @@ index 9cf3ed2..88f7b24 100644
 From 7c070820b9764fb8c4080b85620b7af5d84074cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:27 +0000
-Subject: [PATCH 07/49] The lanes verdicts print the limits they test: 0.1% of
+Subject: [PATCH 07/56] The lanes verdicts print the limits they test: 0.1% of
  shots along a wall, 31 m strayed
 
 checks-stated-limits-differ
@@ -273,7 +273,7 @@ index 88f7b24..302522e 100644
 From 057eaa6626f742628086e2806677fa4003948e32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:34 +0000
-Subject: [PATCH 08/49] Checks: the comment on the shared battles says which
+Subject: [PATCH 08/56] Checks: the comment on the shared battles says which
  seven they are
 
 checks-comment-three-or-four-battles
@@ -304,7 +304,7 @@ index 302522e..89c5050 100644
 From 48fe9befa4eef1cfd16054de04e0337b6679d95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:53 +0000
-Subject: [PATCH 09/49] Checks and the stand-in commander use the sim's
+Subject: [PATCH 09/56] Checks and the stand-in commander use the sim's
  FINE_CELL, LOSS_CELL and S_DONE in place of the literals 2, 8 and 3
 
 tools-magic-numbers-match-sim
@@ -382,7 +382,7 @@ index 89c5050..6fa593e 100644
 From 574e9c14f73e0cb1202db6fe4366faaa40e97930 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 10/49] Headless: "captains alive" counts the captains in waves
+Subject: [PATCH 10/56] Headless: "captains alive" counts the captains in waves
  still to come, as the sim does
 
 headless-captains-in-reserve-not-counted
@@ -412,7 +412,7 @@ index 8931b20..f7757ac 100644
 From 317ce33936489df371ab949abc2053b4060269a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:58 +0000
-Subject: [PATCH 11/49] Headless: the header's flag list names --garrison
+Subject: [PATCH 11/56] Headless: the header's flag list names --garrison
 
 headless-header-omits-garrison
 
@@ -447,7 +447,7 @@ index f7757ac..6f20ca1 100644
 From a5759b98bae136577c6963dd7891527d07e7fc90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:33 +0000
-Subject: [PATCH 12/49] Headless stops on a missing or non-numeric argument
+Subject: [PATCH 12/56] Headless stops on a missing or non-numeric argument
  instead of playing a different battle; argument errors print one line
 
 headless-args-nan-and-missing
@@ -524,7 +524,7 @@ index 6f20ca1..25f781b 100644
 From 4d6cb8d9b10ea016dcf101ec04c9554cda19e717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:58 +0000
-Subject: [PATCH 13/49] Headless refuses a --garrison or --opt key the game
+Subject: [PATCH 13/56] Headless refuses a --garrison or --opt key the game
  does not know: a misspelling played an empty or stock battle
 
 headless-garrison-opt-unvalidated
@@ -571,7 +571,7 @@ index 25f781b..a6ff05b 100644
 From 5f856208c1afc9435657b512fc512f2634dc00ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:35 +0000
-Subject: [PATCH 14/49] A fault inside a headless battle prints its stack, and
+Subject: [PATCH 14/56] A fault inside a headless battle prints its stack, and
  golden and matrix show the error with its first frame, not the last line of
  stderr
 
@@ -716,7 +716,7 @@ index 9df605c..1016761 100644
 From 0d43e714ef27ea7cfab52d677bd7f79610a8c4d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:07 +0000
-Subject: [PATCH 15/49] golden --update refuses to record a battle that failed,
+Subject: [PATCH 15/56] golden --update refuses to record a battle that failed,
  and a child that exits non-zero counts as failed
 
 golden-update-records-errors
@@ -759,7 +759,7 @@ index 2ef8fa8..ac2dec0 100644
 From 423802d4b6add5c3f47ccb97804013624754185d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 16/49] golden reports a recorded line that is no longer
+Subject: [PATCH 16/56] golden reports a recorded line that is no longer
  produced as STALE, and a full --update drops it
 
 golden-stale-keys-never-reported
@@ -806,7 +806,7 @@ index ac2dec0..945d939 100644
 From d4339665eb6dd208d2d5bcb1fb0c89d6826cfb96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:06:51 +0000
-Subject: [PATCH 17/49] golden's header says which battles are hashed: the
+Subject: [PATCH 17/56] golden's header says which battles are hashed: the
  three laid-out challenges and the benchmark, not the Build challenges
 
 golden-header-each-challenge
@@ -842,7 +842,7 @@ index 945d939..a7962c7 100644
 From 2c054a1cb2ddc318d4715e67bd09f4ab401aa1f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:17 +0000
-Subject: [PATCH 18/49] The tanks and layout checks number their groups from 1,
+Subject: [PATCH 18/56] The tanks and layout checks number their groups from 1,
  so they play the same battle whatever ran before them
 
 Formation jitter is seeded by group id and the ids ran on from earlier checks: tanks alone took 282 blows,
@@ -894,7 +894,7 @@ index 6fa593e..c1e2e1a 100644
 From f2784849ff3e66fac7f4ed169851176101141354 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:46 +0000
-Subject: [PATCH 19/49] matrix refuses an unknown argument or a bad --seeds,
+Subject: [PATCH 19/56] matrix refuses an unknown argument or a bad --seeds,
  passes --horde on, counts failed battles in its summary and exits 1 when one
  failed
 
@@ -955,7 +955,7 @@ index 1016761..b1ecf6f 100644
 From 63a02fb42b5af9054986263b9739d2b071fc18c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:15:48 +0000
-Subject: [PATCH 20/49] matrix takes its default presets from PRESETS, and its
+Subject: [PATCH 20/56] matrix takes its default presets from PRESETS, and its
  usage example names presets that exist
 
 matrix-header-example-recon
@@ -1000,7 +1000,7 @@ index b1ecf6f..f2b902e 100644
 From 15cf1ada72135e01d14336696cd4629b6d36d3f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:39:11 +0000
-Subject: [PATCH 21/49] shots and uicheck stop their server when Chromium will
+Subject: [PATCH 21/56] shots and uicheck stop their server when Chromium will
  not start, and uicheck refuses a port that is already held instead of testing
  whatever holds it
 
@@ -1154,7 +1154,7 @@ index bd7a138..7c12d63 100644
 From 85112c664cb1244b3d233056682e5648188cfde0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:12 +0000
-Subject: [PATCH 22/49] The lab's worth figure divides the threat points
+Subject: [PATCH 22/56] The lab's worth figure divides the threat points
  stopped by the points fielded, both measured, instead of assuming 1,200 pts
  against 1,200 x k
 
@@ -1197,7 +1197,7 @@ index 16642cd..3c42d93 100644
 From cc5db1440f5f99af8ff2482c66a336fa956de21f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:34 +0000
-Subject: [PATCH 23/49] The lab's marginal table prints a dash for the change
+Subject: [PATCH 23/56] The lab's marginal table prints a dash for the change
  when the base rows were filtered out, not the value as a gain over zero
 
 lab-marginal-change-without-base
@@ -1232,7 +1232,7 @@ index 3c42d93..970639c 100644
 From c246f0c4340a9d66f1697e655137252feebfb022 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:51:54 +0000
-Subject: [PATCH 24/49] The lab stops when no experiment matches or a set is
+Subject: [PATCH 24/56] The lab stops when no experiment matches or a set is
  misnamed instead of overwriting lab-out/<tag>.json with nothing; --jobs with
  a non-number uses every core; --list counts a search by preset
 
@@ -1276,7 +1276,7 @@ index 970639c..edb6e3e 100644
 From 3022713df5f3d14ac7026c43cf1d1491570a4fc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:53:39 +0000
-Subject: [PATCH 25/49] A lab run survives a worker that dies: the others carry
+Subject: [PATCH 25/56] A lab run survives a worker that dies: the others carry
  on, the rows fought are written, and the run exits 1 when any experiment
  failed or was not run
 
@@ -1333,7 +1333,7 @@ index edb6e3e..54cddbd 100644
 From 9460e35b14fff2cddd617bf75c8b078f89ba9544 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:54:01 +0000
-Subject: [PATCH 26/49] plot refuses a preset it does not know and a run with
+Subject: [PATCH 26/56] plot refuses a preset it does not know and a run with
  no times to draw; the lab's --search refuses a preset that is not a Build
  challenge
 
@@ -1393,7 +1393,7 @@ index dbbad92..bbf9874 100644
 From 5d0980dabac4ae7d0a7bbfe1ef344c3d3dc3cab9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:55:06 +0000
-Subject: [PATCH 27/49] lab and plot: drop imports never read (workerData, ORC,
+Subject: [PATCH 27/56] lab and plot: drop imports never read (workerData, ORC,
  U), the unused pad helper, a second V and randomGarrison's unread first
  parameter
 
@@ -1488,7 +1488,7 @@ index bbf9874..592160f 100644
 From 7e96d37bd1699795ea980022c68ff9d05b673dec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:05 +0000
-Subject: [PATCH 28/49] lab, maplint and uicheck read the rifleman's cost,
+Subject: [PATCH 28/56] lab, maplint and uicheck read the rifleman's cost,
  S_FLEE, SANDBOX_OPTIONS, the heavy step limit and the keep's ring from where
  they are defined, and the lab's set steps are named once
 
@@ -1663,7 +1663,7 @@ index 7c12d63..dc4cea2 100644
 From fd85d878e4aa456b3706accc1565b18ed0a0dc49 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:16 +0000
-Subject: [PATCH 29/49] The lab works out the balanced garrison's cost for its
+Subject: [PATCH 29/56] The lab works out the balanced garrison's cost for its
  heading: it said 1,510 pts, and the comment 1,470, of a garrison that costs
  1,430
 
@@ -1705,7 +1705,7 @@ index 52c05bf..4cd6681 100644
 From 59ae9444c5dd764eb0689c43e2fcd0850778b25f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:28 +0000
-Subject: [PATCH 30/49] The lab's header gives the scale set's real odds (1.5
+Subject: [PATCH 30/56] The lab's header gives the scale set's real odds (1.5
  times the defenders' worth, not six times their number) and names --search,
  --n, --jobs, --every, --box and --by
 
@@ -1748,7 +1748,7 @@ index 4cd6681..7a15211 100644
 From 7ef5e5f11ab9140f9ae59da668876886f76de55a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:58 +0000
-Subject: [PATCH 31/49] maplint and the tanks and layout checks stop passing
+Subject: [PATCH 31/56] maplint and the tanks and layout checks stop passing
  horde() a `layout` option that nothing reads
 
 maplint-dead-layout-option
@@ -1802,7 +1802,7 @@ index 4908535..8a949f1 100644
 From b6e312d10c022ef2d99d1c9ab8080d4cb135d09b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:14 +0000
-Subject: [PATCH 32/49] maplint stands the Build challenges' suggested
+Subject: [PATCH 32/56] maplint stands the Build challenges' suggested
  garrisons: their defender posts were never checked, because the challenges
  were built empty
 
@@ -1836,7 +1836,7 @@ index 8a949f1..2eba9d6 100644
 From c9e52053a8b982008a81c9c77e13651b207c9fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:40 +0000
-Subject: [PATCH 33/49] package.json and the README state the Node the tools
+Subject: [PATCH 33/56] package.json and the README state the Node the tools
  need (22.2 or later): plot.js writes its PNGs with zlib.crc32, which older
  releases lack
 
@@ -1881,7 +1881,7 @@ index 9cb1b12..06d09ff 100644
 From a49a266188e5d324c55b4986163ecb9207b87d69 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:25 +0000
-Subject: [PATCH 34/49] The README's lab and plot examples write their pictures
+Subject: [PATCH 34/56] The README's lab and plot examples write their pictures
  under shots/, which git ignores, not into out/, which it does not
 
 The other half of the finding is left for the owner: docs/baseline/shots is still cited as the reference set by the README, the roadmap and the shots.js header, though it was never committed and .gitignore's `shots/` would keep it out.
@@ -1916,7 +1916,7 @@ index 44f523e..92c5f73 100644
 From f8dbb66e5e1911d101f55e5e2070d7aed92bab82 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:41 +0000
-Subject: [PATCH 35/49] shots --compare compares the views this run shot, not
+Subject: [PATCH 35/56] shots --compare compares the views this run shot, not
  every picture in the output directory, and fails when it compared nothing
 
 A missing reference directory stops the run before any shooting; a set with no matching picture printed "identical" and exited 0.
@@ -2001,7 +2001,7 @@ index cf1b1b3..0267583 100644
 From f7e754fed87e501a2b1fa72ee1f2d4ea1e1e1689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:41 +0000
-Subject: [PATCH 36/49] The headers of plot, shots and maplint name the options
+Subject: [PATCH 36/56] The headers of plot, shots and maplint name the options
  the code takes (--by state, --seed, --max, --sandbox, --garrison; --tolerance
  as a share, --port, --no-assets) and say the layout lives in src/layout.js
 
@@ -2064,7 +2064,7 @@ index 0267583..4f00171 100644
 From 0ebd9ce8d4a352b5bc8b15f345f395cb72e7e28a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:42:17 +0000
-Subject: [PATCH 37/49] A full asset build no longer skips the jet, the cargo
+Subject: [PATCH 37/56] A full asset build no longer skips the jet, the cargo
  aircraft and the gunship: their recipes lose the `prop` flag that marks
  fortress pieces and gear, and generate.js does not build a recipe that has it
  as a unit
@@ -2136,7 +2136,7 @@ index fb22296..7636200 100644
 From 38f1dd34df4027ed43d6ca6072b618206b94b8ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:42:46 +0000
-Subject: [PATCH 38/49] The service worker's prune keeps the fortress pieces
+Subject: [PATCH 38/56] The service worker's prune keeps the fortress pieces
  and the patina the manifest names: it kept only the units' files, so those
  four were dropped from the cache at every online visit and could be missing
  offline
@@ -2168,7 +2168,7 @@ index f9e314d..3ad284c 100644
 From 459f0a22513e32e34d8435b8ffb47a82b8e2ce71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:43:45 +0000
-Subject: [PATCH 39/49] build.js removes a unit's earlier files only after its
+Subject: [PATCH 39/56] build.js removes a unit's earlier files only after its
  new pack and texture are written, and writes the manifest after each unit: a
  build that failed part-way left the manifest naming files it had deleted
 
@@ -2215,7 +2215,7 @@ index 1db7a04..cfd073e 100644
 From c3daea04194573d18a729e384c190fad3e441b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:46:07 +0000
-Subject: [PATCH 40/49] build.js keeps a texture coordinate of exactly 1 at the
+Subject: [PATCH 40/56] build.js keeps a texture coordinate of exactly 1 at the
  far edge of its own part when a rider's or gear's picture is set beside the
  figure's: it wrapped to 0, so a triangle read across the whole body picture
  (one on the machine gunner; its pack is not rebuilt here)
@@ -2257,7 +2257,7 @@ index cfd073e..3577131 100644
 From 129ace1c47bdd2d53ff4c2976a531bfc629d4a00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:48:32 +0000
-Subject: [PATCH 41/49] build.js and texture.py lose the texture path from
+Subject: [PATCH 41/56] build.js and texture.py lose the texture path from
  before the levels were painted afresh, which nothing could reach: the else
  branch, the swatch strip's constants and texture.py's default mode;
  texture.py now refuses a mode it does not know
@@ -2412,7 +2412,7 @@ index 18d4cf5..d325c3f 100644
 From 98d8060f3918264367ae4f94844486397546c373 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:50:30 +0000
-Subject: [PATCH 42/49] The asset tools drop four values nothing reads:
+Subject: [PATCH 42/56] The asset tools drop four values nothing reads:
  build.js's first `meshed` and `saddleTop`, quadruped.js's first `up`, and the
  `parents` skinnedMesh returned (its comment now lists what it does return)
 
@@ -2504,7 +2504,7 @@ index 56838cc..deed890 100644
 From 4ea1bcb80407331532d3e32e14ec9b2ea9ebd84d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:51:12 +0000
-Subject: [PATCH 43/49] rigid.js hands the straddling triangles to the moving
+Subject: [PATCH 43/56] rigid.js hands the straddling triangles to the moving
  part in one place: the same eleven lines stood once for an arm or a log and
  once for a turret
 
@@ -2555,7 +2555,7 @@ index ab972f3..53ab66f 100644
 From d56b76ea94c04b16ad0074696a165e1e4befd543 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:51:53 +0000
-Subject: [PATCH 44/49] generate.js gives curl the image service's key on
+Subject: [PATCH 44/56] generate.js gives curl the image service's key on
  standard input (-H @-), not as an argument, where it showed in the process
  list for the length of the request
 
@@ -2591,7 +2591,7 @@ index a8d1346..7b5baa4 100644
 From a7c1ae5466214a484011a52492f6202fe6bd5b50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:52:00 +0000
-Subject: [PATCH 45/49] prop.js's comment names the recipe key the code reads
+Subject: [PATCH 45/56] prop.js's comment names the recipe key the code reads
  ("centre") and the band the axis is taken from (the top two fifths, not the
  top fifth); patina.py's comments are in American spelling
 
@@ -2641,7 +2641,7 @@ index c998450..607a082 100644
 From a1f9efa6468faed5138357bbeedcc73ad4ae31ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:53:38 +0000
-Subject: [PATCH 46/49] README: most units are drawn from packs, not the
+Subject: [PATCH 46/56] README: most units are drawn from packs, not the
  Uruk-hai alone, and three fortress pieces and the stone's patina come from
  assets/game/ too (made by prop.js and patina.py). The paragraph's wording is
  the render branch's (6e3453d there), so the two merge without a conflict
@@ -2699,7 +2699,7 @@ index 92c5f73..ec806a4 100644
 From cb8a1bcedebd00efa3319b05770346060b60aded Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:48:51 +0000
-Subject: [PATCH 47/49] The service worker treats its cache as optional: with
+Subject: [PATCH 47/56] The service worker treats its cache as optional: with
  storage blocked or full a model or the manifest now comes from the network
  instead of failing, a rejected write is no longer an unhandled rejection,
  only a whole answer (200) is stored, and the fetch event is held open until
@@ -2763,7 +2763,7 @@ index 3ad284c..9e99a08 100644
 From ce4198d84567cdb57708469488d25235a04b1165 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:49:03 +0000
-Subject: [PATCH 48/49] The service worker deletes caches left under an earlier
+Subject: [PATCH 48/56] The service worker deletes caches left under an earlier
  version of its cache's name when it activates: nothing did, so the first
  rename of 'unit-models-v1' would have left every returning player the old 16
  MB for good
@@ -2797,7 +2797,7 @@ index 9e99a08..ad0b83d 100644
 From ab94c94bdcaad05c2ffca7ee27fa58189f0c9a6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:49:23 +0000
-Subject: [PATCH 49/49] The service worker takes the models' directory from its
+Subject: [PATCH 49/56] The service worker takes the models' directory from its
  own scope, not from the root of the host: served under a sub-path (a project
  site, say) it matched no request and kept nothing, with no sign of it. At the
  root the path is the same as before
@@ -2831,6 +2831,472 @@ index ad0b83d..acd996e 100644
  
  self.addEventListener('install', () => self.skipWaiting());
  // a cache under an earlier version of the name is dropped here, so renaming CACHE to throw a bad one away leaves nothing behind
+-- 
+2.43.0
+
+
+From 86f5e193d2f5a2e4526cdc18551965841aeb9627 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:00:15 +0000
+Subject: [PATCH 50/56] server.js's header says what it serves: the
+ repository's files as they are, less the hidden ones (it said "only the site
+ itself", but /tools, /docs and package.json are handed out too)
+
+server-comment-overstates-scope
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ server.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/server.js b/server.js
+index 44c4274..b4ceb08 100644
+--- a/server.js
++++ b/server.js
+@@ -1,6 +1,6 @@
+ // Zero-dependency static file server for local play:  node server.js [port]
+-// Listens on localhost only (set HOST=0.0.0.0 to share it on your network) and serves only the
+-// site itself: hidden files and folders such as .git are never handed out.
++// Listens on localhost only (set HOST=0.0.0.0 to share it on your network) and serves the repository's
++// files as they are, except hidden files and folders such as .git, which are never handed out.
+ import { createServer } from 'node:http';
+ import { readFile } from 'node:fs/promises';
+ import { extname, join, normalize, sep } from 'node:path';
+-- 
+2.43.0
+
+
+From cfcdf0958e4df01e9037b1576293b5100583587c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:01:03 +0000
+Subject: [PATCH 51/56] The local server sends the deployed site's headers,
+ read from vercel.json: the content policy above all, so a change it forbids
+ (an inline handler, a blob: image, a worker from a blob) fails under npm
+ start, shots and uicheck and not first on the site. X-Frame-Options and
+ frame-ancestors are left out, so a preview pane can still frame localhost
+
+server-no-csp-parity
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ server.js | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/server.js b/server.js
+index b4ceb08..6a2083b 100644
+--- a/server.js
++++ b/server.js
+@@ -2,6 +2,7 @@
+ // Listens on localhost only (set HOST=0.0.0.0 to share it on your network) and serves the repository's
+ // files as they are, except hidden files and folders such as .git, which are never handed out.
+ import { createServer } from 'node:http';
++import { readFileSync } from 'node:fs';
+ import { readFile } from 'node:fs/promises';
+ import { extname, join, normalize, sep } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -11,6 +12,11 @@ const port = +(process.argv[2] || process.env.PORT || 5173);
+ const host = process.env.HOST || '127.0.0.1';
+ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream' };
+ const headers = { 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
++// the deployed site's own headers (vercel.json) go out here too, so that a change its content policy forbids fails on this server
++// first and not on the site. The two framing rules are left out: they add nothing here, and would blank an editor's preview pane.
++try {
++  for (const { key, value } of JSON.parse(readFileSync(new URL('vercel.json', import.meta.url), 'utf8')).headers.find((h) => h.source === '/(.*)').headers) if (key.toLowerCase() !== 'x-frame-options') headers[key.toLowerCase()] = value.replace(/;\s*frame-ancestors[^;]*/, '');
++} catch (err) { console.warn(`vercel.json: the site's headers could not be read (${err.message}); serving without its content policy`); }
+ 
+ function send(res, code, type, body) {
+   res.writeHead(code, { ...headers, 'content-type': type });
+-- 
+2.43.0
+
+
+From 3cdbddb4a8152de31553a612f7c85704de5b8602 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:01:30 +0000
+Subject: [PATCH 52/56] .vercelignore keeps the art the site never loads off
+ the deployment: the 26 full-size paintings (the menus load only atlas.webp),
+ the loading picture's source and assets/support, about 9 MB. The files stay
+ in the repository for the tools and for the owner to use
+
+vercelignore-ships-unused-art, assets-support-unreferenced
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ .vercelignore | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/.vercelignore b/.vercelignore
+index e7664e9..84186ee 100644
+--- a/.vercelignore
++++ b/.vercelignore
+@@ -4,3 +4,8 @@ tools
+ README.md
+ docs
+ CLAUDE.md
++# Art the site never loads: the full-size paintings (the menus use atlas.webp), the loading picture's source, the unused support art.
++assets/units/*
++!assets/units/atlas.webp
++assets/splash/loading-source.webp
++assets/support
+-- 
+2.43.0
+
+
+From 9f919c0f8e99c2162f725cc9027eca4b80108284 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:01:52 +0000
+Subject: [PATCH 53/56] npm test exists: it runs golden --quick and maplint,
+ two seconds in all, and the README names it. The full golden and checks runs
+ stay where they were
+
+package-json-missing-basics
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md    | 3 ++-
+ package.json | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index ec806a4..8f18d27 100644
+--- a/README.md
++++ b/README.md
+@@ -396,7 +396,8 @@ then prints the map's measurements; `npm run golden` hashes the map, the fortres
+ battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
+ meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
+ fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
+-earlier set (`-- --compare docs/baseline/shots`). `docs/roadmap.md` is the plan these guard.
++earlier set (`-- --compare docs/baseline/shots`). `npm test` runs the two that take seconds: the map and
++mesh hashes (`golden --quick`) and `maplint`. `docs/roadmap.md` is the plan these guard.
+ 
+ `tools/checks.js` (`npm run checks`) is the other half: it plays instrumented battles and gives a
+ pass or fail, with the numbers, for each way the siege rules could look wrong. Engines left
+diff --git a/package.json b/package.json
+index 06d09ff..c5217c7 100644
+--- a/package.json
++++ b/package.json
+@@ -7,6 +7,7 @@
+   "engines": { "node": ">=22.2" },
+   "scripts": {
+     "start": "node server.js",
++    "test": "node tools/golden.js --quick && node tools/maplint.js",
+     "sim": "node tools/headless.js",
+     "matrix": "node tools/matrix.js",
+     "checks": "node tools/checks.js",
+-- 
+2.43.0
+
+
+From d574e6abe39a39aebee76844747eaebeecf1850e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:02:05 +0000
+Subject: [PATCH 54/56] .gitignore covers local env files and the Vercel CLI's
+ link directory: generate.js takes two service keys from the environment, and
+ a .env holding them would have gone in with the next `git add -A`. (The
+ README's examples no longer write to ./out, so that needs no line)
+
+gitignore-readme-out-dir
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ .gitignore | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/.gitignore b/.gitignore
+index 4cfbf5f..d82ea24 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,3 +5,5 @@ shots/
+ assets-src/
+ lab-out/
+ .claude/worktrees/
++.env*
++.vercel/
+-- 
+2.43.0
+
+
+From e32c0c949ff65041e8a1d13ab09f6aea7554b648 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:02:16 +0000
+Subject: [PATCH 55/56] =?UTF-8?q?The=20page's=20title=20uses=20the=20"=20?=
+ =?UTF-8?q?=C2=B7=20"=20separator=20and=20the=20typographic=20apostrophe,?=
+ =?UTF-8?q?=20like=20every=20other=20label:=20it=20had=20an=20em=20dash,?=
+ =?UTF-8?q?=20which=20the=20text=20conventions=20keep=20for=20an=20empty?=
+ =?UTF-8?q?=20value?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+index-title-em-dash
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ index.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/index.html b/index.html
+index 82bb68f..e0fd997 100644
+--- a/index.html
++++ b/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+ <meta charset="utf-8">
+-<title>Helm's Deep — Modern Defense Simulator</title>
++<title>Helm’s Deep · Modern Defense Simulator</title>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="An RTS-style battle simulator: a modern military garrison holds Helm's Deep against the Uruk-hai.">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311161b'/%3E%3Cpath d='M6 24V12l4-3 2 3h8l2-3 4 3v12z' fill='%23f0b34a'/%3E%3C/svg%3E">
+-- 
+2.43.0
+
+
+From 1392c3c7b6cf908312f00e7f47c8d188ddbb3e33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 21:02:55 +0000
+Subject: [PATCH 56/56] The models' manifest loses the "bytes" each entry
+ carried: build.js, prop.js and patina.py wrote it and nothing read it (for a
+ unit it was the pack without its texture, so no use to a loading bar either).
+ The 29 entries are stripped by script; no file is rebuilt or renamed
+
+manifest-bytes-never-read
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ assets/game/manifest.json | 87 +++++++++++++--------------------------
+ tools/assets/build.js     |  2 +-
+ tools/assets/patina.py    |  2 +-
+ tools/assets/prop.js      |  2 +-
+ 4 files changed, 32 insertions(+), 61 deletions(-)
+
+diff --git a/assets/game/manifest.json b/assets/game/manifest.json
+index c079543..37fe195 100644
+--- a/assets/game/manifest.json
++++ b/assets/game/manifest.json
+@@ -2,148 +2,119 @@
+   "units": {
+     "uruk": {
+       "pack": "uruk.b92d622a1a.bin",
+-      "texture": "uruk.e80b78afb3.webp",
+-      "bytes": 1127112
++      "texture": "uruk.e80b78afb3.webp"
+     },
+     "archer": {
+       "pack": "archer.124aae48d9.bin",
+-      "texture": "archer.aadee76364.webp",
+-      "bytes": 681660
++      "texture": "archer.aadee76364.webp"
+     },
+     "berserker": {
+       "pack": "berserker.b86a37c9c3.bin",
+-      "texture": "berserker.f1e1fb6506.webp",
+-      "bytes": 550940
++      "texture": "berserker.f1e1fb6506.webp"
+     },
+     "chief": {
+       "pack": "chief.fe0ccf81dd.bin",
+-      "texture": "chief.6117ccc1a3.webp",
+-      "bytes": 602916
++      "texture": "chief.6117ccc1a3.webp"
+     },
+     "sapper": {
+       "pack": "sapper.8ab583ffba.bin",
+-      "texture": "sapper.87618b74d5.webp",
+-      "bytes": 658604
++      "texture": "sapper.87618b74d5.webp"
+     },
+     "troll": {
+       "pack": "troll.643a631e28.bin",
+-      "texture": "troll.0e622a862a.webp",
+-      "bytes": 491424
++      "texture": "troll.0e622a862a.webp"
+     },
+     "rifle": {
+       "pack": "rifle.1844bcb9be.bin",
+-      "texture": "rifle.f2e24b2986.webp",
+-      "bytes": 450852
++      "texture": "rifle.f2e24b2986.webp"
+     },
+     "mg": {
+       "pack": "mg.96aa01e7e1.bin",
+-      "texture": "mg.0f42075734.webp",
+-      "bytes": 453188
++      "texture": "mg.0f42075734.webp"
+     },
+     "marksman": {
+       "pack": "marksman.2a6071e829.bin",
+-      "texture": "marksman.955dae15b4.webp",
+-      "bytes": 492220
++      "texture": "marksman.955dae15b4.webp"
+     },
+     "grenadier": {
+       "pack": "grenadier.0dfb237983.bin",
+-      "texture": "grenadier.875f57c237.webp",
+-      "bytes": 453916
++      "texture": "grenadier.875f57c237.webp"
+     },
+     "at": {
+       "pack": "at.7368b4ec89.bin",
+-      "texture": "at.4c6881480b.webp",
+-      "bytes": 450944
++      "texture": "at.4c6881480b.webp"
+     },
+     "cmd": {
+       "pack": "cmd.f82de1bd24.bin",
+-      "texture": "cmd.04c17e689f.webp",
+-      "bytes": 443292
++      "texture": "cmd.04c17e689f.webp"
+     },
+     "mortar": {
+       "pack": "mortar.11b0e4f537.bin",
+-      "texture": "mortar.d9b3b006d1.webp",
+-      "bytes": 452912
++      "texture": "mortar.d9b3b006d1.webp"
+     },
+     "warg": {
+       "pack": "warg.eabfd4a682.bin",
+-      "texture": "warg.2db7b5285d.webp",
+-      "bytes": 312516
++      "texture": "warg.2db7b5285d.webp"
+     },
+     "tank": {
+       "pack": "tank.a40d727666.bin",
+-      "texture": "tank.a35195e0f6.webp",
+-      "bytes": 549032
++      "texture": "tank.a35195e0f6.webp"
+     },
+     "ifv": {
+       "pack": "ifv.ae058b1b4d.bin",
+-      "texture": "ifv.185482d989.webp",
+-      "bytes": 522324
++      "texture": "ifv.185482d989.webp"
+     },
+     "howitzer": {
+       "pack": "howitzer.891f605fe9.bin",
+-      "texture": "howitzer.734f18d991.webp",
+-      "bytes": 567248
++      "texture": "howitzer.734f18d991.webp"
+     },
+     "catapult": {
+       "pack": "catapult.1965ae298d.bin",
+-      "texture": "catapult.185702f4fc.webp",
+-      "bytes": 515536
++      "texture": "catapult.185702f4fc.webp"
+     },
+     "ram": {
+       "pack": "ram.e5dc1a1743.bin",
+-      "texture": "ram.279af1b84f.webp",
+-      "bytes": 553720
++      "texture": "ram.279af1b84f.webp"
+     },
+     "tower": {
+       "pack": "tower.b316ab7c10.bin",
+-      "texture": "tower.5004424a30.webp",
+-      "bytes": 963120
++      "texture": "tower.5004424a30.webp"
+     },
+     "jet": {
+       "pack": "jet.f54abc7b36.bin",
+-      "texture": "jet.2596dc2bd1.webp",
+-      "bytes": 430912
++      "texture": "jet.2596dc2bd1.webp"
+     },
+     "cargo": {
+       "pack": "cargo.aba4084c5e.bin",
+-      "texture": "cargo.2955ad56c5.webp",
+-      "bytes": 374692
++      "texture": "cargo.2955ad56c5.webp"
+     },
+     "helo": {
+       "pack": "helo.ff12a650a1.bin",
+-      "texture": "helo.3f19ccac2f.webp",
+-      "bytes": 471052
++      "texture": "helo.3f19ccac2f.webp"
+     },
+     "transport": {
+       "pack": "transport.9efe06f07f.bin",
+-      "texture": "transport.24fac8f65f.webp",
+-      "bytes": 459368
++      "texture": "transport.24fac8f65f.webp"
+     },
+     "ladder": {
+       "pack": "ladder.ebce044ca3.bin",
+-      "texture": "ladder.78310e1689.webp",
+-      "bytes": 454672
++      "texture": "ladder.78310e1689.webp"
+     }
+   },
+   "props": {
+     "horn": {
+-      "file": "horn-prop.2114dc0cab.bin",
+-      "bytes": 108504
++      "file": "horn-prop.2114dc0cab.bin"
+     },
+     "hallfront": {
+-      "file": "hallfront-prop.6d8c88527b.bin",
+-      "bytes": 103866
++      "file": "hallfront-prop.6d8c88527b.bin"
+     },
+     "gatehorse": {
+-      "file": "gatehorse-prop.b8c6ad7564.bin",
+-      "bytes": 113774
++      "file": "gatehorse-prop.b8c6ad7564.bin"
+     }
+   },
+   "textures": {
+     "patina": {
+-      "file": "patina.10c7066e40.webp",
+-      "bytes": 54494
++      "file": "patina.10c7066e40.webp"
+     }
+   }
+ }
+diff --git a/tools/assets/build.js b/tools/assets/build.js
+index 0fd9f05..757ddeb 100644
+--- a/tools/assets/build.js
++++ b/tools/assets/build.js
+@@ -426,7 +426,7 @@ function buildUnit(name) {
+   fs.writeFileSync(path.join(OUT, packFile), pack);
+   for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}.`) && f !== packFile && f !== texFile) fs.unlinkSync(path.join(OUT, f)); // (the unit's earlier files go only once the new ones are there: a build that fails leaves the old ones in place)
+   console.log(`${name}: ${packFile} ${(pack.length / 1024).toFixed(0)} KB (${lods.map((l) => `${l.triangles} tris / ${l.vertices} verts`).join(', ')}; ${nb} bones, ${frames.length} frames in ${clips.length} clips: ${clips.map((c) => `${c.name} ${c.frames}${c.stride ? ` stride ${c.stride} m` : ''}`).join(', ')})${texFile ? `, ${texFile} ${(fs.statSync(path.join(OUT, texFile)).size / 1024).toFixed(0)} KB` : ''}`);
+-  return { pack: packFile, texture: texFile, bytes: pack.length };
++  return { pack: packFile, texture: texFile };
+ }
+ 
+ const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+diff --git a/tools/assets/patina.py b/tools/assets/patina.py
+index 20b684a..ff328ee 100644
+--- a/tools/assets/patina.py
++++ b/tools/assets/patina.py
+@@ -46,7 +46,7 @@ if dst == "install":
+     for old in glob.glob(os.path.join(out, "patina.*.webp")): os.remove(old)
+     open(os.path.join(out, name), "wb").write(data)
+     mf = os.path.join(out, "manifest.json"); man = json.load(open(mf))
+-    man.setdefault("textures", {})["patina"] = {"file": name, "bytes": len(data)}
++    man.setdefault("textures", {})["patina"] = {"file": name}
+     open(mf, "w").write(json.dumps(man, indent=2) + "\n")
+     dst = name
+ else:
+diff --git a/tools/assets/prop.js b/tools/assets/prop.js
+index 607a082..c27664a 100644
+--- a/tools/assets/prop.js
++++ b/tools/assets/prop.js
+@@ -66,6 +66,6 @@ const bin = Buffer.concat(parts), file = `${name}-prop.${crypto.createHash('sha2
+ for (const f of fs.readdirSync(OUT)) if (f.startsWith(`${name}-prop.`)) fs.unlinkSync(path.join(OUT, f));
+ fs.writeFileSync(path.join(OUT, file), bin);
+ const mf = path.join(OUT, 'manifest.json'), manifest = JSON.parse(fs.readFileSync(mf, 'utf8'));
+-manifest.props = manifest.props || {}; manifest.props[name] = { file, bytes: bin.length };
++manifest.props = manifest.props || {}; manifest.props[name] = { file };
+ fs.writeFileSync(mf, JSON.stringify(manifest, null, 2) + '\n');
+ console.log(`${name}: ${file} ${(bin.length / 1024).toFixed(0)} KB (${np} places, ${tris.length / 3} triangles; stands out ${reach.toFixed(3)} of its height at most, ${foot.toFixed(3)} at its foot)`);
 -- 
 2.43.0
 

@@ -33,3 +33,61 @@
 - Commit: message starts "The service worker takes the models' directory from its own scope".
 
 ## sw-param-does-not-disable-installed-worker: in hand (src/main.js is the app team's file: one line only; docs/roadmap.md line is ours)
+- (sw-param: a "before" browser run of $S/fix-site/swvisits.mjs with SW=$S/fix-site/sw-before.js is waiting on /tmp/hd-browser.lock in the background; src/main.js is NOT edited until it has finished.
+  Scripts: $S/fix-site/logserver.mjs (scratch server rooted at the worktree, logs assets/game hits, also serves /sub/, env SW/MAIN override files), $S/fix-site/swvisits.mjs <root/> <port> <label> [prefix].)
+
+## server-comment-overstates-scope: done
+- Probed `node server.js 5382` in the worktree: /server.js, /tools/golden.js, /package.json, /README.md 200; /.git/config, /.gitignore, /.vercelignore 404. So the comment was wrong, as found.
+- Changed server.js header lines 2-3 to the checker's wording. The optional MIME types (.md, .txt, .jpg) are left out: not a defect, nothing the site loads.
+- Commit: message starts "server.js's header says what it serves".
+
+## server-no-csp-parity: in hand
+- Found as described: server.js sent cache-control, x-content-type-options, referrer-policy only; vercel.json's '/(.*)' entry has five headers.
+- Changed server.js: import readFileSync; after `headers`, a try block copies every '/(.*)' header from vercel.json except X-Frame-Options, with `frame-ancestors` cut out of the policy
+  (the checker's "correction worth considering": framing rules add nothing locally and would blank a preview pane that frames localhost). On a missing or malformed vercel.json it warns on stderr and serves as before.
+- Check (node only so far): curl -D - on / and on a 404 shows content-security-policy (without frame-ancestors), permissions-policy, referrer-policy strict-origin-when-cross-origin, no x-frame-options.
+  A copy of server.js in a directory without vercel.json prints the warning and serves with the old three headers. tools/browser.js serve() waits for "http://" on stdout/stderr: the warning has none.
+- STILL TO DO in the final browser pass: load the page from the real server.js with a securitypolicyviolation listener, smoke.js and uicheck (both use server.js). If any violation or page error shows, take the commit out.
+- Commit: message starts "The local server sends the deployed site's headers".
+
+## vercelignore-ships-unused-art + assets-support-unreferenced: in hand
+- Found as described: grep over src, index.html, css (this worktree and, read-only, the app/render/sim worktrees) finds only assets/units/atlas.webp and assets/splash/loading-{phone,tall,wide}.webp.
+  The 26 paintings are read by tools/portraits.py and tools/assets (generate.js:69, recipes); loading-source.webp and assets/support/* by nothing.
+- Changed .vercelignore: appended a comment and four patterns (assets/units/*, !assets/units/atlas.webp, assets/splash/loading-source.webp, assets/support). package.json stays deployed (checker).
+  No file deleted: deleting art is the owner's choice; assets/support is reported as unused for the owner to wire in or remove.
+- Check: `git ls-files -ci --exclude-from=.vercelignore` (git's matcher, the same syntax): 31 files under assets excluded (26 paintings, loading-source, 4 support); atlas.webp, the three loading
+  pictures and everything under assets/game are NOT excluded. Vercel docs (deployments/vercel-ignore, and the Rust runtime page's `target/**` + `!target/release`) show "!" re-including after a wildcard.
+- NOT checked: a preview deployment (no push from here). The coordinator/owner should look at one preview: portraits in the menus and the loading picture.
+- Commit: message starts ".vercelignore keeps the art the site never loads off the deployment".
+
+## package-json-missing-basics: in hand
+- Found: no "test" script; "engines" was added by an earlier stage (c9e5205, node >=22.2, because plot.js needs zlib.crc32).
+- Changed package.json: "test": "node tools/golden.js --quick && node tools/maplint.js"; README.md "Guarding a change" gains one sentence naming it.
+  Left out (checker): Playwright as a dependency (README says no dependencies), aliases for lab/plot/assets.
+- Check: `npm test` in the worktree: "all 6 identical", "8 of 8 passed", exit 0, 1.9 s, git status clean afterwards (writes nothing).
+- Commit: message starts "npm test exists".
+
+## gitignore-readme-out-dir: in hand
+- Found: the README half is already fixed (a49a266: the lab and plot examples write under shots/, which is ignored; plot.js's default --out is shots/plot; lab writes lab-out/). So no `out/` line is needed.
+  `git check-ignore .env .vercel` printed nothing: not ignored, as found.
+- Changed .gitignore: added `.env*` and `.vercel/`.
+- Check: git check-ignore -v now names .gitignore:8 for .env and .env.local and :9 for .vercel/project.json; `git ls-files -ci --exclude-standard` prints nothing (no tracked file matches).
+- Commit: message starts ".gitignore covers local env files".
+
+## index-title-em-dash: in hand (index.html is the app team's file: line 5 only)
+- Found as described: index.html:5 `<title>Helm's Deep — Modern Defense Simulator</title>`; nothing in src or tools reads the title (grep "Modern Defense Simulator|document.title").
+  The app worktree (/home/user/hd-wt/app, read only) had not changed this line when looked at, so no duplicate there yet; if the app team makes the same edit the merge is clean, if another wording it is a one-line conflict.
+- Changed index.html line 5 only: `<title>Helm’s Deep · Modern Defense Simulator</title>`. The meta description's apostrophe (optional in the plan) is left: not a string a player reads on screen.
+- Check: git diff shows the one line; the page title is read back in the final browser pass (document.title).
+- Commit: message starts "The page's title uses".
+
+## manifest-bytes-never-read: in hand
+- Found as described: writers tools/assets/build.js (buildUnit's return), prop.js:69, patina.py:49; readers none (grep "bytes" over src, sw.js, tools: the other hits are unrelated locals in glb.js, glbinfo.js, import.js).
+  src/render/assets.js reads u.pack, u.texture, p.file, t.file; sw.js reads pack, texture, file.
+- Changed: the three writers no longer write it; assets/game/manifest.json (outside the team's set; the finding cannot be fixed without it) re-serialized by a one-off node script with the field deleted
+  (the file round-tripped byte for byte through JSON.stringify(m, null, 2) + '\n' before the change, so only the bytes lines and the commas before them moved).
+- Check: 29 entries had the field; the new manifest is deep-equal to the old one less the field; every name in it is a file in assets/game; node --check on build.js and prop.js, py_compile on patina.py.
+  The page is loaded in the final browser pass (models must arrive: app.assetsReady, no console warnings). Before copy: $S/fix-site/manifest-before.json.
+- Commit: message starts "The models' manifest loses the \"bytes\"".
+
+## Next: wait for the "before" browser run (background, holds a place in the /tmp/hd-browser.lock queue), then edit src/main.js line 1482 (sw-param), docs/roadmap.md:517-521, then the final browser pass.
