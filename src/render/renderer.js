@@ -47,7 +47,7 @@ const SUN_GAIN = 1.3, AMB_GAIN = 1.1, EXPOSURE = 1.05;
 // whether individuals vary a little in height
 const MESH_OF = { rifle: [['rifle'], 1.3, 1], mg: [['mg'], 1.3, 1], marksman: [['marksman'], 1.3, 1], grenadier: [['grenadier'], 1.3, 1], at: [['at'], 1.3, 1], cmd: [['cmd'], 1.4, 0], mortar: [['mortar'], 1.3, 0], howitzer: [['howitzer'], 1.15, 0],
   ifv: [['ifv'], 1, 0], tank: [['tank'], 1, 0], cache: [['cache'], 1, 0], crate: [['crate'], 1, 0], uruk: [['uruk', 'urukB', 'urukC'], 1.3, 1], archer: [['archer', 'archerB'], 1.3, 1], berserker: [['berserker', 'berserkerB'], 1.4, 1], sapper: [['sapper'], 1.35, 0], chief: [['chief'], 1.6, 0],
-  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladder'], 1, 0], ram: [['ram'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
+  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladderBare'], 1, 0], ram: [['ramBare'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
 const PROP_MESH = { wire: 'wire', av: 'hedgehog', mine: 'mine', claymore: 'claymore' };
 // where a lashed ladder (src/sim/lashed.js) rests on the ring's parapet: just outside the breast wall's outer face, at
 // the sill of its embrasures (structures.js `battlement`: the breast wall stands 0.41 m out from the face, 1.1 m high)
@@ -994,7 +994,7 @@ export class Renderer {
   /** Queue every visible unit. Returns the number of far-view dots written to the particle buffer. */
   _fillUnits(cam, cs, sim, al, vw, vh, L, clock, torches) {
     const { alive, x, y, px, py, rot, trot, type, team, hitT, fireT, el, state, ammo, vx, vy, aux, bx, by, target2, isLashed } = sim;
-    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose, ladderBare = this.meshes.ladderBare, ramBare = this.meshes.ramBare;
+    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose;
     const { ex, ey, ez, rx, ry, ux, uy, uz, fx: fwx, fy: fwy, fz: fwz, f: focal, near } = cs;
     const hw = vw / 2, hh = vh / 2, dprI = 1 / (cam.dpr || 1);
     // each unit's level of detail comes from its scale on screen (CSS px per meter where it stands)
@@ -1067,8 +1067,6 @@ export class Renderer {
       }
       const vs = um_i.variants, h2 = Math.imul(i, 2246822519) >>> 20;
       let m = d.role === R.LADDER && st === S_DONE ? this.meshes.ladderUp : vs.length > 1 ? vs[h2 % vs.length] : vs[0];
-      // with crewed engines the carriers are soldiers of their own: draw the timber alone
-      if (d.crew) { if (d.role === R.LADDER && st !== S_DONE) m = ladderBare || m; else if (d.role === R.RAM) m = ramBare || m; }
       // locked shields: the rank leans in behind them, and catches the light
       const sh = team[i] !== DEF && gShield[grp[i]] && crewOf[i] < 0 && d.sz === 0 ? 1 : 0;
       // no two soldiers stand quite the same height or wear quite the same shade
