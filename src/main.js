@@ -415,11 +415,11 @@ app.recallGroup = (key) => {
 
 // ---- alerts: anything the sim reports with a position can be pinged and jumped to
 app.jumpTo = (x, y) => { app.cam.x = x; app.cam.y = y; clampCam(); };
-function noteAlert(e) {
-  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls || '', text: e.text });
+function noteAlert(e) { // (e.cls is 'bad' or 'warn': the frame loop, the only caller, passes nothing else)
+  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls, text: e.text });
   if (app.alerts.length > 20) app.alerts.shift();
   app.alertIdx = 0;
-  if (e.cls === 'bad' || e.cls === 'warn') { audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74'); }
+  audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74');
 }
 /** Jump to the latest alert; pressing again soon after steps back through earlier ones. */
 app.jumpAlert = () => {
@@ -665,7 +665,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (ui.modalOpen()) { if (k === 'escape') ui.hideModal(); return; }
   if (k === 'escape' && ui.closePopups()) return;
-  // control groups live on 6-0 (1-5 call support): Shift+digit assigns, digit recalls, tap twice to look
+  // control groups live on 6-0 (1-4 call support): Shift+digit assigns, digit recalls, tap twice to look
   if (app.mode === 'battle' && !app.sim.result && /^Digit[06-9]$/.test(e.code)) { const key = e.code.slice(5); if (e.shiftKey) app.assignGroup(key); else app.recallGroup(key); return; }
   app.keys.add(k);
   if (k === 'escape') {
@@ -676,7 +676,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === '?' || (k === '/' && e.shiftKey)) { ui.showHelp(); return; }
   if (k === 'f2' || k === '`') { e.preventDefault(); perf.toggle(); return; }
-  if (k === 'home') { app.cam.yaw = DEFAULT_YAW; fitCamera(); return; }
+  if (k === 'home') { app.homeView(); return; }
   if (app.mode === 'battle' && app.sim.result) { if (k === 'enter') ui.showEnd(app.sim); return; }
   if (app.mode === 'setup') {
     if (k === 'enter') app.startBattle();
@@ -756,7 +756,7 @@ function rangeRings(c, def, x, y, alpha) {
 }
 // ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
 const rl = document.createElement('canvas'), rctx = rl.getContext('2d');
-const rangeCache = { t: -1, zones: [], ranges: [], key: [] };
+const rangeCache = { t: -1, zones: [], ranges: [], keyStr: '' };
 /** pts: [x, y, z, rOuter, rInner]. Fills the union of the annuli and outlines its edges. */
 function unionArea(c, pts, col, fillA, lineA) {
   if (!pts.length) return;
@@ -829,14 +829,13 @@ function drawMissionMarks(c, zones, groups) {
     drawMissionMark(c, a, app.artyColor(zn.k), !seen.has(k));
     seen.set(k, (seen.get(k) || []).concat(a));
   }
-  const z = app.cam.zoom;
   for (const list of seen.values()) {
     const a = list[0], p = S(a.x, a.y, heightAt(a.x, a.y) + 0.3);
     tag(c, p[0], p[1] - riseOf(a.x, a.y, heightAt(a.x, a.y) + 0.3, a.r) - 14, list.length > 1 ? `Artillery · ${list.length} batteries` : `${a.label} · target`, list.length > 1 ? '240,179,74' : app.artyColor(zones.findIndex((q) => q.a === a)));
   }
 }
 function drawMissionMark(c, a, col, first) {
-  const z = app.cam.zoom, h = heightAt(a.x, a.y) + 0.3;
+  const h = heightAt(a.x, a.y) + 0.3;
   const from = S(a.cx, a.cy, heightAt(a.cx, a.cy) + 1), fx = from[0], fy = from[1];
   const to = S(a.x, a.y, h), tx = to[0], ty = to[1];
   c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(fx, fy); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]);
@@ -923,7 +922,7 @@ function drawOverlay(dtReal) {
     for (const g of app.setup.groups) {
       const sel = g === app.selGroup, hov = g === app.hoverGroup && !app.tool;
       if (g.phase > 0 || (!sel && !hov && z < 0.75)) continue;
-      const b = groupBounds(g), col = g.team === DEF ? '94,200,242' : '232,87,61';
+      const col = g.team === DEF ? '94,200,242' : '232,87,61';
       const ux = Math.cos(g.ang), uy = Math.sin(g.ang), gz = heightAt(g.x, g.y) + 0.3;
       c.beginPath();
       let top = 1e9, cxs = 0;
@@ -1297,7 +1296,7 @@ function drawMinimap() {
   for (const a of app.alerts) {
     const age = app.clock - a.t;
     if (age > 7) continue;
-    const col = a.cls === 'bad' ? '255,110,90' : a.cls === 'warn' ? '240,179,74' : a.cls === 'good' ? '111,220,154' : '230,233,236';
+    const col = a.cls === 'bad' ? '255,110,90' : '240,179,74';
     const u = (age % 1.75) / 1.75;
     mctx.strokeStyle = `rgba(${col},${(1 - u) * Math.min(1, (7 - age) / 2)})`;
     mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 2.5 + u * 13, 0, 6.2832); mctx.stroke();
@@ -1371,7 +1370,7 @@ function frame(now) {
   // how far round the point of interest effects are worth their particles: what the screen shows at that depth, and more when the view lies low
   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
 
-  let alpha = 1, simDt = 0, simMs = 0;
+  let alpha = 1, simMs = 0;
   const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
   if (app.mode === 'battle') {
     // a breath of slow motion when something momentous happens
@@ -1383,7 +1382,7 @@ function frame(now) {
       const t0 = performance.now();
       let ticks = 0;
       while (app.acc >= DT && ticks < 10) {
-        sim.step(); app.acc -= DT; ticks++; simDt += DT;
+        sim.step(); app.acc -= DT; ticks++;
         if (performance.now() - t0 > 15) break;
       }
       fx.now = sim.time;
