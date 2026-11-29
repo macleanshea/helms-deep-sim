@@ -10,7 +10,7 @@ import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
 import { moraleMethods } from './morale.js';
 import { directorMethods } from './director.js';
-import { warlordMethods, SEC_RING } from './warlord.js';
+import { warlordMethods, SEC_RING, F_POST } from './warlord.js';
 import { engineMethods } from './engines.js';
 import { postMethods } from './posts.js';
 import { companyMethods } from './company.js';
@@ -1021,7 +1021,7 @@ export class Sim {
           }
         }
         // at the foot of a lashed ladder standing against the ring: up it, if the way he is going lies up it
-        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] >= 6) && this._footClimb(i, c)) return;
+        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] > F_POST) && this._footClimb(i, c)) return;
         if (fm && !direct && this.snagT[i] <= this.time) { this._formStep(i, d, g, x, y, speed); return; }
         if (!el && !d.sz && ((this.tick + i) & 63) === 0) {
           // a man who has got nowhere in six seconds, with nobody to fight, has lost the way: for a while

@@ -18,6 +18,7 @@
 
 import { GW, GH, T, OB, U } from '../config.js';
 import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
+import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slots; it imports sim.js: use these inside functions only)
 
 const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
 const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
@@ -359,9 +360,6 @@ export const lashedMethods = {
     for (let k = 0; k < this.fields.length; k++) if (k !== F_POSTG) this.fields[k].ver = -1;
   },
 };
-
-/** The warlord's path field to the feet of the rock below the ring, and its ground path to the back doors (see warlord.js `fields`). */
-export const F_RING = 7, F_POSTG = 6;
 
 /** Hands needed to heave a lashed ladder up (a ladder's crew is six), and how long it takes (a ladder takes 4 s). */
 export const LASHED_HANDS = 5, LASHED_RAISE = 14;

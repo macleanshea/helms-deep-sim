@@ -23,8 +23,8 @@ const ALLIN = 240;               // the final effort begins this long before daw
 const NATURAL = [2, 1, 0];       // the sector each lane faces: low y is the cliff end
 const OBSERVE = 450;             // how far off the horde can count heads on a wall (m)
 const F_CULVERT = 3, F_HUNT = 4, F_GATE = 9; // field slots (0-2 are the three sectors); F_GATE is the ram's own field
-const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
-const F_RING = 7;              // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
+export const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
+export const F_RING = 7;       // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
 export const SEC_RING = 5;     // a force's objective: the valley side of the Hornburg's ring, by lashed ladders
 const FORM_OFF = 470;            // the forming-up line lies this far short of the works (m): beyond the machine guns' reach
 const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
