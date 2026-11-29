@@ -176,7 +176,7 @@ const results = [];
 /** `open`: a known, unsolved problem. It is reported as OPEN and does not fail the run. */
 function verdict(name, ok, what, detail, open = false) { results.push({ name, ok, open }); console.log(`${ok ? 'PASS' : open ? 'OPEN' : 'FAIL'}  ${name}: ${what}\n      ${detail}`); }
 
-// The three or four full battles most checks read from, played once and shared.
+// Every challenge on seed 1, and the garrison again on seed 2: the battles most checks read from, played once and shared.
 let shared = null;
 let keepDoors = null; // what the keep check saw of the doors, for the deep check
 function battles() {
