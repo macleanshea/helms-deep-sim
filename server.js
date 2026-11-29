@@ -1,6 +1,6 @@
 // Zero-dependency static file server for local play:  node server.js [port]
-// Listens on localhost only (set HOST=0.0.0.0 to share it on your network) and serves only the
-// site itself: hidden files and folders such as .git are never handed out.
+// Listens on localhost only (set HOST=0.0.0.0 to share it on your network) and serves the repository's
+// files as they are, except hidden files and folders such as .git, which are never handed out.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
