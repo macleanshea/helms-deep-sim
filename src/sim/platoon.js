@@ -299,7 +299,8 @@ export const platoonMethods = {
       let lost = false;
       if (on && this._attAt(p.lx, p.ly) >= 2) { lost = true; for (const [i, gn] of p.ids) if (this.alive[i] && this.gen[i] === gn && (this.x[i] - p.lx) ** 2 + (this.y[i] - p.ly) ** 2 < 64) { lost = false; break; } }
       if (on && !lost && this.time - p.t < PARTY_T) continue;
-      const live = p.ids.filter(([i, gn]) => this.alive[i] && this.gen[i] === gn && this.team[i] === DEF).map(([i]) => i);
+      // (only the men still posted at that ladder go back: one ordered elsewhere since, by the player, a fall-back or a rout, has a new place)
+      const live = p.ids.filter(([i, gn]) => this.alive[i] && this.gen[i] === gn && this.team[i] === DEF && (this.ax[i] - p.lx) ** 2 + (this.ay[i] - p.ly) ** 2 < 400).map(([i]) => i);
       if (live.length && this._autoSolves >= 2) continue; // (no path to spare this second: next look)
       if (live.length) { this._autoSolves++; this.orderMove(live, p.hx, p.hy, null, null, true); }
       P.delete(L);
