@@ -76,3 +76,16 @@ R5 plot-node-version vs package-json-missing-basics: engines ">=22.2" added (c9e
 R6 vercelignore (3cdbddb): needs a preview deployment + owner's word on the paintings no longer being reachable.
 R7 build-wrap-uv-one (c3daea0): mg pack not rebuilt; latent until `node tools/assets/build.js mg` is run and its three files committed (owner/coordinator).
 R8 tools-unused-imports src half: travel() in src/sim/warlord.js still in every worktree (sim team).
+
+## Last checks
+- shots under the server's new headers (scratchpad/rtc-shots/out.txt): keep-z9 shot twice, "1 compared, 0 without a reference / identical", exit 0; missing reference dir -> "no reference set at ...", exit 2.
+  Picture rtc-shots/a/keep-z9.png looked at: the Hornburg, sane (sculpted tower and patina in).
+- renumber() in checks.js is safe: group ids are read only at src/scenarios.js:149 (jitter seed); no reader in src/sim.
+- README "Falling back" agrees with docs/worklog.md (Next item 2, parts 4 and 5).
+- R9 orphaned-jsdoc-blocks, scenarios half: src/scenarios.js:106-109 still stranded above obstacleRow in all four worktrees.
+- R4 detail: docs/worklog.md Next item 3 still quotes the tank's old Worth figure (1.64 on the wall); the fix notes measured 1.59 with the new sum.
+- Not issues, for the summary: docs/baseline/maplint.txt and checks.txt differ from present tool output (off limits); the shots order effect found by the lab-misc agent
+  (keep-z9 alone vs after whole-map: 25.456% of pixels) contradicts "two runs agree pixel for pixel" for runs with different --only; `/shots/` anchoring in .gitignore left with the owner's choice.
+
+## DONE. Result: 81 list entries over five areas (20 + 18 + 12 + 13 + 18, several shared between lists); no finding dropped without a reason; 9 items reported (1 medium, 8 low).
+Nothing in the worktree was changed by this review. Final answer sent through StructuredOutput.
