@@ -28,7 +28,7 @@ export function scoreBattle(sim, req) {
     // the Deeping Wall: held all night and never breached, or held for part of the night before it was given up
     const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr, gaveT = st.wallGivenT ?? -1;
     const held = gaveT < 0 ? 1 : Math.min(1, gaveT / Math.max(1, Math.min(dawn, r.time)));
-    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     add('Wall held', wall ? 100 * held : 0, !wall ? `${wallBr} section${wallBr === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
     if (req && req.budget > 0) {
       const un = Math.max(0, 1 - req.spent / req.budget);
