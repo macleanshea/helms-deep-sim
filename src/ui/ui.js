@@ -289,7 +289,7 @@ export function buildUI(app, portraits) {
       const cpTip = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
       num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, cpTip);
       num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, cpTip);
-      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, `${SUPPORT[k].desc} Costs ${SUPPORT[k].cost} command points.`);
+      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, SUPPORT[k].desc);
     }
     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
@@ -522,7 +522,7 @@ export function buildUI(app, portraits) {
         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
       ])}
       <h4>Winning</h4>${rows([
-        ['Victory', 'Hold until dawn, or rout the horde: it flees when its bar drops to the white mark.'],
+        ['Victory', 'Hold until dawn, or rout the horde: it routs when its bar drops to the white mark.'],
         ['Defeat', 'The garrison is wiped out.'],
       ])}
       <h4>Challenges</h4>${rows([
@@ -564,8 +564,8 @@ export function buildUI(app, portraits) {
         ['Ammo', 'Troops re-arm within 60 m of an ammo cache or crate. An amber pip marks a soldier with no ammo.'],
         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
-        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall falls, the horde reaches it through the Deep.'],
-        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can break it down.'],
+        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall is lost, the horde reaches it through the Deep.'],
+        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can breach it.'],
         ['Lashed ladders', 'Once the wall is given up, attackers lash two ladders together to scale the Hornburg. Slow to raise and to climb, and they can collapse.'],
         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
         ['Shield wall ▣', 'Within small-arms range, Uruk-hai lock shields that stop most bullets from the front. Use explosives or flanking fire.'],
@@ -573,7 +573,7 @@ export function buildUI(app, portraits) {
         ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
-    ['enemy', 'Enemy', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+    ['enemy', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
   ];
   let helpTab = 'basics';
   ui.showHelp = () => {
@@ -711,7 +711,7 @@ export function buildUI(app, portraits) {
       <div class="cols">
         <div><h3>Kills by weapon</h3>${kills.slice(0, 11).map(([k, v]) => `<div class="krow"><span>${wname(k)}</span><div class="kb"><i style="width:${(100 * v) / maxK}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}</div>
         <div><h3>Defender losses</h3>${lost.slice(0, 9).map(([k, v]) => `<div class="krow loss"><span>${UNITS[U[k]].name}</span><div class="kb"><i style="width:${(100 * v) / maxL}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}
-        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Rounds fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
+        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Shots fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
       </div>
       <div class="actions"><button id="mView">View battlefield</button><button id="mEdit">Back to setup</button><button class="primary" id="mAgain">Fight again</button></div></div>`;
     $('mView').addEventListener('click', () => { ui.hideModal(); app.showLosses = true; });
