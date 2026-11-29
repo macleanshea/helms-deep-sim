@@ -1322,7 +1322,8 @@ function frame(now) {
   // each time it fails.
   const g = app.gfx;
   if (g.auto && !document.hidden) {
-    // (what a frame costs on this screen at best: a 30 Hz screen is not "slow" at 33 ms)
+    // (what a frame costs on this screen at best, learned over a few seconds: a 30 Hz screen stops being "slow" at 33 ms once it
+    // is known, about 8 s in, which can be one step down too late)
     g.best = Math.min(rdt, g.best + rdt * 0.0005);
     if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
       g.n++;
