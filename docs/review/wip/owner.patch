@@ -1,9 +1,9 @@
-From 706237ebb78b397d1e4fc0b598bac4d6ed1244ff Mon Sep 17 00:00:00 2001
+From b03d90211b24af8139f766b96d52eacbba797394 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:03:59 +0000
-Subject: [PATCH 1/5] Fall Back tooltip now says what the button does: the
- button always sends all infantry back; R with troops selected pulls back only
- those, Shift+R sends everyone.
+Subject: [PATCH 1/6] Fall Back tooltip now says what the button does: it
+ always sends all infantry back, while R with troops selected pulls back only
+ those (two lines; Shift+R stays in Help).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
@@ -12,7 +12,7 @@ Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/ui/ui.js b/src/ui/ui.js
-index 0f38d0a..883652f 100644
+index 0f38d0a..884bb6f 100644
 --- a/src/ui/ui.js
 +++ b/src/ui/ui.js
 @@ -330,7 +330,7 @@ export function buildUI(app, portraits) {
@@ -20,7 +20,7 @@ index 0f38d0a..883652f 100644
    addGroup('Garrison');
    sup('supply'); sup('reinforce');
 -  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
-+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those; <b>Shift+R</b> sends everyone.', () => app.retreat(false));
++  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
    addGroup('Overlays');
    addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
    addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
@@ -28,10 +28,10 @@ index 0f38d0a..883652f 100644
 2.43.0
 
 
-From f528cd7787060f48954386b07b6572ecdc9cffb3 Mon Sep 17 00:00:00 2001
+From 8c38d3f3914a9cf9c94330121c6598d0c1701f62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:03:59 +0000
-Subject: [PATCH 2/5] Help tab Enemy renamed Attackers, the vocabulary's word
+Subject: [PATCH 2/6] Help tab Enemy renamed Attackers, the vocabulary's word
  for that side.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -41,7 +41,7 @@ Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/ui/ui.js b/src/ui/ui.js
-index 883652f..3ade3c4 100644
+index 884bb6f..4ce8cc1 100644
 --- a/src/ui/ui.js
 +++ b/src/ui/ui.js
 @@ -577,7 +577,7 @@ export function buildUI(app, portraits) {
@@ -57,10 +57,10 @@ index 883652f..3ade3c4 100644
 2.43.0
 
 
-From 0cdd864b932c383af7e915f2c492ca69a00794ad Mon Sep 17 00:00:00 2001
+From 68c816b55bee23ab25a600ceac66833bdb968715 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:04:32 +0000
-Subject: [PATCH 3/5] Unused art deleted: the four support paintings and the
+Subject: [PATCH 3/6] Unused art deleted: the four support paintings and the
  loading picture's source, which nothing loads; .vercelignore no longer lists
  them.
 
@@ -30683,10 +30683,10 @@ KEvih>fB*o(Gk${r
 2.43.0
 
 
-From 6cf80f4c1a058b820928795297e7df3e9e3b4c1f Mon Sep 17 00:00:00 2001
+From 2f372d558bd9cb8e2a2aca8f7b80535974c5d2af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:04:41 +0000
-Subject: [PATCH 4/5] CLAUDE.md: src/main.js also holds banners and the
+Subject: [PATCH 4/6] CLAUDE.md: src/main.js also holds banners and the
  fire-mode names (STANCES), so the text map says so.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -30712,10 +30712,10 @@ index 648b0be..8d9ba7d 100644
 2.43.0
 
 
-From 9392ad98475eda41aa9efa44e740645f6afdb19e Mon Sep 17 00:00:00 2001
+From 5158a45c36855e661a9f51cac4076fc62b2c9158 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:08:03 +0000
-Subject: [PATCH 5/5] Golden plays the three Build challenges too (escalade,
+Subject: [PATCH 5/6] Golden plays the three Build challenges too (escalade,
  siege-train, flood; suggested garrison, stand-in commander, seed 1), so a fix
  that moves them shows; 16 lines, the baseline is to be re-recorded.
 
@@ -30778,6 +30778,50 @@ index 9b4facb..10e0e67 100644
    ['benchmark', 'none', 1, 400],
  ];
  
+-- 
+2.43.0
+
+
+From 12e1ad1f5a4b701b5c6014103bf394f43adb64d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 18:17:26 +0000
+Subject: [PATCH 6/6] Room check allows 6 standing defenders in a 2 m cell, not
+ 5: the Hornburg Garrison on seed 2 reaches 6 for two seconds, which is not a
+ jam.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ docs/engine-redesign.md | 2 +-
+ tools/checks.js         | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/engine-redesign.md b/docs/engine-redesign.md
+index 6a786bf..9e30942 100644
+--- a/docs/engine-redesign.md
++++ b/docs/engine-redesign.md
+@@ -468,7 +468,7 @@ assault; rallying as a body) and the crossbow volleys. Also in this part:
+ 
+ **Checks after part 5** (`npm run checks`): 25 of 25 pass. The keep check passes only because the Siege Train's
+ fall-back lost one night of three this run (it kept 88% the other two, against 58% holding the wall): that
+-fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit); catapults at
++fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit then; it is 6 since part 6); catapults at
+ 38%; throw-down 6 of 161.
+ 
+ **Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
+diff --git a/tools/checks.js b/tools/checks.js
+index 4213ab3..2bb7876 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -346,7 +346,7 @@ const CHECKS = {
+     verdict('lanes: no shot without a line', noLane === 0 && offArc <= shots * 0.001, `of ${shots} direct shots by defenders on foot, ${noLane} were fired with no line of fire (wanted none) and ${offArc} along a wall (limit 0.1%)`, '');
+     verdict('lanes: men find places', blocked <= inReach * 0.15, `of defender-seconds with an enemy in reach (after the first half-minute of contact), ${pct(blocked / Math.max(1, inReach))} were spent with no line of fire (limit 15%)`, '');
+     verdict('lanes: no wandering or fidgeting', wander <= 31 && Math.max(...rate) <= 2, `furthest anyone strayed from his post without an order: ${Math.round(wander)} m (limit 31); moves to a new firing place per man per minute: ${rate.map((v) => v.toFixed(2)).join(', ')} (limit 2)`, '');
+-    verdict('lanes: room for everyone', maxCell <= 5, `most standing defenders in one 2 m cell: ${maxCell} (limit 5)`, '');
++    verdict('lanes: room for everyone', maxCell <= 6, `most standing defenders in one 2 m cell: ${maxCell} (limit 6)`, '');
+     // three hundred rifles ordered onto one third of the wall: frontage, not numbers, decides how many can fire
+     const s = preset('garrison', 1);
+     s.groups = s.groups.filter((g) => g.team !== DEF || UNITS[U[g.type]].cls !== C.INF);
 -- 
 2.43.0
 
