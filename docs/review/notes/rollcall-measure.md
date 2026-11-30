@@ -144,3 +144,46 @@ Next: finish the batch (30 pairs), run measure/ram.mjs on seeds 9 16 22 26 in bo
   back seems to turn on who is around the ram at that second -> after the commit a body of uruks is about the ram at the turn more often.
 - Seed 9: before, crew at places 4 from 600 s, set down at 83 m, crew shot out 655-664 s (grenade launcher, rifle, mg) at 78 m. After: 5 at places, at the gate 684 s.
 Next: which companies are about the ram at 586-602 s in each tree and why (probe near.mjs), then sym.mjs.
+
+## Step 11. Final numbers (30 seeds x 2 trees, measure/agg-30.txt) and the last probes
+Mean per battle ± s.e., before 1f07b4b -> after 811c363:
+- stall dissolves 16.1±1.4 -> 3.7±0.5 (over 300 m from the works 11.8 -> 0.2; under 150 m 4.1 -> 3.6); re-forms 14.7 -> 3.0;
+  halted by the roll 168 -> 58 company-s; slowed 3036 -> 2282 (of ~47,000 on the march); median share of the men over 20 m behind at a stall 5% -> 17%.
+  Wave 3 alone, before 600 s: 4.9 stall dissolves per battle before (anchor x median 449: on the approach march, in column) -> 0 after.
+- old-rule halts (uncapped roll > 6) in the before-runs: 171 company-s, 100 of them carried by 1 or 2 men, 123 with under 10% of the roll over 20 m.
+- anchor pace uruk 2.933 -> 2.972 m/s, crossbows 2.826 -> 2.901. Step-off to within 110 m (waves 3-4) 156.5±1.6 -> 150.5±2.2 s.
+- arrivals within 110 m by 600 s: 43.6 -> 43.3 companies, 2047 -> 2084 men; in ranks 95.5% -> 95.8%.
+  waves 3-4: by 660 s 24.2 -> 26.3 companies, 1454±59 -> 1637±71 men; by 720 s 36.6 -> 36.1, 2332 -> 2341 men; median arrival 649.9 -> 643.9 s;
+  10th-90th centile spread 66.6 -> 61.0 s; most men arriving in any 30 s 1327 -> 1341.
+- on the roll over 20 m behind when a company breaks ranks at its aim: 11.7 -> 24.9 men per battle (0.25% -> 0.58%); over 60 m 1.8 -> 6.6.
+  Arrivals with over 20% of the roll behind: 0.03 both; over 30%: 0 -> 0.03 (one in 30 battles). Old rule would have had the company halted at 0.3 -> 1.6 arrivals per battle.
+- "anchor arrives without its men" (median man over 60 m away): 1.70 -> 1.83 per battle, the same companies in both trees: g88 (12 uruks) and g141 (8 uruks: the ram's party,
+  drafted to it at 546 s), plus once or twice g115/g148/g150/g125. Old: the box of a party that is all crew marches on empty.
+- stragglers' episodes 406 -> 457; caught up 256 -> 285; died 25 -> 19; company broke ranks 63 -> 56; company halted in ranks 21 -> 40; open at end 18 -> 36.
+  120 s+: 4.3 -> 6.8. Long episodes with under 5 m moved: 1.4 -> 1.2. Men standing for no reason 120 s+: 5.0 -> 5.8 at the worst moment.
+- defenders alive: 600 s 171 -> 174; 660 s 153 -> 160; 690 s 134.5 -> 134.5; 720 s 104 -> 95; 750 s 84 -> 71; 780 s 72 -> 51; 840 s 49 -> 27.
+  Attackers within 40 m, on the wall, ladders raised: no difference beyond the s.e. at 690-780 s.
+- THE RAM: at the gate in 14/30 -> 25/30 battles; blows on the gate 6.4 -> 15.8; gate breached 2/30 -> 7/30 (the after matrix file also shows 7 gate times).
+  Wins by ram: before, ram at gate 8/14, not at gate 13/16; after, at gate 9/25, not at gate 4/5. Pooled: 17/39 with the ram at the gate, 17/21 without.
+  Gate breached: wins 1/2 before, 0/7 after.
+  With before's share of rams at the gate and after's win rates: 30 x (0.47 x 0.36 + 0.53 x 0.80) = 17.8 wins, against 13 measured and 21 before:
+  about 5 of the 8 wins lost go with the ram reaching the gate more often (an association, not a controlled test).
+- Crowd at the turn: uruks within 45 m of the ram at 594-598 s under 150 in 13/30 runs before, 7/30 after. Ram at the gate with under 150: 5/20 (pooled);
+  with 150 or more: 34/40 (before 12/17, after 22/23). Why the wave-3 companies are about the ram more often after the commit is NOT established:
+  the seven uruk companies concerned are all in ranks in both trees at 580-600 s; their mean anchor positions differ by about 10 m, inside the noise.
+- crew.mjs on the FINAL tree (/home/user/helms-deep-sim, read only, seeds 22 and 9): the same fault is still there: at the turn (772, 596) the four left-hand
+  carriers are refused at cells of type 5 = T.ROAD (the causeway's edge) and trail 10-23 m behind; the ram goes on with 4-5 carriers.
+- sym.mjs (after tree, seeds 9 and 14; hashes 516e0b24, 0aef99ac = the main runs): men more than 20 m AHEAD of their places are 0.02% of man-samples; a cap on both
+  sides would change the roll's bucket in 11 of 42,699 and 1 of 40,816 company-seconds. The one-sided cap is not a problem in practice.
+- No file under /home/user changed (git status clean in both worktrees and the final tree). Nothing of mine left running.
+
+## Conclusions
+1. 811c363 does what it says in The Flood too: companies no longer dissolve on the approach for one or two men (11.8 -> 0.2 dissolves over 300 m out).
+2. No sign of a new defect in what companies do: no arrivals with most men cut off (beyond the two all-crew parties, old), nobody stranded (5-6 men at worst, both trees),
+   companies still halt and dissolve when a fifth or more of the roll is behind (3.6 dissolves under 150 m in both), wave step-off unchanged, one-sided cap immaterial.
+   Cost of the cap: about 13 more men per battle (of ~4,400 arriving in ranks) are over 20 m behind when their company breaks ranks, and crossbow companies
+   reach volley range with a tail about once in two battles (over 10% of the roll behind: 0.17 -> 0.63 arrivals per battle).
+3. The horde does not arrive much "more together": same numbers at the wall by 600 s and by 720 s, waves 3-4 six seconds earlier and a little tighter.
+   The garrison is not behind until 690 s.
+4. What moves the result is the ram: at the gate 14 -> 25 of 30. Its failure half the time before the commit was itself an old fault (left-hand carriers thrown off
+   at the turn onto the causeway), still in the final tree. So part of The Flood's old balance rested on that fault.
