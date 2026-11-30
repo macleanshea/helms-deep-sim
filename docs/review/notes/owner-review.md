@@ -1,0 +1,5 @@
+# Owner-decisions review (skeptic), part6-owner, base 5e3f954
+- 6 commits b03d902 8c38d3f 68c816b 2f372d5 5158a45 12e1ad1; diff touches only the expected files (13 files, +13/-14). Worktree clean.
+- 1 Fall Back: read main.js:370-382, :710, sim.js orderRetreat. Button -> retreat(false) = general (all DEF INF with speed outside keep, banner, horn). R -> retreat(true): selection -> only selected, toast, no horn/banner; no selection -> general. Shift+R -> general. New tooltip text true. Shift+R left to Help>Controls (ui.js:549) and README:162.
+- 2 Help tab: key 'attackers' used only in HELP at ui.js:580; data-tab generated; css .help-tabs generic; uicheck has no reference. No player-facing "enemy" in HELP (ui.js:522-581); remaining "enemy" are comments ui.js:138, main.js:265.
+- 3 Assets: grep whole repo (excl .git): only docs/worklog.md:59 and docs/review/* name the deleted files. sw.js caches only assets/game hashed files from manifest; no precache list naming them. vercel.json no ref. .vercelignore comment true.

@@ -21,3 +21,11 @@ Next: B (in-place test on the engine's level) in _crewStep.
 - C: _crewStep in-place branch: if canEnter refuses c1, try cx (x part alone: cell of (qx, y)), then cy (y part alone: (x, qy)), each with the same raw (2 when the cell is of the engine's way kind, else 1). Comment says why (as _move slides; keeps abreast along the edge).
 - Queue: chk A -> chk B flood -> chk C flood -> tr.sh B, tr.sh C (skeptic-cure/trace.mjs on 16 Flood seeds + first-night none 1, three-hundred none 1, siege-train auto 1, escalade auto 1, garrison auto 1; outputs ram/refix2/tr/, compare with skeptic-cure *-after-* = c6134b6).
 - chk.sh bug: `set -- $a` overwrote $3, so its Flood stage never runs. Added fl.sh <label> <tree> (Flood 1-30 -> out-<label>-s*.json), queued after the traces: fl C, then fl B.
+## Step 6: B's census (ram/refix2/cens-B-*, guard-B-*, under-B-*, synth-B.txt; node cmp.mjs A B)
+- synth B: (a) ladder under the causeway, hands on it: 0 crossings, crewPts 0 (A: 2, counted from 3.13 m above); (b) ram on the causeway, hands below: 0 crossings, crewPts 0 (A: 3 counted from below). Problem 5 closed in both.
+- 5 census battles: B = A bit for bit in siege-train 1 none (f9fd02fb), escalade 1 none (b85a1086), garrison 1 auto (e5d375b3), flood 22 auto (8dda3609). three-hundred 1 none moves: 5b81727f loss 829.5 -> c496046d loss 821.5; laddersUp 41 -> 42.
+  All battles: bad = wayP only (<= 1.07 m), wall/cliff/block/step 0, shove {}, intoWall 0, cliffTicks 0, overEdge 0; stand.wall 63 / endWalk 1 (300) and 247 / 2 (flood 22) as A.
+- Why three-hundred moves: lv.mjs (read-only probe on tree-A; lv-A-three-hundred-1-none.txt, hash 5b81727f reproduced): 39 carrier-ticks in the whole battle within 4.47 m but failing B's test, all "ladder elev 1/0": one ladder hand (man1558, ladder e703, 633.1 s) standing inside a wall cell (239,121) by a ladder at the wall's foot, counted in place from inside the wall. B makes him walk.
+- under.mjs: 0 in A and B (flood 22, 6, first-night 1).
+- checks crews on tree-B: PASS, edge 8 s, 0 of 488 never crewed, median set down 12%, stranded 44 s, 0 waited a minute: same as c6134b6.
+- B passes the census so far; Flood 30 for B queued after C (fl.sh).

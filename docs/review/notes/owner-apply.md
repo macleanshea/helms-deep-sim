@@ -45,3 +45,6 @@ tools/checks.js:349 maxCell <= 6, message "(limit 6)". docs/engine-redesign.md:4
 ## Common checks
 golden --quick: worktree and /home/user/helms-deep-sim outputs identical ("all 6 identical", exit 0 both).
 maplint: 8 of 8 passed, exit 0.
+uicheck: all PASS incl. "no errors on the page", exit 0.
+smoke (port 5490): {"started":true,"t":120.2,"def":501,"orc":16871}, "no page errors" (it records HTTP >= 400 and failed requests: none, so no missing file after the deletions), exit 0. Screenshots welcome/setup/battle look normal.
+Final commits (after the rebase that folded the tooltip trim into item 1): b03d902 (1), 8c38d3f (2), 68c816b (3), 2f372d5 (6), 5158a45 (4), 12e1ad1 (5).
