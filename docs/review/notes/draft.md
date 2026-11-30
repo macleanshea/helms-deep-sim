@@ -27,3 +27,9 @@ only if worse. No re-tune. golden without --update at end.
   holdingAtEnd 91 (0 cross), never-hold max 359.7 s (siege-train 6), shortNeed 154123 engine-s, shortMin 111845, ladders up 266/773,
   towers 5/24, rams at gate 12/24, cats firing 65/66. wins 16/24.
   'inside' (COURT/tier) metric is always 0: through-wall cases show as CROSS (e.g. flood 3 man z4.9 vs ladder z1.1; flood 4 man on way=1).
+- FIX1 24 battles (93ff723) vs BASE: mismatch 25355->0, wantFail 22448->0 (unseen3 is geometric only, 22812: those are now seen),
+  calls 137852->115614, drafted 29693->33403, cross 190->246 (escalade 33->97), neverCross 79->130, holdingAtEndCross 0->8,
+  never 3705->5972 (died 2687->4316), shortNeed 154123->139454, shortMin 111845->95739, ladders up 266->276, towers 5->4, rams 12->10/24,
+  wins 16->15. => (a)/(b) made WORSE: add the reach rule (separate commit).
+- plan: in _draft skip a man whose straight walk to the engine crosses a cell step canEnter(raw) refuses (he walks straight in _crewStep).
+- fix2 = fix1 + _walkClear rule in _draft (uncommitted, patch three/draft/fix2.patch, snapshot three/draft/fix2). running 24.
