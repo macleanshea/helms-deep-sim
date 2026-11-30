@@ -39,3 +39,14 @@ Next: read results; timing (benchmark first 400 s, both trees, alternating); ori
   three-hundred s2 auto 29207a9e; flood s22 auto 8dda3609 = out-after-s22.json's hash.
 - base cb4870c lacks c042db4 and ca0c33f (git merge-base --is-ancestor); its _crewStep moves the man with no test (engines.js l.118). Final tree has ca0c33f.
 - ram/reg/ramtrace.mjs <tree> <seed> [t0 t1] written (my own trace for the origin question; not yet run).
+## Step 6: census AFTER, all 12 battles (node ram/reg/sumcens.mjs after) and fuzz AFTER (ram/reg/fuzz-after.txt)
+- Census after, 12 battles (garrison none/auto s1, three-hundred none s1 / auto s2, escalade none/auto s1, siege-train none/auto s1, flood auto s22 / none s3, first-night auto s1, benchmark none s1 to 1200 s)
+  and every kind of engine (ladder, ram, tower, catapult): cell changes inside _crewStep the strict rule refuses = roadway side only, in place only: ladder 2-19 a battle (down, <= 1.07 m; 1-2 up at 1.06 in escalade
+  and 300 s2), ram 0-20 (up, 1.06 m), tower 0, catapult 0. wall 0, cliff 0, block 0, step 0, big 0. Shoves the strict rule refuses: 0. nan 0. Standing in cliff or orcBlock cells: 0.
+  Standing in elev cells: ladders only, flood s22 auto 247 ticks (endWalk 2), 300 s1 none 63 (1), 300 s2 auto 109 (1); to compare with before.
+- Fuzz after, 12 battles (random orders and support calls, 300-700 s; presets garrison x2, three-hundred, first-night, escalade, siege-train x2, flood x2, blank map + hand-placed engines x2, benchmark):
+  err null in all 12; no nan/offWorld/crewNaN; carriers' bad moves = way only, largest 1.07; viol orcGroundLevelInWallCell (NOT carriers: crewOf < 0) 2-30 in the 9 battles with breaches; crew stand.wall 2530 in three-hundred s2.
+  Both to compare with the same fuzz on the before tree (chain3.sh).
+- chain3.sh queued: fuzz before (12) -> fuzz-before.txt; timing benchmark --max 400 x3 each tree alternating -> timing.txt; ramtrace base/final/ram seed 22 -> ramtrace-<tree>-s22.txt.
+- chain4.sh queued: EXPERIMENT in a scratch copy ram/reg/tree-cap (= the fixed tree's src with the waiver capped: `(raw !== 2 || dz > 1.6 || dz < -1.6)` in canEnter): synth (a),(b) -> synth-cap.txt;
+  cens flood 22 auto, three-hundred 1 none, garrison 1 none -> cens-cap-*.txt (expect the same hashes as after: 8dda3609, 5b81727f, 1d493163, since no real move exceeded 1.07 m).
