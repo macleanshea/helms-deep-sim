@@ -14,6 +14,8 @@ import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as 
 
 import { LASHED_GAP } from './lashed.js';
 
+// Hands are drawn from the 3 x 3 block of 16 m attacker cells round the engine, so the reach is 16 to 32 m each way by where it stands in its
+// cell, not 45 m all round: this only trims the block's far corners. (A true 45 m would scan three cells each way, and engines would find crews sooner.)
 const DRAFT_R2 = 45 * 45;
 
 export const engineMethods = {
@@ -47,7 +49,7 @@ export const engineMethods = {
     return v;
   },
 
-  /** Find hands for engine e among the troops standing or marching close by. */
+  /** Find hands for engine e among the troops standing or marching close by: in its cell of the attacker grid and the eight round it (see DRAFT_R2). */
   _draft(e, d) {
     if (this.time < this.eNoDraft[e]) return;
     const cr = d.crew, x = this.x[e], y = this.y[e];
