@@ -111,7 +111,7 @@ h3 { margin: 0 0 8px; }
 .card.active { border-color: var(--accent); background: rgba(240, 179, 74, 0.12); }
 .card .ico { flex: none; width: 44px; height: 44px; border-radius: 7px; background: radial-gradient(circle at 50% 38%, #56636d, #222a30); display: grid; place-items: center; overflow: hidden; }
 .card.orc .ico { background: radial-gradient(circle at 50% 38%, #6a5148, #2a1c18); }
-.card b { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; }
+.card b { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .card b .nm { min-width: 0; color: var(--text); } /* (the name is a span since it shares its row: .card span below would dim it like the description) */
 .card b .meta { display: flex; gap: 6px; flex: none; align-items: baseline; }
 .card b em { font-style: normal; font-weight: 600; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
