@@ -59,3 +59,12 @@ Next: map cells round (192..195,147..151); why the ram itself passes; why troops
 - guard.mjs written (ram/w1/guard.mjs <tree> <preset> <seed> <policy> [max]): the purpose of the earlier guard, per kind of engine: moves into/out of standing-wall cells,
   carrier-ticks in wall and cliff cells, moves over a rock edge (> STEP / cliff / door), moves across a roadway's side (> WAY_STEP), released onto the wall walk without climbing.
 Next: when the before batch ends: guard.mjs on base / before / worktree for three-hundred s1 none and siege-train s1 none and flood s22 auto; then after batch; then golden etc.
+
+## Step 6. Guard purpose, three-hundred seed 1 no orders (ram/w1/guard-300.txt, guard-300-before-log.txt; GUARD_LOG=1 prints the entries)
+- base cb4870c (hash 972723ea, 49 ladders up): ladder carriers: 27 in-place moves into standing-wall cells, 1257 carrier-ticks in wall cells, 27 released onto the wall walk
+  without climbing (= the review's 27: the instrument agrees); ram carriers: 141 in-place moves over a rock edge (> STEP), 32 across a roadway's side up to 3.13 m.
+- before f966b34 (hash 574c9e58 = golden, 48 up): in-place moves into wall cells 0, over a rock edge 0, across a roadway's side 0 (all refused). BUT 1511 carrier-ticks in wall cells
+  and 6 released on the walk: all 8 entries are in the WALKING branch (_move), from a stair cell with a portal ((241,119) t6 and (232,162) t6) onto the walk: men INSIDE the fortress
+  drafted through the wall by a ladder lying outside it (ladder #703, 18-20 m away) walk up the stairs at it. A legal step (stairs), not the guard's branch; old or not, not this fault. Report.
+- worktree with the repair (hash 5b81727f, 41 up): in-place moves into wall cells 0, over a rock edge 0 for ladder, catapult, tower, ram; across a roadway's side: ladder 19 (largest 1.07 m),
+  ram 7 (largest 1.06 m) = the causeway's mouth, what the repair allows (base: 18 up to 0.97 for ladders); wall-cell ticks 63, released on the walk 1 (to check: the stair route again).
