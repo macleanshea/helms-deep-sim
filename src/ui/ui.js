@@ -550,9 +550,9 @@ export function buildUI(app, portraits) {
         [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
       ])}
       <h4>Support</h4>${rows([
-        [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
+        [`${k('1')}–${k('4')}`, 'Call support, then click a target.'],
         [k('T'), 'Target Artillery: aim your mortars and howitzers'],
-        [k('F'), 'Focus Fire: drag a circle; every weapon in range fires there'],
+        [k('F'), 'Focus Fire: drag a circle. Every weapon in range fires there.'],
         [`${k('Z')} · ${k('V')} · ${k('L')}`, 'Overlays: artillery range · weapon range · losses'],
       ])}
       <h4>Time and camera</h4>${rows([
@@ -561,7 +561,7 @@ export function buildUI(app, portraits) {
         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
         [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
         [k('Home'), 'Reset the view'],
-        [k('G'), 'Jump to the latest alert; press again for earlier ones'],
+        [k('G'), 'Jump to the latest alert. Press again for earlier ones.'],
         [k('F2'), 'Performance overlay'],
       ])}`],
     ['tips', 'Tips', `${rows([
