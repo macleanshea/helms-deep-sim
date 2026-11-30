@@ -528,7 +528,7 @@ export function buildUI(app, portraits) {
         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
       ])}
       <h4>Winning</h4>${rows([
-        ['Victory', 'Hold until dawn, or rout the horde: it routs when its bar drops to the white mark.'],
+        ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
         ['Defeat', 'The garrison is wiped out.'],
       ])}
       <h4>Challenges</h4>${rows([
