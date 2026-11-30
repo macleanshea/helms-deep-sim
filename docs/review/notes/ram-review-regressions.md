@@ -14,3 +14,28 @@ Scripts/outputs: scratchpad/ram/reg/. Read only under /home/user.
 - first run, after tree, first-night 1 none: hash d69ec310; ladder bad wayP 6 (all DOWN off the road's foot at (196,148)->(197,14x), 0.97 m, engine on ground), ram wayP 4 (UP at (192,149)->(193,149) 1.06 m), stand {} for all.
 - chain1.sh started (background): cens after on 12 battles -> ram/reg/cens-after-<preset>-<seed>-<policy>.txt, progress1.txt.
 Next: while it runs, read map cells of the causeway (heights of its sides), build a synthetic A/B for the step-down/step-up case.
+## Step 3: map survey and a constructed A/B (no battle)
+- ram/reg/sides.mjs <tree>: every (road cell, 8-neighbor off-road cell) pair: 98 open both ways under the strict rule; 76 refused by strict and OPEN BOTH WAYS under raw 2; 5 open upward only under raw 2; 295 refused either way.
+  So raw 2 opens 81 pairs: |dz| 0.9-1.0: 4, 1.0-1.5: 22, 1.5-2.0: 19, 2.0-2.5: 12, 2.5-3.0: 11, 3.0-3.3: 13; front causeway gx 193-200 and the rear ramp gx 258-268.
+- ram/reg/cellz.mjs <tree> gx0 gx1 gy0 gy1: prints type and cz. Confirms the fixer's cells: (192,148) -0.42 -> (193,148) 0.35 = 0.77; (192,149) -0.48 -> (193,149) 0.58 = 1.06.
+- ram/reg/synth.mjs <tree> <engine> ex ey ux uy [n] [secs] (V=1 for a per-second trace): blank map, garrison told to hold fire, one engine and n uruks placed by hand; counts cell changes
+  inside _crewStep that the strict rule refuses. Output ram/reg/synth-out.txt.
+  (a) ladder on the ground at (798,618) cell (199,154) z -0.68, six uruks on the causeway at (794.5,618) cell (198,154) z 2.45:
+      BEFORE: 0 crossings in 8 s (6 assigned, crewPts 2). AFTER: 4 carriers step DOWN the walled side, dz -3.13 m, in the in-place branch (t 2.2, 3.4, 4.8, 5.1).
+  (b) ram on the causeway at (784,618) cell (196,154) z 2.19, eight uruks on the ground below at (778.5,618) cell (194,154) z -0.39:
+      BEFORE: 0 crossings; all 8 stay below, 3-5 of them counted in place from below (crewPts 3-5), the ram creeps. AFTER: 7 carriers step UP the walled side, dz 2.04 to 2.64 m, in place.
+  => the commit's "a place over the causeway's side is still not taken" holds only when the ENGINE is on the other kind of ground from the place. Hands joining from the other side of a walled side
+     0.9 to 3.3 m high cross it both ways (81 cell pairs). Fixer's note LEFT (3) names the upward case only, as never seen in probes.
+## Step 4: census over real battles, AFTER tree (ram/reg/cens-after-*.txt), so far 8 of 12
+- every one: bad = way (in place) only; no wall, cliff, block, step, big; no shove the strict rule refuses; nan 0; stand: only "wall" for ladders (flood 22 auto 247 ticks, 300 s1 none 63, 300 s2 auto 109; endWalk 2/1/1), no cliff, no block.
+- roadway-side moves a battle: ladder 2-19 (down off the road's foot, 0.97-1.07 m), ram 4-8 (up at the mouth, 1.06 m). Largest in any battle 1.07 m. Hash three-hundred s1 none 5b81727f = the fixer's.
+- chain2.sh queued behind chain1: fuzz after (12 battles, ram/reg/fuzzc.mjs = revsim/fuzz.mjs + carrier census) -> fuzz-after.txt; headless --verify flood s22 auto, siege-train s1 none max 700;
+  maplint; checks crews (after); then cens on the BEFORE tree for the same battles (+ first-night none) -> cens-before-*.txt. progress2.txt.
+Next: read results; timing (benchmark first 400 s, both trees, alternating); origin question (crew trace on base cb4870c vs final vs ram, seed 22); commit-message numbers.
+## Step 5: commit message against the files (no battle run)
+- node ram/w1/summary.mjs ram/w1 before|after|base: totals as the commit says (14/15/21 wins; ram at the gate 20/27/26; 4.89 -> 8.00 (8.00); 4.94 -> 7.46 (8.00); 0/29/30 battles with 7+; 681.5/651.0/655.9 s; breached 8/13/4).
+- ram/w1/tree-after vs the commit: code identical once comment lines are stripped (diff run); ram/w1/tree-before/src identical to /home/user/helms-deep-sim/src.
+- ram/golden-1.txt: the six moved lines are the commit's; my own cens runs reproduce the new hashes: first-night none d69ec310, garrison none 1d493163, garrison auto e5d375b3, three-hundred none 5b81727f,
+  three-hundred s2 auto 29207a9e; flood s22 auto 8dda3609 = out-after-s22.json's hash.
+- base cb4870c lacks c042db4 and ca0c33f (git merge-base --is-ancestor); its _crewStep moves the man with no test (engines.js l.118). Final tree has ca0c33f.
+- ram/reg/ramtrace.mjs <tree> <seed> [t0 t1] written (my own trace for the origin question; not yet run).
