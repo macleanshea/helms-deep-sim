@@ -454,7 +454,10 @@ export const platoonMethods = {
       if (near && f[0] * this.gFaceX[g] + f[1] * this.gFaceY[g] < 0.5) { this._deploy(g, ids, f[0], f[1], null, null, false); this.gMoveT[g] = this.time; }
     }
     // --- nothing doing, and away from its post: go back to it
-    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > HOME_T) this._goHome(g, ids);
+    // (a shift along the Hornburg's ring can end at a door or a stretch whose middle is on the ground: the platoon then stands here, not on
+    // the walk, and its 30 s count from its arrival as they do there, or the march would use them up and turn it round as it got in)
+    const t1 = this.gTask[g] === 1;
+    if (this.gTask[g] && this.gHomeX[g] >= 0 && (!t1 || this.gArrT[g] >= 0) && this.time - Math.max(this.gFireT[g], t1 ? this.gArrT[g] : -1) > HOME_T) this._goHome(g, ids);
   },
 
   /**
@@ -469,16 +472,17 @@ export const platoonMethods = {
     n += s.ladders * 20;
     let def = this._defNear(s.x, s.y, 12, 1);
     if (own) for (const i of own) if (this.alive[i] && this.el[i] && (this.x[i] - s.x) ** 2 + (this.y[i] - s.y) ** 2 < 144) def--;
+    if (def < 0) def = 0; // (the grid _defNear counts from is rebuilt at intervals; the men's places are of this moment)
     return n / (1 + def * 0.5) - Math.hypot(s.x - x, s.y - y) * 0.05;
   },
 
   /**
    * A platoon shifted along wall group wg goes back to its post after 30 s with nothing to shoot, counted from when it got
    * to its new stretch, not from when it set out (the march would use the 30 s up and turn it round as it arrived). It
-   * stays while attackers are within its reach, while ladders are up against its stretch, or while the shift would send
-   * it straight back from its post (its stretch weighed from there without its own men on it), so that the two rules
-   * cannot send it to and fro. It goes back along the walk only: with a breach between it and its post, where it stands
-   * is its post now.
+   * stays while six or more attackers are within its reach, while ladders are up against its stretch, or while the shift
+   * would send it straight back from its post (its stretch weighed from there without its own men on it), so that the two
+   * rules cannot send it to and fro. It goes back along the walk only: with no unbroken walk between it and its post (a
+   * breach, or either end off the walk), where it stands is its post now.
    */
   _wallHome(g, ids, wg, a0) {
     if (this.gArrT[g] < 0 || this.time - Math.max(this.gFireT[g], this.gArrT[g]) <= HOME_T) return;

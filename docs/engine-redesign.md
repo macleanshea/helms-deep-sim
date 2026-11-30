@@ -194,8 +194,9 @@ small probes of company state:
     own fire mode still applies, and the closer of the two wins);
   - goes back to its post after 30 s with nothing to shoot. For a platoon shifted along its wall the 30 s
     run from when it got to its new stretch (or last fired), not from when it set out, so it does not turn
-    round on arrival; it stays while attackers are within its weapons' range, while ladders are up against
-    its stretch, or while the shift would send it straight back (its stretch weighed from the post, by the
+    round on arrival (the same holds where a shift on the Hornburg's ring ends on the ground by a door);
+    it stays while six or more attackers are within its weapons' range, while ladders are up against its
+    stretch, or while the shift would send it straight back (its stretch weighed from the post, by the
     shift's own score, without its men on it); it goes back along the wall walk only, and with a breach in
     the way it stays and that stretch is its post. A player's order ends the task: an ordered platoon
     never walks back to its old post.
