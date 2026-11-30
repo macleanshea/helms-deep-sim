@@ -41,3 +41,27 @@ Next: read src/sim/company.js roll-call users (gLag, fAcc), tools/matrix.js, too
   (First attempt recomputed the roll from all living men and overstated it by 2x: men fleeing/fighting are not on the sim's roll. Dropped for the wrapper.)
 - Batch: measure/batch.sh <seeds...> runs before then after for each seed, one battle at a time, into measure/out-<tree>-s<seed>.json; one summary line per run in measure/results.txt.
 Next: run seeds 9 14 (won before, lost after), 1 (won both), 22 (won before, lost after with the gate breached at 741), 2 (lost both), 16; write analyze.mjs.
+
+## Step 4. First pair (seed 9) and what it changed in the plan
+- A full Flood battle takes about 50 s of wall time here (not minutes), so all 30 seeds in both trees are affordable one at a time (about 1 h).
+- Seed 9 before reproduces the matrix row exactly (WIN 900, 37/206, 3726 left, 24 ladders, foothold 526, peak on wall 226), hash 4a07d813.
+- Seed 9, FIRST SURPRISE: in The Flood the roll-call halt hardly fires in EITHER tree. Company-seconds on the march 46,368 before / 43,336 after;
+  halted by the roll (gLag>6) 8.6 s before, 45.5 s after; stall dissolves 4 before, 2 after; re-forms 5 and 2.
+  (The commit's own probe was on the Hornburg Garrison: 71 -> 3 re-forms. The Flood is not like that.)
+  What the uncapped roll does in the Flood before the commit is SLOW companies: 900 company-seconds (2%) where the uncapped roll was over 1.5 m
+  and the capped roll would not have been in the same bucket.
+- SECOND: the two battles part company within the first minute (first wave holds at 44.2 s before / 43.7 s after, steps off at 67.7 / 63.7),
+  and from there everything differs (air strikes land elsewhere, different companies rout). One seed compared with itself across the trees says
+  nothing about cause: the comparison has to be of distributions over many seeds.
+- Read warlord.js _wlForm (lines 608-640): a wave steps off from the forming-up line when 80% of its companies have their ANCHOR at the line
+  (or 50 s after the first). The anchor is what the roll-call slows. So the cap can move the step-off time: to measure per wave.
+- Runner extended (v2): spread recorded at every mode change (hold and stepoff too), anchor path per company, gate hits by size of blow
+  (sim.damageSeg wrapped on the instance: ram 230, troll 240, rock 260, sapper charge 1300), rams found as they appear, routs/fled in the timeline,
+  wl.waveGo / waveLineT at the end. Hash at 150 s re-checked after the change: after d3981f27, before 92a58b5c (same as plain headless).
+- v1 outputs moved to measure/v1/. Batch restarted on all 30 seeds, order: 9 14 1 22 2 16 20 23 26 30 15 18 25 28 3 4 5 6 7 8 10 11 12 13 17 19 21 24 27 29.
+Next: write aggregate.mjs (means over seeds per tree: step-off times, march pace, halts, arrivals by time, men behind at arrival, stragglers' fate, stuck men,
+defenders/horde/at-wall curves, gate hits); check every run against its matrix row.
+- Slip: the first batch (seeds 9 14 1 22 2 16) survived my pkill and ran beside the new one for about 2 minutes (two battles at once). Killed it (pid 29048);
+  removed its v1-format out-after-s1.json. Only the batch started 09:14 with all 30 seeds runs now. Seed 9 after: hash 516e0b24 from both runner versions.
+- Scripts: measure/analyze.mjs <seed...> (one seed, before and after side by side), measure/aggregate.mjs (means ± s.e. over all seeds done in both trees,
+  and a check of every run against its matrix row).

@@ -56,3 +56,25 @@ probe.mjs <wt> <preset> <seed> <policy> <maxT> <out.json>: passive; per tick cou
  "crawl" (slowed only by men at the cap), where the uncapped mean would have halted/stalled, where a symmetric clamp (-20) would change the band,
  episodes of a man >20 m behind (how long, how ended: caught / released / died), and the shares behind at the moment a company breaks ranks on arrival.
 Running in background (runall.sh, one battle at a time): first-night seed 1 auto 600 s before/after -> fn-*.txt/json; flood seed 9 auto to 700 s before/after -> flood9-*.txt/json.
+
+## Step 6: first passive probe (probe.mjs) — results and a flaw found in it
+Battles run FAST here (flood to 700 s in ~30 s wall, first-night 600 s in ~20 s), so short real runs are cheap.
+probe.mjs outputs: fn-before/after.{txt,json}, flood9-before/after.{txt,json}; summary with `node sum.mjs <json...>`.
+ first-night s1 auto: before stall 2, re-forms 0, halted ticks 965; after stall 3, re-forms 1, halted 1378. (hardly touched by the cap)
+ flood s9 auto to 700 s: before stall 4, re-forms 5, halted ticks 148 (lag>6: 12), free(rout/order) 66; after stall 2, re-forms 1, halted 490 (lag>6: 342), free 52.
+ => In The Flood seed 9 the stall/re-form churn the commit message reports for garrison (71 re-forms, 73 dissolves) is NOT there before the commit: 4 dissolves in 700 s.
+    The cap's direct effect on dissolves in this Flood battle is small. (at t=700: before def 94 / orc 6263; after def 125 / orc 6272.)
+FLAW: probe.mjs rebuilt the roll from "every living man of the group not elevated/snagged". That over-counts: men of the group who are not passing
+ through _formStep (fighting 'direct', crewing an engine, other states) are not on the sim's roll. E.g. before-tree "uncapped mean would halt" 969 samples
+ while the sim's own gLag>6 ticks were 38. So the shares ">20 m behind" from probe.mjs are upper bounds, not the roll.
+Next: probe2.mjs wraps sim._formDir / sim._formStep on the instance (read-only; same hash expected) to record the exact roll each tick, and self-checks it against gLag.
+Other facts read meanwhile:
+ - later commit eb3f361 clears the stall clock while halted/loose ("no longer dissolves the tick it steps off after a halt"): in BOTH worktrees gStallT survives a halt in F_STAND. Pre-existing, not from 811c363.
+ - docs/engine-redesign.md:110-111 still reads "slows and stops rather than leaving them" in the final tree: the fix plan asked for that line to be updated for the cap; it was not (git diff 1f07b4b HEAD on the doc shows no roll-call change).
+
+## Step 7: probe2.mjs (exact roll)
+probe2.mjs wraps sim._formDir and sim._formStep on the instance and records each man's share exactly as the sim counts it.
+Checks passed: flood s9 auto to 700 s in rc-after: hash with the wrapper 395121da = hash without (probe.mjs run) -> the probe does not move the battle;
+ predicted lag (from the recorded roll) = sim.gLag on 379,619 company-ticks, 0 mismatches > 0.02.
+Running (runall2.sh, sequential, background): flood 9 to 900 s, garrison 1 to 1200 s, flood 20 to 900 s, before/after each -> p2-<preset><seed>-<before|after>.{json,txt}.
+Summary script to write: sum2.mjs.
