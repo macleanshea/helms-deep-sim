@@ -41,3 +41,8 @@ only if worse. No re-tune. golden without --update at end.
   (4.2 us/call), fix1 31 ms (7.3 us), fix2 41 ms (9.6 us) of ~24-29 s step time -> the step-time rise is the battle changing
   (more attackers alive, 4108 vs 3853 left), not the scan.
 - running checks crews throwdown catapults stuck door -> checks.txt
+- checks (5a7a90f; checks.txt): crews PASS (edge wait 8 s, 0/488 never crewed; stranded carriers max 34 s), throw-down PASS (30/154),
+  catapults PASS, door PASS, routs PASS, stuck FAIL: 1 man still 140 s (limit 120) in garrison/2. Base tree: stuck PASS (0, longest 50 s).
+  Found with a debug copy (three/draft/fix2/tools/checks-dbg.js): berserker i 8006, x 122.6 y 792, group 320, not on a crew, jittering
+  in place (vy +-1) from t 600 to 740. Berserkers are never drafted: this is a movement fault the changed battle happens to reach, not the draft. Open.
+- maplint 8/8 pass. golden running (one worker: os.cpus patched by --import) -> golden.txt

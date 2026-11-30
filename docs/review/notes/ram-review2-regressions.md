@@ -47,3 +47,4 @@ Next: write mycens.mjs (census: into wall/cliff/door/over STEP/way side over cap
 - Problem 5 in a real battle: A/c6134b6 garrison 1 none: ram e2358, man3449 counted 37 ticks (t1037.4-1041) from c(214,167) z 0.09 ground while the ram is at c(212,168) z 10.46 on the causeway (10.37 m below). Plus 300 1 none: 39 ticks 'elev' (ladder hand in a wall cell, as refix2 found). B's message names only the three-hundred ladder hand ("In real battles it is rare: ... 39 carrier-ticks"), not the garrison ram case, which is the problem-5 case and one of the two golden battles B moves. Message flaw, low.
 - chain6 queued: checks crews on tB.
 - checks crews tB: PASS, 8 s, 0/488, 12%, 44 s, 0 (= B's message). flood 22 auto: A = c6 = B = 8dda3609, laddersUp 15.
+## Step 10: head C seed 2, 12 battles: clean. No cliff/door/block/step/wayOver; wayP up to 1.22 m (300 2 auto); lvl 0; still60 0; NaN 0; no exception; wallInW 2 and 4 (walking branch). 300 2 auto ee3eb5d8 = golden-C line.
