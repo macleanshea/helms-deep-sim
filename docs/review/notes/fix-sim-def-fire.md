@@ -13,3 +13,5 @@ Step 1: saved fixlist to notes/fixlist-sim-def-fire.txt; reading findings.
 - arty-refused-mission-overwrites: setArtyTarget now skips a battery that cannot reach (artyReach) before writing its order or resetting reloads.
   fsdf/arty.mjs (garrison seed 1, Mortars battery, t=60-120): holdrefused before 58 rounds, mode 'target'; after 0 rounds, mode stays 'hold'. once 59 -> 59 unchanged.
   Golden run 3 queued (behind checks.js which holds the cpu lock).
+  checks.js (full, ~30 min) partial: FAIL catapults (share 53%, limit 50%). Not from this area's commits: no tool path sets a focus
+  in the catapult check (setFocus only at checks.js captains), and with focus null the code path is identical (golden identical). Earlier agents' battle changes moved it.
