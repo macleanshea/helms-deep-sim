@@ -45,3 +45,34 @@ first-night/none n=8 wins=4 laddersUp=91 picks=113 (+0 sapper)
 ```
 - sapper calls (any=true) never happened in these 24 battles (sappers go for the culvert first).
 - After batch started on the worktree at 64eddda (after.jsonl).
+
+## After (64eddda), after.jsonl
+```
+escalade/auto n=8 wins=8 laddersUp=8 picks=240 (+0 sapper)
+  loop1 draws 1440: not-wall 0 (0.0%), other reject 695, ok 745
+  loop1 empty -> fallback 11/240 (4.6%); fallback draws 13, not-wall 0 (0.0%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 7/1/0/0 (2+ share 12.5%); section-seconds 1/2/3/4+: 89/5/0/0 (2+ share 5.3%); battles by peak 0/1/2/3/4+: 5/2/1/0/0
+all n=24 wins=17 laddersUp=288 picks=860 (+0 sapper)
+  loop1 draws 5160: not-wall 0 (0.0%), other reject 2933, ok 2227
+  loop1 empty -> fallback 131/860 (15.2%); fallback draws 148, not-wall 0 (0.0%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 268/23/4/0 (2+ share 9.2%); section-seconds 1/2/3/4+: 26233/2281/618/0 (2+ share 10.0%); battles by peak 0/1/2/3/4+: 5/11/6/2/0
+flood/auto n=8 wins=5 laddersUp=174 picks=505 (+0 sapper)
+  loop1 draws 3030: not-wall 0 (0.0%), other reject 2027, ok 1003
+  loop1 empty -> fallback 120/505 (23.8%); fallback draws 135, not-wall 0 (0.0%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 155/22/4/0 (2+ share 14.4%); section-seconds 1/2/3/4+: 17484/2276/618/0 (2+ share 14.2%); battles by peak 0/1/2/3/4+: 0/1/5/2/0
+first-night/none n=8 wins=4 laddersUp=106 picks=115 (+0 sapper)
+  loop1 draws 690: not-wall 0 (0.0%), other reject 211, ok 479
+  loop1 empty -> fallback 0/115 (0.0%); fallback draws 0, not-wall 0 (—); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 106/0/0/0 (2+ share 0.0%); section-seconds 1/2/3/4+: 8660/0/0/0 (2+ share 0.0%); battles by peak 0/1/2/3/4+: 0/8/0/0/0
+```
+- Map: 38 wall sections, 35 valid, 1 culvert -> 34 the first loop can take (valid.mjs).
+- Reading: not-wall rejections 33.4% -> 0%. Fallback use 22.4% -> 15.2% of picks (flood 32.0 -> 23.8, escalade 11.3 -> 4.6,
+  first-night 2.7 -> 0). Fallback never failed (k=-1) before or after; sappers never called the pick (culvert first).
+- Bunching NOT measurably less: raises onto a section already carrying a ladder 8.1% -> 9.2% (flood 13.6 -> 14.4);
+  section-seconds with 2+ ladders 8.9% -> 10.0%; battles peaking at 2+ ladders 6 -> 8 of 24. Every battle is reseeded by
+  the fix so this is a different set of battles; at this n the difference is noise. Bunching that remains comes from the
+  fallback, which by design takes any section under three when six tries find no empty one (in flood most wall draws hit a
+  section already claimed or laddered: 2027 of 3030).
+- Outcomes moved (reseeding, not compensated): wins 14 -> 17 of 24 (flood 2 -> 5, first-night 4 -> 4, escalade 8 -> 8).
+  Escalade ladders raised 31 -> 8 over 8 seeds (same 240 picks); not settled whether this is noise.
+- Checks started: `node tools/checks.js throwdown crews deep intel` -> three/ladderpick/checks.txt

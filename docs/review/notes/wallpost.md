@@ -20,3 +20,6 @@
 - Docs brought in step (uncommitted until the probe batch is in): docs/engine-redesign.md Auto list, README.md platoon paragraph, platoon.js header. ui.js help (M key line) does not mention returns at all; left as is (still true, two-line limit).
 - Checks to run after the probe: node tools/checks.js stuck lanes intel yoyo; npm run maplint; node tools/golden.js (no --update).
 - Batch running: runall.sh new tree -> new1.jsonl, then base -> base1.jsonl (background).
+- Committed 2b71a21 (code + docs).
+- new1.jsonl (24 battles, 4 presets x none/auto x seeds 1-3): 0 returns. Shifts 147 total-ish; platoons that shift keep finding fire; when quiet 30 s after arrival the stay reason was almost always 'inRange' (horde massed within 210 m). Many shifts end by fall-back (gTask cleared by _toKeep) or re-arm.
+- So the real presets barely exercise the return: added a small-horde set (probe arg hordeN, as headless --horde): runsmall.sh, garrison + first-night vs 800 and 1500, none/auto, seeds 1-3, 1500 s max.

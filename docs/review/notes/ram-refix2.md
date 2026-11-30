@@ -52,3 +52,8 @@ Next: B (in-place test on the engine's level) in _crewStep.
 - laddersUp, The Flood 30: before 21.93 (least 13), A 22.53 (least 10), C 22.93 (least 11). Per battle C vs A is chaotic both ways; the mean is not lower. Single-battle drops in garrison 1 auto (27 -> 22) and flood 22 (15 -> 14) read as chaos (same seeds' Flood: s22 15 -> 14 in the 30 too).
 - C2 dropped as unneeded (its Flood 30 cancelled): C does the job and is the plan's change.
 Next: checks crews on tree-C; then commit B (engines.js from tree-B), golden; commit C, golden; final checks.
+## Step 11: checks crews (from the scratch trees)
+- C: PASS; edge 8 s, 0 of 488 never crewed, median set down 14% (A/B 12%); longest a carrier stood by an engine that could not move 51 s (A/B 44 s); waited a minute or more 0.
+- C2: PASS; 8 s, 0/488, 15%, 51 s, 0. C2 shifts these the same way though it slides only at the roadway, so read as the battles' chaos, not a wall-face effect. Keep C.
+- Worktree: engines.js with B+C saved to ram/refix2/engines-C.js; tree-B's engines.js put back for commit B.
+- COMMIT B = 47059d8 (golden-B.txt: moves garrison none 1 -> 04979c7c loss 1124 s, three-hundred none 1 -> c496046d loss 821.5 s; map/mesh same). engines-C.js back in the worktree for C.
