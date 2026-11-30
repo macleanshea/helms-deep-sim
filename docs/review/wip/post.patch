@@ -1,0 +1,460 @@
+From 30dff5b4a816b12d7241736efd27db216414db98 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:35:22 +0000
+Subject: [PATCH 1/9] SUPPORT's rows lose def and drag, which nothing read: a
+ sandbox battle's uses come from support in DEFAULT_OPTIONS, which Sim always
+ merges in, and the air strike's drag is main.js's own
+
+support-dead-fields, support-drag-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/config.js  | 10 +++++-----
+ src/sim/sim.js |  2 +-
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/config.js b/src/config.js
+index 7034ba0..3b2802d 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -172,12 +172,12 @@ export const strengthOf = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
+ 
+ // Player-called support. In a challenge battle every call is paid for from one shared pool of
+ // Command Points (`cost`, with the short `cpCd` between calls of the same kind); in the sandbox
+-// each kind has its own number of uses (`def`) and the longer `cd`.
++// each kind has its own number of uses (`support` in DEFAULT_OPTIONS) and the longer `cd`.
+ export const SUPPORT = {
+-  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Also hits your own troops.' },
+-  gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, def: 4, desc: 'Three attack helicopters circle the target for 40 s.' },
+-  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, def: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
+-  reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, def: 4, desc: 'A helicopter lands a fresh platoon at the target.' },
++  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, desc: 'Two jets bomb a line. Also hits your own troops.' },
++  gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, desc: 'Three attack helicopters circle the target for 40 s.' },
++  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
++  reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, desc: 'A helicopter lands a fresh platoon at the target.' },
+ };
+ // Command Points paid out for destroying what the horde can least afford to lose. The bounty is a
+ // fixed pool shared over everything on this list in the attacker's order of battle.
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 556ce2a..7edbd88 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -149,7 +149,7 @@ export class Sim {
+       laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, rallied: 0, reposts: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0 };
+     this.support = {};
+     const sb = !!this.opt.sandbox;
+-    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
++    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k], ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+     this.cp = sb ? 0 : this.opt.cpStart;
+     this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
+     this.bountyUnit = 0;
+-- 
+2.43.0
+
+
+From 8d2d221b2c4f3d7edf10626d7aa9501b363924a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:35:49 +0000
+Subject: [PATCH 2/9] LAYOUT.approach's key centre becomes center, with its
+ seven readers in director.js and warlord.js: the last British spelling in src
+
+X2, layout-centre-key-doc
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/layout.js       |  4 ++--
+ src/sim/director.js |  4 ++--
+ src/sim/warlord.js  | 10 +++++-----
+ 3 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/src/layout.js b/src/layout.js
+index fea712c..1681039 100644
+--- a/src/layout.js
++++ b/src/layout.js
+@@ -89,7 +89,7 @@ export const LAYOUT = {
+    *   front     west of this is "in the open, in front of the wall"; `rout` is the same line for a broken company
+    *   bled      the stretch of the approach where losses are counted against a sector
+    *   lanes     the six lanes a wave is drawn up in, each `laneWidth` wide; `split` divides them into the three sectors
+-   *   centre    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
++   *   center    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
+    *             wave coming on or the whole horde
+    *   open      a point in the open valley: an attacker is only stood on ground that can be walked to from here
+    *   captainY  the span of y a captain is kept within
+@@ -97,7 +97,7 @@ export const LAYOUT = {
+    */
+   approach: {
+     edge: 8, exit: 10, reserve: 330, rally: 430, far: 500, front: 945, rout: 930, bled: [600, 980],
+-    lanes: [140, 276, 412, 548, 684, 820], laneWidth: 116, split: [344, 616], centre: 480, alertX: 40,
++    lanes: [140, 276, 412, 548, 684, 820], laneWidth: 116, split: [344, 616], center: 480, alertX: 40,
+     sapper: 443, vanguard: [300, 440], open: [300, 480], captainY: [20, 940],
+     // tools and overlays: `abreast` is an x on the wall's line (which sector lies level with this y?), `behind` an x beyond
+     // which a man is in the Deep, `mid` the middle of the approach, `mouth` where the note about waves still to come is pinned
+diff --git a/src/sim/director.js b/src/sim/director.js
+index e63e2c4..dbae92f 100644
+--- a/src/sim/director.js
++++ b/src/sim/director.js
+@@ -93,7 +93,7 @@ export const directorMethods = {
+         next.sector = plan.main;
+         const note = this._wlAdapt(next);
+         const where = next.sector >= 0 ? ` · ${this.sectors[next.sector].short}` : '';
+-        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.centre, true);
++        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.center, true);
+       }
+     } else if (next.state === FORMING && this.time >= next.relT) {
+       next.state = ARRIVING; next.relT = this.time; d.cur++;
+@@ -103,7 +103,7 @@ export const directorMethods = {
+       // (the wave closes up again at its forming-up line and goes in from there together: warlord.js _wlForm)
+       next.pend = groups.map((g) => ({ g, t: this.time + Math.max(0, -(g.x + (g.hd || 0))) / MARCH })).sort((a, b) => b.t - a.t);
+       next.contactT = this.time + Math.max(20, (this.defBox[0] - 240 - EDGE) / APPROACH) + (allIn ? 0 : 30);
+-      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.centre, true);
++      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.center, true);
+     }
+   },
+ 
+diff --git a/src/sim/warlord.js b/src/sim/warlord.js
+index 27ef197..6562954 100644
+--- a/src/sim/warlord.js
++++ b/src/sim/warlord.js
+@@ -275,7 +275,7 @@ export const warlordMethods = {
+         for (const f of wl.forces) { f.state = 0; if (f.pend) f.pend.t = this.time; }
+         for (let w = 0; w < wl.waveGo.length; w++) if (wl.waveGo[w] < 0) wl.waveGo[w] = this.time;
+         for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] === S_WAIT) this.aux[i] = Math.min(this.aux[i], this.time + (i % 7));
+-        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.centre, true, true);
++        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.center, true, true);
+       }
+     }
+ 
+@@ -287,7 +287,7 @@ export const warlordMethods = {
+         wl.resOut = 1;
+         let any = false;
+         for (const f of wl.forces) if (f.reserve) for (const gid of f.groups) { this.gOrder[gid] = 0; this.gField[gid] = 0; if (this.gAlive[gid]) any = true; }
+-        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.centre, true);
++        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.center, true);
+       } else if (wl.resOut !== 1) {
+         const hunt = wl.exposed >= 6;
+         if (hunt) wl.huntT = this.time;
+@@ -303,7 +303,7 @@ export const warlordMethods = {
+         if (!wl.notedRes && this.time > 25 && wl.resOut === 0) { // (not while they are out hunting)
+           wl.notedRes = true;
+           const f = wl.forces.find((q) => q.reserve && q.n > 0);
+-          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.centre);
++          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.center);
+         }
+       }
+     }
+@@ -581,7 +581,7 @@ export const warlordMethods = {
+     const wl = this.wl, bu = wl.lossFar[0], he = wl.lossFar[1];
+     if (bu + he >= 60) {
+       const share = he / (bu + he), at = share > 0.6 ? 200 : share > 0.42 ? 310 : SHIELD_FAR;
+-      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.centre); }
++      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.center); }
+       wl.shieldAt = at;
+       wl.lossFar[0] *= 0.4; wl.lossFar[1] *= 0.4;
+     }
+@@ -626,7 +626,7 @@ export const warlordMethods = {
+       if (up && engines) {
+         wl.waveGo[w] = this.time;
+         const plan = wl.plans[w], k = plan && plan.main >= 0 ? plan.main : -1;
+-        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.centre);
++        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.center);
+       }
+     }
+   },
+-- 
+2.43.0
+
+
+From 8cdee6b2165c342da864d0b44788d428b663734c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:36:01 +0000
+Subject: [PATCH 3/9] score.js reads the garrison's strength from sim.defTotal,
+ and the getter drops its || 0: the stats literal always holds reinforced
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/score.js   | 2 +-
+ src/sim/sim.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/score.js b/src/score.js
+index 7c2efe0..7fefc0f 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -19,7 +19,7 @@ export function scoreBattle(sim, req) {
+   const add = (label, pts, detail) => { lines.push([label, Math.round(pts), detail]); };
+   const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : NIGHT;
+   if (r.win) {
+-    const all = sim.initial[0] + st.reinforced;
++    const all = sim.defTotal;
+     const surv = all > 0 ? Math.min(1, sim.defCombat / all) : 0;
+     add('Victory', 400, '');
+     add('Defenders alive', 300 * surv, `${Math.round(surv * 100)}% of the garrison`);
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 7edbd88..d9702ca 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -263,7 +263,7 @@ export class Sim {
+ 
+   maxAmmo(i) { const d = UNITS[this.type[i]]; return d.pool ? d.pool : Math.ceil((d.ammo || 0) * Math.min(this.opt.ammoMult, 50)); }
+   /** The strength the garrison's head count is set against: the opening garrison and every man landed since. (`initial[0]` stays the opening strength: the tools and the stand-in commander read it as that.) */
+-  get defTotal() { return this.initial[0] + (this.stats.reinforced || 0); }
++  get defTotal() { return this.initial[0] + this.stats.reinforced; }
+ 
+   /** Which sector a wall segment belongs to. */
+   segSector(k) { return k >= N_WALL ? 3 : Math.min(2, Math.floor((k * 3) / N_WALL)); }
+-- 
+2.43.0
+
+
+From 0a28363a1bc23c1e6bdd66b57b64c2ba0e4b6728 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:36:30 +0000
+Subject: [PATCH 4/9] _initPlatoons no longer zeroes stats.autoMoves and
+ stats.ladderParties a second time: the stats literal in Sim's constructor is
+ the one place
+
+sim-fields-for-consumers-unread
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/platoon.js | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/sim/platoon.js b/src/sim/platoon.js
+index 0d0a78a..801bb84 100644
+--- a/src/sim/platoon.js
++++ b/src/sim/platoon.js
+@@ -48,7 +48,6 @@ export const platoonMethods = {
+     this.gTask = new Uint8Array(MAXG); // 0 at its post, 1 shifted along a wall, 2 counter-attacking, 3 re-arming
+     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
+     this._autoSolves = 0; this._autoSolveT = 0;
+-    this.stats.autoMoves = 0; this.stats.ladderParties = 0;
+     this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
+   },
+ 
+-- 
+2.43.0
+
+
+From 9f252f50b3e449cc5e3774dfe9bd6b376ffd4642 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:36:53 +0000
+Subject: [PATCH 5/9] tools/checks.js names the archer's role and a full fine
+ cell by config.js's R.ARCHER and sim.js's CAP, where it wrote 1 and 4
+
+tools-enum-literals
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/checks.js | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tools/checks.js b/tools/checks.js
+index 6e493eb..7c89289 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -10,8 +10,8 @@
+ import { pathToFileURL } from 'node:url';
+ import { buildMap, KEEP } from '../src/map.js';
+ import { buildPreset, horde, makeGroup, PRESETS } from '../src/scenarios.js';
+-import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
+-import { DEF, ORC, UNITS, U, C, T } from '../src/config.js';
++import { Sim, S_WAIT, S_MOVE, S_DONE, CAP, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
++import { DEF, ORC, UNITS, U, C, R, T } from '../src/config.js';
+ import { autopilot } from './autopilot.js';
+ import { LAYOUT } from '../src/layout.js';
+ import { SEC_POST, SEC_RING } from '../src/sim/warlord.js'; // (after sim.js: the sim's modules load only through it)
+@@ -127,7 +127,7 @@ function play(setup, opts = {}) {
+           const k = i, moved = pg[i] === sim.gen[i] ? Math.hypot(sim.x[i] - px[i], sim.y[i] - py[i]) : 99;
+           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
+           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
+-          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== 1
++          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== R.ARCHER
+             && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
+           if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
+           else P.stuck.run.delete(k);
+@@ -168,7 +168,7 @@ function play(setup, opts = {}) {
+ function crowded(sim, i) {
+   const fx = (sim.x[i] / FINE_CELL) | 0, fy = (sim.y[i] / FINE_CELL) | 0;
+   let full = 0;
+-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= 4 || sim.blk[y * FINE_W + x])) full++; }
++  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= CAP || sim.blk[y * FINE_W + x])) full++; }
+   return full >= 2;
+ }
+ 
+-- 
+2.43.0
+
+
+From a0b8a1addf5c9faf5c2fa36a7aeb47778eb1ddb9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:37:15 +0000
+Subject: [PATCH 6/9] sim.js and scenarios.js each import from config.js in one
+ statement, where a second line had been added for strengthOf and for the grid
+ constants
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/scenarios.js | 3 +--
+ src/sim/sim.js   | 3 +--
+ 2 files changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/src/scenarios.js b/src/scenarios.js
+index 0e6537c..52308df 100644
+--- a/src/scenarios.js
++++ b/src/scenarios.js
+@@ -1,10 +1,9 @@
+ // Formation layout and preset orders of battle.
+ 
+-import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP, strengthOf } from './config.js';
++import { WORLD_W, WORLD_H, CELL, GW, GH, STEP, WAY_STEP, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, strengthOf } from './config.js';
+ import { KEEP, N_WALL, WALL_HALF } from './map.js';
+ import { LAYOUT } from './layout.js';
+ import { mulberry } from './rng.js';
+-import { CELL, GW, GH, STEP } from './config.js';
+ 
+ // where things stand on this map: the horde's lanes and lines, and the garrison's posts (see src/layout.js)
+ const AP = LAYOUT.approach, PO = LAYOUT.posts;
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index d9702ca..89ad1fc 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -2,7 +2,7 @@
+ // Units live in structure-of-arrays typed buffers; visual effects are reported
+ // through the `fx` interface and UI notifications through `events`.
+ 
+-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
++import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
+ import { FlowSolver, DXN, DYN } from './flow.js';
+ import { groupPositions } from '../scenarios.js';
+ import { mulberry } from '../rng.js';
+@@ -17,7 +17,6 @@ import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
+ import { platoonMethods } from './platoon.js';
+ import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
+ import { LAYOUT } from '../layout.js';
+-import { strengthOf } from '../config.js';
+ 
+ const AP = LAYOUT.approach, PO = LAYOUT.posts; // the horde's lines and the garrison's places on this map
+ const FAR_X = LAYOUT.wall.span[0] - 200;       // west of this an attacker is beyond effective rifle range of the wall
+-- 
+2.43.0
+
+
+From 6a1c76c7e418cb81c47ab80201bf2eefb84edb29 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:37:54 +0000
+Subject: [PATCH 7/9] A support call refused for its place says so: Reinforce
+ aimed where no platoon can stand toasts "Can't land here", Resupply aimed off
+ the map "Can't drop here"; there was only the deny sound
+
+support-engines-misc: reinforce-unlandable-target-charged (the page's half)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index 5b60920..a757031 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -457,7 +457,11 @@ function fireTool(x0, y0, x1, y1) {
+     audio.play('confirm');
+   } else {
+     const k = t.name;
+-    if (!sim.callSupport(k, x0, y0, x1, y1)) { audio.play('deny'); return; }
++    if (!sim.callSupport(k, x0, y0, x1, y1)) {
++      // refused though it is paid for and ready: it is the place (nowhere a platoon can stand, a drop off the map). Nothing is spent and the tool stays armed
++      if (sim.canSupport(k)) ui.toast(k === 'supply' ? "Can't drop here" : "Can't land here", 'warn');
++      audio.play('deny'); return;
++    }
+     audio.play('confirm');
+     if (k === 'air') { const L = Math.hypot(x1 - x0, y1 - y0); if (L < 20) marker(x0, y0, 20, 7, '240,179,74', 'Air Strike', x0, y0 - 115); else marker((x0 + x1) / 2, (y0 + y1) / 2, 20, 7, '240,179,74', 'Air Strike', x1, y1); }
+     else if (k === 'gunship') marker(x0, y0, 150, 48, '111,220,154', 'Gunships');
+-- 
+2.43.0
+
+
+From de4cecd20223e09334aaaaf636ddc319f6c658a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:38:07 +0000
+Subject: [PATCH 8/9] docs/engine-redesign.md: a company's standing mode is
+ also the halt at its wave's forming-up line, as company.js's header says; the
+ doc gave it to crossbows at volley range only
+
+cfl-d1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ docs/engine-redesign.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/docs/engine-redesign.md b/docs/engine-redesign.md
+index 939f20f..207db59 100644
+--- a/docs/engine-redesign.md
++++ b/docs/engine-redesign.md
+@@ -117,8 +117,9 @@ New module, mixed into `Sim.prototype`.
+ - **Wire is found, not known**: a man in ranks held up at wire looks along it for a gap within a few
+   meters (`_gapSeek`) instead of the whole host being routed through the nearest cut.
+ - Modes: marching, **loose** (every man for himself: within 55 m of the aim, an enemy at hand, inside
+-  the works, or too few to keep ranks), **standing** (crossbows halted at volley range, 84 m; nobody
+-  stops to shoot on the march). A loose company re-forms once clear of the fight.
++  the works, or too few to keep ranks), **standing** (halted in ranks: crossbows at volley range, 84 m,
++  nobody stops to shoot on the march; or any company held at its wave's forming-up line). A loose
++  company re-forms once clear of the fight.
+ - **Crossbow volleys** (part 5): a crossbow company halted at volley range holds its shot until a ladder of its
+   own force is being raised or stands within 150 m of it, then looses at the men at the heads of its force's
+   ladders (`_headTarget`) for 10 s; after that each man picks his own target again. (Aimed at the heads for the
+-- 
+2.43.0
+
+
+From a0c8bff2002aa43920f827c945db5e40ddc81835 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 05:39:13 +0000
+Subject: [PATCH 9/9] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20ab?=
+ =?UTF-8?q?andoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
+ =?UTF-8?q?=20for,=20as=20the=20other=20tower=20alerts=20do:=20"Siege=20to?=
+ =?UTF-8?q?wer=20stuck=20=C2=B7=20center",=20where=20the=20second=20part?=
+ =?UTF-8?q?=20read=20"troops=20dismounting"=20and=20"abandoned"=20had=20no?=
+ =?UTF-8?q?=20place?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+sim-tower-stuck-alert-wording
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 89ad1fc..5b788cb 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -1167,9 +1167,10 @@ export class Sim {
+           // a tower that cannot get forward lets its company out where it stands
+           if (Math.abs(this.x[i] - this.bx[i]) + Math.abs(this.y[i] - this.by[i]) > 1.5) { this.bx[i] = this.x[i]; this.by[i] = this.y[i]; this.linkT[i] = this.time; }
+           else if (this.time - this.linkT[i] > 40) {
+-            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
++            const where = this.sectors[this.segSector(k)].short; // (the sector it was bound for, as when it was seen coming)
++            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, `Siege tower abandoned · ${where}`, 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
+             else {
+-              this._alert(null, 0, 'Siege tower stuck · troops dismounting', 'good', x, y);
++              this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y);
+               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
+               this.kill(i, null, true);
+             }
+-- 
+2.43.0
+
