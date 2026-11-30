@@ -29,10 +29,14 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
       "keep" reading open (its numbers are in `docs/review/notes/refix-sim.md`). Write the results into the Part 6
       entry and the pull request. If the last pass moves no battle the numbers stand for the final tree; if it does,
       run them again.
-   5. (Running, on the final tree 3d03976; outputs in `scratchpad/final2`.) `npm run golden` once more, read every moved line, `npm run golden -- --update` and
-      commit `docs/baseline/golden.json` with the reason; `npm run maplint`; `npm run uicheck`; the game started in
-      the browser with and without `?assets=0`. Remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt`
-      and the local `part6-*` branches.
+   5. (Done but for the cleanup.) On the final tree (3d03976): `npm run golden` identical line for line to the
+      merged tree's run, then re-recorded (`docs/baseline/golden.json`, 2153848, the nine moved lines and why in its
+      message; a second run reads all 13 identical); maplint 8 of 8; uicheck 9 of 9; lint 0 errors (20 warnings:
+      19 use-before-define, judged harmless, and one unused `stats` in `tools/headless.js`); the smoke test with
+      packs and with `?assets=0` starts a battle and fights 120 s with no page error (both screenshots looked at);
+      `npm run checks` 23 of 25, each line as on the merged tree except "captains: can be hunted", 11 of 23 to 18
+      of 23 (3ad3d55). Left to do: remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt` and the local
+      `part6-*` branches, once the roll-call check below is in.
    6. The held-back edits given to the last pass (so a new session can see what was meant, and check each on the tree):
       - Three patches the sim team's last agent made on a trial merge: `def: 4` and `drag: true` off the SUPPORT
         rows in `src/config.js` (`sim.js` reads `this.opt.support[k]`); the layout key `centre` renamed `center`
