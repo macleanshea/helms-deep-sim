@@ -1489,9 +1489,12 @@ export class Sim {
     const cdA = slot ? this.cd2 : this.cd, el = eg ? 1 : 0;
     const z0 = (eg ? this.segTop[this.mseg[c]] : this.map.groundZ(x, y)) + (d.cls === C.INF ? 1.4 : 2.2);
     // fire discipline: the player's, or what an auto platoon keeps by itself as its ammo runs down (the closer of the two);
-    // a focus-fire order overrides it
-    let hold = this.focus ? 0 : this.holdR[i];
-    if (hold >= 0 && !this.focus) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
+    // a focus-fire order lifts it for a man who can reach the circle (a mortar, its center), and only for what stands inside it:
+    // own is the fire mode he keeps outside it
+    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? 1.2 : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
+    let hold = this.holdR[i];
+    if (hold >= 0) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
+    const own = hold; if (fNear) hold = 0;
     if (hold < 0) { cdA[i] = 0.4; return; }
     if (w.arc) {
       const o = this.artyOrd[this.grp[i]];
@@ -1521,6 +1524,7 @@ export class Sim {
     const range = el ? w.range * (this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
+    const rest = own === hold ? reach : own < 0 ? -1 : own > 0 && own < range ? Math.max(own, (w.min || 0) + 15) : range; // reach outside the circle
     let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
     // on a wall he covers the ground before him, not along it
     this._arcOn = !!eg;
@@ -1528,9 +1532,10 @@ export class Sim {
     if (t >= 0 && this.alive[t] && this.team[t] === ORC) {
       dx = this.x[t] - x; dy = this.y[t] - y; d2 = dx * dx + dy * dy;
       ok = d2 <= reach * reach && d2 >= (w.min || 0) * (w.min || 0) && this._arc(t, dx, dy, d2);
+      if (ok && rest < reach) ok = (rest >= 0 && d2 <= rest * rest) || (this.x[t] - f.x) ** 2 + (this.y[t] - f.y) ** 2 <= f.r * f.r;
     }
     if (!ok) {
-      t = this._acquireDirect(i, w, reach, eg, x, y);
+      t = this._acquireDirect(i, w, reach, eg, x, y, rest);
       tA[i] = t;
       if (t < 0) { cdA[i] = 0.25 + this.rand() * 0.4; return; }
       dx = this.x[t] - x; dy = this.y[t] - y; d2 = dx * dx + dy * dy;
@@ -1636,9 +1641,9 @@ export class Sim {
     return -1;
   }
 
-  _acquireDirect(i, w, range, eg, x, y) {
+  _acquireDirect(i, w, range, eg, x, y, rest = range) {
     if (x - this.orcMaxX > range) return -1; // the whole horde is still out of reach
-    const r2 = range * range, m2 = (w.min || 0) * (w.min || 0), el = eg ? 1 : 0;
+    let r2 = range * range; const m2 = (w.min || 0) * (w.min || 0), el = eg ? 1 : 0;
     const f = this.focus;
     if (f) {
       const dx = f.x - x, dy = f.y - y, rr = range + f.r;
@@ -1668,6 +1673,8 @@ export class Sim {
         }
       }
     }
+    // outside the circle he keeps his own fire mode: rest is the reach it allows him, -1 for Hold fire
+    if (rest < range) { if (rest < 0) return -1; range = rest; r2 = range * range; }
     if (w.pref) {
       let best = -1, bs = 1e18;
       const hv = this.hvt;
