@@ -1,1 +1,10 @@
 # wallpost review notes
+## Read
+- Diff: platoon.js gArrT, _pressed (shared), _wallHome, _walkLinks; docs README/engine-redesign/header. No config numbers changed; no docs/baseline, worklog, review touched (diff --stat: 3 files).
+- elevD === elev, _syncWalls zeroes breached segs -> BFS respects breaches.
+- gArrT only set inside _autoThink, which is gated by MOVE_GAP (15 s) and moving<=1/3 -> arrival recorded >= 15 s after set-out (conservative).
+- _wallHome checks walk links exist but _goHome->orderMove uses general nav field: path itself not constrained to walk. MEASURE.
+- Stay guard _orcMassNear: >=6 in a square box of side 2*range. 1-5 attackers within range -> may leave. MEASURE.
+- _pressed own-subtraction: def can go negative in theory -> denominator <=0. Low.
+- walkLinks false for any reason (anchor on stair/odd cell) -> post permanently given up.
+- golden (my run, no --update): all 13 identical
