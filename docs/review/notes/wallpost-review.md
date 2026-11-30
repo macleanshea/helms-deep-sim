@@ -13,3 +13,6 @@
   fewin: the kept attackers get shot, so it does not exercise 1-5-in-range; guard is >=6 in a box by code reading.
 - special: garrison none 1 (fewin and breach): pocket platoon g51 returns 1 s after arrival (my arrival = all members not S_MOVE), fireToRet 116 s. SUSPECT: ground branch (ids[0] el=0) uses old rule time-gFireT>30 -> immediate turn-round, march not along walk. Debug after real-new batch.
 - breach cases otherwise: stays (task 0, home -1, no move). order cases: no return (g-specific flag) in garrison/flood/FN.
+- real-new (24 battles): shifts 144, arrivals 50, returns 0. matches agent (142/50/0 with its counting).
+- FOUND: garrison none 1 g51 on the Hornburg ring (group 1) 'shifts' to seg 66 kind 'door' (centre on the ground, elevD 0): all 12 men walk off the wall to the ground. 11 of 74 segs have centres off their walk (door 66, ring 42-50, wall 37). Shift filter excludes non-wall kinds only for wg 0. Pre-existing, but then the platoon is in the ground branch with task 1: old ground rule (30 s from last shot) -> turns round 1 s after arrival in the pocket run, and none of _wallHome's guards apply. Violates 'does not turn round on arrival' for this path.
+- rp.mjs: added shiftToGround/arrOnGround/retFromGround. run2.sh: base real, new quiet, determinism, order300.
