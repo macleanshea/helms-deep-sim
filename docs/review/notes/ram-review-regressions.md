@@ -65,3 +65,13 @@ Next: chain3 (fuzz before, timing, ramtrace), chain4 (cap experiment).
   battles with breaches, differing battles (three-hundred s2: 1 breach before, 2 after; siege-train s5: 1 v 3). Old, not from this change: the change touches only the roadway line, and the elev test in canEnter is as it was.
 - crew stand.wall: before 1157 (three-hundred s2), 228 (flood s6); after 2530 (three-hundred s2). In both trees.
 - benchmark s10 to 300 s: the same hash ee51562d in both trees (as golden says for the first 400 s).
+## Step 10: timing, the origin trace, the cap experiment
+- timing.txt: headless --preset benchmark --max 400 --quiet, alternating before/after x3 (same battle, hash 25ef0340 in all six): before 3.82, 3.78, 4.20 ms a step; after 3.74, 3.83, 3.69. No slower (machine loaded, noise ~10%).
+- ORIGIN (my own ramtrace.mjs, The Flood seed 22, stand-in commander, 585-640 s; ramtrace-<tree>-s22.txt):
+  base cb4870c (no guard): every slot in place and moved on 551 of 551 ticks; crew 8 throughout; pace 2.5-2.7 m/s; 28 m from the gate at 640 s.
+  final (helms-deep-sim, guard of ca0c33f): slots 0,2,4,6 first refused at 594.0, 594.8, 595.6, 596.2 s (18-20 refused ticks each), then walking 443, 435, 427, 419 ticks; crew 4 from 600 s; pace 1.3 m/s; 83 m at 640 s.
+  ram c6134b6: crew 8 (7 once at 620 s), pace 2.4-2.7, 31 m at 640 s; left-hand slots walking 1, 0, 0, 0 ticks.
+  => MADE BY THE REVIEW (the guard), not old. Agrees with the fixer's trace figures (551 ticks, 28 m, 83 m).
+- CAP EXPERIMENT (scratch copy ram/reg/tree-cap; nothing under /home/user touched): waiver capped at 1.6 m. synth-cap.txt: (a) 0 crossings, (b) 0 crossings (as the before tree).
+  cens-cap-*: flood s22 auto 8dda3609, garrison s1 none 1d493163, three-hundred s1 none 5b81727f: the SAME hashes as the uncapped repair. So a cap costs those battles nothing and closes the 0.9-3.3 m crossing.
+Next: cens after on the flood seeds where the ram's crew is shot down on the causeway (6, 12, 20: replacements could be drafted from below) + garrison s2 auto + three-hundred s3 none -> cens-after-*.txt.
