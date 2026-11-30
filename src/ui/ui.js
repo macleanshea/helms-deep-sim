@@ -1,6 +1,6 @@
 // DOM user interface: setup panels, battle HUD, toasts and dialogs.
 
-import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R } from '../config.js';
+import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../config.js';
 import { SUPPLY_R } from '../sim/support.js';
 import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
 
@@ -38,8 +38,6 @@ const ICONS = {
 
 /** `portraits`: { unit key: { img, x, y, size } }, tiles of the painted atlas (see portraits.js). It may fill in after the UI is built. */
 export function buildUI(app, portraits) {
-  /** What one unit counts for in its side's strength. A crewed engine is timber, not troops. (The same rule as Sim._per and waveSummary's crews: the roster must agree with the HUD.) */
-  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
   const ui = {};
   const icon = (d, px) => {
     const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), src = portraits[d.key];
@@ -131,7 +129,7 @@ export function buildUI(app, portraits) {
   // ---------------------------------------------------- palette & brush
   const palette = $('palette');
   // the generated horde's size, as the Raise box last showed it: the roster re-renders the palette when it moves
-  const hordeSize = () => app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
+  const hordeSize = () => app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strengthOf(UNITS[U[g.type]]), 0);
   let raiseCur = -1;
   function renderPalette() {
     palette.innerHTML = '';
@@ -209,7 +207,7 @@ export function buildUI(app, portraits) {
     for (const team of [DEF, ORC]) {
       const byType = new Map();
       for (const g of app.setup.groups) if (g.team === team) byType.set(g.type, (byType.get(g.type) || 0) + g.count);
-      let total = 0; for (const [k, v] of byType) { const d = UNITS[U[k]]; if (d.cls !== C.OBST && d.cls !== C.CACHE) total += v * strength(d); } // (as the sim's defCombat: caches are not troops)
+      let total = 0; for (const [k, v] of byType) { const d = UNITS[U[k]]; if (d.cls !== C.OBST && d.cls !== C.CACHE) total += v * strengthOf(d); } // (as the sim's defCombat: caches are not troops)
       const locked = team === ORC && !sandbox;
       const head = el('div', 'side-head ' + (team === DEF ? 'def' : 'orc'), `<div>${team === DEF ? 'Defenders' : 'Attackers'} <span>· ${fmt(total)}</span></div>`);
       const clr = el('button', null, 'Clear'); clr.addEventListener('click', () => app.clearTeam(team));

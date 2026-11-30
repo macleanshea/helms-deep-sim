@@ -165,6 +165,8 @@ UNITS.forEach((u, i) => {
   if (u.team === DEF) u.armor = u.cls === C.INF ? A.INF : u.cls === C.VEH ? A.VEH : A.GUN;
   u.sz = u.heavy ? 2 : u.big ? 1 : 0; // 0 foot, 1 big (stairs but no ladders), 2 heavy (also stopped by obstacles)
 });
+/** What one unit of this kind counts for in its side's strength: a crewed engine is timber, not troops, and a carrier counts for those it carries. (One rule for the battle's head-counts, the waves' sizes, the roster and Begin battle: they must agree.) */
+export const strengthOf = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
 
 // Player-called support. In a challenge battle every call is paid for from one shared pool of
 // Command Points (`cost`, with the short `cpCd` between calls of the same kind); in the sandbox

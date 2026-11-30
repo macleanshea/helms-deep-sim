@@ -1,7 +1,7 @@
 // Application glue: state machine (setup -> battle -> debrief), the camera, input,
 // the frame loop and the 2D overlay (selection, cursors, markers, losses, minimap).
 
-import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP } from './config.js';
+import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP, strengthOf } from './config.js';
 import { buildMap, KEEP, WALL_HALF } from './map.js';
 import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
 import { scoreBattle } from './score.js';
@@ -278,8 +278,8 @@ function groupAt(wx, wy) {
 // ------------------------------------------------------------ battle state
 app.startBattle = () => {
   audio.unlock();
-  // each side needs something the sim counts as strength (Sim.spawn, Sim._per): an Ammo Cache is not a defender and a crewed engine is not an attacker, and a battle without one ends on its first check
-  const ud = (g) => UNITS[U[g.type]], hasDef = app.setup.groups.some((g) => g.team === DEF && ud(g).cls !== C.OBST && ud(g).cls !== C.CACHE), hasOrc = app.setup.groups.some((g) => g.team === ORC && (ud(g).crew ? 0 : 1) + (ud(g).carry || 0) > 0);
+  // each side needs something the sim counts as strength (Sim.spawn, strengthOf): an Ammo Cache is not a defender and a crewed engine is not an attacker, and a battle without one ends on its first check
+  const ud = (g) => UNITS[U[g.type]], hasDef = app.setup.groups.some((g) => g.team === DEF && ud(g).cls !== C.OBST && ud(g).cls !== C.CACHE), hasOrc = app.setup.groups.some((g) => g.team === ORC && strengthOf(ud(g)) > 0);
   if (!hasDef || !hasOrc) { ui.toast('Place at least one defender and one attacker', 'warn'); audio.play('deny'); return; }
   const spent = forceCost(app.setup.groups);
   if (!app.isSandbox() && spent > app.setup.budget) { ui.toast(`Over budget by ${fmt(spent - app.setup.budget)} pts`, 'warn'); audio.play('deny'); return; }
