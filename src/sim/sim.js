@@ -321,9 +321,10 @@ export class Sim {
         this.stats.kills[key] = (this.stats.kills[key] || 0) + 1;
         this.stats.lostOrc[d.key] = (this.stats.lostOrc[d.key] || 0) + 1;
         if (this.bountyUnit && BOUNTY[d.key]) {
-          const amt = this.bountyUnit * BOUNTY[d.key];
-          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += amt; this.cpStats.earned += amt;
-          this.events.push({ type: 'cp', amt, x, y });
+          // (only what the pool had room for is counted and shown, as with the trickle in step)
+          const amt = this.bountyUnit * BOUNTY[d.key], got = Math.min(amt, Math.max(0, this.opt.cpCap - this.cp));
+          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += got; this.cpStats.earned += got;
+          if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });
         }
       }
       if (d.role === R.LADDER || d.role === R.TOWER) {
