@@ -1,0 +1,92 @@
+From c6134b6ddbb5694e9cb533ee5885ca7156097428 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 12:05:23 +0000
+Subject: [PATCH] The ram's left-hand carriers are no longer shed at the turn
+ onto the causeway: for a carrier in his place a roadway's walled side is
+ judged from the engine's cell, not his own
+
+The guard that ca0c33f put into _crewStep (a carrier in his place is not moved into a cell canEnter refuses) also
+refused a roadway's side, and the review made the fault with it. An engine is tested at its middle alone. The ram
+goes onto the causeway by the last level cell of its mouth, (192,148) to (193,148), a step of 0.77 m against
+WAY_STEP 0.9; its four left-hand places lie 0.85 m to the side, in the next row of cells, where the same edge is
+1.06 m. Refused there, each man stood while the ram went on, was out of his place (over 4.47 m) 1.7 s later, ran
+straight at it with _move, was refused the same edge and slid along under the road's side, 10 to 23 m behind for
+a minute or more. Only the press of other troops, shoving one a cell north to the mouth, brought him back. Before
+the review (cb4870c) he was moved whatever the ground: The Flood, seed 22, 585 to 640 s, all eight in place on
+every tick there, four from 600 s with the guard.
+
+Now the guard asks canEnter for the lie of the ground without a roadway's sides (raw 2) when the cell he steps to
+is roadway like the engine's own cell, or ground like it: where the engine has gone onto the road, the men holding
+it step up beside it. Wall faces, the wall walk, cliffs, doors and steps over STEP are judged from his own cell as
+before, and a place over the causeway's side is still not taken.
+
+The Flood, seeds 1 to 30, stand-in commander, before -> after (the tree before the review):
+carriers at their places, of 8, 1 to 8 s after the turn: 4.89 -> 8.00 (8.00); 10 to 25 s after it: 4.94 -> 7.46 (8.00)
+battles with 7 or more of them there 10 to 25 s after the turn: 0 -> 29 (30)
+ram at the gate: 20 -> 27 (26) of 30, at 681.5 s -> 651.0 s (655.9 s); in the other three its crew is shot down on the causeway
+gate breached: 8 -> 13 (4); wins: 14 -> 15 (21)
+
+What the guard was for still holds, for ladders, towers, catapults and rams alike (three-hundred, siege-train and
+escalade with no orders, the flood seed 22 and garrison with the stand-in commander, before -> after): carriers
+moved in place into a standing-wall cell 0 -> 0, over a rock edge, a cliff or a door 0 -> 0; across a roadway's
+side 0 -> 7 to 26 a battle, none over 1.07 m. In those battles the ram's carriers were out of their places for
+7,962 -> 1,319 carrier-ticks (three-hundred), 10,520 -> 1,909 (garrison), 1,677 -> 891 (siege-train) and
+3,401 -> 223 (the flood). checks crews: longest wait at the map edge 8 s -> 8 s, engines never crewed 0 of 488 ->
+0 of 488, longest a carrier stood by an engine that could not move 44 s -> 44 s.
+
+Golden battles that move (before -> after):
+first-night, no orders, seed 1: win at 600 s, 19/91 v 2268/4165 -> win at 600 s, 10/91 v 2248/4165
+first-night, stand-in commander, seed 1: win at 600 s, 80/91 v 1415/4165 -> win at 600 s, 86/91 v 1498/4165
+garrison, no orders, seed 1: loss at 1056.5 s, 0/497 v 7944/18106 -> loss at 1130.5 s, 0/497 v 8031/18106
+garrison, stand-in commander, seed 1: win at 1200 s, 211/497 v 3885/18106 -> win at 1200 s, 218/497 v 3292/18106
+three-hundred, no orders, seed 1: loss at 840 s, 0/309 v 6391/10098 -> loss at 829.5 s, 0/309 v 6335/10098
+three-hundred, stand-in commander, seed 2: loss at 824.5 s, 0/309 v 5605/10098 -> win at 900 s, 151/309 v 4130/10098
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/engines.js | 6 ++++--
+ src/sim/sim.js     | 4 ++--
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index d49d201..3d2583f 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -117,9 +117,11 @@ export const engineMethods = {
+       this.crewAcc[e] += pts;
+       if (this.gShield[g]) this.stuck[e] = 3;
+       const f = d2 > 0.04 ? 0.35 : 1;
+-      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place)
++      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place. A roadway's walled side is
++      // judged from the engine's cell, not his own: the engine is tested at its middle alone, and where that goes onto the causeway by the last level
++      // cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there, four of a ram's eight dropped off and stayed off)
+       const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
+-      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, true)) { this.x[i] = qx; this.y[i] = qy; }
++      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[((this.y[e] / CELL) | 0) * GW + ((this.x[e] / CELL) | 0)] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
+       return true;
+     }
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index e9569a9..1b6b508 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -389,13 +389,13 @@ export class Sim {
+     if (mt === T.CLIFF) return false;
+     let et, ef;
+     // (standing wire bars the horde, whatever its size, until a way is cut; the garrison knows the paths through its own.
+-    // `raw`: the lie of the ground alone, as if the wire were not there)
++    // `raw`: the lie of the ground alone, as if the wire were not there; 2: nor a roadway's sides walled, for a carrier stepping onto it beside his engine: see _crewStep)
+     if (orc) { if (this.orcBlock[ct] || (!raw && (this.ob[ct] & OB.WIRE) && !(this.ob[cf] & OB.WIRE))) return false; et = this.elev[ct]; ef = this.elev[cf]; } else { et = this.elevD[ct]; ef = this.elevD[cf]; }
+     if (et === ef) {
+       if (et) return true;
+       const dz = this.cz[ct] - this.cz[cf];
+       if (dz > STEP || dz < -STEP) return false;
+-      if (this.way[ct] !== this.way[cf] && (dz > WAY_STEP || dz < -WAY_STEP)) return false; // a roadway's walled side
++      if (this.way[ct] !== this.way[cf] && (dz > WAY_STEP || dz < -WAY_STEP) && raw !== 2) return false; // a roadway's walled side
+       if (sz === 0) return true;
+       if (sz === 2 && (mt === T.STAIR || dz > 1.6 || dz < -1.6 || (this.ob[ct] & OB.AV))) return false;
+       return true;
+-- 
+2.43.0
+

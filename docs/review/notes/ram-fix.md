@@ -104,3 +104,22 @@ Next: summary after/base; then golden, headless verify, maplint, checks crews (b
   before (ram/checks-crews-before.txt, run in tree-before): PASS 8 s, 0 of 488, median 10%; PASS 44 s, 0. Smoke (ram/smoke-1.txt): no page errors; ram/smoke/3-battle.png looked at: battle at 02:00, HUD and map drawn.
 - Comments reworded in engines.js/sim.js after the batch (no code change). Not yet committed. Base batch (ramlite) running: ram/w1/out-base-s*.json.
 Next: summary of base; commit (message with these numbers); rerun golden as golden-2 on the commit only if code changed (it has not).
+
+## Step 10. Base batch, the commit, and the end state
+- BASE cb4870c (pre-review), The Flood seeds 1-30, stand-in commander (ram/w1/out-base-s*.json by ramlite.mjs; node ram/w1/summary.mjs ram/w1 base):
+  carriers at their places 8.00 before the turn, 8.00 at 1-8 s, 8.00 at 10-25 s in all 30 battles; ram at the gate 26/30 (mean 655.9 s; 648.5-649.2 s when unhindered);
+  gate breached 4/30; wins 21/30. /home/user/hd-wt/base untouched (git status clean).
+- ANSWER: the fault was MADE BY THE REVIEW (guard of ca0c33f). Pre-review 30/30 battles keep 8 of 8 through the turn; final tree 0/30 (4.89 of 8); repaired 30/30 at 1-8 s (8.00), 7.46 at 10-25 s.
+- guard.mjs totals per battle (before -> after): into wall cells 0 -> 0, over rock edge 0 -> 0, across a roadway's side 0 -> 7 (escalade), 9 (siege-train), 10 (flood s22), 22 (garrison), 26 (three-hundred), largest 1.07 m.
+  Ram carriers' ticks out of place: three-hundred 7,962 -> 1,319; garrison 10,520 -> 1,909; siege-train 1,677 -> 891; flood s22 3,401 -> 223.
+- COMMIT c6134b6 on part6-ram (one commit; message in ram/commit-msg.txt; amended once to correct "2 to 19" to "7 to 26" and add the carrier-ticks). Files: src/sim/engines.js (_crewStep), src/sim/sim.js (canEnter).
+  Not pushed. No doc commit: docs/engine-redesign.md does not describe how a carrier keeps his place.
+- After the commit: headless --preset garrison --max 300 --policy auto --verify: "deterministic: hash 5e753be5 reproduced" (the same hash as before the comments were reworded).
+  Golden was run once (ram/golden-1.txt) on the same code; the committed files differ from that run's in comment lines only.
+- LEFT, for the coordinator:
+  1. Sawtooth on the causeway (7.46 not 8.00; arrival 650.6 s typical against 648.7 s pre-review): a refused carrier stands still instead of sliding along the edge. A slide would move every battle with ladders: not done.
+  2. Men inside the fortress are drafted through the wall by a ladder lying outside and walk up the stairs onto the walk at it (three-hundred s1: 6 before, 1 after; flood s22 after: 2). _draft's reach, not the guard.
+  3. A replacement drafted from below the causeway's side now steps up it where it is no more than STEP (3.3 m) high and he is within 4.5 m of his place; higher, he runs along under it as before. None was drafted there in the probes.
+  4. Balance (owner's): gate breached 13/30 with the ram working (4/30 pre-review, 8/30 final tree); wins 15/30 (21/30 pre-review, 14/30 final tree).
+  5. docs/baseline/golden.json needs re-recording (6 lines); the roll-call notes' "old fault" is wrong: both its trees had the guard.
+- Nothing of mine left running. Scratch trees: ram/w1/tree-before (f966b34), ram/w1/tree-after (the repair's code).
