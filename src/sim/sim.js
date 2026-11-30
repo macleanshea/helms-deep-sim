@@ -1832,6 +1832,7 @@ export class Sim {
       let cnt = 0, near = false;
       for (let yy = y0; yy <= y1 && !near; yy++) for (let xx = x0; xx <= x1; xx++) {
         for (let j = this.ocHead[yy * OW + xx]; j >= 0; j = this.cnext[j]) {
+          if (!this.alive[j]) continue; // (killed since the grids were built this tick: the dead set nothing off)
           const dx = this.x[j] - m.x, dy = this.y[j] - m.y, d2 = dx * dx + dy * dy;
           if (d2 > R2 * 0.45) continue;
           const dot = dx * m.dx + dy * m.dy;

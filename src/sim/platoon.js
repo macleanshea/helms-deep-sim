@@ -481,12 +481,12 @@ export const platoonMethods = {
     return n >= 6;
   },
 
-  /** Defenders on level lv within r of a point. */
+  /** Defenders on level lv within r of a point (the living: a man killed this tick is still in its grid). */
   _defNear(x, y, r, lv) {
     const cx = (x / DCS) | 0, cy = (y / DCS) | 0, m = Math.ceil(r / DCS);
     let n = 0;
     for (let yy = Math.max(0, cy - m); yy <= Math.min(DH - 1, cy + m); yy++) for (let xx = Math.max(0, cx - m); xx <= Math.min(DW - 1, cx + m); xx++) {
-      for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) if (this.el[j] === lv && (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2 < r * r) n++;
+      for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) if (this.alive[j] && this.el[j] === lv && (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2 < r * r) n++;
     }
     return n;
   },
