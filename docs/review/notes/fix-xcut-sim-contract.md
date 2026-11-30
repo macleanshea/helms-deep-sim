@@ -67,3 +67,13 @@ before (original checkout): cache+uruk -> battle, Defeat at 0.5 s; rifle+catapul
 after (worktree 4ba8c2e): cache+uruk, rifle+catapult, rifle+ladder -> stays in setup with the toast "Place at least one defender and one attacker"; rifle+tower, rifle+uruk -> battle goes on; wire+uruk -> toast. No page errors.
 
 Next: smoke.js on port 5340, look at screenshots, uicheck; then the two golden outputs (still queued behind /tmp/hd-cpu.lock).
+
+## Checks done (final state HEAD 4ba8c2e)
+- golden on snapshot of c010665 (waveInfo): all 13 identical, exit 0 (notes/golden-xcut-sim-contract-1.txt)
+- golden on snapshot of 4ba8c2e (stats fields): all 13 identical, exit 0 (notes/golden-xcut-sim-contract-2.txt)
+- node: new Sim(first-night): stats.routsDef/reinforced/reformed/autoMoves/ladderParties all 0, no startDef, no pinnedDef, support.air = {left, ready, cd, cost}; scoreBattle on a forced win gives a number (1050).
+- smoke.js on 5340: {"started":true,"t":120.2,"def":501,"orc":16766}, no page errors; screenshots 2-setup.png and 3-battle.png looked at: setup panels and wave list normal, battle HUD shows "Wave 1 of 4 · Ladder assault / Next wave in 00:46" (the waveInfo fields still read).
+- uicheck: 9 PASS, exit 0 (notes/xsc-uicheck.txt)
+
+## Final state: three commits here (8c0dd86, c010665, 4ba8c2e). Nothing left to do on this list in this worktree.
+Left for after the merge: platoon.js _initPlatoons' repeat zeroing of autoMoves/ladderParties; tools/checks.js `d.role !== 1` -> R.ARCHER and `occ[...] >= 4` -> CAP (CAP is exported on part6-sim only).

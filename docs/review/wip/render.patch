@@ -1,7 +1,7 @@
 From 022f29ee71fa86365414574936eea2f3e3da9f71 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:02 +0000
-Subject: [PATCH 01/51] The HDR fallback builds its 8-bit targets instead of
+Subject: [PATCH 01/53] The HDR fallback builds its 8-bit targets instead of
  throwing every frame: the half-built set it hands back for freeing has an
  (empty) bloom list, and a canvas of no area skips post-processing rather than
  turning HDR off for the session
@@ -43,7 +43,7 @@ index 7a1772f..0518222 100644
 From 363db449c82b6a7e093ca69a61c85fc5466ea8cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:23 +0000
-Subject: [PATCH 02/51] Dropping to Low gives back the post-processing targets
+Subject: [PATCH 02/53] Dropping to Low gives back the post-processing targets
  (they were kept, unused, at the old canvas size until quality went up again)
 
 render-low-quality-keeps-post-targets
@@ -98,7 +98,7 @@ index 0518222..3e93922 100644
 From 0a86f7e8ffba4e80f2c761966a5942132cb6f0d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 17:59:44 +0000
-Subject: [PATCH 03/51] Renderer: remove heroZoom (no caller), the write-only
+Subject: [PATCH 03/53] Renderer: remove heroZoom (no caller), the write-only
  camF, stats.parts, stats.dots and the assets' height, and reset the mesh
  counters in one loop
 
@@ -191,7 +191,7 @@ index 3e93922..faca175 100644
 From 10f2101f42edbdbb4e59b27d6786e7bb01c26c47 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:01 +0000
-Subject: [PATCH 04/51] The torch cap counts torch sprites, not every sprite:
+Subject: [PATCH 04/53] The torch cap counts torch sprites, not every sprite:
  in the far view, where each unit's dot shares the counter, a horde past some
  8,000 lost its torches part-way through
 
@@ -243,7 +243,7 @@ index faca175..a6a8247 100644
 From 74fdba9fa902713610582f50baddde7e9991dc20 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:00:15 +0000
-Subject: [PATCH 05/51] The minimap's ground snapshot is taken without the
+Subject: [PATCH 05/53] The minimap's ground snapshot is taken without the
  horde's torchlight of the moment (the torch map is blanked for it and put
  back)
 
@@ -284,7 +284,7 @@ index a6a8247..3202403 100644
 From 211d0506e3133fae6533f2ab350ff4d1b1a68ef3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:08 +0000
-Subject: [PATCH 06/51] The six scene lights are the strongest flashes alive
+Subject: [PATCH 06/53] The six scene lights are the strongest flashes alive
  (by reach and remaining life), as the comment said, not the six newest: a
  large blast no longer goes dark once six flickers of a fire have been lit
  after it. This changes how battles are lit, not how they play.
@@ -346,7 +346,7 @@ index 3202403..bf333db 100644
 From 0e47782c04ad4c46334f3d30bd12552f76e5545a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:31 +0000
-Subject: [PATCH 07/51] The decal queue's length, the particle instance's float
+Subject: [PATCH 07/53] The decal queue's length, the particle instance's float
  count and the torch cap are named once (DECAL_MAX and PART_FLOATS in fx.js,
  TORCH_MAX in renderer.js) where renderer.js and fx.js each carried the bare
  numbers
@@ -453,7 +453,7 @@ index bf333db..7877db1 100644
 From d500335ac26e6047b55a6f93f9aaa9f9fc2c7df8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:01:44 +0000
-Subject: [PATCH 08/51] camState's cache key includes the camera's dpr and
+Subject: [PATCH 08/53] camState's cache key includes the camera's dpr and
  ground function, which both change its result (latent: no caller reuses a
  camera across a change of either)
 
@@ -497,7 +497,7 @@ index db56df6..7c13cdb 100644
 From e265eeaa985b50795a4dfe4dea63e1e85b2a0f1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:21 +0000
-Subject: [PATCH 09/51] loadUnitPacks waits for the fortress pieces and the
+Subject: [PATCH 09/53] loadUnitPacks waits for the fortress pieces and the
  extra texture as well as the unit packs, so tools/shots.js (which waits on
  it) cannot take a picture before they are in
 
@@ -547,7 +547,7 @@ index 219c710..fe47a08 100644
 From f9b4da7904df7a6b580c0871c5d79ec8338c0885 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:02:22 +0000
-Subject: [PATCH 10/51] assets.js: loadUnitPacks' doc comment sits above
+Subject: [PATCH 10/53] assets.js: loadUnitPacks' doc comment sits above
  loadUnitPacks (it had drifted above parseProp) and covers onProp, onTexture
  and the return value
 
@@ -608,7 +608,7 @@ index fe47a08..011cb18 100644
 From fee40c0e878856b419691ef9b38d91086923f688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:18 +0000
-Subject: [PATCH 11/51] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
+Subject: [PATCH 11/53] =?UTF-8?q?A=20lost=20WebGL=20context=20is=20handled?=
  =?UTF-8?q?:=20the=20renderer=20stops=20drawing=20and=20tells=20the=20page?=
  =?UTF-8?q?,=20which=20pauses=20and=20shows=20"Graphics=20lost=20=C2=B7=20?=
  =?UTF-8?q?reload=20the=20page";=20the=20page=20reloads=20when=20the=20con?=
@@ -684,7 +684,7 @@ index 7877db1..55f50ae 100644
 From c3406bba7d19079157a0bb28d7057ce5ef6f3ad8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:03:30 +0000
-Subject: [PATCH 12/51] The performance overlay and benchmark record the real
+Subject: [PATCH 12/53] The performance overlay and benchmark record the real
  frame interval, not the step clamped to 100 ms for the battle: a long hitch
  showed as 100.0 ms
 
@@ -725,7 +725,7 @@ index 20e8c4c..faa9787 100644
 From ca9256b07cf48eb92dc75c387862a37b4101aa4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:04:24 +0000
-Subject: [PATCH 13/51] Wheel zoom with the cursor just under the horizon of a
+Subject: [PATCH 13/53] Wheel zoom with the cursor just under the horizon of a
  lowered view no longer throws the camera across the map: the shift that keeps
  the ground under the cursor is held to one camera distance
 
@@ -768,7 +768,7 @@ index faa9787..b60956c 100644
 From 6e3453da7ece0b2119b2b438eb2c3d20225fc426 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:04 +0000
-Subject: [PATCH 14/51] README: most units and the aircraft are drawn from
+Subject: [PATCH 14/53] README: most units and the aircraft are drawn from
  packs (it said only the Uruk-hai), and dots are one choice for the whole view
  at 1.3 times the table's figure (it said the far end of a horde in a closer
  view was dots)
@@ -822,7 +822,7 @@ index 2567012..dc8fd9f 100644
 From ee3caa12371c63d485b19ec6062560f1598b2111 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:05:16 +0000
-Subject: [PATCH 15/51] The performance overlay's detail label says dots
+Subject: [PATCH 15/53] The performance overlay's detail label says dots
  whenever dots are drawn (it used the table's zoom, not the 1.3 times of it at
  which the view switches)
 
@@ -854,7 +854,7 @@ index 55f50ae..614605a 100644
 From 1e7d0801a3b8f77919acde139b2e2d50947e347c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:56:08 +0000
-Subject: [PATCH 16/51] A defender thrown by a blast lands as a corpse, as an
+Subject: [PATCH 16/53] A defender thrown by a blast lands as a corpse, as an
  attacker does: the chunk's body flag is the team, and the tests took DEF (0)
  for no body, so it bounced like rubble and left nothing
 
@@ -890,7 +890,7 @@ index dde1dab..de3b487 100644
 From c84a0afad0d35d8318f86ae5d94d1d075ff98a76 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:57:20 +0000
-Subject: [PATCH 17/51] The fallen who lay on a wall section come down to the
+Subject: [PATCH 17/53] The fallen who lay on a wall section come down to the
  ground when it is breached: their models kept the height they died at and
  hung in the air over the gap
 
@@ -932,7 +932,7 @@ index de3b487..06f30e9 100644
 From 0a988c4368f62a7dfbd401eca312ada7e65d2c1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:06 +0000
-Subject: [PATCH 18/51] A fallen troll counts toward the cap on the fallen and
+Subject: [PATCH 18/53] A fallen troll counts toward the cap on the fallen and
  leaves a troll's mark when it ages out (it was pushed past the cap, and
  trimmed as an oversized orc corpse); the warg test in the beasts' branch
  could never be reached and is gone
@@ -999,7 +999,7 @@ index 06f30e9..50af101 100644
 From 00019445bafb883952787004a48abdfc9be67d66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:50 +0000
-Subject: [PATCH 19/51] Fx: remove the particle count nothing read (live), the
+Subject: [PATCH 19/53] Fx: remove the particle count nothing read (live), the
  chunk field nothing set (lift), the blend test that could not fail in fill(),
  and the fourth argument the renderer passed to fill()
 
@@ -1086,7 +1086,7 @@ index 614605a..0b20f4d 100644
 From d720326e8a9eae09de7ee27e3a86433d9a692ea5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:58:57 +0000
-Subject: [PATCH 20/51] Fx.death says what its NaN test is for: Number.isNaN in
+Subject: [PATCH 20/53] Fx.death says what its NaN test is for: Number.isNaN in
  place of comparing bx with itself (the same answer for every value)
 
 shaders-materials-fx D13
@@ -1117,7 +1117,7 @@ index 67dea40..51347c1 100644
 From c0e491c0142ae93eaac67eee9dc73b6d0d89fa03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:08 +0000
-Subject: [PATCH 21/51] Fx.breach takes the height the gates stand at from
+Subject: [PATCH 21/53] Fx.breach takes the height the gates stand at from
  PLATEAU_Z, not a bare 12
 
 shaders-materials-fx D10
@@ -1157,7 +1157,7 @@ index 51347c1..98ecfac 100644
 From a6366b7c4a3362ee20794cc070e6b8cd07c24546 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:47 +0000
-Subject: [PATCH 22/51] Shaders: remove rockFace, a GLSL function nothing
+Subject: [PATCH 22/53] Shaders: remove rockFace, a GLSL function nothing
  called (the noise functions it used stay: the bake shader calls them)
 
 shaders-materials-fx D6
@@ -1199,7 +1199,7 @@ index de268dc..a46f9f4 100644
 From f0f010cc2e7176e5c12de107c82dfc0fa4f1a81f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:59:57 +0000
-Subject: [PATCH 23/51] shade(): the grazing-angle term cubes a clamped base
+Subject: [PATCH 23/53] shade(): the grazing-angle term cubes a clamped base
  instead of calling pow on one that rounding can make slightly negative
  (undefined in GLSL, NaN on some drivers); the same value wherever the old one
  was defined
@@ -1232,7 +1232,7 @@ index a46f9f4..384132d 100644
 From 3575dab655bc99306e65359dd66327569ce143f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:38 +0000
-Subject: [PATCH 24/51] Materials: layer 6 (gravel) is no longer generated at
+Subject: [PATCH 24/53] Materials: layer 6 (gravel) is no longer generated at
  start-up: no vertex and no shader names it, so its pattern was drawn twice
  and never sampled. The layer keeps its number and draws plain
 
@@ -1280,7 +1280,7 @@ index b66120b..7fa7b76 100644
 From 3dc1feb4bbfd566aae637b7904cc989de75ae6fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:53 +0000
-Subject: [PATCH 25/51] Materials: buildMaterials no longer returns res
+Subject: [PATCH 25/53] Materials: buildMaterials no longer returns res
  (nothing read it), and LAYERS and TILE are no longer exported (nothing
  outside the file imports them)
 
@@ -1332,7 +1332,7 @@ index 7fa7b76..ac97fa5 100644
 From f05e75784d56f0a6ca3332cd069a8ef25e99f0ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:00:53 +0000
-Subject: [PATCH 26/51] The two sizes still shared as bare numbers with the
+Subject: [PATCH 26/53] The two sizes still shared as bare numbers with the
  shaders (six lights, sixteen material layers) name their counterpart where
  they are set
 
@@ -1378,7 +1378,7 @@ index 0b20f4d..f34387e 100644
 From 8babf08fbec407db8f6d3ead3882c214fcd0b240 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:31 +0000
-Subject: [PATCH 27/51] tools/shots.js: the comments on the battle views say
+Subject: [PATCH 27/53] tools/shots.js: the comments on the battle views say
  what the reset really leaves (marks already stamped stay; the fallen models
  and unstamped marks are cleared with the flashes). Comments only: the
  pictures do not change
@@ -1416,7 +1416,7 @@ index 12e3301..655c878 100644
 From 2aeea98b91b2d19cdebcde67b1297662c1a16e6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:01:47 +0000
-Subject: [PATCH 28/51] Audio: remove the sound 'incoming', which nothing plays
+Subject: [PATCH 28/53] Audio: remove the sound 'incoming', which nothing plays
 
 shaders-materials-fx D7
 
@@ -1445,7 +1445,7 @@ index 8994d52..0d0fa01 100644
 From a7b27114b547e14b9c97167fe9a3111922b507b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:11:00 +0000
-Subject: [PATCH 29/51] FxQueue: remove the count of dropped calls, which
+Subject: [PATCH 29/53] FxQueue: remove the count of dropped calls, which
  nothing read (the queue still stops at its limit). The battle never saw it:
  every golden line is identical
 
@@ -1491,7 +1491,7 @@ index f053323..11198e6 100644
 From 091c7fe1ec3da07df72e3f5c662ee46219ce0087 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:04 +0000
-Subject: [PATCH 30/51] torchSites tests the cliff cell type once, as T.CLIFF:
+Subject: [PATCH 30/53] torchSites tests the cliff cell type once, as T.CLIFF:
  the inner courts' loop repeated the test the final filter makes, and both
  wrote it as a bare 1. The list of sites is the same
 
@@ -1537,7 +1537,7 @@ index 77f6a5d..5f7de74 100644
 From a20dde9e22d36b0b834652569905df84c0d7abd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:14 +0000
-Subject: [PATCH 31/51] hallArcade: the roof uses HR0 (HR was a second name for
+Subject: [PATCH 31/53] hallArcade: the roof uses HR0 (HR was a second name for
  the same height), and the lower arcade's springing is H - 6.6 without the
  leftover - 1.0 + 1.0. The same mesh: both fortress lines identical
 
@@ -1586,7 +1586,7 @@ index 5f7de74..f90d46a 100644
 From 0e506984ebe9d308144ad3bbf71ba4df32541a84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:07:25 +0000
-Subject: [PATCH 32/51] ramp() no longer takes base and rail: both calls passed
+Subject: [PATCH 32/53] ramp() no longer takes base and rail: both calls passed
  -3 and true, so the foot height is a constant in it and the parapet test is
  unconditional. The same mesh
 
@@ -1637,7 +1637,7 @@ index f90d46a..021676c 100644
 From 0396a097793c3231baf43d881fd6265c4708e422 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:05 +0000
-Subject: [PATCH 33/51] MeshBuilder.build() hands back the index array it
+Subject: [PATCH 33/53] MeshBuilder.build() hands back the index array it
  filled when that is already 16-bit, instead of copying it into another of the
  same type; it is copied only to narrow a 32-bit one. Every unit model's data
  and index bytes are identical
@@ -1670,7 +1670,7 @@ index 8134867..a66c937 100644
 From e7452519340a2d72c546355dcb075c7401529ede Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:11 +0000
-Subject: [PATCH 34/51] loft()'s doc comment names the options the code reads
+Subject: [PATCH 34/53] loft()'s doc comment names the options the code reads
  for a part-way sweep, a0 / a1 (it said n0 / n1). Comment only
 
 structures-mesh-atlas F3
@@ -1703,7 +1703,7 @@ index a66c937..97acbe7 100644
 From a851d05a50747bee4eb93d230b385a3a6168966d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:08:22 +0000
-Subject: [PATCH 35/51] atlas.js: ATLAS_SIZE and CELLPX are no longer exported
+Subject: [PATCH 35/53] atlas.js: ATLAS_SIZE and CELLPX are no longer exported
  (nothing outside the file imports them; COLS and SPR, which the renderer and
  fx import, stay)
 
@@ -1736,7 +1736,7 @@ index 8097b19..a293722 100644
 From 4f05ba96d8443cd977800b0538d35f9eabd3c4a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:09:08 +0000
-Subject: [PATCH 36/51] A brazier on the Deeping Wall's walk comes down with
+Subject: [PATCH 36/53] A brazier on the Deeping Wall's walk comes down with
  its section: torchSites tags those sites with their section, and the fires
  piece is rebuilt without the ones whose section is breached (it was built
  once and they hung in the air over the gap). Their firelight stays in the
@@ -1794,7 +1794,7 @@ index 021676c..fda31fa 100644
 From f11bf9d24a338b5112f2046e7c5972a4f9865349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:10:09 +0000
-Subject: [PATCH 37/51] atlas.js draws only the fourteen sprites that are
+Subject: [PATCH 37/53] atlas.js draws only the fourteen sprites that are
  sampled (particles and ground marks): the unit, engine, aircraft, projectile
  and icon cells and their helpers were drawn at start-up and never used, since
  those are models. The cells kept have their numbers and, with the random
@@ -2104,7 +2104,7 @@ index a293722..9e6157c 100644
 From 7d58142f0f3a5c19801bd1b99991af01f196212a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:11:30 +0000
-Subject: [PATCH 38/51] The built-in horn tower's eight sides are turned half a
+Subject: [PATCH 38/53] The built-in horn tower's eight sides are turned half a
  side, as its loops, piers and buttresses assume: the angle was passed in
  lathe's part slot (and cut to 0), so every loop slit lay 4 to 33 cm inside
  the shaft; it now goes as the sweep's start angle. The brazier flame's 0.4 in
@@ -2165,7 +2165,7 @@ index fda31fa..156b5a9 100644
 From cf05af16f15c34cb81a82cc83c42ecc41db8f126 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:12:09 +0000
-Subject: [PATCH 39/51] MeshBuilder carries normals through a transform by its
+Subject: [PATCH 39/53] MeshBuilder carries normals through a transform by its
  inverse transpose, not by the matrix itself: the two agree for a turn, a
  mirror or an even scale, but under the uneven stretch of the rock lumps round
  the hall the stored normals were a mean 28 degrees off (44 at worst). Only
@@ -2211,7 +2211,7 @@ index 97acbe7..c93d86b 100644
 From 9bc67a8bb1510606d70633d441c8a8f2570aacdd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:56:28 +0000
-Subject: [PATCH 40/51] The cargo plane's built-in stand-in no longer tags its
+Subject: [PATCH 40/53] The cargo plane's built-in stand-in no longer tags its
  four propellers as the main rotor: with no rotor pivot of its own they
  circled the model's origin, and the stand-in is what casts the shadow, so
  dark bars swept round the plane's shadow whenever the cargo pack was not in
@@ -2245,7 +2245,7 @@ index e224512..81cb68c 100644
 From c6244609ac3e5033f24c3eb44fc201e951c06f7b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:56:55 +0000
-Subject: [PATCH 41/51] The far-view box takes the two-box figure of a man only
+Subject: [PATCH 41/53] The far-view box takes the two-box figure of a man only
  for the models marked man (the soldiers and the Uruk-hai on foot), held to
  2.1 m: the test on the bounding box drew the pikeman as a 3.7 m slab and the
  crate, warg and mortar as standing men. Box tier only; the berserkers' raised
@@ -2430,7 +2430,7 @@ index 9298beb..ca458c9 100644
 From a3a2ba2b77dc6fa9dc00d91ba33668f39c4dafd1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:57:09 +0000
-Subject: [PATCH 42/51] The warg rider's bare arms take the Uruk skin color:
+Subject: [PATCH 42/53] The warg rider's bare arms take the Uruk skin color:
  figure() colors bare arms with col.skin, and the rider passed his color as
  arms, so they came out in its default human flesh
 
@@ -2462,7 +2462,7 @@ index f359ae1..6a7d42a 100644
 From cd3a73333843271b23b0d14f7aca978b1438147b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:57:16 +0000
-Subject: [PATCH 43/51] The built-in troll and warg stand-ins hold the club and
+Subject: [PATCH 43/53] The built-in troll and warg stand-ins hold the club and
  blade in the right hand, as the full models do: they had them in the left, so
  the weapon changed hands with the level of detail and the shadow of a troll
  drawn in full held it on the other side
@@ -2504,7 +2504,7 @@ index 81cb68c..17f72cf 100644
 From 0d5275e8e6d8f8f0562580ffce6fdef90a795d3d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:57:34 +0000
-Subject: [PATCH 44/51] The built-in berserkers' forearms turn about their own
+Subject: [PATCH 44/53] The built-in berserkers' forearms turn about their own
  elbows: ANIM() fixed the elbow pivot at the sword arm's height, 0.32 m below
  the berserkers' raised elbows, so on each strike the forearm and blade slid
  up to 0.2 m off the upper arm. ANIM takes the elbow height as a third
@@ -2556,7 +2556,7 @@ index 6a7d42a..10affe4 100644
 From 2dfd86652359d779c4fc0ca9c072badc7785c96a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:58:33 +0000
-Subject: [PATCH 45/51] The ladder and ram are drawn from ladderBare and
+Subject: [PATCH 45/53] The ladder and ram are drawn from ladderBare and
  ramBare by name, and the crewed ladder and ram models (with crewman, which
  only they used, and their stand-ins) are gone: every ladder and ram has crew,
  so the renderer always swapped in the bare timber and the crewed models, some
@@ -2716,7 +2716,7 @@ index f34387e..4e424b3 100644
 From b59e2770ad70f01bad918e85de73bc9239bf9c05 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:58:49 +0000
-Subject: [PATCH 46/51] legacy.js: remove the blocky soldiers and Uruk-hai
+Subject: [PATCH 46/53] legacy.js: remove the blocky soldiers and Uruk-hai
  (rifle to cmd, uruk to chief), their helpers soldier() and orcBody(), and the
  color white they alone used: every one of them has a detailed model with its
  own stand-in, so they were never called. Every model is byte for byte the
@@ -2799,7 +2799,7 @@ index a2f0e2c..3249c8e 100644
 From 11886e64170123ba2b70a87f6d5c8ff13431b9d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:59:04 +0000
-Subject: [PATCH 47/51] index.js's ANIM table keeps only the rows that are read
+Subject: [PATCH 47/53] index.js's ANIM table keeps only the rows that are read
  (default, ladderBare and the turrets, howitzer and mortar): the other
  fourteen were shadowed by the anim each module gives its model, and held
  stale values that editing would not have changed
@@ -2841,7 +2841,7 @@ index 219fab3..e86fa0c 100644
 From 9816782d8d606e37f7810137dc2b6093522273b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:59:19 +0000
-Subject: [PATCH 48/51] Remove the crossbow bolt model and its stand-in:
+Subject: [PATCH 48/53] Remove the crossbow bolt model and its stand-in:
  nothing draws one (crossbow bolts are tracers, and no projectile, chunk or
  prop names it)
 
@@ -2891,7 +2891,7 @@ index 5802edc..451cfed 100644
 From bdb10294b1768102d78a2aaaf83403743db47c02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:00:05 +0000
-Subject: [PATCH 49/51] Model files: drop the record fields, builder options
+Subject: [PATCH 49/53] Model files: drop the record fields, builder options
  and palette entries nothing reads or passes (a model's name and bbox,
  blockFigure's tall, the col of blade, cap and hatch, inHand's yaw, uruk's
  legs and sleeves, C.water and C.earth), write MAT.ROCK without a fallback it
@@ -3072,7 +3072,7 @@ index 8004b9f..a2b9905 100644
 From 578acdc2cc21e14b5300a3238159453b654226b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:00:21 +0000
-Subject: [PATCH 50/51] Models: armour() becomes armor() and wheel()'s tyre
+Subject: [PATCH 50/53] Models: armour() becomes armor() and wheel()'s tyre
  parameter tire, in the American spelling the comments beside them already use
 
 models-british-identifiers
@@ -3129,7 +3129,7 @@ index a2b9905..dd3b03b 100644
 From a7a094f80fb16dc0d14fd479510c6a234302a378 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:00:22 +0000
-Subject: [PATCH 51/51] index.js's header lists the big and man fields a model
+Subject: [PATCH 51/53] index.js's header lists the big and man fields a model
  may carry, and says what legacy.js is now for (the stand-in where a module
  gives none), not a fallback no model uses. Comment only
 
@@ -3157,6 +3157,83 @@ index 408a22e..a312b75 100644
  
  import { MeshBuilder } from '../mesh.js';
  import { legacy } from './legacy.js';
+-- 
+2.43.0
+
+
+From e963e49f4b6417bdce2a413ce293770faff1d416 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 23:55:27 +0000
+Subject: [PATCH 52/53] Of equal flashes the newer becomes a light, as the
+ comment says: the scores being compared were kept in a Float32Array, and
+ where float32 rounded one down the older of two equals went ahead of the
+ newer. They are kept as doubles
+
+L1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/renderer.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/renderer.js b/src/render/renderer.js
+index 4e424b3..9adcbb9 100644
+--- a/src/render/renderer.js
++++ b/src/render/renderer.js
+@@ -203,7 +203,7 @@ export class Renderer {
+ 
+     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
+     this.vp = new Float32Array(16);
+-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float32Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them)
++    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float64Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them: the scores as doubles, so that equal ones compare equal)
+     this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
+     this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+-- 
+2.43.0
+
+
+From aa13f55e5669fb4accae835bd219b02d9d01ba86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 23:58:17 +0000
+Subject: [PATCH 53/53] The notice of a lost WebGL context stays up and the
+ battle stays held: the banner faded after four seconds, and Space, a speed
+ button or a new battle undid the pause, so the battle ran on over a dead
+ canvas with nothing saying why. The banner's fade is turned off for this one,
+ and each frame of a lost context pauses and shows it again if either has been
+ undone. Three lines in src/main.js, outside src/render
+
+L2, render-no-context-loss-handling
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/main.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.js b/src/main.js
+index b60956c..d82db66 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1297,6 +1297,7 @@ function frame(now) {
+   requestAnimationFrame(frame);
+   const real = (now - last) / 1000, rdt = Math.min(0.1, real); // (the battle, camera and effects take the clamped step; the frame-time record takes the real one)
+   last = now;
++  if (renderer.lost && (!app.paused || !lostNote || !lostNote.isConnected)) renderer.onLost(); // (the pause can be undone and the notice cleared: hold the battle and say why again)
+   app.clock += rdt;
+ 
+   // Graphics quality on Auto: one level down when this machine is not holding the frame rate at the present one, one
+@@ -1500,7 +1501,8 @@ ui.refreshPresets(loadBest());
+ resize();
+ app.loadPreset('empty', true, true); // an empty field behind the welcome screen, until a mode is chosen
+ fitCamera();
+-renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); };
++let lostNote = null; // (the notice of a lost context: held on screen, where a banner fades after four seconds, since the page stays dead until it is reloaded)
++renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); lostNote = document.querySelector('#banner div'); if (lostNote) lostNote.style.animation = 'none'; };
+ if (renderer.lost) renderer.onLost();
+ requestAnimationFrame((t) => { last = t; frame(t); loading.set(100); loading.done(params.has('bench') ? 0 : 800); });
+ if (!params.has('bench')) ui.showWelcome();
 -- 
 2.43.0
 
