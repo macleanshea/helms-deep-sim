@@ -30,3 +30,14 @@ Next: write mycens.mjs (census: into wall/cliff/door/over STEP/way side over cap
 - headless --verify at head: flood 22 auto 3a1ac578 reproduced; siege-train 1 none 700 s 476cf424 reproduced; three-hundred 2 auto ee3eb5d8 reproduced (loss at 833 s = C's message line).
 - fuzz before (12 battles): no exceptions. orcGroundLevelInWallCell sum before 73, C 95 (c6134b6 fuzz-after 106). crew stand.wall: three-hundred 2: before 1157, c6134b6 2530, C 5525.
 - wallstand.mjs (patches prototype, runs fuzzc): three-hundred 2 420 s random orders. C (hash 1d580498 = fuzz-C): entries into wall cells 23, ALL in the walking branch (_move), 0 in place, 0 by shove; 5525 ticks in, 0 counted. Before: 8 entries, all walking, same cells (241,119)->(240,119) and (243,138)->(242,138); 1157 ticks, 33 counted. Same old path (drafted/walking carriers taken through the wall by _move), more often in this battle; not a move B or C makes.
+## Step 7: checks, maplint, timing (rev2reg/)
+- checks crews head: PASS 2/2: edge 8 s, 0/488 never crewed, median set down 14%, longest stood 51 s, 0 a minute. Before tree: PASS, 8 s, 0/488, 10%, 44 s, 0. (refix2: A/B 12%, 44 s.) C's message figures reproduce.
+- maplint head: 8 of 8 passed.
+- benchmark 400 s, alternated x3 (load 4.1-4.9 from other agents, noisy): before avg 4.05/4.22/4.26 ms a step; head 4.17/3.80/3.93. Same hash 25ef0340. No slowdown.
+- (walled cells (241,119),(243,138) are STAIR cells z 12/10.9 inside the fortress -> wall cells (240,119),(242,138): men inside the fortress drafted through the wall by a ladder outside: the old fault.)
+- chain3 queued: refix2/lv.mjs (carriers within 4.47 m failing B's level test) on tB and tC: garrison 1 auto, flood 1 auto, three-hundred 1 auto -- to see if C's slide puts men off the level more often (possible cause of set-down 12->14%).
+- before seed 2 census skipped (marked SKIPPED), A seed 2 skipped: time.
+## Step 8: lv probe and message bases
+- lv.mjs (refix2) on tB and tC, garrison/flood/three-hundred seed 1 auto: 0 carrier-ticks within 4.47 m that fail B's level test, in both. C's slide does not put men off the level; the set-down 12->14% is not from that path (consistent with chaos).
+- C's message mixes bases: "33 in 26 battles -> 0 in 21" and bends "7.79, 7.60, 7.88" are c6134b6's trace set (eps-after/turns-after), not its parent B (eps-B: 22 ram sheds/125 s in 21 battles; turns-B 7.78/7.58/7.89). Also C's trace has 2 ram sheds (32.7 s lastRef none, 3.5 s step engine-on-road man-off-road) in three-hundred s1 near the gate (24-40 m). Small; low.
+- chain4 (c6134b6 seed 1 census) and chain5 (flood 22 auto on A, c6, B) queued.
