@@ -68,9 +68,9 @@ export function buildUI(app, portraits) {
       tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px';
       tip.style.top = Math.max(8, y) + 'px';
     }, hide = () => { tip.hidden = true; };
-    // (on focus as well as hover: the inspector's "?" is reached with Tab)
-    node.addEventListener('mouseenter', show); node.addEventListener('focus', show);
-    node.addEventListener('mouseleave', hide); node.addEventListener('blur', hide);
+    // (on keyboard focus as well as hover: the inspector's "?" is reached with Tab. A click focuses a button too, and most then blur themselves: that must not take the tip from under the pointer)
+    node.addEventListener('mouseenter', show); node.addEventListener('focus', () => { if (node.matches(':focus-visible')) show(); });
+    node.addEventListener('mouseleave', hide); node.addEventListener('blur', () => { if (!node.matches(':hover')) hide(); });
   }
 
   // ------------------------------------------------------------- top bar
