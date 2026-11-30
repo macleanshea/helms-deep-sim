@@ -23,7 +23,7 @@ const name = process.argv[2];
 if (!name) { console.error('usage: node tools/assets/prop.js <name>'); process.exit(2); }
 const S = readSource(name), m = S.mesh, nv = m.pos.length / 3;
 const raw = path.join(os.tmpdir(), `hd-prop-${process.pid}.rgb`);
-const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', S.colour, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
+const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', S.color, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
 const px = fs.readFileSync(raw); fs.unlinkSync(raw);
 const lumAt = (u, v) => { const x = Math.min(sw - 1, Math.max(0, Math.floor((u - Math.floor(u)) * sw))), y = Math.min(sh - 1, Math.max(0, Math.floor((v - Math.floor(v)) * sh))), o = (y * sw + x) * 3; return 0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]; };
 // places: vertices that share a position (the generator splits them along its texture's seams)

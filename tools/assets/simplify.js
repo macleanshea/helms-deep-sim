@@ -69,8 +69,8 @@ export function simplify(pos, uv, index, target) {
     return top;
   };
   const offer = (u, v) => push([errAt(u, px[v * 3], px[v * 3 + 1], px[v * 3 + 2]) + errAt(v, px[v * 3], px[v * 3 + 1], px[v * 3 + 2]), u, v, stamp[u], stamp[v]]);
-  const neighbours = (p) => { const s = new Set(); for (const t of tris[p]) for (let k = 0; k < 3; k++) { const q = place[tri[t * 3 + k]]; if (q !== p) s.add(q); } return s; };
-  for (let p = 0; p < np; p++) for (const q of neighbours(p)) offer(p, q);
+  const neighbors = (p) => { const s = new Set(); for (const t of tris[p]) for (let k = 0; k < 3; k++) { const q = place[tri[t * 3 + k]]; if (q !== p) s.add(q); } return s; };
+  for (let p = 0; p < np; p++) for (const q of neighbors(p)) offer(p, q);
 
   while (live > target && heap.length) {
     const [, u, v, su, sv] = pop();
@@ -113,7 +113,7 @@ export function simplify(pos, uv, index, target) {
     tris[u].clear(); gone[u] = 1;
     for (let k = 0; k < 10; k++) Q[v * 10 + k] += Q[u * 10 + k];
     stamp[v]++;
-    for (const q of neighbours(v)) { offer(v, q); offer(q, v); }
+    for (const q of neighbors(v)) { offer(v, q); offer(q, v); }
   }
   const out = new Uint32Array(live * 3);
   let o = 0;

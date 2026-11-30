@@ -78,7 +78,7 @@ function gearModel(kind, opt) {
       nrm[q * 3] = g.nrm[v * 3 + aL] * sg[0]; nrm[q * 3 + 1] = g.nrm[v * 3 + aM] * sg[1]; nrm[q * 3 + 2] = g.nrm[v * 3 + aT] * sg[2];
       uv[q * 2] = g.uv[v * 2]; uv[q * 2 + 1] = g.uv[v * 2 + 1];
     });
-    out = { pos, nrm, uv, index: Uint32Array.from(idx, (v) => map[v]), ext: [ex[aL], ex[aM], ex[aT]], colour: S.colour };
+    out = { pos, nrm, uv, index: Uint32Array.from(idx, (v) => map[v]), ext: [ex[aL], ex[aM], ex[aT]], color: S.color };
   }
   gearCache.set(kind, out);
   return out;
@@ -87,7 +87,7 @@ function gearModel(kind, opt) {
 function buildUnit(name) {
   const recipe = JSON.parse(fs.readFileSync(path.join(here, 'units', `${name}.json`), 'utf8'));
   const S = readSource(recipe.use || name); // (`use`: another unit's body and clips, with gear and a choice of clips of its own)
-  let m = S.mesh, colour = S.colour, riderArms = null;
+  let m = S.mesh, color = S.color, riderArms = null;
   if (recipe.rider) {
     // a rider: another unit's figure, seated, made part of this mesh and carried by the bones of the back. The two
     // textures go side by side, so each model's texture coordinates are squeezed into its own half.
@@ -112,7 +112,7 @@ function buildUnit(name) {
     const index = new Uint32Array(m.index.length + fig.index.length);
     index.set(m.index); for (let q = 0; q < fig.index.length; q++) index[m.index.length + q] = fig.index[q] + n0;
     m = { ...m, pos, nrm, uv, joints, weights, index };
-    colour = `${S.colour}+${rs.colour}`;
+    color = `${S.color}+${rs.color}`;
     // his sword hand and shield arm, in this model's space: he rides armed (see the gear, below)
     const at = (n) => fig.joint(n).map((q, e) => (q - fig.hips[e]) * k + seat[e]);
     riderArms = { hand: at('RightHand'), fore: at('LeftForeArm'), left: at('LeftHand'), bone: bones[bones.length - 1][0], k: R.height / 1.9 };
@@ -310,9 +310,9 @@ function buildUnit(name) {
   }
   // ---- join the gear's models to the figure: their vertices follow one bone each, their pictures go beside the figure's
   let partOf = null; // which piece each vertex belongs to once gear is joined: 0 the figure, then each piece of gear
-  const nBody = nv, bodyIndex = m.index, texParts = colour ? colour.split('+').length : 1; // (the painted picture is as wide as the figure's own pictures: its gear is painted into the same space)
-  if (fitted.length && colour) {
-    const parts = colour.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
+  const nBody = nv, bodyIndex = m.index, texParts = color ? color.split('+').length : 1; // (the painted picture is as wide as the figure's own pictures: its gear is painted into the same space)
+  if (fitted.length && color) {
+    const parts = color.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
     const pos = new Float32Array((nv + add) * 3), nrm = new Float32Array((nv + add) * 3), uv = new Float32Array((nv + add) * 2), joints = new Uint8Array((nv + add) * 4), weights = new Float32Array((nv + add) * 4), index = new Uint32Array(m.index.length + addI);
     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights); index.set(m.index);
     const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (1 stays at the far edge of its own part, as for a rider above)
@@ -335,7 +335,7 @@ function buildUnit(name) {
     });
     partOf = new Uint8Array(nv + add); { let q = nv; fitted.forEach((f, slot) => { const n = f.G.pos.length / 3; partOf.fill(slot + 1, q, q + n); q += n; }); }
     m = { ...m, pos, nrm, uv, joints, weights, index };
-    colour = [colour, ...fitted.map((f) => f.G.colour)].join('+');
+    color = [color, ...fitted.map((f) => f.G.color)].join('+');
     nv = m.pos.length / 3; toGame();
   }
 
@@ -349,10 +349,10 @@ function buildUnit(name) {
   // islands, and reduced triangles smear across them. One image holds them all: the finest level in a square on top,
   // the rest in a band half as tall beneath it, and the gear's swatches in the band's last eighth.
   let paint = null, TW = 0, TH = 0, swRect = null;
-  if (colour) {
+  if (color) {
     if (reduced.length > 4) throw new Error(`${name}: ${reduced.length} levels of detail (4 at most)`);
     const size = recipe.texture || 512, raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
-    const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', colour, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
+    const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', color, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
     const src = { w: sw, h: sh, px: new Uint8Array(fs.readFileSync(raw)) }; fs.unlinkSync(raw);
     TW = size * texParts; TH = size + size / 2;
     const q = size / 2;
@@ -406,7 +406,7 @@ function buildUnit(name) {
   // ---- colors
   fs.mkdirSync(OUT, { recursive: true });
   let texFile = null;
-  if (colour) {
+  if (color) {
     const outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`), raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
     const sw = recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [];
     fs.writeFileSync(raw, paint.px);
