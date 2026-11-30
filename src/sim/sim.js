@@ -1743,7 +1743,7 @@ export class Sim {
       // counter-battery: the guns, and one round in three of the mortars', answer a catapult that has just loosed
       let best = -1, bd = r2;
       for (const e of this.engines) {
-        if (!this.alive[e] || this.type[e] !== U.catapult || this.time - this.fireT[e] > 25) continue;
+        if (!this.alive[e] || this.type[e] !== U.catapult || this.fireT[e] < 0 || this.time - this.fireT[e] > 25) continue; // (fireT starts at -10: not yet loosed)
         const dx = this.x[e] - x, dy = this.y[e] - y, d2 = dx * dx + dy * dy;
         if (d2 < bd && d2 >= m2) { bd = d2; best = e; }
       }
