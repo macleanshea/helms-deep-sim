@@ -21,3 +21,8 @@ Candidates to report so far:
  C6 UT-11: text is not the UT-11 checker's wording ("rout the horde: it routs when...").
  Merge notes: app branch touches README.md (32ae4ae), tools/headless.js (4ba8c2e), and sim files other branches also changed.
 Next: read m1 (C sections), m2, m2E, ui, hc, xsc outputs when the browser lock lets them run; then final report.
+Step 13: m1.out complete at HEAD: all sections pass, page errors [].
+Step 14: checked the unconfirmed findings (part6-findings.json): UT-15 (Help tab 'Enemy' -> 'Attackers') was verdict "uncertain", fix "Owner's call", risk "Reverses a rename the owner's text pass recorded as intentional" (commit 2270deb body: 'Help's "Tactics" tab is "Enemy"'). Commit 24fd358 (ui-text-vocabulary, confirmed by the ui checker) changed it anyway: src/ui/ui.js:582 ['enemy', 'Attackers', ...]. REPORT (C7, medium): owner's-choice item decided; put the label back to 'Enemy' and list it for the owner.
+ Other refuted ones untouched: UT-02, UT-03, UT-17, UT-26 ('right-click to finish' still at main.js:198), audio-horn-no-running-check, rout-hud-next-wave.
+ Owner's choice items: Fall Back button line unchanged (ui.js addCmd 'retreat', retreat(false), old tooltip); no asset deleted; docs/baseline untouched (diff stat: 15 files, none under assets or docs).
+Next: wait for m2/m2E/ui/hc/xsc outputs.

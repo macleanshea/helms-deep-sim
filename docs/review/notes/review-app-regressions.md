@@ -25,3 +25,21 @@ Environment note: headless swiftshader runs at about 1.3 s per frame here with t
 - 95252d2 suspect (1) REFUTED in this Chromium: focus "?" -> tip shown; press ] -> inspector rebuilt, activeElement BODY, tip hidden (Chromium fires blur when the focused node is removed); Delete -> tip hidden. Not reported. (Other browsers untested.)
 - 5b328ad: Attackers tab in sandbox: "Replaces the current 18,106 / Replace"; after app.clearTeam(1): "Raise". Works.
 Running now in background: t1c.js (useSuggested ids; click on a .cmd vs tooltip) then t2.js (report reopen, top bar, tooltips, card color, loading, count fit). Outputs t1c.out, t2.out in scratchpad/rev-app.
+
+## Browser round 2 (t1c.js -> t1c.out)
+- 31c3137 OK: The Escalade: 102 groups ids 1..102; after Load suggested garrison 137 groups, 137 distinct ids, max 137; a rifle block placed after it got id 138; suggested again -> 137 distinct.
+- FINDING A (95252d2, src/ui/ui.js bindTip, lines 72-73), ESTABLISHED: hover Losses button -> tip shown true; mouse down+up on it (pointer not moved) -> tipShown false, :hover still the button; moving 4 px inside the button -> still false. Path: mousedown focuses the button -> 'focus' show; the click handler's b.blur() -> 'blur' -> hide. Before the commit only mouseleave hid it, so the tip stayed while the pointer was on the button. Affects every bindTip node that blurs itself on click: all .cmd buttons (addCmd), the mode switch, the cards, Load suggested garrison. Fix: on blur hide only if the pointer is not over the node (node.matches(':hover')), and show on focus only for keyboard focus (node.matches(':focus-visible')). Severity low.
+- node check (rev-app/fit.mjs): fitCount settles in <= 2 passes on every preset group; cuts only single units that have no room (sandbox garrison 2 sappers, benchmark 18, horde(40000) 32); 5000-unit ghost costs ~1 ms. No problem found in 20b8bf2.
+Waiting on t2.js.
+
+## Browser round 2b (t2.js -> t2.out, screenshots t2-*.png in scratchpad/rev-app)
+- no page errors.
+- b38cc49 OK: _finish(true) -> banner Victory; Enter opens the report; View battlefield closes it; 5 s later modal still closed. Fight again, _finish(false): report opens by itself (Defeat).
+- 7e9631e OK: "View report" + "Back to setup" fit the top bar at 1280 and 1024 (scrollWidth == clientWidth, buttons 32 px high, one line).
+- be37bb8 OK: Air Strike tip = title, one line of text, cost line (74 px); Target Artillery tip = two lines + "Free" on the cost line.
+- e623136 OK: .card .nm color rgb(230,233,236) = body text; description rgb(141,152,163).
+- c923851 OK: title "Helm’s Deep · Modern Defense Simulator"; .brand b text "Helm’s Deep", text-transform uppercase.
+- 20b8bf2 OK: inspector Count 20 -> 20000 on a rifle block: count 170, toast "Room for only 170 of 20,000", 9 ms; roster "Defenders · 647" = top bar 647 = sim.defCombat.
+- 59e2dcf: Help Controls tab screenshot reads fine (periods on sentence rows).
+- f9a0dad: #loading read 2.5 s after ready had class "done" but computed visibility visible / opacity 1 (frames are ~1.3 s here, the transition had only just begun); screenshot right after shows no loading screen. Rechecking the end state in t3.js.
+Running: t3.js (loading end state; arty panel across battles and on the HUD tick; Escape mid-drag in setup and battle; G with a tool armed). Output t3.out.
