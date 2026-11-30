@@ -90,3 +90,17 @@ Next: summary after/base; then golden, headless verify, maplint, checks crews (b
   garrison, stand-in commander, seed 1: win at 1200 s, 211/497 v 3885/18106 -> win at 1200 s, 218/497 v 3292/18106
   three-hundred, no orders, seed 1: loss at 840 s, 0/309 v 6391/10098 -> loss at 829.5 s, 0/309 v 6335/10098
   three-hundred, stand-in commander, seed 2: loss at 824.5 s, 0/309 v 5605/10098 -> win at 900 s, 151/309 v 4130/10098
+
+## Step 9. After batch (ram/w1/out-after-s1..30.json, tree-after = the code of Step 5; the worktree now differs from it in comments only: checked by diff without comment lines)
+- AFTER, The Flood seeds 1-30, stand-in commander: wins 15/30 (before 14/30); ram at the gate 27/30 (20/30); gate breached 13/30 (8/30);
+  carriers at their places (of 8): 8.00 before the turn, 8.00 at 1-8 s after it (4.89), 7.46 at 10-25 s after it (4.94); 7 or more at 10-25 s in 29/30 battles (0/30), 5 or fewer in 0/30 (15/30);
+  mean crew from the turn to the gate 7.02 (3.79) [7.7 in the 27 battles where it arrives]; mean arrival 651.0 s (681.5 s); ram blows on the gate 19.9 a battle (14.6).
+- The three battles where the ram still falls short (seeds 6, 12, 20: 79, 29, 34 m): measure/ram.mjs on tree-after (ram/w1/ramprobe-after-s{6,12,20}.json): all 8 carriers assigned and in place
+  until they are KILLED within 3-10 s: s6 615-625 s mg x4 rifle x3; s12 640-643 s mg x3 rifle x5; s20 633-642 s grenade launcher x4, mg x3, rifle x1. Nobody drafted after (no hands in reach on the causeway).
+  That is the garrison's fire, not the fault.
+- The 7.46 (not 8.00) at 10-25 s is the sawtooth of Step 5 on the causeway: the file on the side the ram hugs is refused the corner of an off-road cell (rightly), stands, runs back in.
+- Checks on the worktree (code of Step 5): ram/golden-1.txt (6 of 13 battle lines moved, map/mesh/benchmark lines same); ram/verify-1.txt "deterministic: hash 5e753be5 reproduced";
+  maplint 8 of 8 passed; checks crews after (ram/checks-crews-after.txt): PASS edge 8 s (limit 45), 0 of 488 never crewed, median set down 12%; PASS stranded 44 s (limit 120), 0 a minute or more.
+  before (ram/checks-crews-before.txt, run in tree-before): PASS 8 s, 0 of 488, median 10%; PASS 44 s, 0. Smoke (ram/smoke-1.txt): no page errors; ram/smoke/3-battle.png looked at: battle at 02:00, HUD and map drawn.
+- Comments reworded in engines.js/sim.js after the batch (no code change). Not yet committed. Base batch (ramlite) running: ram/w1/out-base-s*.json.
+Next: summary of base; commit (message with these numbers); rerun golden as golden-2 on the commit only if code changed (it has not).
