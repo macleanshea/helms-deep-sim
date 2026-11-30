@@ -270,3 +270,55 @@ Part 6 (review and fixes) is in progress; its steps come first, and step 10 is w
 - The model's weekly limit was reached once during the fixes; the five agents it stopped were carried on with
   another model from their notes, as were those the safety filter stopped (`fix:ui`, the sim team's completeness
   reviewer, and the fire-control area, which is given to the other model from the start).
+- The last pass on the merged tree (33 commits, merged at a1c57dd) moved no golden line; the final checks of that
+  tree (3d03976) are in Next, step 5, and golden was re-recorded there (2153848).
+- The Flood, measured properly (`docs/lab/flood-part6.md`). Ten seeds read 8 wins before the review against 3
+  after, thirty seeds 21 against 14, and a thirty-seed run at each battle-changing commit seemed to put it on one
+  commit (811c363, the roll-call cap). All of that was chance: reverting 811c363 on the final tree gave 7 of 30,
+  and a hundred seeds read 56 before, 48 after, 44 with the revert (two counts of a hundred differ by about 7 from
+  chance). Two skeptics judged 811c363 a sound repair. Lesson for the next session: thirty seeds of The Flood
+  cannot tell 21 from 14; use a hundred or do not conclude. The owner's word: leave The Flood as it is.
+- A fault this review made, found by those runs: ca0c33f (a carrier is moved to his place only if `canEnter`
+  allows the step) also applied the roadway rule, and the battering ram lost its four left-hand carriers at the
+  turn onto the causeway (8.00 of 8 through the turn in 30 Flood battles of 30 before the review, 4.89 after).
+  The measuring agent first called the fault old; the pre-review tree showed it was not. Cured on `part6-ram`,
+  merged at aba976b: c6134b6 (a carrier in his place has the roadway's side judged from the engine's cell),
+  9b9360f (only for a side no higher than 1.6 m: the first cure's reviewers showed it let men step down 3.13 m in
+  a constructed case), 47059d8 (a man counts as in his place only on his engine's level), 2c8afc2 (a refused
+  carrier takes the x or y part of the step, as `_move` slides). Two reviewers with their own traces judged every
+  commit sound: rams that reach the gate keep 8 of 8 and arrive at 648.6 to 649.3 s against 648.6 to 648.8 s
+  before the review; The Flood seeds 1 to 30, ram at the gate 20 on the faulty tree, 25 now, 26 before the
+  review. Corrections to the commits' messages are in the merge's message. Notes: `docs/review/notes/ram-*.md`.
+- The owner's decisions (2026-11-30), applied on `part6-owner` and merged at b8ee51d, reviewed by a second agent,
+  no battle moved: the Fall Back tooltip says what the button does ("All infantry outside the Hornburg fall back
+  into it. With troops selected, R pulls back only those."; every wording that also named Shift+R took three
+  lines, so that stays in Help and the README); the Help tab "Enemy" is "Attackers"; the four support paintings
+  and the loading picture's source are deleted; golden plays the three Build challenges too (escalade,
+  siege-train, flood; suggested garrison, stand-in commander, seed 1; 16 lines, about three minutes); the room
+  check's limit is 6 (the Hornburg Garrison on seed 2 reaches exactly 6, so a later 7 is a real change in
+  crowding); CLAUDE.md's text map names the banners and `STANCES` in `src/main.js`.
+- "Fix all three, and re-run the golden, but don't re-tune" (the owner, 2026-11-30). One agent per fault in its
+  own worktree, then a skeptic with its own probe. Notes: `docs/review/notes/{ladderpick,wallpost,draft}*.md`.
+  - The ladder section pick (64eddda, merged at fcfd125): `_pickLadderSeg` drew from 57 segments of which only
+    the 38 wall sections can take a ladder. It draws from the wall sections now. Fixer and skeptic, 24 battles
+    each way on different seeds: draws rejected for not being a wall section 33% to 0; the looser fallback used
+    in 22% of picks to 15%. Ladders sharing a section did not fall measurably (raises onto an occupied section
+    8% to 9%): in The Flood two thirds of first-loop draws land on a section already taken, and the fallback
+    stacks by design. Spreading them further would be a change to the pick itself, the owner's to ask for.
+  - Wall platoons go back to their post (2b71a21, merged at ce56752): the idle clock for going home counts from
+    the platoon's arrival or its last shot (new `gArrT`), so it no longer turns round on arrival; it stays while
+    six or more attackers are within its weapons' range, ladders are up within 25 m, or the shift's own score
+    (now the shared `_pressed`) would send it back; the way home is a search along the wall walk, and a breach
+    in the way makes the new stretch its post. In 24 real battles the return never fired: a shifted platoon
+    never had 30 quiet seconds, the horde staying in range until a fall-back or dawn. No golden line moves. In
+    a constructed quiet stretch: 16 returns, none under 30 s after arrival, none sent straight back, none
+    leaving attackers in range or ladders up, none off the wall walk. Seen and left: up to a quarter of a
+    platoon stops short where the wall walk narrows to two cells, on shift walks as much as on the way home;
+    the ground platoons' 30 s still runs during a reserve's march.
+  - The crew draft reach (93ff723, 5a7a90f, merged at 7ace05c): `_draft` scans every cell the 45 m circle
+    touches (it scanned 3 x 3 cells of 16 m, a reach of 16 to 32 m); ties go to the lower unit index. The wider
+    reach made an old fault worse (men drafted across a wall, rock or a roadway's side: 190 to 246 in 24
+    battles, 79 to 130 of them never arriving), so the second commit drafts only men whose straight walk to
+    the engine passes `canEnter` (`_walkClear`): 17, of whom 1 never arrived. Over 24 battles: calls that found
+    nobody though enough stood within 45 m 22,448 to 140 (those the rule excludes); engine-seconds short of a
+    full crew 154,123 to 131,712; ladders raised 266 to 298. The cost of the scan is 17 ms a battle.
