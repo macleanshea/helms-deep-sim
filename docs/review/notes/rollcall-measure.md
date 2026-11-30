@@ -108,3 +108,22 @@ defenders/horde/at-wall curves, gate hits); check every run against its matrix r
   resupply at ~520/640/760 s in both trees). tools/autopilot.js siegeTarget would strike a ram inside 170 m if it could.
 - Open: what kills the crew on the causeway and why less after. Probe written: measure/ram.mjs <tree> <seed> [max] (crew losses with the weapon, men drafted,
   defenders with the ram in reach / aiming at it, once a second). To run when the batch is done (one battle at a time).
+
+## Step 8. Aggregate at 23 seed pairs (measure/agg-partial.txt; all 46 runs equal their matrix rows; wins 17/23 before, 9/23 after)
+Mean per battle ± s.e., before -> after:
+- stall dissolves 16.2±1.7 -> 3.8±0.5; of them over 300 m from the works 11.6 -> 0.1; under 150 m 4.4 -> 3.7. Median share of the men over 20 m behind at a stall: 4.7% -> 17.7%.
+- re-forms 14.4 -> 2.8. Company-seconds halted by the roll 171 -> 62; slowed 3006 -> 2327 (of ~47,000 on the march). Anchor standing still 182 -> 76.
+- anchor pace: uruk companies 2.936 -> 2.985 m/s, crossbow companies 2.822 -> 2.911 m/s. Step-off to within 110 m, median company: 157 -> 151 s (waves 3-4).
+- waves step off at the same moments in both trees (66 s, 313 s, 492 s, 524 s). Up to 600 s arrivals are the same (43 companies, ~2040 men within 110 m).
+- waves 3-4 by 660 s: 24.4±1.0 -> 26.6±1.1 companies within 110 m, 1460±72 -> 1665±79 men; by 720 s the same in both (36-37 companies, ~2340 men). All in ranks (100% / 99.8%).
+- men on the roll over 20 m behind when a company breaks ranks at its aim: 11.7 -> 25.6 per battle (0.24% -> 0.62% of the men arriving); over 60 m: 1.7 -> 7.3.
+  Arrivals with over 20% of the roll that far behind: 0.04 per battle in both. With over 30%: 0 -> 0.04.
+- stragglers' episodes 394 -> 472 per battle; caught up 244 -> 300; died 24 -> 19; company broke ranks 64 -> 54; company halted in ranks 20 -> 41; open at the end 17 -> 36
+  (after-battles end more often mid-march). Episodes of 120 s+: 4.3 -> 7.3. Long episodes where the man moved under 5 m: 1.4 -> 1.4.
+- men standing for no reason 120 s+: at most 4.6 -> 5.9 at any moment (of 11,574).
+- defenders alive: 600 s 171 -> 178; 660 s 152 -> 165 (AFTER IS AHEAD); 690 s 136 -> 137; 720 s 107 -> 93; 750 s 88 -> 68; 780 s 76 -> 45; 840 s 50 -> 22.
+  So the garrison is not worse off until about 690 s; it then loses men faster.
+- the ram reaches the gate in 48% -> 91% of battles; blows on the gate 5.3 -> 17.6; gate breached 4% -> 26% (matrix, 30 seeds: 2 -> 8). Crew on the way in 4.1 -> 6.1;
+  seconds set down for want of crew 117 -> 32.
+- defenders lost to melee 106 -> 120, to crossbows 60 -> 60.
+Next: finish the batch (30 pairs), run measure/ram.mjs on seeds 9 16 22 26 in both trees, run measure/sym.mjs (one-sided cap check).
