@@ -5,3 +5,11 @@ Step 1: saved fixlist to notes/fixlist-sim-def-fire.txt; reading findings.
   golden run 1 (notes/golden-sim-def-fire-1.txt): every 'now' line identical to golden-last.txt (7 of 13 differ from baseline, as earlier agents left it). Neutral confirmed.
 - Repro scripts copied to scratchpad/fsdf/*.mjs with imports pointed at the worktree. Added fsdf/focusnear.mjs (held infantry + circle on the horde in reach).
 - focus-lifts-hold-everywhere: before fix, fsdf/focus.mjs: none 0 shots, focus far away 4001 shots (defect reproduced).
+  Fix in sim.js _fire and _acquireDirect: fNear (circle within w.range*(eg?1.2:1)+f.r; mortar: center within w.range) lifts hold to 0;
+  `own` keeps the man's fire mode; `rest` = his reach outside the circle (-1 Hold fire); kept target outside circle and within rest rejected;
+  _acquireDirect(…, rest) narrows range to rest after the focus block. Checks: focus.mjs far circle 4001 -> 0 shots;
+  focusnear.mjs Hold fire: in 2103/out 6341 -> in 2119/out 144 (out = circle spread). headless verify: hash 96a7c00f reproduced.
+  golden-sim-def-fire-2.txt identical to previous (copied to golden-last). Committed (see git log). checks.js run in background -> notes/checks-sim-def-fire-focus.txt.
+- arty-refused-mission-overwrites: setArtyTarget now skips a battery that cannot reach (artyReach) before writing its order or resetting reloads.
+  fsdf/arty.mjs (garrison seed 1, Mortars battery, t=60-120): holdrefused before 58 rounds, mode 'target'; after 0 rounds, mode stays 'hold'. once 59 -> 59 unchanged.
+  Golden run 3 queued (behind checks.js which holds the cpu lock).
