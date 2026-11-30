@@ -75,3 +75,22 @@ Next: chain3 (fuzz before, timing, ramtrace), chain4 (cap experiment).
 - CAP EXPERIMENT (scratch copy ram/reg/tree-cap; nothing under /home/user touched): waiver capped at 1.6 m. synth-cap.txt: (a) 0 crossings, (b) 0 crossings (as the before tree).
   cens-cap-*: flood s22 auto 8dda3609, garrison s1 none 1d493163, three-hundred s1 none 5b81727f: the SAME hashes as the uncapped repair. So a cap costs those battles nothing and closes the 0.9-3.3 m crossing.
 Next: cens after on the flood seeds where the ram's crew is shot down on the causeway (6, 12, 20: replacements could be drafted from below) + garrison s2 auto + three-hundred s3 none -> cens-after-*.txt.
+## Step 11: five more census battles on the after tree (cens-after-flood-{6,12,20}-auto.txt, cens-after-garrison-2-auto.txt, cens-after-three-hundred-3-none.txt)
+- Hashes flood s6 4b029028, s12 7c42eb3a, s20 7e8e19d6 = the fixer's out-after hashes (with s22: 4 of its 30 after-battles reproduced bit for bit).
+- All five: bad = way (in place) only; wall/cliff/block/step 0; shove {}; nan 0.
+- flood s20 auto: ladder way moves 19 (17 down, 2 up), LARGEST 1.25 m: 187.0 s ladder#729 slot 3, man on the road (196,149) z 0.75 -> ground (197,149) z -0.50, engine on the ground at (197,148), he had been
+  WALKING at his place one tick earlier (d 4.41 m): the "joins from the other side of the walled side" case happening in a real battle, at the causeway's foot. 9 of the 19 were by men walking within the last 3 s.
+  So the commit's "none over 1.07 m" is true of the five battles it names, not of its own 30-seed batch.
+- ca0c33f is the commit that put the canEnter test into _crewStep (git show ca0c33f -- src/sim/engines.js); c042db4 did not touch that line. Commit message's attribution is right.
+- Trees untouched: git status clean in /home/user/hd-wt/ram, /home/user/hd-wt/base, /home/user/helms-deep-sim; main tree src/ and tools/ still equal f966b34.
+## CONCLUSIONS (what each rests on)
+1. Cure: confirmed by my own trace (ramtrace: final crew 4 from 600 s, repaired crew 8, base crew 8) and by reproducing the batch totals from the out files and 4 battle hashes.
+2. Origin: made by the review (ca0c33f's guard); base 551/551 ticks in place for all 8.
+3. Guard's purpose holds in real battles: 17 census battles (all 7 presets, none/auto) + 12 fuzz battles on the after tree: 0 moves into wall cells, cliff, orcBlock, over STEP; no NaN, no exception.
+4. REGRESSION (medium): the waiver is not limited to "beside his engine at the mouth": any hand within 4.47 m of his place crosses a walled roadway side of 0.9-3.3 m, up or down, when the cell he steps to is of the
+   engine's kind (81 cell pairs; constructed A/B 3.13 m down, 2.64 m up; real battles up to 1.25 m). Cap at 1.6 m tested in scratch: closes it, same hashes in 3 battles.
+5. Commit message: numbers reproduce; two statements too wide ("a place over the causeway's side is still not taken"; "none over 1.07 m").
+6. Deterministic (2 presets), maplint 8/8, checks crews 2/2, step time no slower.
+7. Old, in both trees, not from this change: carriers standing in elev cells by the stair route (before 2022 ticks in 13 battles, after 419 in 12, +310 in 300 s3); fuzz viol orcGroundLevelInWallCell for men not on crews.
+8. Observation: in the repaired tree slot 0 (front left, 1.9 m ahead of the middle) is still refused for some ticks from 594.0 s (his place reaches the road before the engine's middle does), but stays within 4.47 m and is counted: crew 8.
+DONE. Nothing of mine left running.
