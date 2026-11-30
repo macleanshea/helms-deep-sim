@@ -2107,12 +2107,12 @@ export class Sim {
     let reach = 0;
     for (const a of this.arty) {
       if (groups && !groups.includes(a.g)) continue;
-      if (!a.n) continue;
+      if (!a.n || !this.artyReach(a, x, y)) continue; // a battery out of range keeps the orders it had
+      reach++;
       const o = this.artyOrd[a.g];
       o.mode = 'target'; o.x = x; o.y = y; o.r = r;
       // reset the reload so the first rounds go out promptly on the new target
       for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2;
-      if (this.artyReach(a, x, y)) reach++;
     }
     return reach;
   }
