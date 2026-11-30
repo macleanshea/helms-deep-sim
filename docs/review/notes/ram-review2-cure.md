@@ -13,3 +13,8 @@ per ram: first tick on a road cell (tRoad), at gate (<5.5 m), from tRoad to gate
 Smoke: flood 22 auto on tree-H: win 900 s hash 3a1ac578, ladders up 14; ram road 594.5 s gate 648.9 s, mean in 8 min 8, short 0 s, pace 2.69 m/s;
 ram: slideX 69 slideY 181, way crossings 4 max 1.06; ladder slideY 35, way crossings max 0.97. 40 s wall time.
 batch.sh <label> <tree>: flood auto 22 6 9 20 1 3 11 12 14 17 26 29, three-hundred none 1, garrison auto 1, siege-train none 1, escalade none 1. Chain H, A, base started (chain.log).
+## Step 3: constructed cases (reg/synth.mjs, 8 s, on R=c6134b6, A, B, H) -> review2-cure/synth.txt
+(a) ladder under causeway, 6 hands on the road; (b) ram on causeway, 8 hands below:
+R: (a) 4 crossings max 3.13 m, crewPts 4; (b) 7 crossings max 2.64 m, crewPts 7.  [problem 1 reproduced]
+A: (a) 0 crossings, crewPts 2, ladder moved; (b) 0 crossings, crewPts 3, ram moved 4.7 m.  [problem 1 cured by A; problem 5 still open at A: men counted from 2-3 m above/below]
+B: (a) 0, crewPts 0, ladder did not move; (b) 0, crewPts 0, ram did not move.  H: same as B.  [problem 5 cured by B in the constructed case]
