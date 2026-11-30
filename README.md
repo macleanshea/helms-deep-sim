@@ -120,7 +120,7 @@ up to three ranks deep, each rank offset so every man has a clear lane past the 
 somewhere, it forms the line again at the far end, facing the way it went; sent onto a wall walk, it
 lines the parapet. A platoon is on **auto** unless set to manual (`M`): on auto it turns its line to
 face attackers who have come round its flank, shifts along its wall to a stretch under attack when
-its own has gone quiet, goes up against a foothold or into the face of a breach when it is idle in
+its own has gone quiet and back to its post when that stretch goes quiet, goes up against a foothold or into the face of a breach when it is idle in
 reserve, walks back to the nearest ammo when nearly out and returns after, and holds its fire for
 closer, surer shots as its ammo runs down. On manual it holds the ground it was given and moves
 only when ordered. The remnant of a platoon that has lost three men in four joins the platoon beside

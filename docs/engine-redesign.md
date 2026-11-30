@@ -192,8 +192,13 @@ small probes of company state:
     post when above 80% (alert "Platoon going back for ammo");
   - keeps fire discipline by itself: holds to 150 m below 60% ammo and to 75 m below 30% (the player's
     own fire mode still applies, and the closer of the two wins);
-  - in reserve on the ground, goes back to its post after 30 s with nothing to shoot (a platoon that has
-    shifted along its wall stays on the stretch it went to).
+  - goes back to its post after 30 s with nothing to shoot. For a platoon shifted along its wall the 30 s
+    run from when it got to its new stretch (or last fired), not from when it set out, so it does not turn
+    round on arrival; it stays while attackers are within its weapons' range, while ladders are up against
+    its stretch, or while the shift would send it straight back (its stretch weighed from the post, by the
+    shift's own score, without its men on it); it goes back along the wall walk only, and with a breach in
+    the way it stays and that stretch is its post. A player's order ends the task: an ordered platoon
+    never walks back to its old post.
   Auto moves cost a path solve each, so the whole garrison is limited to two a look (2 s). On manual, a
   platoon holds the ground it was given.
 - **Remnants** of a platoon that has lost three men in four join the nearest platoon on their level

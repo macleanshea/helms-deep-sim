@@ -13,9 +13,9 @@
 //                 sent onto a wall walk, it lines the parapet nearest the point clicked.
 //   Auto          (the default) A platoon left to itself: turns its line to face attackers who have come
 //                 round its flank, shifts along its wall to a stretch under attack when its own has gone
-//                 quiet, goes up against a foothold or into the face of a breach if it is in reserve and
-//                 idle, walks back to the nearest ammo when its pouches are nearly empty and returns to
-//                 its post after.
+//                 quiet (and back to its post when that stretch has been quiet 30 s), goes up against a
+//                 foothold or into the face of a breach if it is in reserve and idle, walks back to the
+//                 nearest ammo when its pouches are nearly empty and returns to its post after.
 //                 A ladder going up against a stretch of wall nobody is standing on, within 35 m along the walk,
 //                 draws three men from the nearest auto platoon not itself firing to heave it off; they go back to their post
 //                 once it is down (or after 40 s).
@@ -24,7 +24,7 @@
 // Auto or manual, the remnant of a platoon that has lost three men in four joins the nearest platoon beside it.
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
-import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
+import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H, GW, GH } from '../config.js';
 import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';
@@ -37,6 +37,8 @@ const PLATOON_MAX = 80;    // ... unless that would make a platoon bigger than t
 const THINK = 20;          // ticks between a platoon's looks round (2 s)
 const IDLE = 10;           // seconds without a shot before a platoon counts as idle
 const MOVE_GAP = 15;       // seconds between one platoon's moves on its own account
+const PRESSED = 12;        // how hard a wall section must be pressed (see _pressed) to draw a platoon along the wall to it
+const HOME_T = 30;         // seconds with nothing to shoot before a platoon away from its post goes back to it
 const PARTY_R = 35;        // a ladder going up unwatched this close along the wall draws a party from an auto platoon (m)
 const PARTY_N = 3;         // men in it: enough to heave a ladder off
 const PARTY_T = 40;        // seconds before a party gives it up and goes back to its post
@@ -46,6 +48,7 @@ export const platoonMethods = {
     this.gAuto = new Uint8Array(MAXG).fill(1); this.gFaceX = new Float32Array(MAXG).fill(-1); this.gFaceY = new Float32Array(MAXG);
     this.gMoveT = new Float32Array(MAXG).fill(-100); this.gHomeX = new Float32Array(MAXG).fill(-1); this.gHomeY = new Float32Array(MAXG);
     this.gTask = new Uint8Array(MAXG); // 0 at its post, 1 shifted along a wall, 2 counter-attacking, 3 re-arming
+    this.gArrT = new Float32Array(MAXG).fill(-1); // when a platoon shifted along a wall got there (-1 while on the way)
     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
     this._autoSolves = 0; this._autoSolveT = 0;
     this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
@@ -372,6 +375,8 @@ export const platoonMethods = {
   /** What an idle platoon in auto mode does. */
   _autoThink(g, ids) {
     const cx = this.gCx[g], cy = this.gCy[g], i0 = ids[0], lv = this.el[i0], idle = this.time - this.gFireT[g] > IDLE;
+    // a shift along the wall ends when none of the platoon is still on the way: only then can its new stretch go quiet
+    if (this.gTask[g] === 1 && this.gArrT[g] < 0 && !ids.some((i) => this.state[i] === S_MOVE)) this.gArrT[g] = this.time;
     // --- ammo: nearly out, and a cache within reach
     let am = 0, mx = 0;
     for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); }
@@ -401,21 +406,18 @@ export const platoonMethods = {
       const a0 = this._anchor(g, ids), c0 = this.map.cellOf(this.x[a0], this.y[a0]), k0 = this.mseg[c0];
       if (k0 < 0) return;
       const wg = this.segs[k0].group;
-      let best = -1, bs = 12;
+      let best = -1, bs = PRESSED;
       for (let k = 0; k < this.segs.length; k++) {
         const s = this.segs[k];
         if (s.group !== wg || s.breached || s.kind !== 'wall' && wg === 0) continue;
         const d = Math.hypot(s.x - cx, s.y - cy);
         if (d < 25 || d > 110) continue;
-        const ox = (s.ox / OCS) | 0, oy = (s.oy / OCS) | 0;
-        let n = 0;
-        for (let yy = Math.max(0, oy - 1); yy <= Math.min(OH - 1, oy + 1); yy++) for (let xx = Math.max(0, ox - 2); xx <= Math.min(OW - 1, ox + 1); xx++) n += this.ocCount[yy * OW + xx];
-        n += s.ladders * 20;
-        const def = this._defNear(s.x, s.y, 12, 1);
-        const sc = n / (1 + def * 0.5) - d * 0.05;
+        const sc = this._pressed(k, cx, cy, null);
         if (sc > bs) { bs = sc; best = k; }
       }
-      if (best >= 0) { const s = this.segs[best]; this._markPost(g, ids); this._autoMove(g, ids, s.x, s.y, 1); }
+      if (best >= 0) { const s = this.segs[best]; this._markPost(g, ids); this._autoMove(g, ids, s.x, s.y, 1); return; }
+      // --- shifted along it, and the stretch it went to has gone quiet: back along the walk to its post
+      if (this.gTask[g] === 1 && this.gHomeX[g] >= 0) this._wallHome(g, ids, wg, a0);
       return;
     }
     // --- on the ground: attackers inside the works (on a wall walk, or come through into the Deep or a court) within 250 m
@@ -452,7 +454,64 @@ export const platoonMethods = {
       if (near && f[0] * this.gFaceX[g] + f[1] * this.gFaceY[g] < 0.5) { this._deploy(g, ids, f[0], f[1], null, null, false); this.gMoveT[g] = this.time; }
     }
     // --- nothing doing, and away from its post: go back to it
-    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) this._goHome(g, ids);
+    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > HOME_T) this._goHome(g, ids);
+  },
+
+  /**
+   * How hard wall section k is pressed, as the shift along a wall weighs it from (x, y): attackers at its outer foot and
+   * ladders up against it, over the defenders already on it, less a little for the walk there. The men listed in `own`
+   * are not counted among its defenders (the platoon asking whether it may leave).
+   */
+  _pressed(k, x, y, own) {
+    const s = this.segs[k], ox = (s.ox / OCS) | 0, oy = (s.oy / OCS) | 0;
+    let n = 0;
+    for (let yy = Math.max(0, oy - 1); yy <= Math.min(OH - 1, oy + 1); yy++) for (let xx = Math.max(0, ox - 2); xx <= Math.min(OW - 1, ox + 1); xx++) n += this.ocCount[yy * OW + xx];
+    n += s.ladders * 20;
+    let def = this._defNear(s.x, s.y, 12, 1);
+    if (own) for (const i of own) if (this.alive[i] && this.el[i] && (this.x[i] - s.x) ** 2 + (this.y[i] - s.y) ** 2 < 144) def--;
+    return n / (1 + def * 0.5) - Math.hypot(s.x - x, s.y - y) * 0.05;
+  },
+
+  /**
+   * A platoon shifted along wall group wg goes back to its post after 30 s with nothing to shoot, counted from when it got
+   * to its new stretch, not from when it set out (the march would use the 30 s up and turn it round as it arrived). It
+   * stays while attackers are within its reach, while ladders are up against its stretch, or while the shift would send
+   * it straight back from its post (its stretch weighed from there without its own men on it), so that the two rules
+   * cannot send it to and fro. It goes back along the walk only: with a breach between it and its post, where it stands
+   * is its post now.
+   */
+  _wallHome(g, ids, wg, a0) {
+    if (this.gArrT[g] < 0 || this.time - Math.max(this.gFireT[g], this.gArrT[g]) <= HOME_T) return;
+    const cx = this.gCx[g], cy = this.gCy[g], hx = this.gHomeX[g], hy = this.gHomeY[g];
+    const w = UNITS[this.type[ids[0]]].wdef;
+    if (w && this._orcMassNear(cx, cy, w.range)) return; // (as the turn to face a flank judges it)
+    for (let k = 0; k < this.segs.length; k++) {
+      const s = this.segs[k];
+      if (s.group !== wg || s.breached || (s.x - cx) ** 2 + (s.y - cy) ** 2 >= 625) continue;
+      if (s.ladders || this._pressed(k, hx, hy, ids) > PRESSED) return;
+    }
+    if (!this._walkLinks(this.map.cellOf(this.x[a0], this.y[a0]), this.map.cellOf(hx, hy), wg + 1)) { this.gTask[g] = 0; this.gHomeX[g] = -1; return; }
+    this._goHome(g, ids);
+  },
+
+  /** Is there a way from cell a to cell b along the wall walk at elevation e, standing and unbroken? */
+  _walkLinks(a, b, e) {
+    const el = this.elevD;
+    if (el[a] !== e || el[b] !== e) return false;
+    const seen = this._walkSeen || (this._walkSeen = new Uint8Array(GW * GH));
+    seen.fill(0); seen[a] = 1;
+    const q = [a];
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h];
+      if (c === b) return true;
+      const x = c % GW, y = (c / GW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy, n = ny * GW + nx;
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || seen[n] || el[n] !== e) continue;
+        seen[n] = 1; q.push(n);
+      }
+    }
+    return false;
   },
 
   /** The man who stands for his platoon's place: the one nearest its centroid, which for a platoon along a bowed wall is off the walk. */
@@ -495,7 +554,7 @@ export const platoonMethods = {
     if (this._autoSolves >= 2) return false;
     this._autoSolves++;
     const ok = this.orderMove(ids, x, y, fx, fy, true);
-    if (ok) { this.gMoveT[g] = this.time; this.gTask[g] = task; this.stats.autoMoves++; }
+    if (ok) { this.gMoveT[g] = this.time; this.gTask[g] = task; this.gArrT[g] = -1; this.stats.autoMoves++; }
     return ok;
   },
 };
