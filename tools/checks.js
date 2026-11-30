@@ -10,8 +10,8 @@
 import { pathToFileURL } from 'node:url';
 import { buildMap, KEEP } from '../src/map.js';
 import { buildPreset, horde, makeGroup, PRESETS } from '../src/scenarios.js';
-import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
-import { DEF, ORC, UNITS, U, C, T } from '../src/config.js';
+import { Sim, S_WAIT, S_MOVE, S_DONE, CAP, FINE_CELL, FINE_W, FINE_H } from '../src/sim/sim.js';
+import { DEF, ORC, UNITS, U, C, R, T } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
 import { SEC_POST, SEC_RING } from '../src/sim/warlord.js'; // (after sim.js: the sim's modules load only through it)
@@ -127,7 +127,7 @@ function play(setup, opts = {}) {
           const k = i, moved = pg[i] === sim.gen[i] ? Math.hypot(sim.x[i] - px[i], sim.y[i] - py[i]) : 99;
           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
-          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== 1
+          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== R.ARCHER
             && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
           if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
           else P.stuck.run.delete(k);
@@ -168,7 +168,7 @@ function play(setup, opts = {}) {
 function crowded(sim, i) {
   const fx = (sim.x[i] / FINE_CELL) | 0, fy = (sim.y[i] / FINE_CELL) | 0;
   let full = 0;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= 4 || sim.blk[y * FINE_W + x])) full++; }
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = fx + dx, y = fy + dy; if (x >= 0 && y >= 0 && x < FINE_W && y < FINE_H && (sim.occ[(y * FINE_W + x) * 2] >= CAP || sim.blk[y * FINE_W + x])) full++; }
   return full >= 2;
 }
 
