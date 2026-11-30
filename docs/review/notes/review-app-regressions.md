@@ -51,3 +51,17 @@ Running: t3.js (loading end state; arty panel across battles and on the HUD tick
 - Names main.js/ui.js use on renderer, fx, perf, camera, and sim.* all exist in the render and sim branches (grep), and what the render branch's perf.js reads on app exists in app main.js.
 - 4ba8c2e also edits tools/headless.js (tools team's file, one token); merges clean with part6-tools.
 Waiting on t3.out.
+
+## Browser round 3 (t3.js -> t3.out): no page errors
+- f9a0dad OK: #loading with class done -> visibility hidden, opacity 0 (and 4 s later).
+- e51129d OK: setup place drag + Escape mid-drag + release: no group added (316 -> 316), no error; battle: Air Strike armed, drag, Escape, release: cpStats.calls stays 0, tool null.
+- 6c751ce OK: with no overlay on, killing the first battery's guns shows "Destroyed" in the panel within the wait.
+- 99ae256 OK: back to setup, same setup fought again: panel rows show 5 / 10 / 2 guns again.
+- a5ebdd4 OK: rows read "60–650 m" and "map-wide".
+- 4e255da OK: G with Air Strike armed leaves the tool's hint.
+Node (rev-app/score.mjs): stats.routsDef/reinforced/reformed/autoMoves/ladderParties are 0 at start; reinforced = 30 after a Reinforce call; waveInfo() has W,k,name,phase,reserve,sector,next{forming,sector,in}; scoreBattle gives "given up at 07:05" and numeric lines.
+Base check for Finding A: base ui.js hid the tip only on mouseleave and in ui.setMode (git show base:src/ui/ui.js | grep tip.hidden), so the tip stayed after a click.
+
+## RESULT
+Golden: quick all 6 identical, full all 13 identical: no difference, none intended.
+Findings to report: A (95252d2, low), B (c010665 + 9190186 conflict with part6-sim on merge, medium because an unattended merge stops). Everything else checked clean. Worktree untouched (git status clean). Server on 5350 stopped.
