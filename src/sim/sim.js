@@ -1929,9 +1929,11 @@ export class Sim {
         } else pos = this._lineSlots(x, y, fx, fy, inf.length, tt);
         if (pos.length / 2 >= inf.length) {
           this._assignSlots(inf, pos, rx, ry, false, fi);
-          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; if (!auto) { this.gTask[g] = 0; this.gHomeX[g] = -1; } }
+          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; }
           any = true;
         } else any = this._blockMove(inf, x, y, false, fi, te, tt) || any;
+        // the player's order, by slots or as a block, ends the platoon's own task: it no longer walks back to its old post
+        if (!auto && any) for (const i of inf) { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }
       }
     }
     if (veh.length) { const fi = this._orderField(x, y, true, Math.sqrt(veh.length) * 11 * 0.75 + 10); if (fi >= 0) any = this._blockMove(veh, x, y, true, fi, te, tt) || any; }
