@@ -6,7 +6,7 @@ from **Next**.
 
 ## Next
 
-Part 6 (review and fixes) is in progress; its steps come first. The three older items follow.
+Part 6 (review and fixes) is in progress; its steps come first, and step 10 is where to start. The older items follow.
 
 0. **Part 6.** State and files: the review is `docs/review/part6-findings.md` (table) and `part6-findings.json` (evidence, the
    checker's verdict and fix plan for every finding); reviewers' and fixers' running notes are in `docs/review/notes/`.
@@ -52,35 +52,56 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
       - Lint leftovers: unused `C` in director.js, `travel` and `tot` in warlord.js, a useless assignment in sim.js.
       Done by the sim team's last agent before the merge: the HUD and report against `sim.defTotal` (5fadd11), the
       sector names in `tools/checks.js` (b4f7d0a), the 45 s `MATE_WAIT` sentence in the doc (60e7edf).
-   7. Owner's decisions, not made by the fixers (each is left as it was unless said otherwise):
-      - The Fall Back button against its tooltip (the button retreats everyone; the tooltip says the selection).
-      - The ladder parties' section pick (`_pickLadderSeg` samples past the wall: fixing it re-rolls every battle
-        and makes First Night last about 50 s longer).
-      - Unused asset files in the repository (`assets/support/*.webp`, `assets/splash/loading-source.webp`): now
-        kept off the deployment by `.vercelignore`, not deleted.
-      - Adding the Build challenges to golden.
-      - The six scene lights are now the six strongest, not the six newest (211d050 changes how battles are lit,
-        not how they play; undo in `src/render/renderer.js` if unwanted).
-      - The Help tab "Enemy" against the vocabulary's "Attackers" (left as "Enemy", the owner's earlier choice).
-      - Whether wall platoons go back to their post after a shift (`wall-never-returns`: the doc now says what the
-        code does; the checker's trial of a return turned a platoon round on arrival).
-      - The reach within which an engine drafts a new crew (left as it is: a balance call).
-      - A company let out of a siege tower is now typed as Uruk-hai like its fellows (a97d2a6, F11): measured
-        neutral in ten paired battles; one checker advised leaving it for the owner. Undo: one line in `_towerUnload`.
-      - The room check's limit (item 4 below) and the "keep" check reading open (step 4).
+   7. The owner's decisions (given on 2026-11-30), and where each stands:
+      - Applied on branch `part6-owner` (worktree `/home/user/hd-wt/owner`, 8 commits, reviewed; patch in
+        `docs/review/wip/owner.patch` until merged): the Fall Back tooltip says what the button does; the Help tab
+        "Enemy" is "Attackers"; the unused art is deleted (`assets/support/*.webp`,
+        `assets/splash/loading-source.webp`); golden plays the three Build challenges too (16 lines; the baseline is
+        to be re-recorded on the merged tree); the room check's limit is 6; CLAUDE.md's line on `src/main.js`.
+      - "Fix all three, and re-run the golden, but don't re-tune": the ladder parties' section pick
+        (`_pickLadderSeg`, branch `part6-ladderpick`), wall platoons going back to their post after a shift
+        (`part6-wallpost`), and the reach within which an engine drafts a new crew (`part6-draft`). Each is one
+        agent's fix in its own worktree under `/home/user/hd-wt`, then a skeptic's review and a mend; notes in
+        `docs/review/notes/{ladderpick,wallpost,draft}*.md`, patches in `docs/review/wip/`. All three re-roll every
+        battle. Nothing is to be re-tuned to compensate.
+      - Left as they are, by the owner's word: The Flood's horde; the "keep" check reading open (the fall-back being
+        free on some challenges is something to address in future: item 2 below); the six strongest scene lights;
+        the siege tower's company typed as Uruk-hai; the HUD and the Machine Gunner items; the half pace of a
+        company with 15 to 20% of its men stuck far behind.
+      - Still open for the owner: the full-size unit paintings in `assets/units` (never loaded; only the atlas is);
+        three old faults seen in passing and not touched (an all-crew party's box marches on empty; men inside the
+        fortress drafted through the wall by a ladder outside, and replacements drafted from under the causeway
+        who never arrive: the draft fix measures both and guards them only if the true reach makes them worse).
    8. Difficulty, measured (step 4): ten seeds of every challenge with the stand-in commander, before (cb4870c)
       and after (16ae7c5), wins and mean share of the garrison left: First Night 9 and 61% to 10 and 60%; Hornburg
       Garrison 8 and 29% to 9 and 26%; Three Hundred 3 and 12% to 5 and 16%; Escalade 10 and 91% to 10 and 90%;
-      Siege Train 10 and 55% to 10 and 37%; **The Flood 8 and 21% to 3 and 1%**. Thirty seeds of The Flood
-      (`docs/lab/flood-part6.md`): 21 wins of 30 to 14, mean defenders left 38.6 to 18.0 of 206; the slide comes
-      with the company fixes (21 to 17; the gate breached in 10 battles of 30 where it was 2) and the platoon fixes
-      (17 to 14), and the warlord's fixes take survivors, not wins. Each of those commits repairs a defect and was
-      shown to cure it; a thirty-seed run at each battle-changing commit of the two areas is being made to see
-      whether one commit carries the shift (`scratchpad/bisect`, results to go into `docs/lab/flood-part6.md`).
-      Nothing is re-tuned: The Flood's horde (11,500, preset `flood` in `src/scenarios.js`) was sized on the code
-      before these fixes, and trimming it or leaving it harder is the owner's call.
+      Siege Train 10 and 55% to 10 and 37%; The Flood 8 and 21% to 3 and 1%. Ten and even thirty seeds of The Flood
+      proved too few (a thirty-seed count moves by about 3 from chance). A hundred seeds (`docs/lab/flood-part6.md`):
+      56 wins before the review, 48 on the merged tree 3d03976, which is about one standard error of the
+      difference; no one commit stands out. The owner's word: leave The Flood as it is. Nothing is re-tuned.
    9. `npm run checks` on the merged tree (16ae7c5): 23 of 25, as on the sim branch: "lanes: room for everyone"
       fails by one (item 4 below); "keep" is open (Hornburg Garrison and Three Hundred fall back 0/3).
+
+   10. **To do now, in order** (the branches are local; their commits are saved as patches in `docs/review/wip/`,
+       restored with `git am`):
+       1. The ram's crew (a fault this review made, ca0c33f: the ram lost its four left-hand carriers at the turn
+          onto the causeway; `docs/lab/flood-part6.md`). Branch `part6-ram`: c6134b6 (the cure) and 9b9360f (the
+          waiver capped at 1.6 m); two more commits were being tried (a man counts as in place only on the engine's
+          level; a refused carrier takes the part of the step the ground allows), kept only if a census of every
+          engine kind is clean, then two reviewers. Notes: `docs/review/notes/ram-*.md`. Merge up to the last commit
+          both reviewers judge sound (`git merge --no-ff`), never c6134b6 alone.
+       2. Merge `part6-owner`, then `part6-ladderpick`, `part6-wallpost`, `part6-draft` (`src/sim/engines.js` is
+          touched by the ram and the draft fixes, in different functions). After each merge `touch
+          docs/review/wip/<name>.merged` and remove its patch.
+       3. On the merged tree: `node tools/golden.js` (16 lines; read every moved line), `node tools/golden.js
+          --update`, a second run "all 16 identical", commit `docs/baseline/golden.json` with each battle's outcome
+          before and after; `npm run maplint`; `node tools/uicheck.js`; the smoke test with and without `?assets=0`;
+          lint; `npm run checks` (half an hour; the room check should pass with its limit of 6).
+       4. Measure, do not tune: `node tools/matrix.js > docs/lab/matrix-part6.txt`; `node tools/matrix.js --policies
+          auto --seeds 10`; `node tools/matrix.js --presets flood --policies auto --seeds 100` (start long runs
+          detached). Results into `docs/lab/flood-part6.md`, the Part 6 entry and the pull request.
+       5. Remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt` and the local `part6-*` branches; mark
+          the pull request ready for review. The merge is the owner's.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
@@ -97,8 +118,8 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
    (f31bf77 changes what the guns answer in the first seconds), not a new jam: at 1018 s five riflemen of one auto
    platoon and one of another, going back for ammo, stop 165 m short in one cell of the ring walk, and `_platoons`
    (`src/sim/platoon.js`) re-forms the stranded platoon at its next look, 2 s later. The check already sat on its
-   limit (its reviewer counted 5, 5, 5, 6, 4, 5, 5 for garrison seeds 2 to 8 before any fix). Raising the limit,
-   counting only a heap that lasts, or leaving it is the owner's call.
+   limit (its reviewer counted 5, 5, 5, 6, 4, 5, 5 for garrison seeds 2 to 8 before any fix). The owner's word:
+   raise the limit (6, on `part6-owner`).
 
 ## Entries
 
