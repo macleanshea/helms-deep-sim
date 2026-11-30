@@ -17,21 +17,19 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
       from the recorded `docs/baseline/golden.json`, all meant: the two "fortress mesh" lines (the Horn tower's turn,
       7d58142, and the normals fix, cf05af1) and the seven battles (the simulation fixes; each moved line's outcome
       before and after is in its commit message). golden.json is NOT yet re-recorded.
-   3. (Running.) A last pass on the merged tree, on the local branch `part6-post` cut from 16ae7c5 (its unmerged
-      commits are kept as `docs/review/wip/post.patch`; restore with `git am` on a branch cut from 16ae7c5): the
-      edits held back until the branches were together (the list is below, step 6), an audit of the 62 findings the
-      teams reported as skipped or partly fixed, a read of the seams between the teams and of the docs against the
-      merged code, a repair of what those find, then two reviewers and a refix. Every change is meant to leave the
-      battles as they are (golden identical to the merged tree's run). When it ends: merge `part6-post`
-      (`git merge --no-ff part6-post`), `touch docs/review/wip/post.merged`, delete `post.patch`.
-   4. (Running, on 16ae7c5.) The measurements: `node tools/matrix.js > docs/lab/matrix-part6.txt` (compare with
+   3. (Done.) The last pass on the merged tree, 33 commits, merged at a1c57dd: the held-back edits (step 6), an
+      audit of the 62 findings the teams reported as skipped or partly fixed, a read of the seams between the teams
+      and of the docs against the merged code, a repair of what those found, two reviewers and a refix. No golden
+      line moved (every run identical to the merged tree's). One battle outside golden moved, on purpose (3ad3d55,
+      the reach of a focus order: the hunter's battle in `npm run checks captains`, which still passes 2 of 2).
+   4. (Done, on 16ae7c5; results in steps 8 and 9.) The measurements: `node tools/matrix.js > docs/lab/matrix-part6.txt` (compare with
       `docs/lab/matrix-part5.txt`), `node tools/matrix.js --policies auto --seeds 10` on the merged tree and on the
       base cb4870c (three seeds are too few to tell a re-roll from a shift), and `npm run checks` (half an hour).
       Known before the run: 23 of 25 on the sim branch, "lanes: room for everyone" failing by one (item 4 below) and
       "keep" reading open (its numbers are in `docs/review/notes/refix-sim.md`). Write the results into the Part 6
       entry and the pull request. If the last pass moves no battle the numbers stand for the final tree; if it does,
       run them again.
-   5. Then, on the final tree: `npm run golden` once more, read every moved line, `npm run golden -- --update` and
+   5. (Running, on the final tree 3d03976; outputs in `scratchpad/final2`.) `npm run golden` once more, read every moved line, `npm run golden -- --update` and
       commit `docs/baseline/golden.json` with the reason; `npm run maplint`; `npm run uicheck`; the game started in
       the browser with and without `?assets=0`. Remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt`
       and the local `part6-*` branches.
