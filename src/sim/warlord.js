@@ -275,7 +275,7 @@ export const warlordMethods = {
         for (const f of wl.forces) { f.state = 0; if (f.pend) f.pend.t = this.time; }
         for (let w = 0; w < wl.waveGo.length; w++) if (wl.waveGo[w] < 0) wl.waveGo[w] = this.time;
         for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] === S_WAIT) this.aux[i] = Math.min(this.aux[i], this.time + (i % 7));
-        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.centre, true, true);
+        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.center, true, true);
       }
     }
 
@@ -287,7 +287,7 @@ export const warlordMethods = {
         wl.resOut = 1;
         let any = false;
         for (const f of wl.forces) if (f.reserve) for (const gid of f.groups) { this.gOrder[gid] = 0; this.gField[gid] = 0; if (this.gAlive[gid]) any = true; }
-        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.centre, true);
+        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.center, true);
       } else if (wl.resOut !== 1) {
         const hunt = wl.exposed >= 6;
         if (hunt) wl.huntT = this.time;
@@ -303,7 +303,7 @@ export const warlordMethods = {
         if (!wl.notedRes && this.time > 25 && wl.resOut === 0) { // (not while they are out hunting)
           wl.notedRes = true;
           const f = wl.forces.find((q) => q.reserve && q.n > 0);
-          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.centre);
+          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.center);
         }
       }
     }
@@ -581,7 +581,7 @@ export const warlordMethods = {
     const wl = this.wl, bu = wl.lossFar[0], he = wl.lossFar[1];
     if (bu + he >= 60) {
       const share = he / (bu + he), at = share > 0.6 ? 200 : share > 0.42 ? 310 : SHIELD_FAR;
-      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.centre); }
+      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.center); }
       wl.shieldAt = at;
       wl.lossFar[0] *= 0.4; wl.lossFar[1] *= 0.4;
     }
@@ -626,7 +626,7 @@ export const warlordMethods = {
       if (up && engines) {
         wl.waveGo[w] = this.time;
         const plan = wl.plans[w], k = plan && plan.main >= 0 ? plan.main : -1;
-        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.centre);
+        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.center);
       }
     }
   },

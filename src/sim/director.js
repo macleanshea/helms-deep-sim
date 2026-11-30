@@ -93,7 +93,7 @@ export const directorMethods = {
         next.sector = plan.main;
         const note = this._wlAdapt(next);
         const where = next.sector >= 0 ? ` · ${this.sectors[next.sector].short}` : '';
-        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.centre, true);
+        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.center, true);
       }
     } else if (next.state === FORMING && this.time >= next.relT) {
       next.state = ARRIVING; next.relT = this.time; d.cur++;
@@ -103,7 +103,7 @@ export const directorMethods = {
       // (the wave closes up again at its forming-up line and goes in from there together: warlord.js _wlForm)
       next.pend = groups.map((g) => ({ g, t: this.time + Math.max(0, -(g.x + (g.hd || 0))) / MARCH })).sort((a, b) => b.t - a.t);
       next.contactT = this.time + Math.max(20, (this.defBox[0] - 240 - EDGE) / APPROACH) + (allIn ? 0 : 30);
-      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.centre, true);
+      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.center, true);
     }
   },
 

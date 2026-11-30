@@ -89,7 +89,7 @@ export const LAYOUT = {
    *   front     west of this is "in the open, in front of the wall"; `rout` is the same line for a broken company
    *   bled      the stretch of the approach where losses are counted against a sector
    *   lanes     the six lanes a wave is drawn up in, each `laneWidth` wide; `split` divides them into the three sectors
-   *   centre    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
+   *   center    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
    *             wave coming on or the whole horde
    *   open      a point in the open valley: an attacker is only stood on ground that can be walked to from here
    *   captainY  the span of y a captain is kept within
@@ -97,7 +97,7 @@ export const LAYOUT = {
    */
   approach: {
     edge: 8, exit: 10, reserve: 330, rally: 430, far: 500, front: 945, rout: 930, bled: [600, 980],
-    lanes: [140, 276, 412, 548, 684, 820], laneWidth: 116, split: [344, 616], centre: 480, alertX: 40,
+    lanes: [140, 276, 412, 548, 684, 820], laneWidth: 116, split: [344, 616], center: 480, alertX: 40,
     sapper: 443, vanguard: [300, 440], open: [300, 480], captainY: [20, 940],
     // tools and overlays: `abreast` is an x on the wall's line (which sector lies level with this y?), `behind` an x beyond
     // which a man is in the Deep, `mid` the middle of the approach, `mouth` where the note about waves still to come is pinned
