@@ -17,3 +17,13 @@ Read and found clean so far (by reading, with greps):
 - docs commits: TAIL/520/EARLY (director.js:44, 25), ALLIN 240 (warlord.js:23), Sim.hash() (tick, counts, defCombat, living units' i/x/y/hp) match the new wording.
 - 3ad3d55 focus reach: same expression as `range` 30 lines below (el = eg ? 1 : 0); only main.js and checks.js captains call setFocus.
 To settle by running: 9b6c11d (Attackers killed = initial - count - fled: a fled ENGINE raises fled without lowering count, sim.js:938 + kill():313), 72f9d53 (css at several widths, setup mode too), 40ad766 (mg files, manifest, sw.js), strings in the page.
+
+## Step 3: runs (HEAD 40ad766, worktree clean, nothing changed by me)
+- Golden: notes/golden-post-review-regressions-1.txt identical line for line to notes/golden-post.txt (9 of 13 differ against golden.json, the same nine).
+- `node tools/headless.js --preset garrison --max 300 --policy auto --verify --quiet`: "deterministic: hash 5e753be5 reproduced".
+- maplint: 8 of 8 passed. eslint: 0 errors, 20 warnings (19 no-use-before-define + headless.js `stats`), same as the leftovers agent recorded.
+- 9b6c11d Attackers killed: scratchpad/post-rr/killed.mjs (first-night, auto; to dawn and with rout=0.6): new total = the non-engine attackers killed aloud exactly (2697 and 1730); the old sum was 5 more (5 engines). No engine fled in either (engine groups are morale-exempt, sim.js:207 d.sz > 0, so an engine flees only in the 14 s of the horde's rout). The fled-engine doubt is NOT established; dropped.
+- 40ad766 mg files: names equal sha256(content).slice(0,10) (d806ec95fc, eaf0891b39), manifest names them, nothing else names the old two.
+- 72f9d53 css: scratchpad/post-rr/layout.js (before = merged tree on 5451, after = post on 5450; garrison battle, a control group set, T and V pressed) -> post-rr/layout.txt, screenshots post-rr/layout/. First line in: after, 1366 x 657: artillery panel (bottom 349) lies over the control-group bar 94 x 24 (all of it: grpbar is 303..327) and over the minimap 276 x 16. Waiting for the rest.
+- Stale comment seen: src/map.js:363 still says "where troops muster in the outer court (posts.court)"; da56d8b changed layout.js to say the men muster at courtMuster. Comment only (map.js source is not hashed).
+Next: read layout.txt in full, look at screenshots; smoke.js on 5452 and uicheck on a port in 5450-5459 under the browser lock; then StructuredOutput.
