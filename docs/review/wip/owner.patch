@@ -1,7 +1,7 @@
 From b03d90211b24af8139f766b96d52eacbba797394 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:03:59 +0000
-Subject: [PATCH 1/6] Fall Back tooltip now says what the button does: it
+Subject: [PATCH 1/8] Fall Back tooltip now says what the button does: it
  always sends all infantry back, while R with troops selected pulls back only
  those (two lines; Shift+R stays in Help).
 
@@ -31,7 +31,7 @@ index 0f38d0a..884bb6f 100644
 From 8c38d3f3914a9cf9c94330121c6598d0c1701f62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:03:59 +0000
-Subject: [PATCH 2/6] Help tab Enemy renamed Attackers, the vocabulary's word
+Subject: [PATCH 2/8] Help tab Enemy renamed Attackers, the vocabulary's word
  for that side.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -60,7 +60,7 @@ index 884bb6f..4ce8cc1 100644
 From 68c816b55bee23ab25a600ceac66833bdb968715 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:04:32 +0000
-Subject: [PATCH 3/6] Unused art deleted: the four support paintings and the
+Subject: [PATCH 3/8] Unused art deleted: the four support paintings and the
  loading picture's source, which nothing loads; .vercelignore no longer lists
  them.
 
@@ -30686,7 +30686,7 @@ KEvih>fB*o(Gk${r
 From 2f372d558bd9cb8e2a2aca8f7b80535974c5d2af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:04:41 +0000
-Subject: [PATCH 4/6] CLAUDE.md: src/main.js also holds banners and the
+Subject: [PATCH 4/8] CLAUDE.md: src/main.js also holds banners and the
  fire-mode names (STANCES), so the text map says so.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -30715,7 +30715,7 @@ index 648b0be..8d9ba7d 100644
 From 5158a45c36855e661a9f51cac4076fc62b2c9158 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:08:03 +0000
-Subject: [PATCH 5/6] Golden plays the three Build challenges too (escalade,
+Subject: [PATCH 5/8] Golden plays the three Build challenges too (escalade,
  siege-train, flood; suggested garrison, stand-in commander, seed 1), so a fix
  that moves them shows; 16 lines, the baseline is to be re-recorded.
 
@@ -30785,7 +30785,7 @@ index 9b4facb..10e0e67 100644
 From 12e1ad1f5a4b701b5c6014103bf394f43adb64d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:17:26 +0000
-Subject: [PATCH 6/6] Room check allows 6 standing defenders in a 2 m cell, not
+Subject: [PATCH 6/8] Room check allows 6 standing defenders in a 2 m cell, not
  5: the Hornburg Garrison on seed 2 reaches 6 for two seconds, which is not a
  jam.
 
@@ -30822,6 +30822,87 @@ index 4213ab3..2bb7876 100644
      // three hundred rifles ordered onto one third of the wall: frontage, not numbers, decides how many can fire
      const s = preset('garrison', 1);
      s.groups = s.groups.filter((g) => g.team !== DEF || UNITS[U[g.type]].cls !== C.INF);
+-- 
+2.43.0
+
+
+From ad7f9ed7e41434c92b0d120bc398058c4c239424 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 19:17:33 +0000
+Subject: [PATCH 7/8] Golden's header comment rewrapped at about 104 columns
+ after the Build challenges line made one line 145; the wording is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/golden.js | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/tools/golden.js b/tools/golden.js
+index 10e0e67..0f30879 100644
+--- a/tools/golden.js
++++ b/tools/golden.js
+@@ -9,9 +9,10 @@
+ // and a fingerprint of whole battles as they end (Sim.hash(): the tick, the head counts and each living
+ // unit's position and health, beside the result, the end time and both sides' survivors; the three
+ // laid-out challenges with and without the stand-in commander, the three Build challenges with their
+-// suggested garrison and the stand-in commander, and the opening of the benchmark). The simulation is deterministic, so identical lines mean the
+-// battle ended in the same place; ammo, wall hit points and morale are not in the fingerprint. A change
+-// that is meant to alter the map or the rules must re-record them.
++// suggested garrison and the stand-in commander, and the opening of the benchmark). The simulation is
++// deterministic, so identical lines mean the battle ended in the same place; ammo, wall hit points and
++// morale are not in the fingerprint. A change that is meant to alter the map or the rules must
++// re-record them.
+ import { spawn } from 'node:child_process';
+ import { createHash } from 'node:crypto';
+ import { fileURLToPath } from 'node:url';
+-- 
+2.43.0
+
+
+From bc9d6a31abb738830cc82c9fe1adf3ddbbc51e5f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 19:17:45 +0000
+Subject: [PATCH 8/8] Two doc paragraphs edited in part 6 rewrapped to their
+ neighbors' width (The Flood's lab note, the engine redesign's checks after
+ part 5); the wording is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ docs/engine-redesign.md | 4 ++--
+ docs/lab/flood-part6.md | 3 ++-
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/docs/engine-redesign.md b/docs/engine-redesign.md
+index 9e30942..6d532c6 100644
+--- a/docs/engine-redesign.md
++++ b/docs/engine-redesign.md
+@@ -468,8 +468,8 @@ assault; rallying as a body) and the crossbow volleys. Also in this part:
+ 
+ **Checks after part 5** (`npm run checks`): 25 of 25 pass. The keep check passes only because the Siege Train's
+ fall-back lost one night of three this run (it kept 88% the other two, against 58% holding the wall): that
+-fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit then; it is 6 since part 6); catapults at
+-38%; throw-down 6 of 161.
++fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit then; it is 6
++since part 6); catapults at 38%; throw-down 6 of 161.
+ 
+ **Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
+ 3/3, 70% (3/3, 80%); Hornburg Garrison 3/3, 41% (2/3, 29%); Three Hundred 1/3, 0% (2/3, 9%); Escalade 3/3, 82%
+diff --git a/docs/lab/flood-part6.md b/docs/lab/flood-part6.md
+index c3d2ad1..19a397b 100644
+--- a/docs/lab/flood-part6.md
++++ b/docs/lab/flood-part6.md
+@@ -2,7 +2,8 @@
+ 
+ `node tools/matrix.js --presets flood --policies auto --seeds N`: The Flood (11,574 attackers against the 206
+ defenders of the reference garrison), played by the stand-in commander, seeds 1 to N. The golden battles did not
+-include The Flood then, so a fix checked as "golden identical" could still move it (they do now: seed 1, the stand-in commander).
++include The Flood then, so a fix checked as "golden identical" could still move it (they do now: seed 1, the
++stand-in commander).
+ 
+ ## A hundred seeds
+ 
 -- 
 2.43.0
 
