@@ -148,7 +148,7 @@ export class Sim {
     const sb = !!this.opt.sandbox;
     for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, max: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
-    this.cpStats = { earned: this.cp, bounty: 0, spent: 0, calls: 0 };
+    this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
     this.bountyUnit = 0;
     this._cand = new Int32Array(24);
     this.defBox = [0, 0, 0, 0]; this.orcMaxX = 0;

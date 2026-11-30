@@ -43,5 +43,5 @@ export function scoreBattle(sim, req) {
   }
   const total = lines.reduce((a, l) => a + l[1], 0);
   const medal = r.win ? MEDALS.find((m) => total >= m.min) : null;
-  return { total, medal, lines, win: r.win };
+  return { total, medal, lines };
 }

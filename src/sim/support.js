@@ -97,7 +97,6 @@ export const supportMethods = {
     if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false; // (nor is a drop outside the world)
     const s = this.support[kind];
     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
-    this.cpStats.calls++;
     s.ready = this.time + s.cd;
     const rnd = this.rand;
     if (kind === 'air') {
@@ -135,7 +134,7 @@ export const supportMethods = {
       this.events.push({ type: 'log', text: 'Resupply inbound', cls: 'good', x, y });
     } else if (kind === 'reinforce') {
       const sx = WORLD_W + 200, sy = y + 50;
-      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, until: 0, dropped: 0, grp: this.newGroup(DEF) });
+      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, grp: this.newGroup(DEF) });
       this.fx.sound('helo', x, y, 1);
       this.events.push({ type: 'log', text: 'Reinforcements inbound', cls: 'good', x, y });
     }
@@ -164,7 +163,7 @@ export const supportMethods = {
         };
         if (a.st === 0) {
           const R0 = a.kind === 'helo' ? 85 : 0;
-          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; a.until = this.time + (a.kind === 'helo' ? 40 : 5); }
+          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; if (a.kind === 'helo') a.until = this.time + 40; }
         } else if (a.st === 1) {
           if (a.kind === 'helo') {
             a.phase += 0.32 * DT;
