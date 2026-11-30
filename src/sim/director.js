@@ -27,7 +27,8 @@ const SPENT = 0.25;      // a wave is spent when this fraction of it is still in
 const APPROACH = 4.6;    // typical pace up the valley, for contact estimates (m/s)
 
 // wave states
-const PENDING = 0, FORMING = 1, ARRIVING = 2, COMMITTED = 3;
+const PENDING = 0, FORMING = 1, ARRIVING = 2;
+export const COMMITTED = 3; // (all of it on the field: warlord.js asks)
 
 export const directorMethods = {
   /** `reserve`: the wave-tagged attacker groups that are not on the field at the start. */

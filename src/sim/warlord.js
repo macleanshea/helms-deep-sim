@@ -14,6 +14,7 @@ import { CELL, GW, GH, DEF, ORC, T, OB, UNITS, U, C } from '../config.js';
 import { KEEP } from '../map.js';
 import { S_MOVE, S_WAIT, S_DONE, WIRE_COST, DOOR_COST } from './sim.js';
 import { LAYOUT } from '../layout.js';
+import { COMMITTED } from './director.js';
 
 const HOLD = 1, BACK = 2;        // company orders
 const AP = LAYOUT.approach;
@@ -626,7 +627,12 @@ export const warlordMethods = {
           }
         }
       }
-      if (!any) continue;
+      if (!any) {
+        // its line troops all dead before it stepped off, and no more of it to come: nothing is left to wait for, and its
+        // warg riders are not to be halted at the line when they are loosed
+        if ((!this.dir || this.dir.waves[w].state === COMMITTED) && wl.forces.some((f) => f.wave === w && !f.reserve && f.n0 > 0)) wl.waveGo[w] = this.time;
+        continue;
+      }
       if (at > 0 && wl.waveLineT[w] < 0) wl.waveLineT[w] = this.time;
       const since = wl.waveLineT[w] < 0 ? 0 : this.time - wl.waveLineT[w];
       // (a wave waits for its stragglers a minute at most, and for slow engines under a minute: they come up behind it)
