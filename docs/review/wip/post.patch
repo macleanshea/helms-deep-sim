@@ -1,7 +1,7 @@
 From 30dff5b4a816b12d7241736efd27db216414db98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:22 +0000
-Subject: [PATCH 1/9] SUPPORT's rows lose def and drag, which nothing read: a
+Subject: [PATCH 01/13] SUPPORT's rows lose def and drag, which nothing read: a
  sandbox battle's uses come from support in DEFAULT_OPTIONS, which Sim always
  merges in, and the air strike's drag is main.js's own
 
@@ -56,7 +56,7 @@ index 556ce2a..7edbd88 100644
 From 8d2d221b2c4f3d7edf10626d7aa9501b363924a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:49 +0000
-Subject: [PATCH 2/9] LAYOUT.approach's key centre becomes center, with its
+Subject: [PATCH 02/13] LAYOUT.approach's key centre becomes center, with its
  seven readers in director.js and warlord.js: the last British spelling in src
 
 X2, layout-centre-key-doc
@@ -169,8 +169,9 @@ index 27ef197..6562954 100644
 From 8cdee6b2165c342da864d0b44788d428b663734c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:01 +0000
-Subject: [PATCH 3/9] score.js reads the garrison's strength from sim.defTotal,
- and the getter drops its || 0: the stats literal always holds reinforced
+Subject: [PATCH 03/13] score.js reads the garrison's strength from
+ sim.defTotal, and the getter drops its || 0: the stats literal always holds
+ reinforced
 
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
@@ -212,7 +213,7 @@ index 7edbd88..d9702ca 100644
 From 0a28363a1bc23c1e6bdd66b57b64c2ba0e4b6728 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:30 +0000
-Subject: [PATCH 4/9] _initPlatoons no longer zeroes stats.autoMoves and
+Subject: [PATCH 04/13] _initPlatoons no longer zeroes stats.autoMoves and
  stats.ladderParties a second time: the stats literal in Sim's constructor is
  the one place
 
@@ -243,7 +244,7 @@ index 0d0a78a..801bb84 100644
 From 9f252f50b3e449cc5e3774dfe9bd6b376ffd4642 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:53 +0000
-Subject: [PATCH 5/9] tools/checks.js names the archer's role and a full fine
+Subject: [PATCH 05/13] tools/checks.js names the archer's role and a full fine
  cell by config.js's R.ARCHER and sim.js's CAP, where it wrote 1 and 4
 
 tools-enum-literals
@@ -294,9 +295,9 @@ index 6e493eb..7c89289 100644
 From a0b8a1addf5c9faf5c2fa36a7aeb47778eb1ddb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:15 +0000
-Subject: [PATCH 6/9] sim.js and scenarios.js each import from config.js in one
- statement, where a second line had been added for strengthOf and for the grid
- constants
+Subject: [PATCH 06/13] sim.js and scenarios.js each import from config.js in
+ one statement, where a second line had been added for strengthOf and for the
+ grid constants
 
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
@@ -349,7 +350,7 @@ index d9702ca..89ad1fc 100644
 From 6a1c76c7e418cb81c47ab80201bf2eefb84edb29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:54 +0000
-Subject: [PATCH 7/9] A support call refused for its place says so: Reinforce
+Subject: [PATCH 07/13] A support call refused for its place says so: Reinforce
  aimed where no platoon can stand toasts "Can't land here", Resupply aimed off
  the map "Can't drop here"; there was only the deny sound
 
@@ -385,7 +386,7 @@ index 5b60920..a757031 100644
 From de4cecd20223e09334aaaaf636ddc319f6c658a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:38:07 +0000
-Subject: [PATCH 8/9] docs/engine-redesign.md: a company's standing mode is
+Subject: [PATCH 08/13] docs/engine-redesign.md: a company's standing mode is
  also the halt at its wave's forming-up line, as company.js's header says; the
  doc gave it to crossbows at volley range only
 
@@ -420,8 +421,8 @@ index 939f20f..207db59 100644
 From a0c8bff2002aa43920f827c945db5e40ddc81835 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:39:13 +0000
-Subject: [PATCH 9/9] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20ab?=
- =?UTF-8?q?andoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
+Subject: [PATCH 09/13] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
+ =?UTF-8?q?abandoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
  =?UTF-8?q?=20for,=20as=20the=20other=20tower=20alerts=20do:=20"Siege=20to?=
  =?UTF-8?q?wer=20stuck=20=C2=B7=20center",=20where=20the=20second=20part?=
  =?UTF-8?q?=20read=20"troops=20dismounting"=20and=20"abandoned"=20had=20no?=
@@ -455,6 +456,156 @@ index 89ad1fc..5b788cb 100644
                this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
                this.kill(i, null, true);
              }
+-- 
+2.43.0
+
+
+From 174cc73115e0e6197822d676ace578660e6776c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:27:04 +0000
+Subject: [PATCH 10/13] lashed.js: the comment on giving up a mate says what
+ the test measures (not at the foot MATE_WAIT after the pair was made), not
+ that the mate is "not closing", which nothing measures
+
+lashed-mate-comment (cfl-f17)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/lashed.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sim/lashed.js b/src/sim/lashed.js
+index 13e07dc..383e9fa 100644
+--- a/src/sim/lashed.js
++++ b/src/sim/lashed.js
+@@ -191,7 +191,7 @@ export const lashedMethods = {
+     if (l < 3) {
+       this.vx[i] = this.vy[i] = 0;
+       const near = m >= 0 && Math.hypot(this.x[m] - f.x, this.y[m] - f.y) <= 8;
+-      // a mate that is not closing (its carriers cut down on the way) is given up for another
++      // a mate still not at the foot MATE_WAIT after the pair was made (its carriers cut down on the way, or just slow) is given up for another
+       if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT) { this._unpair(i); this._findMate(i); return; }
+       // both ladders at the foot and hands to work them: lash them together and heave the long ladder up
+       if (!near || speed <= 0 || this.crewPts[i] < LASHED_HANDS) return;
+-- 
+2.43.0
+
+
+From 5157bf1d432fd93a9d95a52548968d3407cdc3a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:27:04 +0000
+Subject: [PATCH 11/13] The transport helicopter's tries counter starts at 0 in
+ its literal, beside dropped, where it was made on first use
+
+transport-tries-first-use
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/support.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/support.js b/src/sim/support.js
+index 8712629..e8c694b 100644
+--- a/src/sim/support.js
++++ b/src/sim/support.js
+@@ -134,7 +134,7 @@ export const supportMethods = {
+       this.events.push({ type: 'log', text: 'Resupply inbound', cls: 'good', x, y });
+     } else if (kind === 'reinforce') {
+       const sx = WORLD_W + 200, sy = y + 50;
+-      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, grp: this.newGroup(DEF) });
++      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, tries: 0, grp: this.newGroup(DEF) });
+       this.fx.sound('helo', x, y, 1);
+       this.events.push({ type: 'log', text: 'Reinforcements inbound', cls: 'good', x, y });
+     }
+@@ -188,7 +188,7 @@ export const supportMethods = {
+             // the whole platoon gets off: a spot that cannot be stood on is skipped, not counted
+             const mix = ['rifle', 'rifle', 'rifle', 'rifle', 'rifle', 'mg', 'rifle', 'rifle', 'rifle', 'marksman', 'rifle', 'rifle', 'at', 'rifle', 'rifle'];
+             const ti = U[mix[a.dropped % mix.length]], d = UNITS[ti];
+-            const n = a.tries = (a.tries || 0) + 1;
++            const n = ++a.tries;
+             const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4;
+             const ux = a.cx + Math.cos(ang) * rr, uy = a.cy + Math.sin(ang) * rr;
+             if (canPlace(this.map, d, ux, uy, null)) { const j = this.spawn(ti, ux, uy, Math.PI, a.grp); if (j >= 0) { this.fx.dust(ux, uy, this.unitZ(j), 1.5); a.dropped++; this.stats.reinforced++; } }
+-- 
+2.43.0
+
+
+From 77087371eac43f20c2037ab066b57008c8150edd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:27:04 +0000
+Subject: [PATCH 12/13] loadUnitPacks returns the number of unit packs
+ attempted, as its comment says: the count advanced only when a progress
+ callback was passed, and the page passes none
+
+assets-done-count-zero
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/render/assets.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/assets.js b/src/render/assets.js
+index 011cb18..55a555c 100644
+--- a/src/render/assets.js
++++ b/src/render/assets.js
+@@ -63,7 +63,7 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
+       ]);
+       onUnit(name, pack, image);
+     } catch (err) { console.warn(`unit model "${name}" did not load; its built-in model stays`, err); }
+-    if (progress) progress(++done, names.length);
++    done++; if (progress) progress(done, names.length);
+   })]);
+   return done;
+ }
+-- 
+2.43.0
+
+
+From 46c9f5221f40472beb8c036816a7f007a81fd435 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:27:04 +0000
+Subject: [PATCH 13/13] tools/checks.js tests a routed platoon by morale.js's
+ G_ROUT, where it wrote 2
+
+tools-enum-literals-g-rout (tools-enum-literals)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/checks.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/checks.js b/tools/checks.js
+index 7c89289..4213ab3 100644
+--- a/tools/checks.js
++++ b/tools/checks.js
+@@ -15,6 +15,7 @@ import { DEF, ORC, UNITS, U, C, R, T } from '../src/config.js';
+ import { autopilot } from './autopilot.js';
+ import { LAYOUT } from '../src/layout.js';
+ import { SEC_POST, SEC_RING } from '../src/sim/warlord.js'; // (after sim.js: the sim's modules load only through it)
++import { G_ROUT } from '../src/sim/morale.js';
+ 
+ const AP = LAYOUT.approach;
+ const map = buildMap();
+@@ -121,13 +122,13 @@ function play(setup, opts = {}) {
+         }
+         if (d.cav) { if (sim.gOrder[g] === 1) P.wargs.heldS++; else { P.wargs.looseS++; if (P.wargs.firstLoose < 0 && sim.state[i] !== S_WAIT) { P.wargs.firstLoose = t; P.wargs.why = sim.wl.allIn ? 'final effort' : sim.wl.resOut === 1 ? 'a way in' : sim.wl.resOut === 2 ? 'troops in the open' : 'not held'; } } }
+         if (P.contactT < 0 && sim.x[i] > AP.mid && sim._fortDist(sim.x[i], sim.y[i]) < 150) P.contactT = t;
+-        if (sim.gState[g] >= 2 && !sim.el[i] && sim.state[i] === S_MOVE) { P.routers.n++; P.routers.ratio += Math.hypot(sim.vx[i], sim.vy[i]) / (d.speed * 1.15); }
++        if (sim.gState[g] >= G_ROUT && !sim.el[i] && sim.state[i] === S_MOVE) { P.routers.n++; P.routers.ratio += Math.hypot(sim.vx[i], sim.vy[i]) / (d.speed * 1.15); }
+         // foot soldiers going nowhere with nothing in their way to explain it
+         if (sim.tick % 100 === 0 && FOOT(d)) { // (by tick: sim.time is a float sum that lands just short of most ten-second marks)
+           const k = i, moved = pg[i] === sim.gen[i] ? Math.hypot(sim.x[i] - px[i], sim.y[i] - py[i]) : 99;
+           px[i] = sim.x[i]; py[i] = sim.y[i]; pg[i] = sim.gen[i];
+           // (waiting on purpose is not being stuck: closing up at the forming-up line, or a company's own step-off delay)
+-          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < 2 && sim.gPin[g] < 2 && !d.cmd && d.role !== R.ARCHER
++          const free = sim.state[i] === S_MOVE && !sim.gOrder[g] && !sim._forming(g) && !sim.gHold[g] && sim.gWaitT[g] <= sim.time && sim.crewOf[i] < 0 && !sim.el[i] && sim.gState[g] < G_ROUT && sim.gPin[g] < 2 && !d.cmd && d.role !== R.ARCHER
+             && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
+           if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
+           else P.stuck.run.delete(k);
 -- 
 2.43.0
 
