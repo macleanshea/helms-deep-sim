@@ -21,3 +21,5 @@ Step 1: saved fixlist to notes/fixlist-sim-def-fire.txt; reading findings.
 - ordermove-blockmove-keeps-task: orderMove clears gTask/gHomeX after the inf if/else when !auto && any (removed from slot loop).
   block2.mjs: block-move order gTask 3/gHomeX 1000 -> 0/-1. verify reproduced, golden-5 identical. Committed.
 Next: keep-sectors-stale (battle-changing), then counterbattery-unfired-catapults (battle-changing), then browser checks.
+- keep-sectors-stale: _keepSectors caches by structVersion (_keepSectV), doc comment reworded. keep.mjs early: wall 113/keep 128 at t=240 -> wall 0/keep 241 by t=120.
+  verify reproduced; golden-6 identical. Committed. checks.js keep running -> notes/checks-sim-def-fire-keep.txt (before: OPEN keep, line in checks-sim-def-fire-focus.txt).
