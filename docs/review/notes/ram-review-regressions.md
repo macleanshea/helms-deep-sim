@@ -54,3 +54,14 @@ Next: read results; timing (benchmark first 400 s, both trees, alternating); ori
 - headless --preset flood --seed 22 --policy auto --verify: "deterministic: hash 8dda3609 reproduced" (= my cens run and the fixer's out-after-s22). verify-flood.txt
 - headless --preset siege-train --seed 1 --policy none --max 700 --verify: "deterministic: hash 0595788a reproduced". verify-siege.txt
 - node tools/maplint.js: 8 of 8 passed (maplint-after.txt). node tools/checks.js crews: 2 of 2 passed: edge 8 s (limit 45), 0 of 488 never crewed, median set down 12%; stranded 44 s (limit 120), 0 (checks-crews-after.txt). Same as the commit says.
+## Step 8: census BEFORE (node ram/reg/sumcens.mjs before; cens-before-*.txt, 13 battles)
+- bad {} in every battle and kind (the guard refuses everything, as built). Hashes = the golden's "was" hashes (d10ab323, 60d5a5f6, 551d4575, a5d18418, 574c9e58, 5497d5a9): the wrapper does not disturb a battle.
+- Standing in elev cells while crewing (ladders only): before: three-hundred s1 none 1511 ticks (endWalk 6), escalade s1 auto 509 (4), siege-train s1 auto 2 (0); after: flood s22 auto 247 (2), 300 s1 none 63 (1), 300 s2 auto 109 (1).
+  Present in both trees, in different battles; entries are moves the strict rule allows (no 'wall' under bad, no shove): the stair/portal route the fixer described, not the guard. Not made worse: 2022 ticks/10 men in 13 battles before, 419/4 in 12 after.
+- Ram carriers' walking ticks before -> after: three-hundred s1 none 7962 -> 1319, garrison s1 auto 10520 -> 1909, siege-train s1 none 1677 -> 891, flood s22 auto 3401 -> 223: the commit's four figures, reproduced by my own counter.
+Next: chain3 (fuzz before, timing, ramtrace), chain4 (cap experiment).
+## Step 9: fuzz BEFORE (ram/reg/fuzz-before.txt, same 12 battles and seeds)
+- err null in all 12; carriers' bad {} (guard). viol orcGroundLevelInWallCell (men NOT on a crew) is in the before tree too: 5,6,1,0,21,16,0,8,0,15,1 (73 samples in 12 battles) against after 16,14,6,9,30,20,0,2,0,6,3 (106):
+  battles with breaches, differing battles (three-hundred s2: 1 breach before, 2 after; siege-train s5: 1 v 3). Old, not from this change: the change touches only the roadway line, and the elev test in canEnter is as it was.
+- crew stand.wall: before 1157 (three-hundred s2), 228 (flood s6); after 2530 (three-hundred s2). In both trees.
+- benchmark s10 to 300 s: the same hash ee51562d in both trees (as golden says for the first 400 s).
