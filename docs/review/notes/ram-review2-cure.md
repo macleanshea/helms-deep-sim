@@ -18,3 +18,11 @@ batch.sh <label> <tree>: flood auto 22 6 9 20 1 3 11 12 14 17 26 29, three-hundr
 R: (a) 4 crossings max 3.13 m, crewPts 4; (b) 7 crossings max 2.64 m, crewPts 7.  [problem 1 reproduced]
 A: (a) 0 crossings, crewPts 2, ladder moved; (b) 0 crossings, crewPts 3, ram moved 4.7 m.  [problem 1 cured by A; problem 5 still open at A: men counted from 2-3 m above/below]
 B: (a) 0, crewPts 0, ladder did not move; (b) 0, crewPts 0, ram did not move.  H: same as B.  [problem 5 cured by B in the constructed case]
+## Step 4: head (H) traces done for the 12 Flood seeds + three-hundred none 1 (others running)
+- Flood hashes on H equal refix2's out-C-s*.json for all 12 seeds (trace does not perturb; refix2's C figures are of the head code).
+- Ram on H, Flood: in every seed the ram's carriers: in place mean 8, min 8, 0 s short from road (594 s) to gate (648.6-649.3 s) where it got there (22 9 1 3 14 17 26); pace 2.68-2.69 m/s.
+  Seeds 6 11 12 20 29: gate never reached (crew shot down on the causeway), later figures are after that.
+- Slides (C) happen NOT only on the causeway: ladder carriers slide at the wall foot (cliff end/keep end/center/Hornburg foot, ground) hundreds of
+  carrier-ticks per battle (three-hundred none 1: cliff end foot 538, Hornburg foot 553, keep end 356, center 347). Need A to see if these were "still" there.
+- B bites in real battles: ram men d2<20 but off level near the gate, roadedge (three-hundred 1: 89 ticks; flood 29: 37) and ladders (300: 16 center near; flood 11: 9 keep end foot).
+Next: cmp.mjs H,A,base when the chain finishes.
