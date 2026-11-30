@@ -101,9 +101,13 @@ export const engineMethods = {
     }
   },
 
-  /** Can an attacker of size sz walk the straight line from (x0, y0) to (x1, y1)? Only the lie of the ground counts (walls, rock, a roadway's sides), not wire. */
+  /**
+   * Can an attacker of size sz walk the straight line from (x0, y0) to (x1, y1)? What stands in the way counts (walls, rock, closed doors,
+   * a roadway's sides), not wire. The draft uses it because a drafted man walks straight (_crewStep has no path), so it is stricter than
+   * "can get there": a man with a way round is passed over too (of such men about seven in ten used to arrive, shoved round by the press).
+   */
   _walkClear(x0, y0, x1, y1, sz) {
-    const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL / 2)); // (steps of half a cell: none can skip past a cell)
+    const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL / 2)); // (sampled every half cell; a corner clipped between two samples is not seen)
     let c0 = ((y0 / CELL) | 0) * GW + ((x0 / CELL) | 0);
     for (let k = 1; k <= n; k++) {
       const c1 = (((y0 + dy * k / n) / CELL) | 0) * GW + (((x0 + dx * k / n) / CELL) | 0);
