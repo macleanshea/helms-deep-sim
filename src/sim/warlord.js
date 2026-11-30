@@ -119,7 +119,7 @@ export const warlordMethods = {
     }
     if (wl.abandoned) { const ks = this._keepSecs(); sec[0] = ks[0]; sec[1] = ks[1]; sec[2] = ks[2]; main = -1; } // nobody on the wall: everything goes for the keep
     this._wlPosture();
-    wl.plans[wave] = { main, sec, kind };
+    wl.plans[wave] = { main, sec };
     if (main >= 0) this._wlMain(main);
     return wl.plans[wave];
   },
@@ -639,17 +639,12 @@ export const warlordMethods = {
     if ((this.tick + i) % 10 === 0 || this.tx[i] === 0) {
       // the leading half of his companies
       const f = this.wl.forces[this.gForce[g]];
-      let n = 0, sx = 0, sy = 0, lead = -1e9, tot = 0;
-      const scan = (h) => {
-        const a = this.gAlive[h];
-        if (a < 5 || this.gExempt[h] || this.gState[h] >= 2 || this.gTeam[h] !== ORC) return;
-        tot += a;
-        if (this.gCx[h] > lead) lead = this.gCx[h];
-      };
+      let n = 0, sx = 0, sy = 0, lead = -1e9;
+      const ok = (h) => this.gAlive[h] >= 5 && !this.gExempt[h] && this.gState[h] < 2 && this.gTeam[h] === ORC; // a company of his side in good order
+      const scan = (h) => { if (ok(h) && this.gCx[h] > lead) lead = this.gCx[h]; };
       const use = (h) => {
+        if (!ok(h) || this.gCx[h] < lead - 90) return;
         const a = this.gAlive[h];
-        if (a < 5 || this.gExempt[h] || this.gState[h] >= 2 || this.gTeam[h] !== ORC) return;
-        if (this.gCx[h] < lead - 90) return;
         n += a; sx += this.gCx[h] * a; sy += this.gCy[h] * a;
       };
       if (f) { for (const h of f.groups) scan(h); for (const h of f.groups) use(h); }
