@@ -203,14 +203,20 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
   battle-changing ones, one commit each, each shown to cure its defect by the checker's script and followed by a full
   golden run, with the moved battles' outcomes in the commit message. Skipped for the owner: `_pickLadderSeg`'s
   section pick; whether wall platoons return; the crew draft reach.
-- What the simulation fixes repair, in play: units no longer step into cells the map refuses or get pulled through
-  walls; a slot is not reused in the tick its holder died; ladders register both sections and their heads stand in
-  wall cells; a tower's company spills at the foot when it cannot unload; the roll call no longer over-counts
-  (cfl-f16); platoons leave the re-arming task (61493a6), forget a post they were ordered off, and are recalled
-  from a stale party; the warlord re-plans after a wall is retaken and attacks with no line troops left; a focus
-  order lifts the fire mode only for men who can reach the circle (828dcc2); a fire mission out of reach no longer
-  takes a battery off Hold (4c8916f) or cuts its reload when repeated (876c84e); the Hornburg's sector paths are
-  rebuilt after a breach (3c20d5b); counter-battery fire answers only catapults that have loosed (f31bf77).
+- What the simulation fixes repair, in play: a man is no longer put into a cell the map refuses, nor an engine's
+  carrier set down inside a wall face (c042db4, ca0c33f); a dead unit's slot is not reused until the grids are
+  rebuilt (4604b6b); ladders on stretches 7, 10 and 23 of the Deeping Wall can be climbed (3a859a8) and a second
+  ladder at a head is registered when the first is lost (d0ea24a); a siege tower without a crew at the foot lets
+  its company out, and a destroyed tower's survivors form their own company (12707c3, 430e885); one straggler no
+  longer halts and dissolves a company (811c363); platoons leave the re-arming task (61493a6), give up a post they
+  were ordered or routed off (60edeaa, c3127dc), and a ladder party's recall takes only the men still there
+  (b5a51d8); a wave planned for the back doors turns on a wall manned again (8d59d33) and a horde with no line
+  troops goes in (706c0a7); a focus order lifts the fire mode only for men who can reach the circle (828dcc2); a
+  fire mission out of reach no longer takes a battery off Hold (4c8916f) or cuts its reload when repeated
+  (876c84e); the Hornburg's sector paths are rebuilt after a breach (3c20d5b); counter-battery fire answers only
+  catapults that have loosed (f31bf77); Reinforce and Resupply aimed where nobody can stand are refused, not
+  charged (e67efe8, 6015001); a wave's captains and sappers no longer fan out onto the cliffs and off the map
+  (88e9a7a).
 - Golden on the sim branch against the recorded lines (seed 1 unless said): First Night without orders loss at
   546.5 s to win with 19/91; First Night stand-in win 64/91 to win 80/91; Garrison without orders loss at 1073.5 s
   to loss at 1056.5 s; Garrison stand-in win 220/497 to win 211/497; Three Hundred without orders loss at 774 s to
