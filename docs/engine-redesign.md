@@ -337,7 +337,7 @@ Siege Train it did, by far (about 90% alive against 10%), and on Medium a little
   fight) and heaved up: 14 s and five hands, against 4 s for a ladder. A pair is formed only from ladders that have
   hands to carry them (two or more), within 90 m of each other, of the same force first; the two are carried in
   together, each by the path to its own foot. A ladder left with fewer than two hands for 20 s gives up its pairing
-  and its stretch; a mate that is not closing is given up after 45 s. Men climb it one at a time, a man every 2 s,
+  and its stretch; a mate still not at the foot 45 s after the pair was made is given up. Men climb it one at a time, a man every 2 s,
   10 s up (4 s on a ladder), and 3% of them lose their footing on the way. With four or more on it, each man who
   steps on risks the lashing giving way (5% for each man past three). Defenders lever it off its hooks at half the
   speed of a ladder, and it breaks apart: it is not raised again. Only a near hit breaks its timber.
