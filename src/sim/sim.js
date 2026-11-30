@@ -1254,7 +1254,7 @@ export class Sim {
 
   _towerUnload(i) {
     if (this.ammo[i] < 1 || this.tick % 3) return;
-    if (this.target[i] < 0) this.target[i] = this.newGroup(ORC);
+    if (this.target[i] < 0) { this.target[i] = this.newGroup(ORC); this.gType[this.target[i]] = U.uruk; } // (as _towerSpill names its company: a group's type is not set by newGroup, and 0 is a rifleman)
     const k = this.aux2[i], s = this.segs[k];
     const a = (this.rand() - 0.5) * 3;
     this.ammo[i]--; this.count[ORC]--;
