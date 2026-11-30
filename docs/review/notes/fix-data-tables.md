@@ -66,3 +66,29 @@ e998a46 grou
 - Every line identical to golden-last.txt as it stood (golden-support-engines-misc-1.txt), timing lines aside: 6 map/fortress lines same, the same 7 battle lines differ from the baseline with the same hashes and outcomes. No line moved by my commits. Copied to golden-last.txt.
 - Trial merge at 2ef827f: git merge-tree --write-tree --name-only HEAD part6-app / part6-render / part6-tools all exit 0, no conflicted files.
 Next: headless --verify, maplint, the layout rows of tools/checks.js if they can be run alone, then smoke.js and uicheck in the browser.
+
+## Checks after the list (HEAD 2ef827f, tree clean)
+- node tools/headless.js --preset first-night --max 300 --policy auto --verify --quiet: "deterministic: hash 96a7c00f reproduced".
+- node tools/maplint.js: 8 of 8 passed ("a horde of any size fits on the field: 500 ... 40000: 0 left out").
+- node tools/checks.js layout: PASS, "20000: 0 left out ... 30000: 0 left out ... 40000: 0 left out"; 1 of 1 passed. The other checks (30 min) not run: no battle line moved.
+- smoke.js (fdt/smoke.txt): {"started":true,"t":120.3,"def":501,"orc":16778}, "no page errors"; screenshots smoke-sim/2-setup.png and 3-battle.png looked at: setup panels, map with labels, battle HUD and units all drawn.
+- tools/uicheck.js (fdt/uicheck.txt): 9 PASS, 0 FAIL, "no errors on the page".
+- Page check of the fans (fdt/page.js <checkout> <port>; output fdt/page.txt): sandbox, The Hornburg Garrison as it opens, Begin battle; then a raised horde of 30,000.
+  Before (base cb4870c, fsem2/base): garrison listed sapper 20, in battle 18; horde 30,000 listed chief 38 sapper 33, in battle chief 35 sapper 18.
+  After (worktree): garrison 20 of 20; horde 30,000 chief 38 of 38, sapper 33 of 33. No page errors in either.
+
+## FINAL STATE: HEAD 2ef827f, tree clean. Ten commits: 8554a9f, 3bd2679, 88e9a7a, 080877c, 3e7d750, e6b50f7, e998a46, 7822934, 48cd76e, 2ef827f. No golden line moved.
+Per finding:
+- horde-singles-fan-off-map: fixed 88e9a7a
+- setup-placement-not-strict: skipped; main.js is the app team's, made on part6-app 20b8bf2
+- units-spr-turret-dead: fixed 8554a9f
+- crewed-armor-and-wood-column-dead: fixed 3bd2679 (class and column dropped)
+- dead-group-options: fixed 080877c + 3e7d750 (main.js, two tokens); the tools' `layout: true` is removed on part6-tools 7ef5e5f
+- map-return-dead-fields: fixed 7822934
+- support-drag-dead: skipped here: the air row is changed on part6-app; delete `drag: true,  ` after the merge (with the `def: 4` already waiting on that row)
+- magic-numbers-duplicated: fixed e6b50f7 (second config.js import line in scenarios.js to fold into the first after the merge)
+- court-flood-seed-fragile: fixed 48cd76e
+- orphaned-grouppositions-doc: fixed e998a46
+- wire-cut-comment: fixed earlier, 1581522
+- layout-centre-key-doc: partly fixed 2ef827f (doc); the rename centre -> center waits for the merge (commands above)
+- readme-omits-layout: skipped; README is the tools team's, made on part6-tools b87bed4
