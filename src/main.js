@@ -457,7 +457,11 @@ function fireTool(x0, y0, x1, y1) {
     audio.play('confirm');
   } else {
     const k = t.name;
-    if (!sim.callSupport(k, x0, y0, x1, y1)) { audio.play('deny'); return; }
+    if (!sim.callSupport(k, x0, y0, x1, y1)) {
+      // refused though it is paid for and ready: it is the place (nowhere a platoon can stand, a drop off the map). Nothing is spent and the tool stays armed
+      if (sim.canSupport(k)) ui.toast(k === 'supply' ? "Can't drop here" : "Can't land here", 'warn');
+      audio.play('deny'); return;
+    }
     audio.play('confirm');
     if (k === 'air') { const L = Math.hypot(x1 - x0, y1 - y0); if (L < 20) marker(x0, y0, 20, 7, '240,179,74', 'Air Strike', x0, y0 - 115); else marker((x0 + x1) / 2, (y0 + y1) / 2, 20, 7, '240,179,74', 'Air Strike', x1, y1); }
     else if (k === 'gunship') marker(x0, y0, 150, 48, '111,220,154', 'Gunships');
