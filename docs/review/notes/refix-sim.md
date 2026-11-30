@@ -8,3 +8,24 @@ Ten problems on the list. Step 1: read each in the code, and see what part6-app 
 - `git merge-tree --write-tree --name-only part6-sim <b>` is clean for all three at f31bf77. The app agent's REG-APP-2 was "the merge with part6-sim conflicts", repaired on its side: a clean merge is something this pass must keep. Rule for me: try every change with `git merge-tree --write-tree --name-only $(git stash create) <branch>` before committing; a change that makes a conflict is not committed here but written as a patch against the merged tree for the coordinator.
 - Lines part6-app changed that my list touches: config.js SUPPORT air row (desc), sim.js `this.support[k] = {...}` (it removed max:), warlord.js 'Whole horde attacking' alert (holds AP.centre). So support-dead-fields rest, support-drag-dead and X2 cannot be made here without a conflict (same finding as fix-data-tables.md:24,61).
 Next: cfl-f17 doc line; tools/checks.js:95; hud strength (ui.js); then the three after-merge items as a tested patch; lanes note in docs/worklog.md; F11 facts; full checks at HEAD (keep).
+
+## cfl-f17 (doc half): real, fixed, commit 60e7edf
+- lashed.js: lashT is set when the pair is made (_findMate, lines 130 and 150); the give-up test is "at the foot, mate not within 8 m of the foot, time - lashT > MATE_WAIT". docs/engine-redesign.md:340 said "a mate that is not closing is given up after 45 s".
+- Changed that one line to "a mate still not at the foot 45 s after the pair was made is given up" (line not re-wrapped: one-line diff, as 927e038). part6-tools has not touched the line; trial merge clean with app, tools, render.
+
+## dir-weaksector-magic-16: real, fixed here, commit b4f7d0a
+- tools/checks.js:95 wrote f.sector === 4 || f.sector === 5. SEC_POST / SEC_RING are exported only on part6-sim (warlord.js:31), so the tools branch cannot import them before the merge; made here.
+- New import line after the LAYOUT import (three lines below the sim.js import, which part6-tools changed), with a note that it must come after sim.js. node --check ok; import('./tools/checks.js') loads; trial merge clean with all three. The deep check (reads P.postWrong) runs in the full checks pass below.
+Next: hud-strength (ui.js) - establish, then try.
+
+## Full checks pass started in the background at b4f7d0a (cpu lock): scratchpad/refix-sim/checks-b4f7d0a.txt (for checks-keep-open, the lanes failure, and the deep check after the checks.js edit)
+
+## hud-strength-ignores-reinforcements: real, fixed here, commit 5fadd11
+- Not on anyone's list: refix-app.md's nine problems do not hold it and that agent is done; part6-app ui.js:429/431/714 still read sim.initial[0]. The task allows a file outside the team's set where a listed finding cannot be fixed without it.
+- Reproduced headless (scratchpad/refix-sim/hud.mjs, first-night + one Reinforce): defCombat 121, initial[0] 91 -> "121 / 91", bar 133%.
+- Change (the checker's plan): sim.js, after maxAmmo (not beside _per, which part6-app rewrote): get defTotal() { return this.initial[0] + (this.stats.reinforced || 0); }. ui.js: the three readers use sim.defTotal. initial[0] itself untouched (autopilot, checks, lab and headless read it as the opening strength).
+  score.js:22 NOT changed (part6-app changed that line to sim.initial[0] + st.reinforced). AFTER THE MERGE: the getter's "|| 0" can go (part6-app puts reinforced: 0 in the stats literal) and score.js:22 can read sim.defTotal.
+- Page check (scratchpad/refix-sim/hudpage.js; before = git archive of b4f7d0a on 5421, after = worktree on 5422; garrison challenge, one Reinforce, 700 ticks):
+  before: HUD "527 / 497", bar style 106.036%, 98 px in a 92 px track; report "Defenders lost 0 / 497". after: "527 / 527", 100%, 92 px; report "0 / 527". No page errors either run. Screenshots hud-before.png / hud-after.png looked at.
+- Trial merge clean with part6-app, part6-tools, part6-render (git merge-tree on the stash commit before committing).
+Next: the three after-merge items (def: 4 / ?? .def, drag: true, centre -> center): build the merged tree in scratch, make the changes there, golden, save as a patch.
