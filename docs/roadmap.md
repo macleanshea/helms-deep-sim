@@ -116,8 +116,9 @@ across the map, the fortress mesh and seven whole battles.
 **2b, with the redesign (milestone 5): shapes instead of numbers.** What still assumes the present
 shape, and must become a question asked of the map rather than arithmetic on the layout:
 
-- the Hornburg as a circle: `KEEP.r` tests for "inside the keep" (`sim.js` `sectorAt`, retreat and
-  `_toKeep`; `morale.js`; `warlord.js` `_wlSurvey`; `tools/checks.js`), steering round the ring
+- the Hornburg as a circle: `KEEP.r` tests for "inside the keep" (`sim.js` `sectorAt`, `_outsideKeep`
+  for the fall-back and the rout, the battery names; `platoon.js` `_autoThink`; `warlord.js` `_wlSurvey`;
+  `tools/checks.js`), steering round the ring
   about its center (`sim.js` `_def`), `alongRing` in `scenarios.js`, the fall-back slots and keep
   sectors binned by bearing, `ringSection` and the terraces in `structures.js`;
 - the wall running north-south with the horde to the west: every `approach` line is an x and every
@@ -358,7 +359,7 @@ before it tries again a level that failed (`main.js`, the loop; `app.gfx`).
 
 In the renderer each soldier picks a clip from what he is doing (idle, walk, run, behind shields,
 carrying a ladder, pushing an engine, climbing, striking) and keeps his own place in his stride; the
-dead play a fall and lie where they end it, the oldest 2,500 as models and the rest as the ground
+dead play a fall and lie where they end it, the newest 2,500 as models, older ones as the ground
 marks there always were. Cost on the garrison battle's views, unit triangles with the built-in models
 against with the Uruk pack: 575k against 1,080k at zoom 5, 620k against 869k at zoom 16, 375k
 against 1,013k at zoom 60, all inside the 2.5 M budget.
@@ -462,11 +463,12 @@ standing aim; low and still for the other two).
 cell at three times open ground, so it queued in files through whatever gaps there were. Now: a belt of wire
 or a row of obstacles is one piece in every 4 m cell its drawn line crosses, corners filled, so nothing slips
 between two pieces (`scenarios.js obstacleRow()`); standing wire bars every attacker; those held up at it tear
-it down (1,000 a section: a man 1 a tick, a troll 14, an engine 40; a shell 450), so the horde masses along
+it down (1,000 a section: a man 1 a tick (since: on two ticks in five, and nothing while his company is
+pinned), a troll 14, an engine 40; a shell 450), so the horde masses along
 the belt and breaks through section by section, about 25 s for the first gaps under no fire; obstacles have
 1,500 and go to an engine's crew (6 a tick) or a troll among them (30). A path through wire costs seven cells
 of open ground, through obstacles (for engines) fifteen. Damaged sections show a small bar. Wire is 5 points a
-section (was 2 for a 3 m piece that only slowed); obstacles stay at 3. A challenge's budget is still exactly
+section (since 3: see docs/engine-redesign.md section 7; was 2 for a 3 m piece that only slowed); obstacles stay at 3. A challenge's budget is still exactly
 its garrison's cost. Also: the Advanced button is outlined in the accent color and filled when open, and
 opens itself when a defender is added in a challenge; an air strike is always twelve bombs, laid further
 apart on a longer run.
@@ -521,7 +523,8 @@ asked of the network each time (and kept as a fallback for when there is none), 
 names are dropped. The page and the code never pass through it, so a new version of the game is never held
 back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` removes the
 worker (from the next load; the files it kept stay on the device), and a visit without it puts it back.
-The models are 12 MB in all today; they load after the game has started, the built-in ones standing in
+The models are 17 MB in all today (25 unit packs with their textures, three fortress pieces and the
+patina); they load after the game has started, the built-in ones standing in
 until each arrives.
 
 **To come:** README updated; a cap on runtime assets (100 MB, about 10 MB before first play).
