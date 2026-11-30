@@ -10,13 +10,14 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
 
 0. **Part 6.** State and files: the review is `docs/review/part6-findings.md` (table) and `part6-findings.json` (evidence, the
    checker's verdict and fix plan for every finding); reviewers' and fixers' running notes are in `docs/review/notes/`.
-   Fixes are made by three teams in git worktrees on local branches (`part6-render`, `part6-app`, `part6-tools`); until
-   merged, their commits are kept as patches in `docs/review/wip/` (restore with `git am docs/review/wip/<team>.patch`
-   on a branch cut from cb4870c). Steps, in order:
+   Fixes were made by four teams in git worktrees on local branches. Three are merged (tools, site and docs at
+   73ba1d9; renderer at 08cb6fb; app and UI at 275eb04). The fourth, `part6-sim`, is still at work: until it is
+   merged its commits are kept as a patch in `docs/review/wip/sim.patch` (restore with
+   `git am docs/review/wip/sim.patch` on a branch cut from cb4870c). Steps, in order:
    1. (Done.) The review is complete: 359 findings, every one checked: 348 confirmed, 6 refuted, 5 uncertain.
-   2. Merge the three teams' branches into the working branch; run `npm run golden` (only the two "fortress mesh" lines
-      may move, from the geometry fixes: re-record those after looking at the fortress with `?assets=0`),
-      `npm run maplint`, `npm run uicheck` (needs `NODE_PATH` to reach Playwright), and look at the game in the browser.
+   2. (Done.) The tools, renderer and app teams are merged. On the merged tree: `npm run golden` moves only the two
+      "fortress mesh" lines (the Horn tower's turn and the normals fix; not yet re-recorded), `npm run maplint` 8 of 8,
+      `npm run uicheck` 9 of 9, and the game starts and fights with and without the asset packs with no page error.
    3. A fourth team (`part6-sim`, patches in `docs/review/wip/sim.patch`) is fixing the simulation area by area:
       first the fixes that do not change battles (golden identical), then the battle-changing ones, one commit each,
       with each moved golden battle's outcome before and after in the commit message. It does not re-record golden.
@@ -27,7 +28,14 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
    5. Owner's decisions, not made by the fixers: the Fall Back button against its tooltip; the ladder parties' section
       pick (`_pickLadderSeg` samples past the wall: fixing it makes First Night last about 50 s longer); unused asset
       files that ship (`assets/support/*.webp`, `assets/splash/loading-source.webp`); adding the Build challenges to golden.
-   6. CLAUDE.md: fold its two sections on session continuity into one (they disagree on where the log lives).
+      Added by the fixers' reviewers: the six scene lights are now the six strongest, not the six newest (211d050
+      changes how battles are lit, not how they play; undo in `src/render/renderer.js` if unwanted); the Help tab
+      "Enemy" against the vocabulary's "Attackers" (left as "Enemy", the owner's earlier choice).
+   6. (Done, 6b22859.) CLAUDE.md's two sections on session continuity are one.
+   7. Left for after the sim merge, found by the reviewers: delete the repeated `stats.autoMoves`/`ladderParties`
+      initializer in `src/sim/platoon.js` `_initPlatoons`; in `tools/checks.js` use `R.ARCHER` and `CAP` for the
+      literals `1` and `4` (lines 129 and 170); fold the two config import lines in `src/sim/sim.js`; the unread
+      `spr:` field on the 27 unit rows of `src/config.js` if the sim team's data-tables stage has not removed it.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
@@ -141,3 +149,16 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
 - Two reviewers (`main-1`, `sim-def-fire`) were stopped by a false positive of the model's safety filter; each was
   carried on with another model from the stopped thread's history. The owner asked that reviewers keep running notes
   so a stopped one loses nothing.
+- Fixes: four teams, each in its own worktree and branch, one commit per finding, working down the checked list of
+  its areas; then two reviewers per team read the whole diff (one for regressions, one for findings missed or
+  half done) and a last agent repaired what they found. Tools, site and docs: 68 commits. Renderer: 53 commits
+  (57 confirmed findings; 2 left: the unread `spr:` field belongs to the sim team's files, and the lights choice is
+  the owner's). App and UI: 61 commits (93 confirmed findings; the Fall Back button left for the owner; three
+  small leftovers that need the sim branch, listed in Next).
+- Measured on the merge of those three (8b98eba): golden 11 of 13 identical, the two fortress mesh lines moved on
+  purpose by 7d58142 (the Horn tower was built a twelfth of a turn off its footprint) and cf05af1 (normals of
+  scaled parts); maplint 8 of 8; uicheck 9 of 9; smoke test with packs and with `?assets=0`: battle starts, 120 s
+  fought, no page error. The fortress was looked at before and after (tower from afar, the rock lumps by the hall).
+- The model's weekly limit was reached once during the fixes; the five agents it stopped were carried on with
+  another model from their notes, as were the two more that the safety filter stopped (`fix:ui`, and the
+  fire-control area, which is given to the other model from the start).
