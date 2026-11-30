@@ -19,19 +19,19 @@ const SWORD_ARM = { elbowR: [0.2, -0.36, 1.2], handR: [0.42, -0.3, 1.38] };
 const SHIELD_ARM = { elbowL: [0.22, 0.35, 1.2], handL: [0.42, 0.26, 1.24] };
 const LOOSE_ARM = { elbowL: [0.04, 0.37, 1.16], handL: [0.14, 0.33, 0.92] };
 // hip, shoulder x/z, swing, recoil, knee, -, elbow x/z
-const ANIM = (swing, recoil = 0) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, 1.2];
+const ANIM = (swing, recoil = 0, elbowZ = 1.2) => [0.9, 0.06, 1.45, swing, recoil, 0.5, 0, 0.2, elbowZ];
 const BULK = 1.18;
 
 /** Single-edged blade along +x from the hand, with the Uruk back-spike near the point. */
-function blade(m, L, w, part, col = C.blade) {
+function blade(m, L, w, part) {
   m.mat = MAT.IRON;
-  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, col, part);
+  m.extrudeY([[0, -w / 2], [L * 0.8, -w / 2], [L, 0], [L * 0.86, w * 0.95], [L * 0.8, w / 2], [0, w / 2]], -0.012, 0.012, C.blade, part);
   m.box(-0.02, 0, 0, 0.04, 0.05, w * 2, C.iron, part);
   m.mat = MAT.HIDE;
   m.tube([-0.22, 0, 0], [-0.02, 0, 0], 0.024, 0.024, 5, LEATHER, part);
 }
 /** Put a weapon in a hand: fn builds it along +x, `pitch` tilts it up from the horizontal. */
-function inHand(m, hand, pitch, fn, yaw = 0) { m.push().translate(hand[0], hand[1], hand[2]); if (yaw) m.rotZ(yaw); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
+function inHand(m, hand, pitch, fn) { m.push().translate(hand[0], hand[1], hand[2]); m.rotY(-pitch); fn(); m.pop(); m.mat = MAT.PLAIN; }
 
 /** Full iron helm: eye slit, nasal, crest, and the White Hand daubed on the brow. */
 function helm(m, h, o = {}) {
@@ -46,10 +46,10 @@ function helm(m, h, o = {}) {
   if (o.hand !== false) m.box(h[0] + 0.12 * k, 0, h[2] + 0.075, 0.03, 0.075, 0.06, WHITE);
 }
 /** Leather cap that leaves the face bare. */
-function cap(m, h, col = LEATHER) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], col, 0, 8, 3, 0.42, 1); }
+function cap(m, h) { m.mat = MAT.HIDE; m.sphere([h[0] - 0.01, 0, h[2] + 0.02], [0.12, 0.108, 0.105], LEATHER, 0, 8, 3, 0.42, 1); }
 
 /** Breastplate, shoulder guards and a skirt of cloth and plates. o: plate, cloth colors; bare (no breastplate). */
-function armour(m, o = {}) {
+function armor(m, o = {}) {
   const b = BULK * (o.k || 1), plate = o.plate || C.iron, cloth = o.cloth || C.rust;
   if (!o.bare) {
     m.mat = MAT.IRON;
@@ -85,12 +85,12 @@ function uruk(m, o = {}) {
   const k = o.k || 1;
   const J = figure(m, {
     pose: { ...URUK, ...(o.pose || {}) }, bulk: BULK * k, headScale: o.noHelm ? 1.05 : 1, noHead: !o.noHelm && !o.cap,
-    col: { legs: o.legs || [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], arms: o.sleeves || o.skin || SKIN, skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
+    col: { legs: [0.2, 0.17, 0.15], torso: o.bare ? o.skin || C.pale : [0.2, 0.17, 0.15], skin: o.skin || SKIN, boots: [0.12, 0.1, 0.09], hands: o.skin || SKIN },
     mat: { legs: MAT.HIDE, torso: o.bare ? MAT.SKIN : MAT.HIDE, arms: MAT.SKIN }, bareArms: true,
     greaves: o.noGreaves ? null : C.iron, bracers: o.noBracers ? null : C.iron,
     parts: { armR: A, foreR: F, ...(o.parts || {}) },
   });
-  armour(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
+  armor(m, { k, bare: o.bare, plate: o.plate, cloth: o.cloth, noPlates: o.bare });
   if (!o.noPauldrons) { pauldron(m, J.shoulderR, -1, (o.parts && o.parts.armR) === 0 ? 0 : A, o.pauldron, k); if (!o.onePauldron) pauldron(m, J.shoulderL, 1, (o.parts && o.parts.armL) || 0, o.pauldron, k); }
   if (o.cap) cap(m, J.head); else if (!o.noHelm) helm(m, J.head, { k, col: o.helm, crest: o.crest, hand: o.hand });
   m.mat = MAT.PLAIN;
@@ -112,12 +112,12 @@ function quiver(m) { m.mat = MAT.HIDE; m.push().translate(-0.2, 0.1, 1.3).rotX(0
 export const horde = {
   // sword and shield
   uruk: {
-    anim: ANIM(1.2), mid: mid(),
+    man: true, anim: ANIM(1.2), mid: mid(),
     build: (m) => { const J = uruk(m, { pose: { ...SWORD_ARM, ...SHIELD_ARM } }); inHand(m, J.handR, 1.1, () => blade(m, 0.95, 0.075, F)); shield(m, J.handL); },
   },
   // pike
   urukB: {
-    big: false, anim: ANIM(0.9), mid: mid({ weapon: { len: 0.9, rise: 2.4, thick: 0.05, col: C.woodDk } }),
+    man: true, big: false, anim: ANIM(0.9), mid: mid({ weapon: { len: 0.9, rise: 2.4, thick: 0.05, col: C.woodDk } }),
     build: (m) => {
       const J = uruk(m, { pose: { ...LOOSE_ARM, elbowR: [0.18, -0.36, 1.18], handR: [0.4, -0.3, 1.3] }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, helm: [0.23, 0.22, 0.24], crest: C.rust, cloth: [0.3, 0.2, 0.12] });
       inHand(m, J.handR, 1.25, () => { m.mat = MAT.TIMBER; m.tube([-0.9, 0, 0], [2.3, 0, 0], 0.024, 0.02, 5, C.woodDk, F); m.mat = MAT.IRON; m.lathe([[0.03, 0], [0.045, 0.06], [0.012, 0.42], [0, 0.46]], 4, C.blade, F, [2.3, 0, 0], 'x'); });
@@ -125,7 +125,7 @@ export const horde = {
   },
   // sword only, lighter kit
   urukC: {
-    anim: ANIM(1.3), mid: mid({ torso: [0.25, 0.2, 0.17] }),
+    man: true, anim: ANIM(1.3), mid: mid({ torso: [0.25, 0.2, 0.17] }),
     build: (m) => {
       const J = uruk(m, { pose: { ...SWORD_ARM, ...LOOSE_ARM }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, onePauldron: true, plate: [0.24, 0.2, 0.18], cloth: [0.34, 0.12, 0.09], hand: false });
       m.box(J.chest[0] + 0.19, 0, 1.3, 0.012, 0.13, 0.16, WHITE);                                     // the Hand on the breastplate instead
@@ -133,14 +133,14 @@ export const horde = {
     },
   },
   archer: {
-    anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.3, 0.2, 0.12], head: LEATHER, weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
+    man: true, anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.3, 0.2, 0.12], head: LEATHER, weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
     build: (m) => {
       uruk(m, { pose: { elbowL: [0.3, 0.3, 1.18], handL: [0.56, 0.06, 1.27], elbowR: [0.1, -0.36, 1.16], handR: [0.3, -0.08, 1.26] }, parts: { armL: A, foreL: A, armR: A, foreR: A }, cap: true, noPauldrons: true, plate: [0.28, 0.2, 0.14], cloth: [0.3, 0.2, 0.12], noGreaves: true });
       crossbow(m); quiver(m);
     },
   },
   archerB: {
-    anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.24, 0.2, 0.18], weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
+    man: true, anim: ANIM(0.15, 0.08), mid: mid({ torso: [0.24, 0.2, 0.18], weapon: { len: 0.6, rise: 0, thick: 0.1, col: C.woodDk, y: 0 } }),
     build: (m) => {
       uruk(m, { pose: { elbowL: [0.3, 0.3, 1.18], handL: [0.56, 0.06, 1.27], elbowR: [0.1, -0.36, 1.16], handR: [0.3, -0.08, 1.26] }, parts: { armL: A, foreL: A, armR: A, foreR: A }, noPauldrons: true, helm: [0.25, 0.24, 0.26], cloth: [0.22, 0.19, 0.16] });
       crossbow(m); quiver(m);
@@ -148,7 +148,7 @@ export const horde = {
   },
   // bare to the waist, a two-handed blade held high
   berserker: {
-    anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
     build: (m) => {
       const J = uruk(m, { bare: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, noBracers: true, cloth: [0.2, 0.16, 0.14] });
       m.box(J.chest[0] + 0.165 * BULK, 0, 1.3, 0.012, 0.1, 0.22, [0.6, 0.12, 0.08]);                  // war paint
@@ -156,7 +156,7 @@ export const horde = {
     },
   },
   berserkerB: {
-    anim: ANIM(1.5), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
+    man: true, anim: ANIM(1.5, 0, 1.52), mid: mid({ torso: C.pale, arm: C.pale, head: C.pale, weapon: { len: 0.75, rise: 1.3, thick: 0.1 } }),
     build: (m) => {
       const J = uruk(m, { bare: true, noHelm: true, skin: C.pale, pose: { elbowR: [0.2, -0.38, 1.52], handR: [0.34, -0.06, 1.72], elbowL: [0.2, 0.38, 1.52], handL: [0.36, 0.05, 1.76] }, parts: { armL: A, foreL: F, armR: A, foreR: F }, noPauldrons: true, cloth: [0.3, 0.1, 0.08] });
       m.box(J.head[0] + 0.095, 0, J.head[2] + 0.02, 0.02, 0.15, 0.1, WHITE);                           // the Hand across the face
@@ -166,7 +166,7 @@ export const horde = {
   },
   // carries the blasting charge: a spiked iron sphere with a fuse
   sapper: {
-    anim: ANIM(0), mid: (m) => { mid({ torso: C.pale, arm: C.pale, weapon: null })(m); m.box(0.5, 0, 1.15, 0.5, 0.5, 0.5, [0.13, 0.13, 0.14]); },
+    man: true, anim: ANIM(0), mid: (m) => { mid({ torso: C.pale, arm: C.pale, weapon: null })(m); m.box(0.5, 0, 1.15, 0.5, 0.5, 0.5, [0.13, 0.13, 0.14]); },
     build: (m) => {
       uruk(m, { bare: true, skin: C.pale, pose: { elbowL: [0.28, 0.36, 1.14], handL: [0.52, 0.28, 1.12], elbowR: [0.28, -0.36, 1.14], handR: [0.52, -0.28, 1.12] }, parts: { armR: 0, foreR: 0 }, noPauldrons: true, cloth: [0.25, 0.2, 0.16] });
       m.mat = MAT.IRON;
@@ -178,7 +178,7 @@ export const horde = {
   },
   // a captain: taller, cloaked and crested, with the banner of the White Hand at his back
   chief: {
-    anim: ANIM(1.3), mid: (m) => { mid({ k: 1.08, torso: [0.26, 0.24, 0.26] })(m); m.beam([-0.22, -0.2, 1.2], [-0.3, -0.2, 3.9], 0.06, C.woodDk); m.box(-0.75, -0.2, 3.4, 0.86, 0.03, 0.9, C.red, PART.BANNER); },
+    man: true, anim: ANIM(1.3), mid: (m) => { mid({ k: 1.08, torso: [0.26, 0.24, 0.26] })(m); m.beam([-0.22, -0.2, 1.2], [-0.3, -0.2, 3.9], 0.06, C.woodDk); m.box(-0.75, -0.2, 3.4, 0.86, 0.03, 0.9, C.red, PART.BANNER); },
     build: (m) => {
       const J = uruk(m, { k: 1.08, pose: { ...SWORD_ARM, ...LOOSE_ARM }, parts: { armL: PART.ARM_FREE, foreL: PART.ARM_FREE }, plate: [0.26, 0.24, 0.26], helm: [0.24, 0.23, 0.25], crest: C.red, pauldron: [0.42, 0.4, 0.42] });
       m.box(J.head[0] - 0.02, 0, J.head[2] + 0.2, 0.3, 0.03, 0.1, C.red);                             // tall crest
@@ -219,7 +219,7 @@ export const horde = {
         n: 5, bulk: 1.0, noHead: true, noHands: true,
         pose: { pelvis: [-0.12, 0, 1.24], chest: [0.02, 0, 1.62], neck: [0.07, 0, 1.76], head: [0.11, 0, 1.87], hipL: [-0.12, 0.13, 1.22], kneeL: [0.14, 0.3, 1.02], ankleL: [0.06, 0.32, 0.66],
           shoulderL: [0.02, 0.24, 1.7], elbowL: [0.22, 0.28, 1.5], handL: [0.44, 0.14, 1.42], elbowR: [0.14, -0.32, 1.5], handR: [0.32, -0.3, 1.68] },
-        col: { legs: C.iron, torso: C.iron, arms: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
+        col: { legs: C.iron, torso: C.iron, skin: SKIN, boots: [0.1, 0.09, 0.08] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
         parts: { thighL: 0, shinL: 0, thighR: 0, shinR: 0, armR: A, foreR: A },
       });
       m.mat = MAT.IRON; m.sphere(J.head, [0.125, 0.115, 0.12], C.ironLt, 0, 6, 4);

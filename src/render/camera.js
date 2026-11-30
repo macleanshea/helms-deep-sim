@@ -36,16 +36,16 @@ export function pitchFor(zoom) {
  */
 export function camState(cam, vw, vh) {
   let q = cam._q;
-  const tz = cam.z || 0, tilt = cam.tilt || 0;
-  if (q && q.kx === cam.x && q.ky === cam.y && q.kzoom === cam.zoom && q.kyaw === cam.yaw && q.ktilt === tilt && q.kz === tz && q.kvw === vw && q.kvh === vh) return q;
+  const tz = cam.z || 0, tilt = cam.tilt || 0, dpr = cam.dpr || 1;
+  if (q && q.kx === cam.x && q.ky === cam.y && q.kzoom === cam.zoom && q.kyaw === cam.yaw && q.ktilt === tilt && q.kz === tz && q.kvw === vw && q.kvh === vh && q.kdpr === dpr && q.kground === cam.ground) return q;
   if (!q) {
     q = { ex: 0, ey: 0, ez: 0, rx: 0, ry: 0, ux: 0, uy: 0, uz: 0, fx: 0, fy: 0, fz: 0, f: 1, dist: 1, pitch: 0, near: 1, far: 2 };
     Object.defineProperty(cam, '_q', { value: q, enumerable: false, writable: true }); // (not copied by a spread of the camera)
   }
-  q.kx = cam.x; q.ky = cam.y; q.kzoom = cam.zoom; q.kyaw = cam.yaw; q.ktilt = tilt; q.kz = tz; q.kvw = vw; q.kvh = vh;
+  q.kx = cam.x; q.ky = cam.y; q.kzoom = cam.zoom; q.kyaw = cam.yaw; q.ktilt = tilt; q.kz = tz; q.kvw = vw; q.kvh = vh; q.kdpr = dpr; q.kground = cam.ground;
   const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
   const f = (vh / 2) / Math.tan(FOV / 2), dist = f / cam.zoom;
-  let p = pitchFor(cam.zoom / (cam.dpr || 1)) + tilt;
+  let p = pitchFor(cam.zoom / dpr) + tilt;
   p = p < PITCH_MIN ? PITCH_MIN : p > PITCH_MAX ? PITCH_MAX : p;
   // screen right is (c, s); the view looks along (s, -c) over the ground
   let cp, sp, ex, ey, ez;

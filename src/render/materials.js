@@ -5,15 +5,15 @@
 // Each layer tiles seamlessly; TILE gives its size in meters on the surface.
 
 export const MAT = {
-  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8,
+  PLAIN: 0, ASHLAR: 1, FLAG: 2, ROCK: 3, GRASS: 4, DIRT: 5, GRAVEL: 6, TIMBER: 7, SLATE: 8, // (GRAVEL keeps its number but has no pattern: nothing uses it, and it would draw plain)
   IRON: 9, PAINT: 10, CLOTH: 11, CAMO: 12, HIDE: 13, SKIN: 14, GLASS: 15,
   // not layers of their own: handled in the shaders
   EMIT: 16,      // unlit and bright (tracers, flames)
   TIMBER_V: 17,  // timber with the planks running the other way
 };
-export const LAYERS = 16;
+const LAYERS = 16; // (uMatScale[16] and uMatMean[16] in shaders.js are this long)
 /** Meters covered by one repeat of each layer. */
-export const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
+const TILE = [1, 8, 6, 14, 5, 5, 3, 2.4, 3, 1.2, 2.5, 0.6, 1.4, 1.0, 0.5, 1];
 /** How strongly each layer's height field turns into a normal map. */
 const BUMP = [0, 3.2, 2.6, 4.2, 1.6, 2.2, 3.0, 2.2, 2.6, 1.1, 0.5, 0.9, 0.9, 1.5, 0.3, 0];
 
@@ -137,15 +137,6 @@ const FN = {
   return m;
 }
 `,
-  6: `M matOf(vec2 uv){
-  vec3 p = pvoro(uv*22., vec2(22.)), q = pvoro(uv*60.+.3, vec2(60.));
-  float st = smoothstep(0., 0.2, p.x);
-  M m; m.h = st*(0.5+0.4*p.y) + smoothstep(0.,0.2,q.x)*0.15;
-  m.alb = vec3(0.5)*(0.62+0.7*p.y)*mix(0.45,1.,st)*(0.9+0.2*q.y)*mix(vec3(1.05,1.,0.93), vec3(0.95,1.,1.05), fract(p.y*5.1));
-  m.rough = 0.9; m.spec = 0.15;
-  return m;
-}
-`,
   7: `M matOf(vec2 uv){
   // eight planks across the tile, grain running along u
   float py = uv.y*8., pid = floor(py), fy = fract(py), r = h21(vec2(pid, 2.));
@@ -252,7 +243,8 @@ const FS_TAIL = `void main(){
 
 
 /**
- * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating).
+ * Generate both material arrays. Returns { a, b } textures (TEXTURE_2D_ARRAY, mipmapped, repeating), with each layer's
+ * average color (`mean`) and repeats per meter (`scale`) for the shaders.
  * `compile` and `vaoFull` come from the renderer: a program builder and a full-screen quad.
  */
 export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
@@ -302,5 +294,5 @@ export function buildMaterials(gl, compile, vsFull, vaoFull, res = 512) {
   for (const pr of progs) gl.deleteProgram(pr.p);
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
   gl.enable(gl.DEPTH_TEST);
-  return { a, b, res, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
+  return { a, b, mean, scale: new Float32Array(TILE.map((t) => 1 / t)) };
 }

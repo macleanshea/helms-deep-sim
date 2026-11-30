@@ -279,7 +279,9 @@ log scale. In screen pixels per meter:
 | Ultra | 0.9 | 1.5 | 2.5 |
 
 The scale is measured where each unit stands, so in a low view the nearest
-ranks are full models while the far end of the same host is boxes and dots; and if a view would
+ranks are full models while the far end of the same horde is boxes. Dots are one choice for the
+whole view, taken from the zoom at its center: below 1.3 times the Dots figure every unit but
+the large ones (vehicles, trolls, siege engines) is a dot, and above it none is. If a view would
 still spend more than 2.5 million triangles on units, every level is pulled in closer until it
 does not.
 

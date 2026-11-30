@@ -116,10 +116,15 @@ function clampCam() {
   c.x = Math.max(-120, Math.min(WORLD_W + 120, c.x)); c.y = Math.max(-120, Math.min(WORLD_H + 120, c.y));
 }
 function zoomAt(sx, sy, f) {
-  const g0 = toGround(app.cam, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
-  app.cam.zoom *= f; clampCam();
-  const g1 = toGround(app.cam, vw, vh, sx, sy, 0, T2);
-  app.cam.x += x0 - g1[0]; app.cam.y += y0 - g1[1];
+  const c = app.cam, g0 = toGround(c, vw, vh, sx, sy, 0, T2), x0 = g0[0], y0 = g0[1];
+  c.zoom *= f; clampCam();
+  const g1 = toGround(c, vw, vh, sx, sy, 0, T2);
+  let dx = x0 - g1[0], dy = y0 - g1[1];
+  // near the horizon of a lowered view the ground under the cursor is far off, or is sky after the step, and keeping it
+  // under the cursor threw the camera across the map: hold the shift to one camera distance
+  const cap = camState(c, vw, vh).dist, d = Math.hypot(dx, dy);
+  if (d > cap) { dx *= cap / d; dy *= cap / d; }
+  c.x += dx; c.y += dy;
   clampCam();
 }
 function resize() {
@@ -1235,7 +1240,7 @@ function drawOverlay(dtReal) {
 let mmBase = null, mmImg = null, mmVersion = -1, mmFrame = 0;
 function drawMinimap() {
   const sim = app.sim, W = mm.width, H = mm.height;
-  if (!mmBase || mmVersion !== sim.structVersion) {
+  if (!mmBase || (mmVersion !== sim.structVersion && !renderer.lost)) { // (a lost context reads back black: keep the picture there is)
     const px = renderer.terrainThumb(W, H, sim);
     mmBase = new ImageData(W, H); mmImg = new ImageData(W, H); mmVersion = sim.structVersion;
     for (let k = 0; k < W * H; k++) { mmBase.data[k * 4] = px[k * 4] * 0.85; mmBase.data[k * 4 + 1] = px[k * 4 + 1] * 0.85; mmBase.data[k * 4 + 2] = px[k * 4 + 2] * 0.85; mmBase.data[k * 4 + 3] = 255; }
@@ -1290,8 +1295,9 @@ let last = performance.now(), hudT = 0;
 const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 function frame(now) {
   requestAnimationFrame(frame);
-  const rdt = Math.min(0.1, (now - last) / 1000);
+  const real = (now - last) / 1000, rdt = Math.min(0.1, real); // (the battle, camera and effects take the clamped step; the frame-time record takes the real one)
   last = now;
+  if (renderer.lost && (!app.paused || !lostNote || !lostNote.isConnected)) renderer.onLost(); // (the pause can be undone and the notice cleared: hold the battle and say why again)
   app.clock += rdt;
 
   // Graphics quality on Auto: one level down when this machine is not holding the frame rate at the present one, one
@@ -1421,7 +1427,7 @@ function frame(now) {
   // drop the fallen from the selection (a fresh array only when someone actually fell)
   if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
   drawOverlay(rdt);
-  perf.frame(rdt, simMs);
+  perf.frame(real, simMs);
 
   hudT += rdt;
   if (hudT > 0.12) {
@@ -1495,6 +1501,9 @@ ui.refreshPresets(loadBest());
 resize();
 app.loadPreset('empty', true, true); // an empty field behind the welcome screen, until a mode is chosen
 fitCamera();
+let lostNote = null; // (the notice of a lost context: held on screen, where a banner fades after four seconds, since the page stays dead until it is reloaded)
+renderer.onLost = () => { app.paused = true; ui.updateHud(); ui.banner('Graphics lost · reload the page', 'bad'); lostNote = document.querySelector('#banner div'); if (lostNote) lostNote.style.animation = 'none'; };
+if (renderer.lost) renderer.onLost();
 requestAnimationFrame((t) => { last = t; frame(t); loading.set(100); loading.done(params.has('bench') ? 0 : 800); });
 if (!params.has('bench')) ui.showWelcome();
 

@@ -3,10 +3,12 @@
 // permanent ground decals, smoke emitters and camera shake. The simulation drives all of it
 // through a small interface (tracer, muzzle, explosion, death, breach ...).
 
-import { UNITS, DEF, ORC, R, C, TR } from '../config.js';
+import { UNITS, DEF, ORC, R, C, TR, CELL, PLATEAU_Z } from '../config.js';
 import { SPR } from './atlas.js';
 
 const MAXP = 30000;
+/** Decals that can wait for one frame's stamping, and the floats in one particle instance: the renderer sizes its buffers from these. */
+export const DECAL_MAX = 16384, PART_FLOATS = 13;
 const FALLEN_MAX = 2500; // bodies kept as models; older ones become marks on the ground
 const G = 26; // gravity for debris, m/s^2
 
@@ -19,8 +21,8 @@ export class Fx {
     this.w = F(); this.h = F(); this.gw = F(); this.gh = F(); this.rot = F(); this.vr = F(); this.life = F(); this.max = F(); this.del = F();
     this.drag = F(); this.ax = F(); this.ay = F(); this.az = F(); this.str = F(); this.a = F();
     this.spr = B(); this.add = B(); this.fade = B(); this.mode = B(); this.r = B(); this.g = B(); this.b = B();
-    this.cursor = 0; this.live = 0;
-    this.decals = new Float32Array(7 * 16384); this.decalCount = 0;
+    this.cursor = 0;
+    this.decals = new Float32Array(7 * DECAL_MAX); this.decalCount = 0;
     this.emitters = []; this.lights = []; this.chunks = [];
     this.shake = 0;
     this.view = { x: 0, y: 0, rad: 1000, zoom: 1 };
@@ -47,7 +49,7 @@ export class Fx {
   }
 
   decal(spr, x, y, size, rot, r, g, b, a) {
-    if (this.decalCount >= 16384) return;
+    if (this.decalCount >= DECAL_MAX) return;
     const o = this.decalCount++ * 7, d = this.decals;
     d[o] = x; d[o + 1] = y; d[o + 2] = size; d[o + 3] = rot; d[o + 4] = spr; d[o + 5] = r | (g << 8) | (b << 16); d[o + 6] = a;
   }
@@ -86,10 +88,8 @@ export class Fx {
   update(dt) {
     if (dt <= 0) return;
     const { px, py, pz, vx, vy, vz, grav, w, h, gw, gh, rot, vr, life, drag, del } = this;
-    let live = 0;
     for (let i = 0; i < MAXP; i++) {
       if (life[i] <= 0) continue;
-      live++;
       if (del[i] > 0) { del[i] -= dt; continue; }
       life[i] -= dt;
       px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt;
@@ -98,7 +98,6 @@ export class Fx {
       if (dg) { const f = Math.max(0, 1 - dg * dt); vx[i] *= f; vy[i] *= f; vz[i] *= f; }
       w[i] += gw[i] * dt; h[i] += gh[i] * dt; rot[i] += vr[i] * dt;
     }
-    this.live = live;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * (2.5 + this.shake * 3));
     for (let k = this.lights.length - 1; k >= 0; k--) { if ((this.lights[k].life -= dt) <= 0) this.lights.splice(k, 1); }
     // debris and bodies in flight
@@ -107,12 +106,12 @@ export class Fx {
       if (c.resting) { if ((c.rest -= dt) <= 0) this.chunks.splice(k, 1); continue; }
       c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vz -= G * dt;
       c.yaw += c.vyaw * dt; c.tilt += c.vtilt * dt;
-      const gnd = this.groundFn(c.x, c.y) + (c.lift || 0);
+      const gnd = this.groundFn(c.x, c.y);
       if (c.z <= gnd && c.vz < 0) {
         c.z = gnd;
-        if (!c.bounced && c.vz < -6 && !c.body) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
-        if (c.body) {
-          // a thrown body comes to rest as a corpse on the ground
+        if (!c.bounced && c.vz < -6 && c.body == null) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
+        if (c.body != null) {
+          // a thrown body comes to rest as a corpse on the ground (body is its team, and DEF is 0)
           this.decal(c.body === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, 3, c.yaw, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, 255);
           this.chunks.splice(k, 1);
         } else { c.resting = 1; c.vx = c.vy = c.vz = 0; c.tilt = c.flat ? 0 : c.tilt; if (c.rest <= 0) this.chunks.splice(k, 1); }
@@ -144,11 +143,9 @@ export class Fx {
     const later = this._addIdx || (this._addIdx = new Int32Array(MAXP));
     for (let i = 0; i < MAXP; i++) {
       if (life[i] <= 0 || del[i] > 0) continue;
-      const ad = add[i];
-      if (ad !== 0 && ad !== 1) continue;
       const dx = px[i] - v.x, dy = py[i] - v.y;
       if (dx * dx + dy * dy > R2) continue;
-      if (ad === 1) later[na++] = i; else if (k < max) k = this._write(F, U, k, i, 0);
+      if (add[i]) later[na++] = i; else if (k < max) k = this._write(F, U, k, i, 0);
     }
     for (let j = 0; j < na && k < max; j++) k = this._write(F, U, k, later[j], 1);
     return k;
@@ -160,7 +157,7 @@ export class Fx {
     let a = this.a[i];
     const fd = this.fade[i];
     if (fd === 0) a *= 1 - t; else if (fd === 1) a *= Math.min(1, t * 7) * (1 - t) * (1 - t); else if (fd === 2) a *= t < 0.8 ? 1 : (1 - t) * 5;
-    const o = k * 13, md = this.mode[i];
+    const o = k * PART_FLOATS, md = this.mode[i];
     F[o] = this.px[i]; F[o + 1] = this.py[i]; F[o + 2] = this.pz[i]; F[o + 3] = this.w[i]; F[o + 4] = this.h[i]; F[o + 5] = this.rot[i]; F[o + 6] = this.spr[i];
     U[o + 7] = (((a > 1 ? 1 : a) * 255) << 24 | (this.b[i] << 16) | (this.g[i] << 8) | this.r[i]) >>> 0;
     F[o + 8] = pass; F[o + 9] = md;
@@ -286,7 +283,7 @@ export class Fx {
   death(type, x, y, z, rot, bx, by, bp) {
     const d = UNITS[type];
     const a = rot + (this.rnd() - 0.5) * 2.5;
-    const blast = bx === bx; // not NaN
+    const blast = !Number.isNaN(bx); // a blast killed it: bx, by is where it went off
     if (d.team === ORC && d.sz === 0 || d.team === DEF && d.cls === C.INF) {
       const orc = d.team === ORC;
       if (blast && this.chunks.length < 260 && this.inView(x, y)) {
@@ -298,21 +295,20 @@ export class Fx {
       if (this.rnd() < 0.45) this.decal(SPR.blood, x, y, 2.2 + this.rnd() * 2, a, orc ? 26 : 110, orc ? 8 : 14, orc ? 8 : 12, 150);
       const v = orc ? 150 + (this.rnd() * 70) | 0 : 235;
       if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) {
-        // a kind with a model that can fall: he drops where he stood and lies there. The oldest of the fallen become marks on the ground
-        this.fallen.push({ type, x, y, z, rot, t: this.now, v, s: 0.96 + this.rnd() * 0.08 });
-        if (this.fallen.length > FALLEN_MAX) { const c = this.fallen.shift(), cd = UNITS[c.type]; this.decal(cd.team === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, cd.size * 0.9, c.rot, c.v, c.v, c.v, 255); }
+        // a kind with a model that can fall: he drops where he stood and lies there
+        this._fall(type, x, y, z, rot, v, 0.96 + this.rnd() * 0.08);
       } else
       this.decal(orc ? SPR.corpseOrc : SPR.corpseMan, x, y, d.size * 0.9, a, v, v, v, 255);
       if (this.budget > 0 && this.inView(x, y)) { this.budget -= 0.4; const i = this.p(SPR.blood, x, y, z + 1, 0, 0, 1, 1.2, 1.2, 0.3, orc ? 50 : 120, 10, 10, 0.8, 0); this.gw[i] = this.gh[i] = 5; }
       return;
     }
     if (d.team === ORC) {
-      if (d.role === R.TROLL || d.key === 'warg') {
+      if (d.role === R.TROLL) { // (a warg is of the foot's size and has gone the way of the soldiers above)
         this.decal(SPR.blood, x, y, d.size, a, 30, 8, 8, 170);
         // (a beast with a model that can fall lies where it dropped, like the soldiers; otherwise its mark on the ground)
-        if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) this.fallen.push({ type, x, y, z, rot, t: this.now, v: 200, s: 1 });
-        else this.decal(d.role === R.TROLL ? SPR.corpseTroll : SPR.corpseOrc, x, y, d.size * (d.role === R.TROLL ? 0.95 : 0.8), a, 255, 255, 255, 255);
-        this.dust(x, y, z, 5); if (d.role === R.TROLL) { this.addShake(x, y, 0.2); this.sound('thud', x, y, 0.9); } return; }
+        if (this.model3d && this.model3d[type] && this.model3d[type].clip.die) this._fall(type, x, y, z, rot, 200, 1);
+        else this.decal(SPR.corpseTroll, x, y, d.size * 0.95, a, 255, 255, 255, 255);
+        this.dust(x, y, z, 5); this.addShake(x, y, 0.2); this.sound('thud', x, y, 0.9); return; }
       // siege engines come apart
       const n = d.role === R.TOWER ? 34 : d.role === R.LADDER ? 8 : 14, hgt = d.role === R.TOWER ? 13 : 2;
       for (let k = 0; k < n; k++) { const an = this.rnd() * 6.28, sp = 2 + this.rnd() * (blast ? 11 : 5); this.chunk('plank', x + (this.rnd() - 0.5) * 3, y + (this.rnd() - 0.5) * 3, z + this.rnd() * hgt, Math.cos(an) * sp, Math.sin(an) * sp, 2 + this.rnd() * 7, 0.8 + this.rnd() * 0.9, 200, 200, 200, 8 + this.rnd() * 20, { flat: 1 }); }
@@ -333,6 +329,14 @@ export class Fx {
     for (let k = 0; k < 4; k++) { const an = this.rnd() * 6.28; this.chunk('plank', x, y, z + 0.5, Math.cos(an) * 4, Math.sin(an) * 4, 5, 0.7, 200, 200, 200, 10, { flat: 1 }); }
   }
 
+  /** One more of the dead lies as a model; past the cap the oldest becomes the mark on the ground its kind leaves. */
+  _fall(type, x, y, z, rot, v, s) {
+    this.fallen.push({ type, x, y, z, rot, t: this.now, v, s });
+    if (this.fallen.length <= FALLEN_MAX) return;
+    const c = this.fallen.shift(), cd = UNITS[c.type], troll = cd.role === R.TROLL, w = troll ? 255 : c.v;
+    this.decal(troll ? SPR.corpseTroll : cd.team === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, cd.size * (troll ? 0.95 : 0.9), c.rot, w, w, w, 255);
+  }
+
   dust(x, y, z, size) {
     if (!this.inView(x, y)) return;
     for (let k = 0; k < 3; k++) { const a = this.rnd() * 6.28, v = 120 + this.rnd() * 40; const i = this.p(SPR.smoke, x + Math.cos(a) * size * 0.3, y + Math.sin(a) * size * 0.3, z + 0.4, Math.cos(a) * 2, Math.sin(a) * 2, 1.5, size, size, 1 + this.rnd(), v, v * 0.93, v * 0.8, 0.4, 0, 1); this.gw[i] = this.gh[i] = size * 0.9; this.drag[i] = 1; this.rot[i] = this.rnd() * 6; }
@@ -343,7 +347,10 @@ export class Fx {
     const gate = s.kind === 'gate' || s.kind === 'postern' || s.kind === 'door';
     this.addShake(s.x, s.y, quiet ? 0.5 : 1.3);
     this.sound(gate ? 'gatebreak' : 'collapse', s.x, s.y, 1);
-    const rn = () => this.rnd(), top = s.top, base = gate ? 12 : 0;
+    const rn = () => this.rnd(), top = s.top, base = gate ? PLATEAU_Z : 0; // (the gates and the door stand on the Hornburg's rock)
+    // the dead who lay on its walk come down with it: the ground under them is already the gap's (a box round the section finds them, the height decides)
+    const reach = s.len / 2 + s.half + CELL;
+    for (const c of this.fallen) { if (Math.abs(c.x - s.x) > reach || Math.abs(c.y - s.y) > reach) continue; const g = this.groundFn(c.x, c.y); if (g < c.z) c.z = g; }
     const n = quiet ? 16 : gate ? 26 : 60;
     for (let k = 0; k < n; k++) {
       const u = (rn() - 0.5) * s.len, side = rn() < 0.5 ? -1 : 1, out = rn() * 5;

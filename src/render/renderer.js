@@ -17,11 +17,13 @@ import { buildMaterials } from './materials.js';
 import { buildStructures, torchSites } from './structures.js';
 import { viewProj, orthoMatrix, camState, FOV } from './camera.js';
 import { UNIT_TRI_BUDGET } from './perf.js';
+import { DECAL_MAX, PART_FLOATS } from './fx.js';
 import { S_DONE, S_CLIMB, MAX_UNITS } from '../sim/sim.js';
 import * as SH from './shaders.js';
 import { LAYOUT } from '../layout.js';
 
-const PSTRIDE = 52, PF = 13;         // particle instance: bytes / floats
+const PF = PART_FLOATS, PSTRIDE = PF * 4; // particle instance: floats / bytes
+const TORCH_MAX = 2000;              // horde torches that light the ground in one frame
 const ISTRIDE = 32;                  // mesh instance bytes
 const GRID = 4;                      // terrain mesh spacing (m)
 const SUN = (() => { const v = [-0.5, 0.4, 0.77], l = Math.hypot(...v); return v.map((q) => q / l); })();
@@ -45,7 +47,7 @@ const SUN_GAIN = 1.3, AMB_GAIN = 1.1, EXPOSURE = 1.05;
 // whether individuals vary a little in height
 const MESH_OF = { rifle: [['rifle'], 1.3, 1], mg: [['mg'], 1.3, 1], marksman: [['marksman'], 1.3, 1], grenadier: [['grenadier'], 1.3, 1], at: [['at'], 1.3, 1], cmd: [['cmd'], 1.4, 0], mortar: [['mortar'], 1.3, 0], howitzer: [['howitzer'], 1.15, 0],
   ifv: [['ifv'], 1, 0], tank: [['tank'], 1, 0], cache: [['cache'], 1, 0], crate: [['crate'], 1, 0], uruk: [['uruk', 'urukB', 'urukC'], 1.3, 1], archer: [['archer', 'archerB'], 1.3, 1], berserker: [['berserker', 'berserkerB'], 1.4, 1], sapper: [['sapper'], 1.35, 0], chief: [['chief'], 1.6, 0],
-  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladder'], 1, 0], ram: [['ram'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
+  warg: [['warg'], 1.35, 1], troll: [['troll'], 1.25, 1], ladder: [['ladderBare'], 1, 0], ram: [['ramBare'], 1.15, 0], catapult: [['catapult'], 1.15, 0], tower: [['tower'], 1, 0] };
 const PROP_MESH = { wire: 'wire', av: 'hedgehog', mine: 'mine', claymore: 'claymore' };
 // where a lashed ladder (src/sim/lashed.js) rests on the ring's parapet: just outside the breast wall's outer face, at
 // the sill of its embrasures (structures.js `battlement`: the breast wall stands 0.41 m out from the face, 1.1 m high)
@@ -73,6 +75,12 @@ export class Renderer {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 is required');
     this.gl = gl;
+    // The browser can take the context away (a driver reset, a tab put aside on a phone). Everything on the GPU is built at
+    // start-up, so there is nothing to draw with until the page loads again: stop drawing, tell the page (onLost), and
+    // reload when the context comes back.
+    this.lost = false; this.onLost = null;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; if (this.onLost) this.onLost(); });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
     // HDR: the picture kept in true light values (half floats) until one tone curve at the end. Needs float color buffers;
     // ?hdr=0 turns it off; the 'low' quality draws straight to the screen and never uses it.
     this.hdrOK = !!gl.getExtension('EXT_color_buffer_float') && !/[?&]hdr=0\b/.test(typeof location !== 'undefined' ? location.search : '');
@@ -121,7 +129,7 @@ export class Renderer {
     for (const [loc, n, type, norm, off] of pa) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, type, norm, PSTRIDE, off); gl.vertexAttribDivisor(loc, 1); }
 
     // decal stamps
-    this.stampData = new ArrayBuffer(16384 * 24);
+    this.stampData = new ArrayBuffer(DECAL_MAX * 24);
     this.stampF = new Float32Array(this.stampData); this.stampU = new Uint32Array(this.stampData);
     this.stampBuf = gl.createBuffer();
     this.vaoStamp = gl.createVertexArray();
@@ -148,7 +156,7 @@ export class Renderer {
     this._bakeTerrain();
     this._buildTerrainMesh();
     this._bakeTorches();
-    this._HT = new Float32Array(6000); this._nHT = 0; this._bakeHordeTorches();
+    this._HT = new Float32Array(TORCH_MAX * 3); this._nHT = 0; this._bakeHordeTorches();
 
     // decal layer over the playable world
     this.decalW = WORLD_W * this.texScale; this.decalH = WORLD_H * this.texScale;
@@ -195,10 +203,10 @@ export class Renderer {
 
     this.quality = 'high'; this.post = null; this.heroScale = HERO_SCALE_DEFAULT;
     this.vp = new Float32Array(16);
-    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18);
-    this.stats = { units: 0, parts: 0, dots: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
+    this.lpos = new Float32Array(24); this.lcol = new Float32Array(18); this._ltop = [null, null, null, null, null, null]; this._ltopS = new Float64Array(6); // (the frame's six lights, uLPos[6] and uLCol[6] in shaders.js, and scratch for choosing them: the scores as doubles, so that equal ones compare equal)
+    this.stats = { units: 0, tier: 0, draws: 0, tris: { terrain: 0, fort: 0, units: 0, shadows: 0, fx: 0 }, cpu: 0, gpu: {}, gpuOk: !!this.timerExt };
     this.perfOn = false; this._queries = []; this._query = null; this.eye = new Float32Array(3); this.haze = new Float32Array(4);
-    this.lodBias = 1; this._tier = 0; this.camF = 1; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
+    this.lodBias = 1; this._tier = 0; // lodBias > 1 pulls every level of detail in closer, to hold the triangle budget
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -266,7 +274,7 @@ export class Renderer {
   addUnitAsset(name, pack, image) {
     const gl = this.gl, unit = UNITS.findIndex((d) => d.key === name);
     if (!pack.lods.length || !image) return; // (a pack that is no unit's is an aircraft: drawn by name, see _fillDynamic)
-    const a = { name, clip: pack.clip, height: pack.height, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
+    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
       lists: [0, 1, 2, 3].map(() => { const idata = new ArrayBuffer(64 * ISTRIDE); return { cap: 64, n: 0, f: new Float32Array(idata), u8: new Uint8Array(idata) }; }) };
     // every frame of every clip: a row a frame, three texels a bone
     a.bones = gl.createTexture();
@@ -623,24 +631,27 @@ export class Renderer {
   }
 
   setQuality(q) { this.quality = q; }
-  /** Zoom (CSS px per meter) at which full models take over from stand-ins at the current settings. */
-  heroZoom(q = this.quality) { return this.lod(q).hero; }
   /** Zooms below which units are dots, boxes and stand-ins; full models from `hero` up. */
   lod(q = this.quality) {
     const dot = DOT_ZOOM * Math.sqrt(this.heroScale), hero = Math.max(dot * 1.5, HERO_ZOOM[q] * this.heroScale);
     return { dot, box: Math.sqrt(dot * hero), hero };
   }
 
+  /** Give back the post-processing targets (multisampled, half-float: on the order of 100 MB at a large canvas). */
+  _freePost() {
+    const gl = this.gl, p = this.post;
+    if (!p) return;
+    gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
+    for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+    this.post = null;
+  }
+
   _ensurePost(w, h, want) {
     const gl = this.gl, hdr = this.hdrOK;
     if (this.post && this.post.w === w && this.post.h === h && this.post.want === want && this.post.hdr === hdr) return this.post;
-    if (this.post) {
-      const p = this.post;
-      gl.deleteFramebuffer(p.msFbo); gl.deleteRenderbuffer(p.msColor); gl.deleteRenderbuffer(p.msDepth); gl.deleteFramebuffer(p.resFbo); gl.deleteTexture(p.resTex);
-      for (const b of p.bloom) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
-    }
+    this._freePost();
     const samples = Math.min(want, gl.getParameter(gl.MAX_SAMPLES));
-    const p = { w, h, want, hdr };
+    const p = { w, h, want, hdr, bloom: [] }; // (bloom from the start: the fallback below frees a half-built set)
     p.msFbo = gl.createFramebuffer(); p.msColor = gl.createRenderbuffer(); p.msDepth = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msColor); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, hdr ? gl.RGBA16F : gl.RGBA8, w, h);
     gl.bindRenderbuffer(gl.RENDERBUFFER, p.msDepth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
@@ -846,6 +857,7 @@ export class Renderer {
    * @param env  {amb, sun, fog: [r,g,b], lift, flash, shadows}
    */
   render(cam, sim, fx, al, env, clock) {
+    if (this.lost) return;
     const gl = this.gl, vw = this.canvas.width, vh = this.canvas.height, st = this.stats, t0 = performance.now();
     this.clock = clock;
     st.draws = 0; st.tris.units = st.tris.shadows = st.tris.fx = 0;
@@ -856,26 +868,36 @@ export class Renderer {
     const cs = camState(cam, vw, vh);
     this._dpr = cam.dpr || 1;
     viewProj(cam, vw, vh, this.vp);
-    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez; this.camF = cs.f;
+    this.eye[0] = cs.ex; this.eye[1] = cs.ey; this.eye[2] = cs.ez;
     // the air: clear out to a little beyond the point of interest, then thickening toward the horizon
     this.haze[0] = Math.max(140, cs.dist * 1.25); this.haze[1] = 1 / (700 + cs.dist * 0.6); this.haze[2] = 0.94; this.haze[3] = 420;
     // at night the mist lies in the valley floor: thicker, nearer, and thinning quickly with height, so the walls and the
     // rock stand up out of it
     { const night = Math.max(0, Math.min(1, ((env.lift || 0) - 0.03) / 0.2)); this.haze[0] *= 1 - 0.45 * night; this.haze[1] *= 1 + 1.3 * night; this.haze[3] = 420 - 330 * night; }
 
-    // brightest few flashes become real lights
+    // the strongest few flashes become real lights: by reach and what is left of their life, the newer of two equals (taken
+    // newest first, a large blast went dark as soon as six flickers of a fire had been lit after it)
     this.lpos.fill(0); this.lcol.fill(0);
     if (fx) {
-      const ls = fx.lights; let k = 0;
-      for (let i = ls.length - 1; i >= 0 && k < 6; i--) {
-        const l = ls[i], f = Math.max(0, l.life / l.max);
+      const ls = fx.lights, top = this._ltop, ts = this._ltopS; let n = 0;
+      for (let i = ls.length - 1; i >= 0; i--) {
+        const l = ls[i], s = l.rad * Math.max(0, l.life / l.max);
+        let j = n; while (j > 0 && ts[j - 1] < s) j--;
+        if (j >= 6) continue;
+        if (n < 6) n++;
+        for (let m = n - 1; m > j; m--) { top[m] = top[m - 1]; ts[m] = ts[m - 1]; }
+        top[j] = l; ts[j] = s;
+      }
+      for (let k = 0; k < n; k++) {
+        const l = top[k], f = Math.max(0, l.life / l.max);
         this.lpos[k * 4] = l.x; this.lpos[k * 4 + 1] = l.y; this.lpos[k * 4 + 2] = l.z; this.lpos[k * 4 + 3] = l.rad;
-        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; k++;
+        this.lcol[k * 3] = l.r * l.r * f; this.lcol[k * 3 + 1] = l.g * l.g * f; this.lcol[k * 3 + 2] = l.b * l.b * f; top[k] = null;
       }
     }
 
     const q = this.quality;
-    const post = q === 'low' ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2);
+    if (q === 'low' && this.post) this._freePost(); // (Low draws straight to the canvas: a machine that was stepped down to it needs the memory back)
+    const post = q === 'low' || !vw || !vh ? null : this._ensurePost(vw, vh, q === 'high' ? 4 : 2); // (a canvas of no area has no complete target: it would turn HDR off for good)
     this._setHDR(!!(post && post.hdr));
     gl.bindFramebuffer(gl.FRAMEBUFFER, post ? post.msFbo : null);
     gl.viewport(0, 0, vw, vh);
@@ -902,12 +924,11 @@ export class Renderer {
     let dots = 0;
     this._time('units');
     if (sim) {
-      for (const name in this.meshes) this.meshes[name].n = 0;
       const L = this.lod(q);
       // the level of detail at the middle of the view (props are drawn at it; each unit takes its own from its distance)
       const tier = zc < L.dot ? 3 : zc < L.box ? 2 : zc < L.hero ? 1 : 0;
-      st.tier = tier;
-      for (const name in this.meshes) { const ls = this.meshes[name].lists; ls[0].n = ls[1].n = ls[2].n = 0; }
+      st.tier = zc < L.dot * this.lodBias * 1.3 ? 3 : tier; // (for the overlay: dots are drawn from 1.3 times their zoom, see dotsNow in _fillUnits)
+      for (const name in this.meshes) { const m = this.meshes[name], ls = m.lists; m.n = ls[0].n = ls[1].n = ls[2].n = 0; }
       for (const name in this.assets) { const a = this.assets[name], ls = a.lists; a.n = ls[0].n = ls[1].n = ls[2].n = ls[3].n = 0; }
       // how much battle time has passed since the last frame (none while paused, eightfold at 8x): strides advance by it
       { const t = sim.time + (al - 1) * 0.1, dt = t - this._simT; this._simT = t; this.animDt = dt > 0 && dt < 1 ? dt : 0; this._cs = cs; this._L = L; }
@@ -946,8 +967,7 @@ export class Renderer {
     gl.enable(gl.BLEND); gl.depthMask(false);
     if (dots) this._drawParticles(dots, 2.6, [1, 1, 1], cs.f, vw, vh);
     if (fx) {
-      const n = fx.fill(this.partF, this.partU, this.partMax, sim);
-      st.parts = n;
+      const n = fx.fill(this.partF, this.partU, this.partMax);
       this._drawParticles(n, 1.6, [env.amb[0] * 0.6 + 0.4, env.amb[1] * 0.6 + 0.4, env.amb[2] * 0.6 + 0.4], cs.f, vw, vh);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
@@ -974,14 +994,14 @@ export class Renderer {
   /** Queue every visible unit. Returns the number of far-view dots written to the particle buffer. */
   _fillUnits(cam, cs, sim, al, vw, vh, L, clock, torches) {
     const { alive, x, y, px, py, rot, trot, type, team, hitT, fireT, el, state, ammo, vx, vy, aux, bx, by, target2, isLashed } = sim;
-    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose, ladderBare = this.meshes.ladderBare, ramBare = this.meshes.ramBare;
+    const grp = sim.grp, gShield = sim.gShield, crewOf = sim.crewOf, poseOf = sim.pose;
     const { ex, ey, ez, rx, ry, ux, uy, uz, fx: fwx, fy: fwy, fz: fwz, f: focal, near } = cs;
     const hw = vw / 2, hh = vh / 2, dprI = 1 / (cam.dpr || 1);
     // each unit's level of detail comes from its scale on screen (CSS px per meter where it stands)
     const bias = this.lodBias, zDot = L.dot * bias, zBox = L.box * bias, zHero = L.hero * bias, zClose = Math.max(L.hero * 3.2, 30) * bias; // zClose: from here in, a soldier stands some sixty pixels tall and earns the finest model
     const gz = this.map.gz, mseg = sim.mseg, segTop = sim.segTop, time = sim.time, um = this.unitMesh;
     const PFv = this.partF, PU = this.partU;
-    let dots = 0, drawn = 0;
+    let dots = 0, drawn = 0, torchN = 0; // dots: sprites written so far (torch glows and far-view dots share the buffer); torchN: the glows among them
     this._nHT = 0;
     // the side tint: none from WASH_FROM px per meter in, full by WASH_FULL, the same for every unit in view
     // Dots or figures is likewise one choice for the whole view, by the zoom: taken unit by unit, a tilted view drew the far
@@ -1015,16 +1035,16 @@ export class Renderer {
       const fl = time - hitT[i];
       const flash = fl < 0.12 ? ((1 - fl / 0.12) * (d.hp > 300 ? 70 : 220)) | 0 : 0;
       drawn++;
-      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && dots < 9000) {
+      if (torches && team[i] !== DEF && d.sz === 0 && (h & 15) === 3 && torchN < 9000 && dots + 2 <= this.partMax) {
         // one in sixteen carries a torch: a flickering flame and a pool of light on the ground
         const fk = 0.8 + 0.2 * Math.sin(clock * 15 + i * 1.7) * Math.sin(clock * 6.3 + i);
-        if (this._nHT < 2000) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
-        let o = dots++ * PF;
+        if (this._nHT < TORCH_MAX) { const q = this._nHT++ * 3; this._HT[q] = xi; this._HT[q + 1] = yi; this._HT[q + 2] = zi + 2.2; } // (and lights whatever is round him: see _bakeHordeTorches)
+        let o = dots++ * PF; torchN++;
         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + (st === S_CLIMB ? 1.5 : 2.5); PFv[o + 3] = PFv[o + 4] = Math.max(1.7, 7.5 / z0) * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
         PU[o + 7] = ((235 << 24) | (70 << 16) | (165 << 8) | 255) >>> 0;
         PFv[o + 8] = 1; PFv[o + 9] = 0; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
         if (el[i] === 0 && st !== S_CLIMB) {
-          o = dots++ * PF;
+          o = dots++ * PF; torchN++;
           PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + 0.25; PFv[o + 3] = PFv[o + 4] = 13 * fk; PFv[o + 5] = 0; PFv[o + 6] = SPR.glow;
           PU[o + 7] = ((46 << 24) | (60 << 16) | (140 << 8) | 255) >>> 0;
           PFv[o + 8] = 1; PFv[o + 9] = 2; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
@@ -1047,8 +1067,6 @@ export class Renderer {
       }
       const vs = um_i.variants, h2 = Math.imul(i, 2246822519) >>> 20;
       let m = d.role === R.LADDER && st === S_DONE ? this.meshes.ladderUp : vs.length > 1 ? vs[h2 % vs.length] : vs[0];
-      // with crewed engines the carriers are soldiers of their own: draw the timber alone
-      if (d.crew) { if (d.role === R.LADDER && st !== S_DONE) m = ladderBare || m; else if (d.role === R.RAM) m = ramBare || m; }
       // locked shields: the rank leans in behind them, and catches the light
       const sh = team[i] !== DEF && gShield[grp[i]] && crewOf[i] < 0 && d.sz === 0 ? 1 : 0;
       // no two soldiers stand quite the same height or wear quite the same shade
@@ -1130,7 +1148,7 @@ export class Renderer {
       else this._put(m, xi, yi, zi, yaw, sc, phase, r, g, b, flash, walk, atk, 0, team[i] === DEF && !walk ? poseOf[i] : 0);
       if (um_i.turret) this._put(um_i.turret, xi, yi, zi, trot[i], um_i.scale, 0, v, v, v, flash, 0, atk, 0);
     }
-    this.stats.units = drawn; this.stats.dots = dots;
+    this.stats.units = drawn;
     return dots;
   }
 
@@ -1203,7 +1221,8 @@ export class Renderer {
   /** Small top-down RGBA snapshot of terrain and fortress for the minimap. */
   terrainThumb(w, h, sim) {
     this._setHDR(false); // (a plain 8-bit snapshot)
-    const gl = this.gl;
+    const gl = this.gl, nHT = this._nHT;
+    this._nHT = 0; this._bakeHordeTorches(); // (a picture of the ground, not of this moment's torchlight: the map is put back below)
     if (sim && sim.structVersion !== this.structVersion) { this.structVersion = sim.structVersion; this._updateStructures(sim); }
     const tex = this._tex(gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -1225,6 +1244,7 @@ export class Renderer {
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fbo); gl.deleteTexture(tex); gl.deleteRenderbuffer(depth);
+    this._nHT = nHT; this._bakeHordeTorches();
     return px;
   }
 }
