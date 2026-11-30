@@ -66,3 +66,16 @@ Next: probes (scripts in scratchpad/revsim): (1) ladder-aim fallback reachabilit
   Traced with revsim/cell.mjs: it is garrison seed 2 with the stand-in commander, t=1018: six riflemen of ring platoons g51/g53 standing S_IDLE in the cell at (952, 632) on the ring walk (section 64, 77 m from the keep's center), sent to places on the Deeping Wall 165 m away and stopped short. At 3c20d5b (HEAD~1) the same battle has 4 at most (234 defenders left; HEAD 121): f31bf77 re-rolled it (the RNG is drawn differently from the first seconds, as its message says).
   Not a new mechanism: base garrison auto seeds 2-8 give 5,5,5,6,4,5,5 (seed 5: six of g8 on ring section 5), HEAD seeds 1-8 give 4,6,4,6,4,4,4,4. The check sat on its limit at base (garrison s2: 5) and one re-roll put it over. LOW: record it; the heap itself (men of a move that cannot get through stop where they are; only a platoon's own moves are re-formed) is older than this branch.
 - 3c20d5b checked for harm after a breach of the RING (revsim/keepring.mjs, attackers removed, fields built at t=1, gate and/or three ring sections breached at t=5, 331 men ordered back): the rebuilt sector lists gain the breached sections' cells (sources 47 -> 53/61/67), but the walk home is the same man for man at t=60/120/240/400 as at c3127dc. No harm. (Older than this branch: after a gate breach 33 men stop more than 10 m short, 8 in one cell: slots on the breached section are still handed out.)
+
+## Step 8: the golden lines against the commit messages
+- `golden --quick`: 0 of 6 differ. Full golden: the 7 battle lines differ from golden.json, each exactly as the chain of "before -> after" in the commit messages says (checked link by link from the base value to HEAD for all 7):
+  first-night none: c042db4, ca0c33f, 3a859a8, 4604b6b, 811c363, 2530000, b5a51d8, 88e4172, b693eae -> win at 600 s, 19/91 v 2268.
+  first-night auto: c042db4, ca0c33f, 3a859a8, 4604b6b, 811c363, 2530000, abc0e87, 88e4172 -> 80/91 v 1415.
+  garrison none: c042db4, ca0c33f, 3a859a8, 4604b6b, 430e885, 811c363, 2530000, eb3f361 (hash only), abc0e87, 20d7bff, b693eae, be6ac0a, e50f01f, f31bf77 -> loss at 1056.5 s v 7944.
+  garrison auto: c042db4, ca0c33f, 3a859a8, d0ea24a, 4604b6b, 430e885, 811c363, 2530000, abc0e87, 61493a6, b693eae, f31bf77 -> win, 211/497 v 3885.
+  three-hundred none: c042db4, ca0c33f, 3a859a8, 4604b6b, 811c363, 2530000, abc0e87, 61493a6, b693eae, be6ac0a, e50f01f, 762accc -> loss at 840 s v 6391.
+  three-hundred auto s2: c042db4, ca0c33f, 3a859a8, 4604b6b, 811c363, 2530000, abc0e87, 61493a6, 60edeaa, b693eae, be6ac0a -> loss at 824.5 s v 5605.
+  benchmark 400 s: c042db4, 4604b6b, 430e885, 811c363, 2530000, 88e4172, e50f01f -> 23317.
+  No line moved without a commit that names it; no unexplained difference.
+- Player-facing strings: none changed by the 88 commits (diff searched for _alert/text/name/desc/note/counter lines: only the unit table's spr/turret/armor columns and waveInfo's fields). American English in the added comments (only the key `centre`, kept on purpose).
+Next: wait for tools/checks.js to end (deep, door, layout, keep), then the structured report.
