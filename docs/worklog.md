@@ -66,8 +66,19 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
       - A company let out of a siege tower is now typed as Uruk-hai like its fellows (a97d2a6, F11): measured
         neutral in ten paired battles; one checker advised leaving it for the owner. Undo: one line in `_towerUnload`.
       - The room check's limit (item 4 below) and the "keep" check reading open (step 4).
-   8. Difficulty: the sim fixes re-roll every golden battle, with win/loss flips both ways along the way. Read the
-      matrix of step 4 before any re-tuning, and report the shift; re-tuning is the owner's call.
+   8. Difficulty, measured (step 4): ten seeds of every challenge with the stand-in commander, before (cb4870c)
+      and after (16ae7c5), wins and mean share of the garrison left: First Night 9 and 61% to 10 and 60%; Hornburg
+      Garrison 8 and 29% to 9 and 26%; Three Hundred 3 and 12% to 5 and 16%; Escalade 10 and 91% to 10 and 90%;
+      Siege Train 10 and 55% to 10 and 37%; **The Flood 8 and 21% to 3 and 1%**. Thirty seeds of The Flood
+      (`docs/lab/flood-part6.md`): 21 wins of 30 to 14, mean defenders left 38.6 to 18.0 of 206; the slide comes
+      with the company fixes (21 to 17; the gate breached in 10 battles of 30 where it was 2) and the platoon fixes
+      (17 to 14), and the warlord's fixes take survivors, not wins. Each of those commits repairs a defect and was
+      shown to cure it; a thirty-seed run at each battle-changing commit of the two areas is being made to see
+      whether one commit carries the shift (`scratchpad/bisect`, results to go into `docs/lab/flood-part6.md`).
+      Nothing is re-tuned: The Flood's horde (11,500, preset `flood` in `src/scenarios.js`) was sized on the code
+      before these fixes, and trimming it or leaving it harder is the owner's call.
+   9. `npm run checks` on the merged tree (16ae7c5): 23 of 25, as on the sim branch: "lanes: room for everyone"
+      fails by one (item 4 below); "keep" is open (Hornburg Garrison and Three Hundred fall back 0/3).
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
