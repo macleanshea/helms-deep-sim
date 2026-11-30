@@ -36,3 +36,8 @@ only if worse. No re-tune. golden without --update at end.
 - FIX2 24 battles: cross 17 (probe 1 m steps vs rule 2 m), neverCross 1, holdingAtEndCross 0, shortNeed 131712, ladders up 298, towers 6, rams 8/24, wins 15.
   remaining long unarrived holds (>40 s) are not crossings: flood 1/5 ladders at wall foot, crowd; siege-train 3 tower at x=30 (275 s, also in fix1). Pre-existing kind (base max 359.7 s). left alone.
 - commit 5a7a90f: reach rule (_walkClear). next: benchmark (bench.sh), checks, golden.
+- bench (bench.txt; headless --json, seed 1 auto, two reps): siege-train tickAvg base 2.86/2.72, fix1 3.25/3.37, fix2 3.27/3.38;
+  flood base 4.37/4.47, fix1 4.61/4.97, fix2 4.77/4.99. But time inside _draft itself (dtime.mjs, siege-train s1): base 24 ms total
+  (4.2 us/call), fix1 31 ms (7.3 us), fix2 41 ms (9.6 us) of ~24-29 s step time -> the step-time rise is the battle changing
+  (more attackers alive, 4108 vs 3853 left), not the scan.
+- running checks crews throwdown catapults stuck door -> checks.txt
