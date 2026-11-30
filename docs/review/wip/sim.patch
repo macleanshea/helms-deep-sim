@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/66] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/68] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/66] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/68] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/66] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/68] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/66] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/68] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/66] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/68] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/66] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/68] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/66] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/68] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/66] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/68] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/66] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/68] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/66] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/68] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/66] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/68] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/66] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/68] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/66] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/68] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/66] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/68] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1139,7 +1139,7 @@ index cdfd77a..58b1b51 100644
 From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:54:04 +0000
-Subject: [PATCH 15/66] The survivors of a siege tower destroyed or stuck on
+Subject: [PATCH 15/68] The survivors of a siege tower destroyed or stuck on
  its way form a company of their own, not part of the misc group
 
 kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
@@ -1182,7 +1182,7 @@ index db66d1c..31b0bc1 100644
 From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:57:11 +0000
-Subject: [PATCH 16/66] A siege tower left without a crew at the foot of the
+Subject: [PATCH 16/68] A siege tower left without a crew at the foot of the
  wall lets its company out after 40 s, as one left short of it does
 
 The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
@@ -1223,7 +1223,7 @@ index 31b0bc1..238ea69 100644
 From bfe820f768327534dc4a74101739d978076e2d5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:49:58 +0000
-Subject: [PATCH 17/66] The price of a shut door in a path is DOOR_COST,
+Subject: [PATCH 17/68] The price of a shut door in a path is DOOR_COST,
  exported from sim.js, in warlord.js's field solve too (it wrote 310)
 
 cfl-f1
@@ -1285,7 +1285,7 @@ index 58b1b51..049793a 100644
 From 0ee1ae0afb7f88035429e9dbf4866c1c70b5bc8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:50:52 +0000
-Subject: [PATCH 18/66] The field slots F_RING and F_POSTG are defined once, in
+Subject: [PATCH 18/68] The field slots F_RING and F_POSTG are defined once, in
  warlord.js, and lashed.js imports them; sim.js tests a field past the back
  doors as > F_POST, not >= 6
 
@@ -1365,7 +1365,7 @@ index 049793a..58e23f1 100644
 From 5e55c69fb9822f7e2e6bd5d54194e55f60f6da61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:08 +0000
-Subject: [PATCH 19/66] sim.js names the company modes F_MARCH, F_LOOSE and
+Subject: [PATCH 19/68] sim.js names the company modes F_MARCH, F_LOOSE and
  F_STAND, imported from company.js, where it compared gForm with 1, 2 and 3
 
 The state numbers in company.js and lashed.js were named by 3e1884d.
@@ -1435,7 +1435,7 @@ index 089eb3f..3b5dcc5 100644
 From 1ce38d33155012817e060922d57c33ec8a55d031 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:16 +0000
-Subject: [PATCH 20/66] DX and DY in flow.js and LASHED_COST in lashed.js are
+Subject: [PATCH 20/68] DX and DY in flow.js and LASHED_COST in lashed.js are
  no longer exported: no other file uses them
 
 company.js keeps F_MARCH, F_LOOSE and F_STAND exported, as sim.js now imports them.
@@ -1481,7 +1481,7 @@ index fa66b4c..b6c4442 100644
 From 6465220a28b2da685f9ab745edc2be2b083fa656 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:38 +0000
-Subject: [PATCH 21/66] Dead code in company.js removed: an unused tg kept
+Subject: [PATCH 21/68] Dead code in company.js removed: an unused tg kept
  quiet with void, a min that never bit, a test that was always true, a branch
  whose result was overwritten, _gapSeek's unread return value and
  _groundDefNear's unread _ndx/_ndy
@@ -1579,7 +1579,7 @@ index 84f7a7d..e1eaedd 100644
 From 93ded57ad76f52a65a88beae45381f88c6138e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:47 +0000
-Subject: [PATCH 22/66] Comments corrected: mode 3 is also the halt at the
+Subject: [PATCH 22/68] Comments corrected: mode 3 is also the halt at the
  forming-up line; _gapSeek takes any open cell beside the wire; MATE_WAIT
  counts from when the pair was made, not from when the mate stopped closing
 
@@ -1636,7 +1636,7 @@ index b6c4442..b62a2c7 100644
 From eeba74da4f2749c80eaefcb00e049a6d47e642c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:02 +0000
-Subject: [PATCH 23/66] navGround is built once in the constructor beside
+Subject: [PATCH 23/68] navGround is built once in the constructor beside
  navOrc, not lazily by the same expression in lashed.js and warlord.js
 
 cfl-f11
@@ -1694,7 +1694,7 @@ index 58e23f1..c4c5d06 100644
 From 9fd165a73b8601d864b3868db09c0e652238e443 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:08 +0000
-Subject: [PATCH 24/66] _ringHeadAt tests mseg once: it is map.seg, so the
+Subject: [PATCH 24/68] _ringHeadAt tests mseg once: it is map.seg, so the
  second test was the same one
 
 cfl-f5
@@ -1725,7 +1725,7 @@ index 4c0d931..eed1a96 100644
 From fcff4e33fc4be585c1c3f95ac8aad677d3e6f8ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:12 +0000
-Subject: [PATCH 25/66] lashed.js reads a ladder crew's least from the unit
+Subject: [PATCH 25/68] lashed.js reads a ladder crew's least from the unit
  table, as sim.js and company.js do, in place of a literal 2
 
 cfl-f12
@@ -1774,7 +1774,7 @@ index eed1a96..a48dba5 100644
 From 1bebc373ad6e6301915cefeeca7b919e34fb547e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:19 +0000
-Subject: [PATCH 26/66] FlowSolver ignores a source on an impassable cell:
+Subject: [PATCH 26/68] FlowSolver ignores a source on an impassable cell:
  seeded, its neighbors came out 8192 too far and the field led away from it
 
 cfl-f13
@@ -1815,7 +1815,7 @@ index 61342e8..18dc9d3 100644
 From 1f07b4b7eabb32b964fc507fbe2b6a1f97c9d441 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:34 +0000
-Subject: [PATCH 27/66] MAXG is defined once, in morale.js, which hands out the
+Subject: [PATCH 27/68] MAXG is defined once, in morale.js, which hands out the
  group numbers; company.js and platoon.js import it
 
 The defender-grid part of the finding was done in 3e1884d.
@@ -1879,7 +1879,7 @@ index f3e0f02..38bfb39 100644
 From 811c3632f01833fcf6266fe24dfdb68919151e89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:58:11 +0000
-Subject: [PATCH 28/66] One man counts for at most 20 m in his company's
+Subject: [PATCH 28/68] One man counts for at most 20 m in his company's
  roll-call, so that one or two stragglers far behind no longer halt the whole
  company and dissolve it
 
@@ -1953,7 +1953,7 @@ index 592c65f..f5551e0 100644
 From cf87d876f33e49cebf8c63e9a654a5defa31b8dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:03:05 +0000
-Subject: [PATCH 29/66] A man in a rock cell may step off it only onto open
+Subject: [PATCH 29/68] A man in a rock cell may step off it only onto open
  ground level with it or below: no longer up the Hornburg's rock to the shelf
  under the ring wall
 
@@ -1991,7 +1991,7 @@ index c8bf355..4eb8f68 100644
 From 25300008215ec2e2211e95718ea02091ecd87777 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:05:01 +0000
-Subject: [PATCH 30/66] A company's trail point is dropped where the front rank
+Subject: [PATCH 30/68] A company's trail point is dropped where the front rank
  crossed the 1.5 m mark, not a step past it, so a marching company is as deep
  as gDepth says
 
@@ -2041,7 +2041,7 @@ index f5551e0..2723ddd 100644
 From eb3f361e175e9dabcb14d69cbb491ee2cfb4f8fe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:11:26 +0000
-Subject: [PATCH 31/66] A company's stall clock is cleared while it stands
+Subject: [PATCH 31/68] A company's stall clock is cleared while it stands
  halted or loose, so it no longer dissolves the tick it steps off after a halt
 
 Count of company-ticks holding a stale stall clock while not marching: garrison stand-in commander 16586 -> 0, three-hundred 10071 -> 0.
@@ -2077,7 +2077,7 @@ index 2723ddd..021d9cb 100644
 From abc0e871912a5d368c40315d55b46dfe300599b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:18:01 +0000
-Subject: [PATCH 32/66] A company that re-forms from loose order asks for a
+Subject: [PATCH 32/68] A company that re-forms from loose order asks for a
  fresh share-out of the frontage, in place of keeping a slot from one it took
  no part in
 
@@ -2118,7 +2118,7 @@ index 021d9cb..11c532a 100644
 From 20d7bff9802fab23f1bf03857c6e9ac745a5e640 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:20:01 +0000
-Subject: [PATCH 33/66] _headTarget's prefilter lets through a ladder head up
+Subject: [PATCH 33/68] _headTarget's prefilter lets through a ladder head up
  to range + 10 m away, as the 10 m look round the head allows; bd + 400 was a
  margin of about 2 m
 
@@ -2155,7 +2155,7 @@ index a48dba5..13e07dc 100644
 From 153ca0df442fa6c29646147cc566d818084b659f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:47:57 +0000
-Subject: [PATCH 34/66] platoon.js no longer tests a defender group for a rout
+Subject: [PATCH 34/68] platoon.js no longer tests a defender group for a rout
  state it can never hold: morale.js gives the garrison's groups G_OK or
  G_SHAKEN only; _orcMassNear's fallback range inside `if (w)` is dropped
 
@@ -2216,7 +2216,7 @@ index 38bfb39..c5a2cb2 100644
 From 07108662af5beca9d13ef36cd4418ce478bd0a3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:08 +0000
-Subject: [PATCH 35/66] platoon.js comments corrected: a platoon looks round
+Subject: [PATCH 35/68] platoon.js comments corrected: a platoon looks round
  every 2 s, not twice a second; the remnant rule applies to manual platoons
  too; a party's record also holds k, lx, ly
 
@@ -2282,7 +2282,7 @@ index c5a2cb2..2de7f86 100644
 From 39e88c0b7292027f8c8a81eb08c1dc673609f7e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:25 +0000
-Subject: [PATCH 36/66] A platoon's morale is kept at 0 or above when its cap
+Subject: [PATCH 36/68] A platoon's morale is kept at 0 or above when its cap
  goes below it: six breaks stored -8, shown as "Morale -8%"
 
 The two ends of the clamp are tested one after the other, not as either-or. The cap itself is unchanged.
@@ -2317,7 +2317,7 @@ index afb5156..25140b2 100644
 From 958d347ec1c6456aea8e0221dc112109473f7410 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:31 +0000
-Subject: [PATCH 37/66] isPlatoon removed from platoon.js: nothing imports it,
+Subject: [PATCH 37/68] isPlatoon removed from platoon.js: nothing imports it,
  and main.js makes the same test where it selects a platoon
 
 isplatoon-unused
@@ -2347,7 +2347,7 @@ index 2de7f86..43ec13a 100644
 From 927e0383b75811673cfb57bc429a95cdc3727190 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:47 +0000
-Subject: [PATCH 38/66] docs/engine-redesign.md: the return to post after 30 s
+Subject: [PATCH 38/68] docs/engine-redesign.md: the return to post after 30 s
  is a ground reserve's; a platoon shifted along its wall stays where it went,
  as the code has it
 
@@ -2386,7 +2386,7 @@ index 1a721d2..66b70c3 100644
 From 61493a6b6b7701f8780d24ea821536c3df54ed6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:55:44 +0000
-Subject: [PATCH 39/66] A platoon gone back for ammo leaves the re-arming task
+Subject: [PATCH 39/68] A platoon gone back for ammo leaves the re-arming task
  when there is nothing left to draw, and a return to post that could not start
  no longer wipes the post
 
@@ -2457,7 +2457,7 @@ index 43ec13a..7deb6ff 100644
 From 60edeaaca74616775b2ebc8bcb2137586d918f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:58:21 +0000
-Subject: [PATCH 40/66] A platoon sent to the Hornburg, by a fall-back or a
+Subject: [PATCH 40/68] A platoon sent to the Hornburg, by a fall-back or a
  rout, gives up its auto task and its remembered post: it no longer walks back
  out
 
@@ -2496,7 +2496,7 @@ index 4eb8f68..98e58fb 100644
 From b5a51d89798521c2b86f0a07e3afaeee2b862323 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:08:38 +0000
-Subject: [PATCH 41/66] A ladder party's recall takes only the men still posted
+Subject: [PATCH 41/68] A ladder party's recall takes only the men still posted
  at that ladder: one ordered elsewhere since keeps his new place
 
 The recall sent every living party man to the party's old post, whatever had been ordered since: a move by the
@@ -2541,7 +2541,7 @@ index 7deb6ff..94e4fe9 100644
 From 88e417298a2c5926573d9b9b919dd172e7a20cca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:11:14 +0000
-Subject: [PATCH 42/66] A platoon joined from small formations is exempt or not
+Subject: [PATCH 42/68] A platoon joined from small formations is exempt or not
  by its size once joined, not by the first formation's
 
 A formation of fewer than five men is placed as an exempt group (no morale, no pinning, no moves of its own, not
@@ -2586,7 +2586,7 @@ index 94e4fe9..2338895 100644
 From b693eaedd26b8b1d8bb67efdd313421381bfde63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:14:12 +0000
-Subject: [PATCH 43/66] An auto platoon's post is where the man nearest its
+Subject: [PATCH 43/68] An auto platoon's post is where the man nearest its
  centroid stands, not the centroid, which for a platoon along a bowed wall is
  off the walk
 
@@ -2676,7 +2676,7 @@ index 2338895..090159a 100644
 From bc38b50b398c0ff74c0eac31d06f85407928a864 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:16:26 +0000
-Subject: [PATCH 44/66] The search for the nearest man to send to a ladder
+Subject: [PATCH 44/68] The search for the nearest man to send to a ladder
  passes over mortar gunners: a battery nearest the ladder gave no party at all
 
 A battery of six or more mortars on a wall walk is an auto group like a platoon, so its gunner could be the nearest
@@ -2713,7 +2713,7 @@ index 090159a..0093262 100644
 From be6ac0a0d0773e411125d34313a31262f3206244 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:18:39 +0000
-Subject: [PATCH 45/66] The rout and the ordered fall-back share one test for a
+Subject: [PATCH 45/68] The rout and the ordered fall-back share one test for a
  man outside the Hornburg: a platoon that breaks on a bastion of the ring
  stays on it
 
@@ -2795,7 +2795,7 @@ index 98e58fb..fc9f145 100644
 From 7144cf45fc71474857c5d04fc08684ce5df83c14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:20:46 +0000
-Subject: [PATCH 46/66] A remnant joins a platoon in its own court of the
+Subject: [PATCH 46/68] A remnant joins a platoon in its own court of the
  Hornburg only, as formations are joined when the battle opens
 
 _remnant matched on the level alone, which cannot tell the courts apart: a remnant in the outer court joined a
@@ -2854,7 +2854,7 @@ index 0093262..e4e1624 100644
 From 706c0a70ebbea9b177ea27da465011af262f5858 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:00:40 +0000
-Subject: [PATCH 47/66] A horde with no line troops goes in at once: warg
+Subject: [PATCH 47/68] A horde with no line troops goes in at once: warg
  riders alone were held in reserve for a breach nothing on the field could
  make, and loosed to hunt they halted at the forming-up line for good
 
@@ -2887,7 +2887,7 @@ index c4c5d06..affa930 100644
 From 65054826038dc0df79a90ce4d230711bb585ea03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:01:22 +0000
-Subject: [PATCH 48/66] A wave all on the field whose line troops are dead
+Subject: [PATCH 48/68] A wave all on the field whose line troops are dead
  before it stepped off counts as gone in: its warg riders, loosed at a breach
  or to hunt, were halted at the forming-up line while other waves still waited
 
@@ -2947,7 +2947,7 @@ index affa930..6a40fec 100644
 From 3fb1db8c092f1e8553e8f1f77af39850b70a5875 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:16 +0000
-Subject: [PATCH 49/66] Uruk captains put down together are a group each, and
+Subject: [PATCH 49/68] Uruk captains put down together are a group each, and
  the warlord lends a captain only where that narrows the gap: a formation of
  two went back and forth between forces every 31 s
 
@@ -3002,7 +3002,7 @@ index 6a40fec..08c2f8b 100644
 From f568054962bf33cb83248d022471e9bea6ecaf18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:40 +0000
-Subject: [PATCH 50/66] The note that the warg riders are waiting for a breach
+Subject: [PATCH 50/68] The note that the warg riders are waiting for a breach
  is held back while they are out hunting
 
 wl-waiting-note-while-hunting
@@ -3033,7 +3033,7 @@ index 08c2f8b..aadc0e3 100644
 From 462db8d4bc5e7f8305f1de99ab5c6d50ddcf1c0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:47 +0000
-Subject: [PATCH 51/66] At a rout the waves still waiting are dropped from the
+Subject: [PATCH 51/68] At a rout the waves still waiting are dropped from the
  director's list, so the HUD no longer counts down to one that has melted away
 
 dir-next-wave-after-rout
@@ -3063,7 +3063,7 @@ index 49defdc..5933b95 100644
 From b62eecc03d73bea13466a94680425ae307b11f56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:03:49 +0000
-Subject: [PATCH 52/66] Leftovers of per-formation step-off timing removed from
+Subject: [PATCH 52/68] Leftovers of per-formation step-off timing removed from
  warlord.js: travel(), wl.gdef and the loop in _wlStart that set again the
  waits _spawnGroup had set; the comments now say a wave halts at the
  forming-up line
@@ -3178,7 +3178,7 @@ index aadc0e3..66ef928 100644
 From 47321df88c5bfa2e7bdc49bd94b2d36aaa1f4a6d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:04:34 +0000
-Subject: [PATCH 53/66] Director state that was written and never read is
+Subject: [PATCH 53/68] Director state that was written and never read is
  removed: a wave's left and depth, dir.aimY and its fallback in the ladder
  aim, waveInfo's eta, lullS and next.note, and the import of C; waveInfo's
  comment lists what it returns
@@ -3328,7 +3328,7 @@ index 66ef928..f0b8a1a 100644
 From 7d7dab090c2a4c14183340f22d6bfde3ccbfbf95 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:01 +0000
-Subject: [PATCH 54/66] _captain no longer sums a total it never reads, and
+Subject: [PATCH 54/68] _captain no longer sums a total it never reads, and
  tests a company once for both passes; a wave's plan no longer stores its
  kind, which nothing read
 
@@ -3382,7 +3382,7 @@ index f0b8a1a..239bce6 100644
 From ffa5592841291b34bb7b3a5811c24bb5879c492c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:35 +0000
-Subject: [PATCH 55/66] The gate and the back doors as a force's objective are
+Subject: [PATCH 55/68] The gate and the back doors as a force's objective are
  SEC_GATE and SEC_POST, beside SEC_RING in warlord.js, where warlord.js,
  sim.js and company.js wrote 3, 4 and 5
 
@@ -3532,7 +3532,7 @@ index 239bce6..0e8bf82 100644
 From 3a7d59a640f508a19dee33cc36b9fbf223a2a15e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:53 +0000
-Subject: [PATCH 56/66] warlord.js comment corrected: a sector must be quiet
+Subject: [PATCH 56/68] warlord.js comment corrected: a sector must be quiet
  for seven looks running before the horde surges at it, not two
 
 wl-comments-out-of-step
@@ -3563,7 +3563,7 @@ index 0e8bf82..6b36931 100644
 From 8d59d339066855fd42252728b30f50dc706b0173 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:10:03 +0000
-Subject: [PATCH 57/66] A wave planned for the Hornburg's back doors and ring
+Subject: [PATCH 57/68] A wave planned for the Hornburg's back doors and ring
  while the Deeping Wall was given up turns on the wall when it comes on after
  the wall is manned again, as the forces already on the field do
 
@@ -3598,7 +3598,7 @@ index 6b36931..840e63c 100644
 From e50f01fb24180826888f0396d5bab1f361bfd2a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:13:53 +0000
-Subject: [PATCH 58/66] A wave with a ram aimed at the center puts its northern
+Subject: [PATCH 58/68] A wave with a ram aimed at the center puts its northern
  force on the center with the middle one: half the time the southern force was
  picked, and then sent to cover the ram, leaving one force on the main effort
 
@@ -3642,7 +3642,7 @@ index 840e63c..f545e6b 100644
 From 762accc71f5da03f236eeb4f4469f78aa5ecc521 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:19:22 +0000
-Subject: [PATCH 59/66] The late wheel is spent by a force of the main effort
+Subject: [PATCH 59/68] The late wheel is spent by a force of the main effort
  only: a supporting force first within sight of the wall used up the wave's
  one look without looking
 
@@ -3679,7 +3679,7 @@ index f545e6b..b41c6a7 100644
 From e67efe8d2c20e4b14c8cfe8fb8f82a968d946575 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:01:09 +0000
-Subject: [PATCH 60/66] Reinforce aimed where nobody can stand is refused, not
+Subject: [PATCH 60/68] Reinforce aimed where nobody can stand is refused, not
  charged: the call took its 4 command points and its cooldown, the helicopter
  came and went, and no one got off
 
@@ -3725,7 +3725,7 @@ index 6aad196..9114ae9 100644
 From 60150016795457bc3ac04f4793b78df39c095162 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:02 +0000
-Subject: [PATCH 61/66] A crate with no spot to stand on comes down at the drop
+Subject: [PATCH 61/68] A crate with no spot to stand on comes down at the drop
  point, inside the world: it went to a twelfth point 28 m off that was never
  tested, and Resupply called beyond the map's edge is refused
 
@@ -3777,7 +3777,7 @@ index 9114ae9..270e39c 100644
 From 270b55bfa2b14d4d5ab900ea5bca443692f0b2ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:35 +0000
-Subject: [PATCH 62/66] A bounty counts and shows only what the pool had room
+Subject: [PATCH 62/68] A bounty counts and shows only what the pool had room
  for: with command points at the cap it was added to cpStats and drawn as "+N
  CP" on the map though nothing was banked
 
@@ -3819,7 +3819,7 @@ index b381d80..9092231 100644
 From 21a4647dec05183a6b8fd151e62f506f59d0eeb2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:35 +0000
-Subject: [PATCH 63/66] engines.js says how far the crew draft reaches: the 3 x
+Subject: [PATCH 63/68] engines.js says how far the crew draft reaches: the 3 x
  3 block of 16 m cells round the engine, 16 to 32 m each way, where DRAFT_R2
  read as 45 m all round
 
@@ -3863,7 +3863,7 @@ index 1c6e356..a6472b7 100644
 From 3f4bb77dcd08a7dab51afc2a6c803db429a9da8c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:57 +0000
-Subject: [PATCH 64/66] Fields written and never read are removed: the
+Subject: [PATCH 64/68] Fields written and never read are removed: the
  transport helicopter's `until`, cpStats.calls and the `win` in scoreBattle's
  result
 
@@ -3944,7 +3944,7 @@ index 270e39c..b7012ac 100644
 From 754eadb7bb445a54469258839016baf354a53cba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:58 +0000
-Subject: [PATCH 65/66] FX_CALLS and MEDALS are no longer exported: each is
+Subject: [PATCH 65/68] FX_CALLS and MEDALS are no longer exported: each is
  used only in its own file
 
 fxqueue-score-unneeded-exports
@@ -3989,7 +3989,7 @@ index f053323..a3cbd31 100644
 From 36deac948304600abf1ab51b2c9480ba656d9144 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:03:40 +0000
-Subject: [PATCH 66/66] The pace under locked shields and the length of the
+Subject: [PATCH 66/68] The pace under locked shields and the length of the
  night are named once in config.js: SHIELD_PACE (0.7) and NIGHT (1200), where
  engines.js wrote their product with the Uruk-hai's speed as 3.36 and three
  files repeated 1200
@@ -4129,6 +4129,213 @@ index fb70cd7..6d99b6e 100644
      else if (x > this.gCapX[g] && speed > 3.3) speed = 3.3; // keeping behind the shield wall
      if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
      // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)
+-- 
+2.43.0
+
+
+From 8554a9f3b4f8bb9c0429dc2d8dc589cb7aff522b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:57:36 +0000
+Subject: [PATCH 67/68] The unit table no longer carries spr and turret: they
+ were cells of a sprite sheet, and nothing reads them (the renderer picks a
+ turret by the unit's key)
+
+units-spr-turret-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/config.js | 54 +++++++++++++++++++++++++--------------------------
+ 1 file changed, 27 insertions(+), 27 deletions(-)
+
+diff --git a/src/config.js b/src/config.js
+index f629681..42c85e6 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -85,73 +85,73 @@ export const C = { INF: 0, VEH: 1, GUN: 2, CACHE: 3, OBST: 4 };
+ 
+ export const UNITS = [
+   // ---- defenders (cost: requisition points, a rifleman being 10) -------
+-  { key: 'rifle', cost: 10, team: DEF, name: 'Rifleman', cls: C.INF, hp: 100, speed: 3.4, rad: 0.5, size: 3.4, spr: 0, w: 'rifle', ammo: 60, spacing: 2.0, supply: 1,
++  { key: 'rifle', cost: 10, team: DEF, name: 'Rifleman', cls: C.INF, hp: 100, speed: 3.4, rad: 0.5, size: 3.4, w: 'rifle', ammo: 60, spacing: 2.0, supply: 1,
+     desc: 'Cheap, reliable line infantry.' },
+-  { key: 'mg', cost: 30, team: DEF, name: 'Machine Gunner', cls: C.INF, hp: 110, speed: 2.8, rad: 0.6, size: 3.9, spr: 1, w: 'mg', ammo: 320, spacing: 2.6, supply: 2,
++  { key: 'mg', cost: 30, team: DEF, name: 'Machine Gunner', cls: C.INF, hp: 110, speed: 2.8, rad: 0.6, size: 3.9, w: 'mg', ammo: 320, spacing: 2.6, supply: 2,
+     desc: 'Pins attackers: they slow down and stop shooting.' },
+-  { key: 'marksman', cost: 30, team: DEF, name: 'Marksman', cls: C.INF, hp: 90, speed: 3.4, rad: 0.5, size: 3.4, spr: 2, w: 'sniper', ammo: 40, spacing: 2.4, supply: 1,
++  { key: 'marksman', cost: 30, team: DEF, name: 'Marksman', cls: C.INF, hp: 90, speed: 3.4, rad: 0.5, size: 3.4, w: 'sniper', ammo: 40, spacing: 2.4, supply: 1,
+     desc: 'Picks off captains, sappers and ladder crews.' },
+-  { key: 'grenadier', cost: 25, team: DEF, name: 'Grenadier', cls: C.INF, hp: 100, speed: 3.3, rad: 0.5, size: 3.4, spr: 3, w: 'gl', ammo: 30, spacing: 2.2, supply: 2,
++  { key: 'grenadier', cost: 25, team: DEF, name: 'Grenadier', cls: C.INF, hp: 100, speed: 3.3, rad: 0.5, size: 3.4, w: 'gl', ammo: 30, spacing: 2.2, supply: 2,
+     desc: 'Hits attackers massed at the foot of the wall.' },
+-  { key: 'at', cost: 30, team: DEF, name: 'Anti-Armor Gunner', cls: C.INF, hp: 100, speed: 3.0, rad: 0.55, size: 3.6, spr: 4, w: 'rocket', ammo: 10, spacing: 2.6, supply: 3,
++  { key: 'at', cost: 30, team: DEF, name: 'Anti-Armor Gunner', cls: C.INF, hp: 100, speed: 3.0, rad: 0.55, size: 3.6, w: 'rocket', ammo: 10, spacing: 2.6, supply: 3,
+     desc: 'Rockets for trolls and siege engines first, massed attackers when there are none.' },
+-  { key: 'mortar', cost: 60, team: DEF, name: 'Mortar Gunner', cls: C.INF, hp: 140, speed: 2.2, rad: 1.0, size: 5.2, spr: 5, w: 'mortar', ammo: 30, spacing: 6, supply: 4,
++  { key: 'mortar', cost: 60, team: DEF, name: 'Mortar Gunner', cls: C.INF, hp: 140, speed: 2.2, rad: 1.0, size: 5.2, w: 'mortar', ammo: 30, spacing: 6, supply: 4,
+     desc: 'Fires over walls. Holds fire near your own troops.' },
+-  { key: 'howitzer', cost: 220, team: DEF, name: 'Howitzer', cls: C.GUN, hp: 500, speed: 0, rad: 2.4, size: 10, spr: 6, w: 'howitzer', ammo: 24, spacing: 14, supply: 6,
++  { key: 'howitzer', cost: 220, team: DEF, name: 'Howitzer', cls: C.GUN, hp: 500, speed: 0, rad: 2.4, size: 10, w: 'howitzer', ammo: 24, spacing: 14, supply: 6,
+     desc: 'Heavy artillery that reaches the whole map. Cannot move.' },
+-  { key: 'ifv', cost: 260, team: DEF, name: 'Fighting Vehicle', cls: C.VEH, hp: 1800, speed: 9, rad: 2.4, size: 8.5, spr: 7, turret: 8, w: 'autocannon', ammo: 400, spacing: 10, supply: 5,
++  { key: 'ifv', cost: 260, team: DEF, name: 'Fighting Vehicle', cls: C.VEH, hp: 1800, speed: 9, rad: 2.4, size: 8.5, w: 'autocannon', ammo: 400, spacing: 10, supply: 5,
+     desc: 'Fast armored vehicle with a 30 mm autocannon.' },
+-  { key: 'tank', cost: 340, team: DEF, name: 'Main Battle Tank', cls: C.VEH, hp: 3600, speed: 8, rad: 2.8, size: 10.5, spr: 9, turret: 10, w: 'tankgun', ammo: 40, w2: 'coax', ammo2: 700, spacing: 12, supply: 6,
++  { key: 'tank', cost: 340, team: DEF, name: 'Main Battle Tank', cls: C.VEH, hp: 3600, speed: 8, rad: 2.8, size: 10.5, w: 'tankgun', ammo: 40, w2: 'coax', ammo2: 700, spacing: 12, supply: 6,
+     desc: 'Heavy armor. Its gun kills trolls; blades barely hurt it.' },
+-  { key: 'cache', cost: 80, team: DEF, name: 'Ammo Cache', cls: C.CACHE, hp: 300, speed: 0, rad: 1.6, size: 5.5, spr: 11, pool: 150, spacing: 8,
++  { key: 'cache', cost: 80, team: DEF, name: 'Ammo Cache', cls: C.CACHE, hp: 300, speed: 0, rad: 1.6, size: 5.5, pool: 150, spacing: 8,
+     desc: 'Re-arms nearby troops until it runs out.' },
+-  { key: 'cmd', cost: 80, team: DEF, name: 'Commander', cls: C.INF, hp: 170, speed: 3.2, rad: 0.6, size: 3.8, spr: 13, w: 'rifle', ammo: 60, spacing: 3.2, supply: 1, cmd: true, aura: 110,
++  { key: 'cmd', cost: 80, team: DEF, name: 'Commander', cls: C.INF, hp: 170, speed: 3.2, rad: 0.6, size: 3.8, w: 'rifle', ammo: 60, spacing: 3.2, supply: 1, cmd: true, aura: 110,
+     desc: 'Steadies troops within 110 m. Losing one shakes the garrison.' },
+-  { key: 'wire', cost: 3, team: DEF, name: 'Barbed Wire', cls: C.OBST, ob: 'wire', hp: 1, speed: 0, rad: 1.6, size: 4.4, spr: 14, spacing: 4,
++  { key: 'wire', cost: 3, team: DEF, name: 'Barbed Wire', cls: C.OBST, ob: 'wire', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
+     desc: 'Stops attackers until they cut through it or it is blown apart.' },
+-  { key: 'hedgehog', cost: 3, team: DEF, name: 'Anti-Vehicle Obstacle', cls: C.OBST, ob: 'av', hp: 1, speed: 0, rad: 1.6, size: 4.4, spr: 15, spacing: 4,
++  { key: 'hedgehog', cost: 3, team: DEF, name: 'Anti-Vehicle Obstacle', cls: C.OBST, ob: 'av', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
+     desc: 'Blocks siege engines until dragged aside. Shields anyone behind it.' },
+-  { key: 'mine', cost: 4, team: DEF, name: 'Anti-Personnel Mine', cls: C.OBST, ob: 'mine', hp: 1, speed: 0, rad: 0.5, size: 2.4, spr: 27, spacing: 3,
++  { key: 'mine', cost: 4, team: DEF, name: 'Anti-Personnel Mine', cls: C.OBST, ob: 'mine', hp: 1, speed: 0, rad: 0.5, size: 2.4, spacing: 3,
+     desc: 'Hidden from attackers. Explodes once when stepped on.' },
+-  { key: 'claymore', cost: 10, team: DEF, name: 'Claymore', cls: C.OBST, ob: 'claymore', hp: 1, speed: 0, rad: 0.5, size: 2.6, spr: 28, spacing: 7,
++  { key: 'claymore', cost: 10, team: DEF, name: 'Claymore', cls: C.OBST, ob: 'claymore', hp: 1, speed: 0, rad: 0.5, size: 2.6, spacing: 7,
+     desc: 'Directional mine. Blasts a cone when a group closes in.' },
+-  { key: 'crate', team: DEF, name: 'Ammo Crate', cls: C.CACHE, hp: 200, speed: 0, rad: 1.2, size: 4, spr: 12, pool: 60, spacing: 6, hidden: true,
++  { key: 'crate', team: DEF, name: 'Ammo Crate', cls: C.CACHE, hp: 200, speed: 0, rad: 1.2, size: 4, pool: 60, spacing: 6, hidden: true,
+     desc: 'Air-dropped ammo.' },
+   // ---- attackers -------------------------------------------------------
+-  { key: 'uruk', team: ORC, name: 'Uruk-hai', role: R.MELEE, hp: 130, speed: 4.8, rad: 0.5, size: 3.2, spr: 16, mdmg: 24, mreload: 1.0, reach: 1.3, spacing: 1.7, armor: A.FLESH,
++  { key: 'uruk', team: ORC, name: 'Uruk-hai', role: R.MELEE, hp: 130, speed: 4.8, rad: 0.5, size: 3.2, mdmg: 24, mreload: 1.0, reach: 1.3, spacing: 1.7, armor: A.FLESH,
+     desc: 'Armored heavy infantry. The bulk of the horde.',
+     note: 'Carry and escort the siege engines, lock shields as they close in, and storm the ladders.', counter: 'Explosives, wire and flanking fire break a shield wall. Rifles kill the exposed.' },
+-  { key: 'archer', team: ORC, name: 'Crossbow Uruk', role: R.ARCHER, hp: 90, speed: 4.5, rad: 0.5, size: 3.2, spr: 17, w: 'xbow', mdmg: 18, mreload: 1.2, reach: 1.3, spacing: 1.8, armor: A.FLESH,
++  { key: 'archer', team: ORC, name: 'Crossbow Uruk', role: R.ARCHER, hp: 90, speed: 4.5, rad: 0.5, size: 3.2, w: 'xbow', mdmg: 18, mreload: 1.2, reach: 1.3, spacing: 1.8, armor: A.FLESH,
+     desc: 'Fires volleys. Weak against troops behind battlements.',
+     note: 'Shoot from behind large shields to pin the wall while the ladders go up. They rarely kill.', counter: 'Rifles and marksmen. A commander nearby steadies pinned platoons.' },
+-  { key: 'berserker', team: ORC, name: 'Berserker', role: R.MELEE, hp: 320, speed: 6.4, rad: 0.55, size: 3.7, spr: 18, mdmg: 50, mreload: 0.8, reach: 1.5, spacing: 2.2, armor: A.FLESH, hvt: 1, pri: 1.4, fearless: true,
++  { key: 'berserker', team: ORC, name: 'Berserker', role: R.MELEE, hp: 320, speed: 6.4, rad: 0.55, size: 3.7, mdmg: 50, mreload: 0.8, reach: 1.5, spacing: 2.2, armor: A.FLESH, hvt: 1, pri: 1.4, fearless: true,
+     desc: 'Fast and very tough. First up the ladders; cannot be pinned.',
+     note: 'Wait until the ladders are nearly up, then climb first to hold the top.', counter: 'Marksmen as they charge. Keep troops at the top of every ladder.' },
+-  { key: 'warg', team: ORC, name: 'Warg Rider', role: R.MELEE, hp: 240, speed: 10.5, rad: 0.9, size: 5.4, spr: 19, mdmg: 40, mreload: 0.9, reach: 1.8, spacing: 3.2, armor: A.FLESH, cav: true,
++  { key: 'warg', team: ORC, name: 'Warg Rider', role: R.MELEE, hp: 240, speed: 10.5, rad: 0.9, size: 5.4, mdmg: 40, mreload: 0.9, reach: 1.8, spacing: 3.2, armor: A.FLESH, cav: true,
+     desc: 'Fast cavalry. Hard to pin.',
+     note: 'Wait out of range for a breach, then raid the Deep. They attack troops outside the walls.', counter: 'Keep a reserve inside the wall. Do not leave infantry in the open.' },
+-  { key: 'chief', team: ORC, name: 'Uruk Captain', role: R.MELEE, hp: 650, speed: 4.6, rad: 0.65, size: 4.4, spr: 29, mdmg: 60, mreload: 0.9, reach: 1.6, spacing: 7, armor: A.FLESH, hvt: 1, pri: 3, cmd: true, aura: 95,
++  { key: 'chief', team: ORC, name: 'Uruk Captain', role: R.MELEE, hp: 650, speed: 4.6, rad: 0.65, size: 4.4, mdmg: 60, mreload: 0.9, reach: 1.6, spacing: 7, armor: A.FLESH, hvt: 1, pri: 3, cmd: true, aura: 95,
+     desc: 'Steadies nearby companies. They waver when the captain dies.',
+     note: 'Companies near a captain rarely rout. Nearby troops absorb most shots aimed at the captain.', counter: 'Thin the escort with explosives, then use Focus Fire on the captain.' },
+-  { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, spr: 20, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
++  { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
+     desc: 'Shrugs off rifle fire. Smashes gates, walls and vehicles.',
+     note: 'Pushes siege towers, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
+-  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spr: 21, spacing: 9, armor: A.FLESH, big: true, hvt: 1, pri: 1.2,
++  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, armor: A.FLESH, big: true, hvt: 1, pri: 1.2,
+     crew: { need: 6, min: 2, troll: 0, hp: 900, box: [5.2, 0.4], slots: [[3.6, 0.7], [3.6, -0.7], [0, 0.7], [0, -0.7], [-3.6, 0.7], [-3.6, -0.7]] },
+     desc: 'Raises a ladder so infantry can scale the Deeping Wall. Two lashed together reach the Hornburg.',
+     note: 'Six Uruk-hai carry each ladder. Bullets hurt only the carriers, and others replace them.', counter: 'Marksmen on the carriers, explosives on the ladder, and troops on the wall to throw it down.' },
+-  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, spr: 23, sdmg: 230, spacing: 10, armor: A.WOOD, big: true, heavy: true, hvt: 2,
++  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+     crew: { need: 8, min: 3, troll: 0, roof: true, box: [3.0, 1.2], slots: [[1.9, 0.85], [1.9, -0.85], [0, 0.85], [0, -0.85], [-1.9, 0.85], [-1.9, -0.85], [-3.7, 0.6], [-3.7, -0.6]] },
+     desc: 'Climbs the causeway to breach the Hornburg gate.',
+     note: 'Eight Uruk-hai push it under a roof that shields them from the wall. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
+-  { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spr: 24, spacing: 4, armor: A.FLESH, hvt: 1,
++  { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spacing: 4, armor: A.FLESH, hvt: 1,
+     desc: 'Carries a charge to the culvert to breach the wall.',
+     note: 'Hides in the ranks and sprints for the culvert at the last moment.', counter: 'Marksmen as it sprints. Mines and wire in front of the culvert.' },
+-  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, spr: 25, w: 'rock', spacing: 12, armor: A.WOOD, big: true, heavy: true, hvt: 2,
++  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+     crew: { need: 6, min: 2, troll: 0, box: [2.6, 2.0], slots: [[-3.4, 1.6], [-3.4, -1.6], [-1.2, 3.0], [-1.2, -3.0], [1.2, 3.0], [1.2, -3.0]] },
+     desc: 'Hurls rocks at defenders from a distance.',
+     note: 'Hunt mortars that stay put, batter the wall where trolls attack, or pin a sector.', counter: 'Howitzers, mortars and air strikes. Move mortars they are targeting, or hold their fire.' },
+-  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spr: 30, spacing: 18, armor: A.WOOD, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
++  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, armor: A.WOOD, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
+     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
+     desc: 'Rolls to the wall and unloads 50 Uruk-hai onto it.',
+     note: 'Trolls push it ahead of its wave to reach the wall with the ladders. Small arms cannot stop it.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
+-- 
+2.43.0
+
+
+From 3bd26794d456c4c58a0a4d27e9d1f9797ad143f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:58:17 +0000
+Subject: [PATCH 68/68] The armor class WOOD and its column of ARMOR_MULT are
+ gone, with the armor of the four crewed engines: an engine takes the ENGINE
+ column by its crew, so neither was ever looked up (HE read as x1.5 against
+ timber; it is x1)
+
+crewed-armor-and-wood-column-dead
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/config.js | 29 +++++++++++++++--------------
+ 1 file changed, 15 insertions(+), 14 deletions(-)
+
+diff --git a/src/config.js b/src/config.js
+index 42c85e6..48d74c4 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -29,20 +29,21 @@ export const OB = { WIRE: 1, AV: 2 };
+ export const WIRE_HP = 1000, AV_HP = 1500;
+ 
+ // armor classes
+-export const A = { FLESH: 0, HEAVY: 1, WOOD: 2, INF: 3, VEH: 4, GUN: 5, ENGINE: 6 };
++export const A = { FLESH: 0, HEAVY: 1, INF: 2, VEH: 3, GUN: 4, ENGINE: 5 };
+ // damage kinds
+ export const K = { BULLET: 0, HEAVY: 1, HE: 2, AP: 3, MELEE: 4, BOLT: 5, ROCK: 6, SMASH: 7 };
+ 
+-// damage multiplier [kind][armor]. ENGINE is a crewed siege engine: small arms cannot hurt the timber, only its carriers.
++// damage multiplier [kind][armor]. ENGINE is a crewed siege engine, which is given no armor of its own in the unit table (sim.js takes
++// this column for anything with a `crew`): small arms cannot hurt the timber, only its carriers.
+ export const ARMOR_MULT = [
+-  /* bullet */ [1, 0.22, 0.12, 1, 0.3, 0.6, 0],
+-  /* heavy  */ [1, 0.7, 0.6, 1, 1, 1, 0.5],
+-  /* he     */ [1, 0.75, 1.5, 1, 0.5, 1, 1],
+-  /* ap     */ [1, 1.3, 0.45, 1, 1, 1, 0.45],
+-  /* melee  */ [1, 1, 1, 1, 0.12, 0.5, 1],
+-  /* bolt   */ [1, 1, 1, 1, 0.03, 0.3, 1],
+-  /* rock   */ [1, 1, 1, 1, 0.8, 1, 1],
+-  /* smash  */ [1, 1, 1, 1, 1, 1, 1],
++  /* bullet */ [1, 0.22, 1, 0.3, 0.6, 0],
++  /* heavy  */ [1, 0.7, 1, 1, 1, 0.5],
++  /* he     */ [1, 0.75, 1, 0.5, 1, 1],
++  /* ap     */ [1, 1.3, 1, 1, 1, 0.45],
++  /* melee  */ [1, 1, 1, 0.12, 0.5, 1],
++  /* bolt   */ [1, 1, 1, 0.03, 0.3, 1],
++  /* rock   */ [1, 1, 1, 0.8, 1, 1],
++  /* smash  */ [1, 1, 1, 1, 1, 1],
+ ];
+ 
+ // tracer styles (see fx.js)
+@@ -136,22 +137,22 @@ export const UNITS = [
+   { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
+     desc: 'Shrugs off rifle fire. Smashes gates, walls and vehicles.',
+     note: 'Pushes siege towers, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
+-  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, armor: A.FLESH, big: true, hvt: 1, pri: 1.2,
++  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, big: true, hvt: 1, pri: 1.2,
+     crew: { need: 6, min: 2, troll: 0, hp: 900, box: [5.2, 0.4], slots: [[3.6, 0.7], [3.6, -0.7], [0, 0.7], [0, -0.7], [-3.6, 0.7], [-3.6, -0.7]] },
+     desc: 'Raises a ladder so infantry can scale the Deeping Wall. Two lashed together reach the Hornburg.',
+     note: 'Six Uruk-hai carry each ladder. Bullets hurt only the carriers, and others replace them.', counter: 'Marksmen on the carriers, explosives on the ladder, and troops on the wall to throw it down.' },
+-  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, armor: A.WOOD, big: true, heavy: true, hvt: 2,
++  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, big: true, heavy: true, hvt: 2,
+     crew: { need: 8, min: 3, troll: 0, roof: true, box: [3.0, 1.2], slots: [[1.9, 0.85], [1.9, -0.85], [0, 0.85], [0, -0.85], [-1.9, 0.85], [-1.9, -0.85], [-3.7, 0.6], [-3.7, -0.6]] },
+     desc: 'Climbs the causeway to breach the Hornburg gate.',
+     note: 'Eight Uruk-hai push it under a roof that shields them from the wall. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
+   { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spacing: 4, armor: A.FLESH, hvt: 1,
+     desc: 'Carries a charge to the culvert to breach the wall.',
+     note: 'Hides in the ranks and sprints for the culvert at the last moment.', counter: 'Marksmen as it sprints. Mines and wire in front of the culvert.' },
+-  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, armor: A.WOOD, big: true, heavy: true, hvt: 2,
++  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, big: true, heavy: true, hvt: 2,
+     crew: { need: 6, min: 2, troll: 0, box: [2.6, 2.0], slots: [[-3.4, 1.6], [-3.4, -1.6], [-1.2, 3.0], [-1.2, -3.0], [1.2, 3.0], [1.2, -3.0]] },
+     desc: 'Hurls rocks at defenders from a distance.',
+     note: 'Hunt mortars that stay put, batter the wall where trolls attack, or pin a sector.', counter: 'Howitzers, mortars and air strikes. Move mortars they are targeting, or hold their fire.' },
+-  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, armor: A.WOOD, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
++  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
+     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
+     desc: 'Rolls to the wall and unloads 50 Uruk-hai onto it.',
+     note: 'Trolls push it ahead of its wave to reach the wall with the ladders. Small arms cannot stop it.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
 -- 
 2.43.0
 

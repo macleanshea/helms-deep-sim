@@ -65,3 +65,29 @@ Next: smoke.js on 5420, screenshots, uicheck, maplint; a page check of the Reinf
 - Page check of the refusals: fsem2/page.js <checkout> <port> <out> (arms the tool via app.armSupport, clicks the map; 5 min limit). Base commit extracted to fsem2/base (git archive cb4870c). First version (110 mouse moves at zoom 1.4) ran over 10 min holding the browser lock: stopped, rewritten to a few clicks.
   Before (fsem2/page-before.txt, older variant of the script): reinforce/supply on open ground work (cp 10 -> 6, toast "Reinforcements inbound"/"Resupply inbound"); the cliff and off-world clicks did not reach the map (mouse off the overlay), so no before figure for those from the page yet.
   After: queued behind another agent's smoke+uicheck on the lock (01:49).
+
+## Page check of the refusals, before and after (fsem2/page.js, final version; outputs fsem2/page-before.txt, fsem2/page-after.txt; screenshots fsem2/page-before/, fsem2/page-after/)
+first-night battle, tool armed with app.armSupport, one click on the map, cp set to 10 before each:
+- Reinforce on the cliffs, picked (1139, 154), 0 of 30 can land. Before: cp 10 -> 6, cooldown to 60, a helicopter, toast "Reinforcements inbound". After: cp stays 10, no cooldown, no aircraft, tool still armed (main.js plays deny).
+- Reinforce on open ground (712, 495): cp 10 -> 6, helicopter, toast, both before and after.
+- Resupply on open ground (706, 498): cp 10 -> 6, both.
+- Resupply off the world, picked (-10, 506). Before: cp 10 -> 6, 14 s on 1 unit outside the world, defBox[0] -18.4. After: cp stays 10, tool still armed, 0 units outside, defBox[0] 697.
+No page errors in either run.
+
+## Trial merge (git merge-tree --write-tree --name-only HEAD part6-app / part6-render / part6-tools): no conflicted files with any of the three.
+
+## FINAL STATE: HEAD 36deac9, tree clean. Seven commits: e67efe8, 6015001, 270b55b, 21a4647, 3f4bb77, 754eadb, 36deac9. No golden line moved by them.
+Per finding:
+- reinforce-unlandable-target-charged: fixed e67efe8 (toast in main.js left to the app team; sim.canLand(x, y) is there for it)
+- crew-pulled-into-wall-cells: fixed earlier, ca0c33f (re-checked: 0 carriers in wall cells in siege-train seed 1)
+- drops-spawn-at-untested-point: fixed 6015001
+- supply-stale-cache-slot: fixed earlier, 4604b6b (re-checked with fsem2/cache.mjs); no type guard added
+- draft-radius-never-applied: fixed 21a4647 (comments; scan unchanged)
+- bounty-at-cap-reported-in-full: fixed 270b55b
+- score-sections-breached-counts-gate: skipped here; made on part6-app f8b46a7 (same lines, the checker's exact text)
+- hud-strength-ignores-reinforcements: skipped; ui.js is the app team's (not yet changed on part6-app at 4ba8c2e: ui.js:431/433/716 still divide by sim.initial[0])
+- support-dead-fields: partly 3f4bb77; left after merge: `def: 4` x4 in config.js SUPPORT, `?? SUPPORT[k].def` in sim.js, config.js comment naming `def`
+- stats-reinforced-uninitialised: skipped here; made on part6-app 4ba8c2e
+- fxqueue-score-unneeded-exports: fixed 754eadb
+- engines-support-magic-numbers: fixed 36deac9 + 3e1884d (grid)
+Not run: npm run checks (30 min; no battle moved).
