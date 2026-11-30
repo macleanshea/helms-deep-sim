@@ -475,6 +475,5 @@ fall-back is bimodal and still pays, as the owner accepted. Room for everyone pe
 
 ## 10. Still open
 
-- Crossbows halt at volley range but do not yet time their volleys to the ladders going up.
 - Feints and a visible reserve for the horde; answering a sally.
 - The `rifles` yardstick and the behavior checks are reported in the pull request.
