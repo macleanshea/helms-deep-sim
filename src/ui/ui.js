@@ -692,7 +692,7 @@ export function buildUI(app, portraits) {
     onModalClose = null;
     modal.dataset.dismiss = '0';
     const kills = Object.entries(st.kills).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]);
-    const totalK = kills.reduce((a, b) => a + b[1], 0) + (st.kills.other || 0);
+    const totalK = sim.initial[ORC] - sim.count[ORC] - st.fled; // heads, as the Losses overlay and the score count them (the rows by weapon also count engines destroyed)
     const maxK = Math.max(1, ...kills.map((k) => k[1]));
     const lost = Object.entries(st.lostDef).sort((a, b) => b[1] - a[1]);
     const totalL = lost.reduce((a, b) => a + b[1], 0);
