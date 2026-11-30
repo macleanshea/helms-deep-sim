@@ -1496,7 +1496,7 @@ export class Sim {
     // fire discipline: the player's, or what an auto platoon keeps by itself as its ammo runs down (the closer of the two);
     // a focus-fire order lifts it for a man who can reach the circle (a mortar, its center), and only for what stands inside it:
     // own is the fire mode he keeps outside it
-    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? 1.2 : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
+    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? wallReach(this.segTop[this.mseg[c]]) : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
     let hold = this.holdR[i];
     if (hold >= 0) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
     const own = hold; if (fNear) hold = 0;
