@@ -1,7 +1,7 @@
 From c6134b6ddbb5694e9cb533ee5885ca7156097428 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 12:05:23 +0000
-Subject: [PATCH 1/3] The ram's left-hand carriers are no longer shed at the
+Subject: [PATCH 1/4] The ram's left-hand carriers are no longer shed at the
  turn onto the causeway: for a carrier in his place a roadway's walled side is
  judged from the engine's cell, not his own
 
@@ -94,7 +94,7 @@ index e9569a9..1b6b508 100644
 From 9b9360f459862d5e4f250955772f1df141f40edd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 18:11:29 +0000
-Subject: [PATCH 2/3] A carrier in his place crosses a roadway's walled side
+Subject: [PATCH 2/4] A carrier in his place crosses a roadway's walled side
  only where it is no higher than 1.6 m: c6134b6 waived the side at any height
  up to STEP, either way, for any carrier within 4.47 m of his place
 
@@ -167,7 +167,7 @@ index 1b6b508..3e05504 100644
 From 47059d8b1f5cb1dd17bda3e84190a5a21c3e0c5d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 19:51:50 +0000
-Subject: [PATCH 3/3] A carrier counts as in his place only on his engine's
+Subject: [PATCH 3/4] A carrier counts as in his place only on his engine's
  level: near his place in plan is no longer enough, so a man on the causeway
  above a ladder, or under the side of a causeway a ram is on, is not counted
  as a hand on it
@@ -231,6 +231,70 @@ index f4ca681..1ddb707 100644
 -      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[((this.y[e] / CELL) | 0) * GW + ((this.x[e] / CELL) | 0)] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
 +      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
 +      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[ce] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
+       return true;
+     }
+-- 
+2.43.0
+
+
+From 2c8afc2426ea390e8d33f4ec6dd06f15c46bf20a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 19:55:19 +0000
+Subject: [PATCH 4/4] A carrier refused the step to his place takes the part of
+ it the ground allows, as _move slides: the file on the side a ram hugs along
+ the causeway keeps abreast along the edge instead of standing while the ram
+ goes on
+
+On the causeway the ram's file on the side it hugs had its place over the roadway's walled side. canEnter refused the
+step, he stood, fell 4.47 m behind, was out of his place and ran back in; before the review (cb4870c) he was moved
+whatever the ground and never fell out. Now, refused the whole step, he tries the step along x alone, then along y alone,
+each under the same test, so he keeps up along the edge and is still counted. Nothing is let through that the test
+refuses: the slide is only the part of the step it allows.
+
+The Flood, seeds 1 to 30, stand-in commander, before -> after (the tree before the review):
+carriers at their places, of 8, 10 to 25 s after the turn onto the causeway: 7.46 -> 7.89 (8.00); battles with all 8:
+0 -> 27, the other three are crews shot down on the causeway
+ram at the gate: 27 -> 25 (26) of 30, at 651.0 s -> 648.9 s (648.7 s); gate breached 13 -> 11 (4); wins 15 -> 15 (21)
+ladders raised, mean a battle: 22.53 -> 22.93
+At the causeway's bends (21 traced battles), carriers in place 1 to 8 s after a turn: 7.79, 7.60, 7.88 -> 8.00 at each,
+the worst second 6 -> 8; carriers shed from a ram for over 3 s by the causeway's side: 33 in 26 battles -> 0 in 21.
+
+Census, before -> after (three-hundred, siege-train and escalade with no orders, garrison and The Flood seed 22 with the
+stand-in commander): carriers moved into a standing-wall cell, a cliff, a door or over STEP 0 -> 0; across a roadway's
+side, none over 1.07 m. These battles all move: ladders raised 42, 13, 13, 27, 15 -> 41, 17, 13, 22, 14. checks crews:
+8 s -> 8 s at the edge, 0 -> 0 of 488 never crewed, set down 12% -> 14% of an engine's life, longest stood by an engine
+that could not move 44 s -> 51 s, none a minute or more.
+
+Golden battles that move (before -> after):
+first-night, no orders, seed 1: win at 600 s, 10/91 v 2248/4165 -> win at 600 s, 25/91 v 2292/4165
+garrison, no orders, seed 1: loss at 1124 s, 0/497 v 8029/18106 -> loss at 1105.5 s, 0/497 v 7488/18106
+garrison, stand-in commander, seed 1: win at 1200 s, 218/497 v 3292/18106 -> win at 1200 s, 271/497 v 4379/18106
+three-hundred, no orders, seed 1: loss at 821.5 s, 0/309 v 6356/10098 -> loss at 840.5 s, 0/309 v 6269/10098
+three-hundred, stand-in commander, seed 2: win at 900 s, 151/309 v 4130/10098 -> loss at 833 s, 0/309 v 5301/10098
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/engines.js | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index 1ddb707..729d104 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -123,8 +123,12 @@ export const engineMethods = {
+       // higher than 1.6 m is waived when he steps to a cell of the engine's kind, road or ground (raw 2): the engine is tested at its middle alone, and
+       // where that goes onto the causeway by the last level cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there,
+       // four of a ram's eight dropped off and stayed off, and ladders carried along the causeway's foot shed men the same way. A higher side is still refused)
+-      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
+-      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[ce] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
++      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0), we = this.way[ce];
++      const cx = ((y / CELL) | 0) * GW + ((qx / CELL) | 0), cy = ((qy / CELL) | 0) * GW + ((x / CELL) | 0);
++      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === we ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
++      // refused, he takes the part of the step the ground allows, as _move slides: he keeps abreast along the edge instead of standing while the engine goes on
++      else if (cx === c0 || this.canEnter(c0, cx, d.sz, true, this.way[cx] === we ? 2 : 1)) this.x[i] = qx;
++      else if (cy === c0 || this.canEnter(c0, cy, d.sz, true, this.way[cy] === we ? 2 : 1)) this.y[i] = qy;
        this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
        return true;
      }

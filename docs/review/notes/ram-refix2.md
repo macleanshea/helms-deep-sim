@@ -57,3 +57,4 @@ Next: checks crews on tree-C; then commit B (engines.js from tree-B), golden; co
 - C2: PASS; 8 s, 0/488, 15%, 51 s, 0. C2 shifts these the same way though it slides only at the roadway, so read as the battles' chaos, not a wall-face effect. Keep C.
 - Worktree: engines.js with B+C saved to ram/refix2/engines-C.js; tree-B's engines.js put back for commit B.
 - COMMIT B = 47059d8 (golden-B.txt: moves garrison none 1 -> 04979c7c loss 1124 s, three-hundred none 1 -> c496046d loss 821.5 s; map/mesh same). engines-C.js back in the worktree for C.
+- COMMIT C = 2c8afc2 (golden-C.txt = head; 6 of 13 differ from baseline; vs B moves first-night none, garrison none/auto, three-hundred none 1 and auto 2 (win -> loss at 833 s; baseline was a loss at 824.5 s)).
