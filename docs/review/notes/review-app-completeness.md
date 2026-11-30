@@ -10,3 +10,14 @@ Step 8: xcut-sim-contract (20): 3 commits here (8c0dd86 c010665 4ba8c2e); 9 cove
 Next: show 8c0dd86 c010665 4ba8c2e; git branch -a / worktree list; verify the other-branch commits; then grep HEAD for leftovers; then run a few reproductions in the browser.
 Step 9: other-branch claims verified (9b374db sim, a9d2dd5/5d0980d/48fe9be/7e96d37/fd85d87 tools, 0a988c4/d720326 render are on their branch HEADs). Leftovers there: tools/checks.js:129 role !== 1 and :170 occ >= 4 (tools-enum-literals); docs/engine-redesign.md:54 still says 1,470 (lab-base-garrison-cost-doc).
 Step 10: queued reruns of the fix agents' repro scripts at HEAD 4ba8c2e, background, outputs in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/rev-app/compl/{m1,m2,m2E,ui,hc,xsc}.out (ports 5346-5348, each under /tmp/hd-browser.lock).
+Step 11: node check at HEAD (rev-app/compl/n1.mjs): stats keys have routsDef/reinforced/reformed/autoMoves/ladderParties, no startDef/pinnedDef; support.air has no max; sectors {short,x,y}; waveInfo has no eta/lullS/next.name/note; score: gate only -> "Wall held 100 ''" , gate+1 wall -> "1 section breached"; "given up at 07:05". All as the findings ask.
+Step 12: main-1 repro at HEAD (compl/m1.out) sections A,A2,H,H2,G,G2,F,D,E,B pass as in fix-main-1/after.out (toast now "Can't place here"). Rest queued.
+Candidates to report so far:
+ C1 ui-strength-duplicate-and-stale-comment: partial (430e844 comment only); 8c0dd86 added a 4th copy of the rule in main.js startBattle (line 282). Fix: export strengthOf from config.js, use in ui.js + main.js (+ Sim._per, waveSummary with golden).
+ C2 sim-fields-for-consumers-unread: platoon.js:54 repeat zeroing left (merge reason). After merge.
+ C3 tools-enum-literals (other branch): tools/checks.js:129 role !== 1, :170 >= 4 left; CAP exported only on part6-sim.
+ C4 lab-base-garrison-cost-doc (other branch): docs/engine-redesign.md:54 still 1,470.
+ C5 css-card-span: .card b font-size 13px dead declaration left (optional in plan).
+ C6 UT-11: text is not the UT-11 checker's wording ("rout the horde: it routs when...").
+ Merge notes: app branch touches README.md (32ae4ae), tools/headless.js (4ba8c2e), and sim files other branches also changed.
+Next: read m1 (C sections), m2, m2E, ui, hc, xsc outputs when the browser lock lets them run; then final report.

@@ -19,3 +19,9 @@ Also read with no regression found: ad00566 f9a0dad d846a8b 3ad6abb c923851 4d0a
 Greps: no reader left of stats.startDef / pinnedDef / support[k].max / sectors[].name / waveInfo eta, lullS, next.name, next.note; no tool reads the changed strings; 'incoming' sound has no user; ids brushTip/oobSec/btnSkip and class rotate have no user.
 Golden: `node tools/golden.js --quick` -> all 6 identical. Full `flock /tmp/hd-cpu.lock node tools/golden.js` -> all 13 identical (output in notes/golden-review-app-regressions.txt). No line differs, and no commit says it meant one to.
 Browser: scratchpad/rev-app/t1.js (port 5350) written; waits on /tmp/hd-browser.lock (another agent's uicheck holds it).
+
+## Browser round 1 (scratchpad/rev-app/t1b.js, output t1b.out)
+Environment note: headless swiftshader runs at about 1.3 s per frame here with the sandbox garrison (18k orcs), so page.click() times out waiting on frames; this is the machine, not the code (the tab click handler itself took 2 ms). Use DOM .click() via evaluate.
+- 95252d2 suspect (1) REFUTED in this Chromium: focus "?" -> tip shown; press ] -> inspector rebuilt, activeElement BODY, tip hidden (Chromium fires blur when the focused node is removed); Delete -> tip hidden. Not reported. (Other browsers untested.)
+- 5b328ad: Attackers tab in sandbox: "Replaces the current 18,106 / Replace"; after app.clearTeam(1): "Raise". Works.
+Running now in background: t1c.js (useSuggested ids; click on a .cmd vs tooltip) then t2.js (report reopen, top bar, tooltips, card color, loading, count fit). Outputs t1c.out, t2.out in scratchpad/rev-app.
