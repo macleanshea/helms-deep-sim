@@ -84,7 +84,7 @@ export function parapetAt(map, wall, x, y, nx, ny, half) {
  */
 function runPositions(map, def, g) {
   const { wall, a, b } = g.run, half = wall === 1 ? KEEP.half : WALL_HALF, len = wallRunLength(map, wall, a, b), out = [];
-  const st = Math.min(def.spacing * (g.spread || 1), 1.5), cap = Math.max(1, Math.floor(len / st) + 1);
+  const st = Math.min(def.spacing, 1.5), cap = Math.max(1, Math.floor(len / st) + 1);
   let left = g.count;
   for (let rank = 0; rank < 14 && left > 0; rank++) {
     const n = Math.min(left, cap);
@@ -136,7 +136,7 @@ export function groupPositions(map, g, strict = false) {
   const def = UNITS[U[g.type]];
   if (def.cls === C.OBST && (def.ob === 'wire' || def.ob === 'av')) return obstacleRow(map, def, g);
   if (g.run && def.team === DEF && def.cls === C.INF) return runPositions(map, def, g);
-  const sp = def.spacing * (g.spread || 1);
+  const sp = def.spacing;
   const out = [];
   // (`g.lv`, when the player has put the group down by hand: the level that was pointed at, { wall, tier })
   const onWall = def.team === DEF && def.cls === C.INF ? (g.lv ? !!g.lv.wall : map.seg[map.cellOf(g.x, g.y)] >= 0) : null;
@@ -203,15 +203,15 @@ function alongWall(map, type, count, t0, t1, off = 0) {
   }
   return out;
 }
-function alongRing(type, count, a0, a1, r = KEEP.r) {
+function alongRing(type, count, a0, a1) {
   const out = [];
   const segs = Math.max(1, Math.round(Math.abs(a1 - a0) / 14));
   for (let k = 0; k < segs; k++) {
     const a = ((a0 + ((a1 - a0) * (k + 0.5)) / segs) * Math.PI) / 180;
     const n = Math.round((count * (k + 1)) / segs) - Math.round((count * k) / segs);
-    const w = ((Math.abs(a1 - a0) / segs) * Math.PI / 180) * r - 2;
+    const w = ((Math.abs(a1 - a0) / segs) * Math.PI / 180) * KEEP.r - 2;
     // (the perpendicular of a group turned a quarter round from its bearing points into the keep: outward is the other way)
-    if (n > 0) out.push(makeGroup(type, n, KEEP.cx + r * Math.cos(a), KEEP.cy + r * Math.sin(a), a + Math.PI / 2, w, twoDeep && r === KEEP.r ? { parapet: { s: -1, half: KEEP.half } } : {}));
+    if (n > 0) out.push(makeGroup(type, n, KEEP.cx + KEEP.r * Math.cos(a), KEEP.cy + KEEP.r * Math.sin(a), a + Math.PI / 2, w, twoDeep ? { parapet: { s: -1, half: KEEP.half } } : {}));
   }
   return out;
 }
@@ -294,26 +294,24 @@ export function horde(total, mix = {}) {
       for (let k = 0; k < cnt; k++) { const [y, back] = at(k); g.push(makeGroup(type, 1, x - back, y, V, 0, { phase: w, kind: kinds[w], hd: 4 })); if (back + 8 > deep) deep = back + 8; }
       return deep;
     };
-    {
-      // By task force. The slow engines stand in front, for they step off first, with the trolls that
-      // push them close behind; the ladders are carried inside the body of Uruk-hai; the captains are
-      // spread across the whole front behind their own companies; sappers stand well apart; and the
-      // warg riders wait on the rear flanks for a way in. (The captains and the sappers are fanned out sideways, and
-      // both fans stay between the outer lanes: a lane's fourth to sixth captains fill in round its first three, and the
-      // fourteenth sapper begins again midway between the first thirteen. A fan that kept on outward ended on the
-      // cliffs or off the map, and a figure with nowhere to stand is left out of the battle without a word.)
-      const mid = [lanes[1], lanes[2], lanes[3], lanes[4]];
-      next(Math.max(column('tower', [lanes[2], lanes[1], lanes[3]], 40), column('ram', [gaps[3] - 4], 30)));
-      next(column('troll', mid, 60));
-      next(column('uruk', lanes, Wd, 0.4));
-      next(column('ladder'));
-      next(column('uruk', lanes, Wd, -0.4));
-      const order = [2, 3, 1, 4, 0, 5];
-      next(Math.max(column('catapult', mid, 60), singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })));
-      next(Math.max(column('archer'), 0));
-      next(Math.max(column('berserker'), singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })));
-      next(column('warg', [lanes[0], lanes[5]], 90));
-    }
+    // By task force. The slow engines stand in front, for they step off first, with the trolls that
+    // push them close behind; the ladders are carried inside the body of Uruk-hai; the captains are
+    // spread across the whole front behind their own companies; sappers stand well apart; and the
+    // warg riders wait on the rear flanks for a way in. (The captains and the sappers are fanned out sideways, and
+    // both fans stay between the outer lanes: a lane's fourth to sixth captains fill in round its first three, and the
+    // fourteenth sapper begins again midway between the first thirteen. A fan that kept on outward ended on the
+    // cliffs or off the map, and a figure with nowhere to stand is left out of the battle without a word.)
+    const mid = [lanes[1], lanes[2], lanes[3], lanes[4]];
+    next(Math.max(column('tower', [lanes[2], lanes[1], lanes[3]], 40), column('ram', [gaps[3] - 4], 30)));
+    next(column('troll', mid, 60));
+    next(column('uruk', lanes, Wd, 0.4));
+    next(column('ladder'));
+    next(column('uruk', lanes, Wd, -0.4));
+    const order = [2, 3, 1, 4, 0, 5];
+    next(Math.max(column('catapult', mid, 60), singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })));
+    next(Math.max(column('archer'), 0));
+    next(Math.max(column('berserker'), singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })));
+    next(column('warg', [lanes[0], lanes[5]], 90));
     if (w === 0) {
       // the vanguard stands on the field with its rear rank just inside the valley mouth
       // (drawn up by task force, the front rank stands back out of reach of the mortars in the Deep)
