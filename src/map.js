@@ -387,7 +387,7 @@ export function buildMap() {
       const c = cellOf(s.ox, s.oy), t = type[c];
       if (t !== T.GROUND && t !== T.WATER) s.valid = false;
       // (where the wall runs into the Hornburg's rock its foot is up on the shelf: nothing can be set against it from the valley floor)
-      if (cz[c] > 3.3) s.valid = false;
+      if (cz[c] > STEP) s.valid = false;
     }
   });
 

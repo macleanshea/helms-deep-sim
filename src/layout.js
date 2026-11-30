@@ -12,7 +12,7 @@
 // against the southern cliff), z is up. All lengths are meters; ring bearings are degrees from +x,
 // turning toward +y.
 
-const PLATEAU = 12; // the Hornburg's rock and court stand this high (config.js PLATEAU_Z must agree)
+import { PLATEAU_Z } from './config.js'; // the height the Hornburg's rock and court stand at
 
 /**
  * The Hornburg: a ring wall round a court, and inside it two more courts stepping up to the cliff. `t1` is the inner
@@ -21,8 +21,8 @@ const PLATEAU = 12; // the Hornburg's rock and court stand this high (config.js 
  */
 const keep = {
   cx: 960, cy: 710, r: 72, half: 4.5,
-  t1: { x: 968, y: 724, r: 48, z: PLATEAU + 11 },
-  t2: { x: 984, y: 745, r: 27, z: PLATEAU + 19 },
+  t1: { x: 968, y: 724, r: 48, z: PLATEAU_Z + 11 },
+  t2: { x: 984, y: 745, r: 27, z: PLATEAU_Z + 19 },
   // the horn tower stands on the inner court toward the Deep, slender and far taller than anything else (it is solid:
   // nothing stands on it, and `foot` is how far round it the ground is taken up by its base)
   tower: { x: 1009, y: 724, r: 7.5, top: 90, foot: 3.5 },

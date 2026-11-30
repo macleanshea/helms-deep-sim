@@ -4,6 +4,7 @@ import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP }
 import { KEEP, N_WALL, WALL_HALF } from './map.js';
 import { LAYOUT } from './layout.js';
 import { mulberry } from './rng.js';
+import { CELL, GW, GH, STEP } from './config.js';
 
 // where things stand on this map: the horde's lanes and lines, and the garrison's posts (see src/layout.js)
 const AP = LAYOUT.approach, PO = LAYOUT.posts;
@@ -32,7 +33,7 @@ export function canPlace(map, def, x, y, onWall = null) {
  */
 function walkable(map) {
   if (map._walkable) return map._walkable;
-  const gw = WORLD_W / 4, gh = WORLD_H / 4, ok = new Uint8Array(gw * gh), q = new Int32Array(gw * gh);
+  const gw = GW, gh = GH, ok = new Uint8Array(gw * gh), q = new Int32Array(gw * gh);
   let h = 0, t = 0;
   const start = map.cellOf(AP.open[0], AP.open[1]);
   ok[start] = 1; q[t++] = start;
@@ -43,7 +44,7 @@ function walkable(map) {
       if ((!dx && !dy) || x < 0 || y < 0 || x >= gw || y >= gh) continue;
       const n = y * gw + x;
       const dz = Math.abs(map.cz[n] - map.cz[c]);
-      if (ok[n] || map.type[n] === T.CLIFF || map.seg[n] >= 0 || dz > 3.3 || ((map.type[n] === T.ROAD) !== (map.type[c] === T.ROAD) && dz > WAY_STEP)) continue;
+      if (ok[n] || map.type[n] === T.CLIFF || map.seg[n] >= 0 || dz > STEP || ((map.type[n] === T.ROAD) !== (map.type[c] === T.ROAD) && dz > WAY_STEP)) continue;
       ok[n] = 1; q[t++] = n;
     }
   }
@@ -113,19 +114,19 @@ const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Ma
  * can slip between two pieces. (With a width it fills the whole width; without, `count` pieces in a row.)
  */
 function obstacleRow(map, def, g) {
-  const ux = Math.cos(g.ang), uy = Math.sin(g.ang), L = g.w > 0 ? g.w : Math.max(0, (g.count - 1) * 4);
+  const ux = Math.cos(g.ang), uy = Math.sin(g.ang), L = g.w > 0 ? g.w : Math.max(0, (g.count - 1) * CELL);
   const ax = g.x - (ux * L) / 2, ay = g.y - (uy * L) / 2, out = [], seen = new Set();
-  const off = (gx, gy) => Math.abs((gx * 4 + 2 - ax) * uy - (gy * 4 + 2 - ay) * ux);
+  const off = (gx, gy) => Math.abs((gx * CELL + CELL / 2 - ax) * uy - (gy * CELL + CELL / 2 - ay) * ux);
   const put = (gx, gy) => {
     const k = gy * 4096 + gx; if (seen.has(k) || out.length >= g.count * 2) return; seen.add(k);
     // the piece lies on the drawn line where the line crosses its cell, or as near the line as its cell allows
-    const cx = gx * 4 + 2, cy = gy * 4 + 2, t = Math.max(0, Math.min(L, (cx - ax) * ux + (cy - ay) * uy));
+    const cx = gx * CELL + CELL / 2, cy = gy * CELL + CELL / 2, t = Math.max(0, Math.min(L, (cx - ax) * ux + (cy - ay) * uy));
     const x = Math.max(cx - 1.7, Math.min(cx + 1.7, ax + ux * t)), y = Math.max(cy - 1.7, Math.min(cy + 1.7, ay + uy * t));
     if (canPlace(map, def, x, y, false)) out.push(x, y);
   };
   let pgx = null, pgy = null;
   for (let t = 0; t <= L + 1e-6; t += 0.5) {
-    const gx = Math.floor((ax + ux * t) / 4), gy = Math.floor((ay + uy * t) / 4);
+    const gx = Math.floor((ax + ux * t) / CELL), gy = Math.floor((ay + uy * t) / CELL);
     if (pgx !== null && gx !== pgx && gy !== pgy) { if (off(pgx, gy) < off(gx, pgy)) put(pgx, gy); else put(gx, pgy); }
     put(gx, gy); pgx = gx; pgy = gy;
   }
