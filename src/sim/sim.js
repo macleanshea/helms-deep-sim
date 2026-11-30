@@ -2004,9 +2004,11 @@ export class Sim {
     return list.length;
   }
 
-  /** Path fields into each twelfth of the Hornburg's court (by bearing from the inner rock). Built once: the rock does not move. */
+  /** Path fields into each twelfth of the Hornburg's court (by bearing from the inner rock). They are solved over the garrison's
+   *  walks, so they are built again after each breach (orders[40 + k] are replaced in place, and men on the way follow the new one). */
   _keepSectors() {
-    if (this._keepSect) return this._keepSect;
+    if (this._keepSect && this._keepSectV === this.structVersion) return this._keepSect;
+    this._keepSectV = this.structVersion;
     const lists = []; for (let k = 0; k < 12; k++) lists.push([]);
     const rk = KEEP.t1, seen = new Uint8Array(GW * GH);
     for (const q of this.map.keepSlots) {
