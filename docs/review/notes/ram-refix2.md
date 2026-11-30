@@ -29,3 +29,10 @@ Next: B (in-place test on the engine's level) in _crewStep.
 - under.mjs: 0 in A and B (flood 22, 6, first-night 1).
 - checks crews on tree-B: PASS, edge 8 s, 0 of 488 never crewed, median set down 12%, stranded 44 s, 0 waited a minute: same as c6134b6.
 - B passes the census so far; Flood 30 for B queued after C (fl.sh).
+## Step 7: C's census (cens-C-*, guard-C-*, under-C-*, synth-C.txt; node cmp.mjs A B C)
+- synth C: 0/0 crossings, crewPts 0/0 (as B).
+- C moves all 5 census battles (slides happen at every refusal, wall faces included, not only at the roadway): 300 1 none d655ff41 loss 840.5; siege-train 1 none 56605cd6 loss 832 (A f9fd02fb loss 864); escalade 1 none d4ceacc0 loss 595.5; garrison 1 auto e86ffa14 win 1200; flood 22 auto 3a1ac578 win 900.
+- bad = wayP only (<= 1.07 m) in all; wall/cliff/block/step 0; shove {}; intoWall 0, cliff 0, overEdge 0. stand.wall (carrier-ticks in elev cells, old stair route): 300 63 -> 210, garrison 0 -> 9 (endWalk 1), flood 22 247 -> 82.
+- laddersUp A -> C: 300 41 -> 41 (B 42), siege-train 13 -> 17, escalade 13 -> 13, garrison 27 -> 22, flood 22 15 -> 14. Two battles fewer: a fail on face value; one sample each of a chaotic battle, so judge with The Flood's 30 (result.laddersUp in run.mjs outputs) before deciding.
+- under C: 0 in all three.
+- Experiment C2 (ram/refix2/tree-C2, never in the worktree): C's slide only when the refused step crosses between road and ground (way[c1] !== way[c0]); a refusal at a wall face or rock edge stays as in B. Aim: the hug cure without moving every ladder at the wall. chk C2 running; fl C2 queued after fl B.
