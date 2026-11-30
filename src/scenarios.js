@@ -1,10 +1,9 @@
 // Formation layout and preset orders of battle.
 
-import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP, strengthOf } from './config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, STEP, WAY_STEP, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, strengthOf } from './config.js';
 import { KEEP, N_WALL, WALL_HALF } from './map.js';
 import { LAYOUT } from './layout.js';
 import { mulberry } from './rng.js';
-import { CELL, GW, GH, STEP } from './config.js';
 
 // where things stand on this map: the horde's lanes and lines, and the garrison's posts (see src/layout.js)
 const AP = LAYOUT.approach, PO = LAYOUT.posts;

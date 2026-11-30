@@ -2,7 +2,7 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
@@ -17,7 +17,6 @@ import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
 import { platoonMethods } from './platoon.js';
 import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
 import { LAYOUT } from '../layout.js';
-import { strengthOf } from '../config.js';
 
 const AP = LAYOUT.approach, PO = LAYOUT.posts; // the horde's lines and the garrison's places on this map
 const FAR_X = LAYOUT.wall.span[0] - 200;       // west of this an attacker is beyond effective rifle range of the wall
