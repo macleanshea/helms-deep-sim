@@ -6,3 +6,7 @@
 - golden --quick: worktree and /home/user/helms-deep-sim (333411a) byte-identical, 'all 6 identical', exit 0. docs/baseline, docs/review, docs/worklog.md untouched vs 5e3f954; baseline equals main's.
 - golden full (worktree): exit 1, real 2m38s (load avg ~1.4-2.6 at start); 13 old lines 'same'; escalade 8e641c2f win 720 s 18/146 v 3013/7508; siege-train 8ccdd055 win 900 s 33/157 v 3853/9140; flood 0c613808 loss 765.5 s 0/206 v 6658/11574; '3 of 16 differ' (was undefined). Hashes equal the applier's run and its --verify -> reproducible across processes.
 - headless.js: Build presets default --garrison ref (suggested). BATTLES entries use preset keys escalade/siege-train/flood, policy auto, seed 1, max 2400 like the others. --quick path skips BATTLES (if !--quick).
+- 5 Room check: checks.js:349 `maxCell <= 6` and '(limit 6)'. No other live statement of 5; docs/engine-redesign.md:471 annotated; docs/progress/fortress-rules/checks.txt:46 '(limit 5)' is a recorded old run output (history, left). `node tools/checks.js lanes`: 5 of 5 PASS, room line 6 (limit 6), exit 0, real 6m25s. Note the limit is now met exactly (6 = 6): no margin.
+- 6 CLAUDE.md: only the one line changed, text exactly as decided; main.js has ui.banner at 306/1416/1428/1539 and STANCES at 384 (fire-mode names). True.
+- maplint: 8 of 8 passed, exit 0.
+- Nits: golden.js:12 now 145 chars (rest of header wraps at ~104); docs/lab/flood-part6.md:5 129 chars (others ~110); docs/engine-redesign.md:471 141 chars (others ~115).
