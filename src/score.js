@@ -2,7 +2,7 @@
 
 import { ORC } from './config.js';
 
-export const MEDALS = [
+const MEDALS = [
   { key: 'gold', name: 'Gold', min: 850 },
   { key: 'silver', name: 'Silver', min: 650 },
   { key: 'bronze', name: 'Bronze', min: 0 },
