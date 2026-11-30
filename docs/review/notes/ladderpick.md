@@ -76,3 +76,5 @@ first-night/none n=8 wins=4 laddersUp=106 picks=115 (+0 sapper)
 - Outcomes moved (reseeding, not compensated): wins 14 -> 17 of 24 (flood 2 -> 5, first-night 4 -> 4, escalade 8 -> 8).
   Escalade ladders raised 31 -> 8 over 8 seeds (same 240 picks); not settled whether this is noise.
 - Checks started: `node tools/checks.js throwdown crews deep intel` -> three/ladderpick/checks.txt
+- checks throwdown crews deep intel: 5 of 6 passed, keep OPEN (known, marked open; run by deep), exit 0. throw-down 3/90.
+- maplint 8 of 8 passed. Golden started -> three/ladderpick/golden.txt
