@@ -330,7 +330,7 @@ export function buildUI(app, portraits) {
   addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
   addGroup('Overlays');
   addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
   addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
@@ -577,7 +577,7 @@ export function buildUI(app, portraits) {
         ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
-    ['enemy', 'Enemy', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+    ['attackers', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
   ];
   let helpTab = 'basics';
   ui.showHelp = () => {

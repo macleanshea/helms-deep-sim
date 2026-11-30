@@ -92,7 +92,7 @@ easy to misread in the feed.
   `src/score.js`: score lines.
 - `src/sim/*.js`: battle alerts (`_alert(...)` and pushed events); in `sim.js` also the sector
   names, the batteries' labels, and the result's reason (`_finish`), which is the report's subtitle.
-- `src/main.js`: toasts, hints, and labels drawn on the map.
+- `src/main.js`: toasts, hints, banners, the fire-mode names (`STANCES`), and labels drawn on the map.
 - `src/ui/ui.js`: panels, tooltips, help, settings, the battle report. `index.html`: static labels.
 - `src/render/perf.js`: the performance overlay and the benchmark's table.
 
