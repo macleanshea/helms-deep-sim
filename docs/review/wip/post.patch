@@ -1,7 +1,7 @@
 From 30dff5b4a816b12d7241736efd27db216414db98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:22 +0000
-Subject: [PATCH 01/13] SUPPORT's rows lose def and drag, which nothing read: a
+Subject: [PATCH 01/22] SUPPORT's rows lose def and drag, which nothing read: a
  sandbox battle's uses come from support in DEFAULT_OPTIONS, which Sim always
  merges in, and the air strike's drag is main.js's own
 
@@ -56,7 +56,7 @@ index 556ce2a..7edbd88 100644
 From 8d2d221b2c4f3d7edf10626d7aa9501b363924a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:49 +0000
-Subject: [PATCH 02/13] LAYOUT.approach's key centre becomes center, with its
+Subject: [PATCH 02/22] LAYOUT.approach's key centre becomes center, with its
  seven readers in director.js and warlord.js: the last British spelling in src
 
 X2, layout-centre-key-doc
@@ -169,7 +169,7 @@ index 27ef197..6562954 100644
 From 8cdee6b2165c342da864d0b44788d428b663734c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:01 +0000
-Subject: [PATCH 03/13] score.js reads the garrison's strength from
+Subject: [PATCH 03/22] score.js reads the garrison's strength from
  sim.defTotal, and the getter drops its || 0: the stats literal always holds
  reinforced
 
@@ -213,7 +213,7 @@ index 7edbd88..d9702ca 100644
 From 0a28363a1bc23c1e6bdd66b57b64c2ba0e4b6728 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:30 +0000
-Subject: [PATCH 04/13] _initPlatoons no longer zeroes stats.autoMoves and
+Subject: [PATCH 04/22] _initPlatoons no longer zeroes stats.autoMoves and
  stats.ladderParties a second time: the stats literal in Sim's constructor is
  the one place
 
@@ -244,7 +244,7 @@ index 0d0a78a..801bb84 100644
 From 9f252f50b3e449cc5e3774dfe9bd6b376ffd4642 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:53 +0000
-Subject: [PATCH 05/13] tools/checks.js names the archer's role and a full fine
+Subject: [PATCH 05/22] tools/checks.js names the archer's role and a full fine
  cell by config.js's R.ARCHER and sim.js's CAP, where it wrote 1 and 4
 
 tools-enum-literals
@@ -295,7 +295,7 @@ index 6e493eb..7c89289 100644
 From a0b8a1addf5c9faf5c2fa36a7aeb47778eb1ddb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:15 +0000
-Subject: [PATCH 06/13] sim.js and scenarios.js each import from config.js in
+Subject: [PATCH 06/22] sim.js and scenarios.js each import from config.js in
  one statement, where a second line had been added for strengthOf and for the
  grid constants
 
@@ -350,7 +350,7 @@ index d9702ca..89ad1fc 100644
 From 6a1c76c7e418cb81c47ab80201bf2eefb84edb29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:54 +0000
-Subject: [PATCH 07/13] A support call refused for its place says so: Reinforce
+Subject: [PATCH 07/22] A support call refused for its place says so: Reinforce
  aimed where no platoon can stand toasts "Can't land here", Resupply aimed off
  the map "Can't drop here"; there was only the deny sound
 
@@ -386,7 +386,7 @@ index 5b60920..a757031 100644
 From de4cecd20223e09334aaaaf636ddc319f6c658a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:38:07 +0000
-Subject: [PATCH 08/13] docs/engine-redesign.md: a company's standing mode is
+Subject: [PATCH 08/22] docs/engine-redesign.md: a company's standing mode is
  also the halt at its wave's forming-up line, as company.js's header says; the
  doc gave it to crossbows at volley range only
 
@@ -421,7 +421,7 @@ index 939f20f..207db59 100644
 From a0c8bff2002aa43920f827c945db5e40ddc81835 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:39:13 +0000
-Subject: [PATCH 09/13] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
+Subject: [PATCH 09/22] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
  =?UTF-8?q?abandoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
  =?UTF-8?q?=20for,=20as=20the=20other=20tower=20alerts=20do:=20"Siege=20to?=
  =?UTF-8?q?wer=20stuck=20=C2=B7=20center",=20where=20the=20second=20part?=
@@ -463,7 +463,7 @@ index 89ad1fc..5b788cb 100644
 From 174cc73115e0e6197822d676ace578660e6776c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 10/13] lashed.js: the comment on giving up a mate says what
+Subject: [PATCH 10/22] lashed.js: the comment on giving up a mate says what
  the test measures (not at the foot MATE_WAIT after the pair was made), not
  that the mate is "not closing", which nothing measures
 
@@ -495,7 +495,7 @@ index 13e07dc..383e9fa 100644
 From 5157bf1d432fd93a9d95a52548968d3407cdc3a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 11/13] The transport helicopter's tries counter starts at 0 in
+Subject: [PATCH 11/22] The transport helicopter's tries counter starts at 0 in
  its literal, beside dropped, where it was made on first use
 
 transport-tries-first-use
@@ -535,7 +535,7 @@ index 8712629..e8c694b 100644
 From 77087371eac43f20c2037ab066b57008c8150edd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 12/13] loadUnitPacks returns the number of unit packs
+Subject: [PATCH 12/22] loadUnitPacks returns the number of unit packs
  attempted, as its comment says: the count advanced only when a progress
  callback was passed, and the page passes none
 
@@ -567,7 +567,7 @@ index 011cb18..55a555c 100644
 From 46c9f5221f40472beb8c036816a7f007a81fd435 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 13/13] tools/checks.js tests a routed platoon by morale.js's
+Subject: [PATCH 13/22] tools/checks.js tests a routed platoon by morale.js's
  G_ROUT, where it wrote 2
 
 tools-enum-literals-g-rout (tools-enum-literals)
@@ -606,6 +606,417 @@ index 7c89289..4213ab3 100644
              && sim._fortDist(sim.x[i], sim.y[i]) > 14 && sim.x[i] < AP.wallLine && sim._nearDef(sim.x[i], sim.y[i], 0) < 0 && !crowded(sim, i);
            if (free && moved < 1.5) { const v = (P.stuck.run.get(k) || 0) + 10; P.stuck.run.set(k, v); if (v > P.stuck.worst) P.stuck.worst = v; if (v === 60) P.stuck.n60++; }
            else P.stuck.run.delete(k);
+-- 
+2.43.0
+
+
+From 384329d7442e40e813ea6979fe530983360a4386 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:28:39 +0000
+Subject: [PATCH 14/22] README: a challenge opens with a first assault, not a
+ vanguard (only the hidden benchmark has a Vanguard wave), and the list of
+ waves names the main assaults; the README already said the first wave is no
+ probe
+
+docs-1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index b046a74..7a9fb4e 100644
+--- a/README.md
++++ b/README.md
+@@ -83,8 +83,8 @@ formations you place yourself take an "advance after" delay. Sandbox battles are
+ 
+ ### The night
+ 
+-In a challenge the horde attacks in waves: a vanguard that starts on the field, then ladder assaults, siege
+-assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
++In a challenge the horde attacks in waves: a first assault that starts on the field, then ladder, siege
++and main assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
+ are paced so the last wave has time to fight at the wall before dawn; cutting a wave down quickly
+ earns a lull (the next may step off up to a minute early). The top bar counts down to the
+ next wave, and an alert names the stretch of wall it is aimed at.
+@@ -103,7 +103,7 @@ the force and rushed over the last stretch.
+ objective: a third of the Deeping Wall, or the gate. Two forces of three go in against whichever
+ sector looks weakest *from what the horde has seen* (heads counted on the wall once it is close
+ enough to look, and how hard each sector has been firing), so troops kept below the wall are a
+-surprise, and the vanguard is a real probe. A force steps off together, with slow engines given a
++surprise. A force steps off together, with slow engines given a
+ head start. Warg riders are held out of range until there is a breach, a fallen gate, or infantry
+ caught outside the walls. A force that is spent before it has closed pulls back and comes on again
+ with the next wave. A foothold on the wall, or a sector whose fire dies away, draws in whoever has
+-- 
+2.43.0
+
+
+From f566a713821c4251231bc456d8194891458dc6b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:28:40 +0000
+Subject: [PATCH 15/22] The Dawn after tooltip says the whole horde attacks
+ shortly before dawn, as Help does: the final wave steps off about halfway
+ through the night, and it is the all-in that comes 240 s before dawn
+
+docs-2
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index abf2410..53489d0 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -297,7 +297,7 @@ export function buildUI(app, portraits) {
+     }
+     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
+     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
+-      `Hold out this long to win.${sb ? '' : ' The final wave attacks shortly before dawn.'}`);
++      `Hold out this long to win.${sb ? '' : ' The whole horde attacks shortly before dawn.'}`);
+     sel(winOpts, 'Horde routs at', o.rout, [[0, 'Never'], [0.01, '1% strength'], [0.05, '5% strength'], [0.08, '8% strength'], [0.15, '15% strength'], [0.25, '25% strength']], (v) => { o.rout = v; }, 'You win when the horde falls to this share of its starting strength. The white mark on the attackers bar shows it.');
+   };
+ 
+-- 
+2.43.0
+
+
+From 69c6dd1f7d596cafec5584651800d8f689e3aeaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:28:49 +0000
+Subject: [PATCH 16/22] Help's Controls: the three rows that are two clauses
+ (call support, Focus Fire, jump to the latest alert) end with a period, as
+ the other sentence rows do since 59e2dcf
+
+text-1
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index 53489d0..f7c1c38 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -550,9 +550,9 @@ export function buildUI(app, portraits) {
+         [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
+       ])}
+       <h4>Support</h4>${rows([
+-        [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
++        [`${k('1')}–${k('4')}`, 'Call support, then click a target.'],
+         [k('T'), 'Target Artillery: aim your mortars and howitzers'],
+-        [k('F'), 'Focus Fire: drag a circle; every weapon in range fires there'],
++        [k('F'), 'Focus Fire: drag a circle. Every weapon in range fires there.'],
+         [`${k('Z')} · ${k('V')} · ${k('L')}`, 'Overlays: artillery range · weapon range · losses'],
+       ])}
+       <h4>Time and camera</h4>${rows([
+@@ -561,7 +561,7 @@ export function buildUI(app, portraits) {
+         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
+         [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
+         [k('Home'), 'Reset the view'],
+-        [k('G'), 'Jump to the latest alert; press again for earlier ones'],
++        [k('G'), 'Jump to the latest alert. Press again for earlier ones.'],
+         [k('F2'), 'Performance overlay'],
+       ])}`],
+     ['tips', 'Tips', `${rows([
+-- 
+2.43.0
+
+
+From 751ea55365ff7c60be6e39860b3c860dabf150c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:29:30 +0000
+Subject: [PATCH 17/22] docs/engine-redesign.md: Still open no longer lists the
+ crossbows' volley timing, done in part 5 and described in section 3
+
+docs-3
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ docs/engine-redesign.md | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/docs/engine-redesign.md b/docs/engine-redesign.md
+index 207db59..1d9f921 100644
+--- a/docs/engine-redesign.md
++++ b/docs/engine-redesign.md
+@@ -475,6 +475,5 @@ fall-back is bimodal and still pays, as the owner accepted. Room for everyone pe
+ 
+ ## 10. Still open
+ 
+-- Crossbows halt at volley range but do not yet time their volleys to the ladders going up.
+ - Feints and a visible reserve for the horde; answering a sally.
+ - The `rifles` yardstick and the behavior checks are reported in the pull request.
+-- 
+2.43.0
+
+
+From 8d7a3fd84be9379d8a3a5c4dfb6368675a4e5558 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:29:30 +0000
+Subject: [PATCH 18/22] director.js's header says the last wave steps off well
+ before dawn, as the schedule beneath it does on purpose (330 to 520 s
+ before), where it said the assault lands shortly before dawn; TAIL is the
+ least
+
+docs-4
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/director.js | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/sim/director.js b/src/sim/director.js
+index dbae92f..687b3ec 100644
+--- a/src/sim/director.js
++++ b/src/sim/director.js
+@@ -2,9 +2,10 @@
+ //
+ // A horde built by scenarios.horde() comes on in waves. Only the first is on the field when
+ // the battle opens; the rest wait beyond the valley mouth and march on when their time comes.
+-// Releases are spread over the hours of darkness so that the last and heaviest assault lands
+-// shortly before dawn. A wave that is cut to pieces quickly earns the garrison a lull, though
+-// the next wave may step off a little early to keep the pressure on.
++// Releases are spread over the night so that the last and heaviest wave steps off well before
++// dawn (TAIL at the least, up to 520 s on a long night) and has time to fight at the wall. A wave
++// that is cut to pieces quickly earns the garrison a lull, though the next wave may step off up
++// to a minute early to keep the pressure on.
+ //
+ // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
+ // own "advance after" delay exactly as before.
+@@ -15,7 +16,7 @@ import { groupBounds, waveSummary } from '../scenarios.js';
+ import { G_ROUT } from './morale.js';
+ import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+ 
+-const TAIL = 330;        // the final wave steps off this long before dawn (s)
++const TAIL = 330;        // the final wave steps off at least this long before dawn (s)
+ const MARCH = 3.2;       // pace at which a wave's ranks come over the map edge (m/s)
+ const AP = LAYOUT.approach;
+ const EDGE = AP.edge;    // where they appear (m from the west edge)
+-- 
+2.43.0
+
+
+From c130fa5a898b12d34b8979e6e89a3935ec118879 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:29:30 +0000
+Subject: [PATCH 19/22] golden.js, headless.js and the README call the battle
+ hash what Sim.hash() is, a fingerprint of how the battle ended (tick, head
+ counts, living units' places and health): they said the state of whole
+ battles, identical tick for tick
+
+docs-5
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ README.md         |  6 +++---
+ tools/golden.js   | 10 ++++++----
+ tools/headless.js |  2 +-
+ 3 files changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/README.md b/README.md
+index 7a9fb4e..eedb430 100644
+--- a/README.md
++++ b/README.md
+@@ -370,7 +370,7 @@ a careful commander (resupplies dry sectors, strikes siege engines before they r
+ shells the thickest of the press) within the Command Point budget; `none` gives no orders.
+ `--opt key=value` overrides any battle option (`sandbox=true` switches to per-kind support uses),
+ `--json` prints one summary line including the score, and `--verify` runs twice and checks the
+-state hashes match. Each run also reports how the siege went: ladders raised and thrown down,
++two fingerprints match. Each run also reports how the siege went: ladders raised and thrown down,
+ engines dropped and picked up again, when the first attacker reached the wall and when the first
+ foothold was won, how far from the works each kind of attacker fell, and the cost of the dearest
+ ten steps. `tools/matrix.js` runs the lot in parallel and summarizes wins, end time
+@@ -420,8 +420,8 @@ node tools/headless.js --preset siege-train --garrison rifles --policy auto   #
+ **Guarding a change.** Three quicker tools say whether a change did what it meant to and nothing
+ else: `npm run maplint` stands every preset's armies on the map and solves the paths the battle
+ needs (a ram to the gate, the horde to the wall, the garrison between court, walls and the Deep),
+-then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and whole
+-battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
++then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and how whole
++battles end against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
+ meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
+ fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
+ earlier set (`-- --out /tmp/after --compare /tmp/before`). A fourth, `npm run uicheck`, checks in
+diff --git a/tools/golden.js b/tools/golden.js
+index a7962c7..9b4facb 100644
+--- a/tools/golden.js
++++ b/tools/golden.js
+@@ -6,10 +6,12 @@
+ //
+ // Three things are hashed: everything buildMap() returns that the game reads (nav grid, heights,
+ // wall sections, stairs, ramps, fall-back places), the fortress mesh the renderer raises from it,
+-// and the state of whole battles (the three laid-out challenges with and without the stand-in
+-// commander, and the opening of the benchmark; the Build challenges are not covered). The simulation
+-// is deterministic, so identical hashes mean an identical battle, tick for tick. A change that is
+-// meant to alter the map or the rules must re-record them.
++// and a fingerprint of whole battles as they end (Sim.hash(): the tick, the head counts and each living
++// unit's position and health, beside the result, the end time and both sides' survivors; the three
++// laid-out challenges with and without the stand-in commander, and the opening of the benchmark; the
++// Build challenges are not covered). The simulation is deterministic, so identical lines mean the
++// battle ended in the same place; ammo, wall hit points and morale are not in the fingerprint. A change
++// that is meant to alter the map or the rules must re-record them.
+ import { spawn } from 'node:child_process';
+ import { createHash } from 'node:crypto';
+ import { fileURLToPath } from 'node:url';
+diff --git a/tools/headless.js b/tools/headless.js
+index ba41e8e..a2fc7cf 100644
+--- a/tools/headless.js
++++ b/tools/headless.js
+@@ -5,7 +5,7 @@
+ //
+ // Flags: --preset, --seed, --max (seconds), --policy none|auto|dump, --horde n, --garrison ref|rifles|empty
+ // (Build challenges; default ref), --opt key=value (repeatable; support.<kind>=n reaches the support table),
+-// --json (one summary line, nothing else), --quiet, --verify (run twice and compare state hashes).
++// --json (one summary line, nothing else), --quiet, --verify (run twice and compare the fingerprints, Sim.hash()).
+ // HORDE=n in the environment still works.
+ import { pathToFileURL } from 'node:url';
+ import { buildMap } from '../src/map.js';
+-- 
+2.43.0
+
+
+From 7f52640f3f7594cccf76c499926541fc2e8037dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:29:30 +0000
+Subject: [PATCH 20/22] docs/roadmap.md brought into line with the code in four
+ places: the newest 2,500 dead stay models; the models are 17 MB; the wire
+ paragraph marks its two superseded figures; the list of KEEP.r tests names
+ _outsideKeep and platoon.js, not morale.js
+
+docs-6, docs-7, docs-8, docs-9
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ docs/roadmap.md | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/docs/roadmap.md b/docs/roadmap.md
+index 23a97ef..ff97ca1 100644
+--- a/docs/roadmap.md
++++ b/docs/roadmap.md
+@@ -116,8 +116,9 @@ across the map, the fortress mesh and seven whole battles.
+ **2b, with the redesign (milestone 5): shapes instead of numbers.** What still assumes the present
+ shape, and must become a question asked of the map rather than arithmetic on the layout:
+ 
+-- the Hornburg as a circle: `KEEP.r` tests for "inside the keep" (`sim.js` `sectorAt`, retreat and
+-  `_toKeep`; `morale.js`; `warlord.js` `_wlSurvey`; `tools/checks.js`), steering round the ring
++- the Hornburg as a circle: `KEEP.r` tests for "inside the keep" (`sim.js` `sectorAt`, `_outsideKeep`
++  for the fall-back and the rout, the battery names; `platoon.js` `_autoThink`; `warlord.js` `_wlSurvey`;
++  `tools/checks.js`), steering round the ring
+   about its center (`sim.js` `_def`), `alongRing` in `scenarios.js`, the fall-back slots and keep
+   sectors binned by bearing, `ringSection` and the terraces in `structures.js`;
+ - the wall running north-south with the horde to the west: every `approach` line is an x and every
+@@ -358,7 +359,7 @@ before it tries again a level that failed (`main.js`, the loop; `app.gfx`).
+ 
+ In the renderer each soldier picks a clip from what he is doing (idle, walk, run, behind shields,
+ carrying a ladder, pushing an engine, climbing, striking) and keeps his own place in his stride; the
+-dead play a fall and lie where they end it, the oldest 2,500 as models and the rest as the ground
++dead play a fall and lie where they end it, the newest 2,500 as models, older ones as the ground
+ marks there always were. Cost on the garrison battle's views, unit triangles with the built-in models
+ against with the Uruk pack: 575k against 1,080k at zoom 5, 620k against 869k at zoom 16, 375k
+ against 1,013k at zoom 60, all inside the 2.5 M budget.
+@@ -462,11 +463,12 @@ standing aim; low and still for the other two).
+ cell at three times open ground, so it queued in files through whatever gaps there were. Now: a belt of wire
+ or a row of obstacles is one piece in every 4 m cell its drawn line crosses, corners filled, so nothing slips
+ between two pieces (`scenarios.js obstacleRow()`); standing wire bars every attacker; those held up at it tear
+-it down (1,000 a section: a man 1 a tick, a troll 14, an engine 40; a shell 450), so the horde masses along
++it down (1,000 a section: a man 1 a tick (since: on two ticks in five, and nothing while his company is
++pinned), a troll 14, an engine 40; a shell 450), so the horde masses along
+ the belt and breaks through section by section, about 25 s for the first gaps under no fire; obstacles have
+ 1,500 and go to an engine's crew (6 a tick) or a troll among them (30). A path through wire costs seven cells
+ of open ground, through obstacles (for engines) fifteen. Damaged sections show a small bar. Wire is 5 points a
+-section (was 2 for a 3 m piece that only slowed); obstacles stay at 3. A challenge's budget is still exactly
++section (since 3: see docs/engine-redesign.md section 7; was 2 for a 3 m piece that only slowed); obstacles stay at 3. A challenge's budget is still exactly
+ its garrison's cost. Also: the Advanced button is outlined in the accent color and filled when open, and
+ opens itself when a defender is added in a challenge; an air strike is always twelve bombs, laid further
+ apart on a longer run.
+@@ -521,7 +523,8 @@ asked of the network each time (and kept as a fallback for when there is none),
+ names are dropped. The page and the code never pass through it, so a new version of the game is never held
+ back. The browser is also asked (`navigator.storage.persist()`) not to evict them. `?sw=0` removes the
+ worker (from the next load; the files it kept stay on the device), and a visit without it puts it back.
+-The models are 12 MB in all today; they load after the game has started, the built-in ones standing in
++The models are 17 MB in all today (25 unit packs with their textures, three fortress pieces and the
++patina); they load after the game has started, the built-in ones standing in
+ until each arrives.
+ 
+ **To come:** README updated; a cap on runtime assets (100 MB, about 10 MB before first play).
+-- 
+2.43.0
+
+
+From da56d8bdf89cb0c3ae01c4ad7f8773f0adc0ee33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:29:30 +0000
+Subject: [PATCH 21/22] layout.js: posts.court is where the fall-back's path
+ leads and where the stand-in commander lands reinforcements; the men muster
+ at courtMuster, and reinforcements land where the player clicks
+
+docs-10
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/layout.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/layout.js b/src/layout.js
+index 1681039..ed1975d 100644
+--- a/src/layout.js
++++ b/src/layout.js
+@@ -105,7 +105,8 @@ export const LAYOUT = {
+   },
+ 
+   /**
+-   * Places the garrison uses, as [x, y]. `court` is where reinforcements land and troops muster inside the Hornburg;
++   * Places the garrison uses, as [x, y]. `court` is the point in the outer court the fall-back's path leads to (and where the stand-in
++   * commander lands reinforcements), `courtMuster` is where the men muster;
+    * the rest are where the presets stand guns, vehicles and the reserve below the wall.
+    */
+   posts: {
+-- 
+2.43.0
+
+
+From 9b6c11db4460f8b78d1588c37b21da66f3f02cd2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:30:17 +0000
+Subject: [PATCH 22/22] The report's Attackers killed is the head count the
+ Losses overlay and the score show under the same label: it was the sum of
+ kills by weapon, which also counts each engine destroyed
+
+attackers-killed-counted-by-two-rules
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/ui/ui.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/ui.js b/src/ui/ui.js
+index f7c1c38..057d876 100644
+--- a/src/ui/ui.js
++++ b/src/ui/ui.js
+@@ -692,7 +692,7 @@ export function buildUI(app, portraits) {
+     onModalClose = null;
+     modal.dataset.dismiss = '0';
+     const kills = Object.entries(st.kills).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]);
+-    const totalK = kills.reduce((a, b) => a + b[1], 0) + (st.kills.other || 0);
++    const totalK = sim.initial[ORC] - sim.count[ORC] - st.fled; // heads, as the Losses overlay and the score count them (the rows by weapon also count engines destroyed)
+     const maxK = Math.max(1, ...kills.map((k) => k[1]));
+     const lost = Object.entries(st.lostDef).sort((a, b) => b[1] - a[1]);
+     const totalL = lost.reduce((a, b) => a + b[1], 0);
 -- 
 2.43.0
 

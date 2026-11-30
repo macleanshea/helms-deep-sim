@@ -13,3 +13,23 @@ Baseline golden: notes/golden-post.txt. My runs: notes/golden-post-repair-<n>.tx
 ## tools-enum-literals-g-rout: fixed, 46c9f52
 - tools/checks.js imports G_ROUT from src/sim/morale.js (after the warlord.js import), play(): `gState[g] >= G_ROUT`, `gState[g] < G_ROUT`. gPin/gOrder left (no exported names). `node tools/checks.js --list` loads. `checks.js stuck` running in background -> scratchpad/post-repair-checks-stuck.txt.
 Next: focus-reach-literal-not-wallreach (sim.js _fire).
+- assets-done-count check: scratchpad/post-repair/done-count.mjs (the reader's, pointed at this worktree): "progress null -> 3 ; progress given -> 3".
+
+## focus-reach-literal-not-wallreach: change made in the working tree (sim.js _fire), NOT YET COMMITTED (waiting for captains before/after numbers)
+- sim.js _fire: `w.range * (eg ? 1.2 : 1) + f.r` -> `w.range * (eg ? wallReach(this.segTop[this.mseg[c]]) : 1) + f.r` (the same expression as `range` 30 lines below).
+- scratchpad/post-repair/focus.mjs (reader's script on this worktree), focus-before.txt / focus-after.txt: circle at 260-264 m from 30 Hold-fire riflemen on the Deeping Wall (reach 235.2 m): 879 draws of sim.rand before, 0 after; circle at 233-237 m: 879 both; no circle and 288-292 m: 0 both.
+- No golden battle calls setFocus (grep: main.js fireTool and tools/checks.js captains hunter only). The captains check does: running it before (scratchpad/post-repair/before = git archive of 46c9f52, -> post-repair/captains-before.txt) and after (worktree, -> post-repair/captains-after.txt), in the background under the cpu lock, after the stuck check.
+- To commit when the numbers are in: `git add src/sim/sim.js`, alone in its commit, message with the hunter battle's before/after.
+Next meanwhile: docs items (README docs-1, ui.js docs-2 + text-1, engine-redesign docs-3, director.js docs-4, golden.js/headless.js/README docs-5, roadmap docs-6..9, layout.js docs-10, CLAUDE.md clause).
+
+## Docs and text items: committed (see git log 46c9f52..da56d8b)
+- docs-1 384329d README lines 86-87 and 105-106. Check: waveSummary over every preset: first waves are Ladder assault / Siege assault; only benchmark has Vanguard.
+- docs-2 f566a71 ui.js Dawn after tooltip: ' The whole horde attacks shortly before dawn.' (ALLIN = 240 in warlord.js; Help's Tips says the same). TO LOOK AT in the browser (tooltip width).
+- text-1 69c6dd1 ui.js Help Controls: three rows end with periods ('Call support, then click a target.', 'Focus Fire: drag a circle. Every weapon in range fires there.', 'Jump to the latest alert. Press again for earlier ones.'). TO LOOK AT in the browser (Help dialog wrapping). Note: 'Target Artillery: aim your mortars and howitzers' (one phrase) is left a label, as the reader said.
+- docs-3 751ea55 engine-redesign.md bullet deleted (section 3 "Crossbow volleys (part 5)" covers it; company.js gVol block).
+- docs-4 8d7a3fd director.js header + TAIL comment. span = dawn - max(330, min(520, 0.42 dawn)): 330 s before dawn at 600 and 720, 378 at 900, 504 at 1200, 520 at 1800; so "TAIL at the least, up to 520 s on a long night"; EARLY = 60 -> "up to a minute early".
+- docs-5 c130fa5 golden.js header, headless.js line 8, README (--verify, and "how whole battles end").
+- docs-6..9 7f52640 roadmap.md (newest 2,500; 17 MB: du -sb assets/game = 16,730,565, 28 bin + 26 webp + manifest; wire figures marked "since"; KEEP.r list: sim.js sectorAt :272, _outsideKeep :1971 used by morale.js:136, battery names :2074, platoon.js:441 in _autoThink, warlord.js:389).
+- docs-10 da56d8b layout.js posts comment.
+Still uncommitted: src/sim/sim.js (focus reach), waiting for captains runs (the stuck check is still playing its battles under the cpu lock).
+Next: attackers-killed (ui.js), command bar (css), CLAUDE.md clause, mg pack rebuild, support-refused verify (6a1c76c), worklog item (report only).
