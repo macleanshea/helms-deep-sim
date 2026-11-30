@@ -2,13 +2,13 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
 import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
-import { moraleMethods } from './morale.js';
+import { moraleMethods, G_SHAKEN, G_ROUT, G_GONE } from './morale.js';
 import { directorMethods } from './director.js';
 import { warlordMethods, SEC_GATE, SEC_RING, F_POST } from './warlord.js';
 import { engineMethods } from './engines.js';
@@ -17,7 +17,6 @@ import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
 import { platoonMethods } from './platoon.js';
 import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
 import { LAYOUT } from '../layout.js';
-import { strengthOf } from '../config.js';
 
 const AP = LAYOUT.approach, PO = LAYOUT.posts; // the horde's lines and the garrison's places on this map
 const FAR_X = LAYOUT.wall.span[0] - 200;       // west of this an attacker is beyond effective rifle range of the wall
@@ -149,7 +148,7 @@ export class Sim {
       laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, rallied: 0, reposts: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0 };
     this.support = {};
     const sb = !!this.opt.sandbox;
-    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k], ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
     this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
     this.bountyUnit = 0;
@@ -263,7 +262,7 @@ export class Sim {
 
   maxAmmo(i) { const d = UNITS[this.type[i]]; return d.pool ? d.pool : Math.ceil((d.ammo || 0) * Math.min(this.opt.ammoMult, 50)); }
   /** The strength the garrison's head count is set against: the opening garrison and every man landed since. (`initial[0]` stays the opening strength: the tools and the stand-in commander read it as that.) */
-  get defTotal() { return this.initial[0] + (this.stats.reinforced || 0); }
+  get defTotal() { return this.initial[0] + this.stats.reinforced; }
 
   /** Which sector a wall segment belongs to. */
   segSector(k) { return k >= N_WALL ? 3 : Math.min(2, Math.floor((k * 3) / N_WALL)); }
@@ -925,10 +924,10 @@ export class Sim {
     const el = this.elev[c] ? 1 : 0;
     this.el[i] = el;
     const g = this.grp[i], gs = this.gState[g];
-    if (st === S_FLEE || (gs >= 2 && !el && x < AP.rout)) {
+    if (st === S_FLEE || (gs >= G_ROUT && !el && x < AP.rout)) {
       // broken: run for the valley mouth
       if (crewed) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; } // nobody carries timber in a rout
-      if (gs === 2 && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
+      if (gs === G_ROUT && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
         // a broken company falls back on its captain rather than quitting the field
         const rx = this.gRallyX[g] - x, ry = this.gRallyY[g] - y, rl = Math.sqrt(rx * rx + ry * ry);
         if (rl < 30) { this._move(i, 0, 0, 0, d.sz, 0); return; } // gathered about him: stand, and keep a body's room
@@ -936,7 +935,7 @@ export class Sim {
         return;
       }
       this._move(i, -1, ((i % 9) - 4) * 0.05, d.speed * 1.15, d.sz, 0, 1);
-      if (x < AP.exit) { if (st === S_FLEE || gs === 3) { this.stats.fled++; this.kill(i, null, true); } else { this.vx[i] = 0; this.vy[i] = 0; } }
+      if (x < AP.exit) { if (st === S_FLEE || gs === G_GONE) { this.stats.fled++; this.kill(i, null, true); } else { this.vx[i] = 0; this.vy[i] = 0; } }
       return;
     }
     let speed = d.speed;
@@ -1168,9 +1167,10 @@ export class Sim {
           // a tower that cannot get forward lets its company out where it stands
           if (Math.abs(this.x[i] - this.bx[i]) + Math.abs(this.y[i] - this.by[i]) > 1.5) { this.bx[i] = this.x[i]; this.by[i] = this.y[i]; this.linkT[i] = this.time; }
           else if (this.time - this.linkT[i] > 40) {
-            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
+            const where = this.sectors[this.segSector(k)].short; // (the sector it was bound for, as when it was seen coming)
+            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, `Siege tower abandoned · ${where}`, 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
             else {
-              this._alert(null, 0, 'Siege tower stuck · troops dismounting', 'good', x, y);
+              this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y);
               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
               this.kill(i, null, true);
             }
@@ -1450,7 +1450,7 @@ export class Sim {
       if (d.cls !== C.VEH) { if (this.cd[i] > 0) this.cd[i] -= DT; return; }
     }
     const g = this.grp[i];
-    let slow = this.gState[g] >= 1 || this.gConf[g] > this.time ? 0.6 : 1;
+    let slow = this.gState[g] >= G_SHAKEN || this.gConf[g] > this.time ? 0.6 : 1;
     if (this.gPin[g]) slow *= this.gPin[g] === 2 ? 0.45 : 0.75; // heads down under volleys and rocks
     const w = d.wdef;
     if (lanes && (this.tick + i) % 5 === 0) this._post(i, d, x, y, eg, c);
@@ -1496,7 +1496,7 @@ export class Sim {
     // fire discipline: the player's, or what an auto platoon keeps by itself as its ammo runs down (the closer of the two);
     // a focus-fire order lifts it for a man who can reach the circle (a mortar, its center), and only for what stands inside it:
     // own is the fire mode he keeps outside it
-    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? 1.2 : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
+    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? wallReach(this.segTop[this.mseg[c]]) : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
     let hold = this.holdR[i];
     if (hold >= 0) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
     const own = hold; if (fNear) hold = 0;

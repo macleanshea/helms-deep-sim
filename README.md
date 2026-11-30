@@ -83,8 +83,8 @@ formations you place yourself take an "advance after" delay. Sandbox battles are
 
 ### The night
 
-In a challenge the horde attacks in waves: a vanguard that starts on the field, then ladder assaults, siege
-assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
+In a challenge the horde attacks in waves: a first assault that starts on the field, then ladder, siege
+and main assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
 are paced so the last wave has time to fight at the wall before dawn; cutting a wave down quickly
 earns a lull (the next may step off up to a minute early). The top bar counts down to the
 next wave, and an alert names the stretch of wall it is aimed at.
@@ -103,15 +103,15 @@ the force and rushed over the last stretch.
 objective: a third of the Deeping Wall, or the gate. Two forces of three go in against whichever
 sector looks weakest *from what the horde has seen* (heads counted on the wall once it is close
 enough to look, and how hard each sector has been firing), so troops kept below the wall are a
-surprise, and the vanguard is a real probe. A force steps off together, with slow engines given a
-head start. Warg riders are held out of range until there is a breach, a fallen gate, or infantry
-caught outside the walls. A force that is spent before it has closed pulls back and comes on again
-with the next wave. A foothold on the wall, or a sector whose fire dies away, draws in whoever has
-not yet committed. Orders are not instant: a force hears of a change of plan through its captains
-some seconds later, and a force that has lost its captains hears of it late. The horde learns, too:
-where shellfire has done most of the killing, the next wave comes on in open order and locks shields
-only once it is close; a stretch of wall it has seen wired is less likely to be the main effort.
-Shortly before dawn everything left comes on at once.
+surprise. A force steps off together, with slow engines given a head start. Warg riders are held out
+of range until there is a breach, a fallen gate, or infantry caught outside the walls. A force that
+is spent before it has closed pulls back and comes on again with the next wave. A foothold on the
+wall, or a sector whose fire dies away, draws in whoever has not yet committed. Orders are not
+instant: a force hears of a change of plan through its captains some seconds later, and a force that
+has lost its captains hears of it late. The horde learns, too: where shellfire has done most of the
+killing, the next wave comes on in open order and locks shields only once it is close; a stretch of
+wall it has seen wired is less likely to be the main effort. Shortly before dawn everything left
+comes on at once.
 
 **Your platoons.** Formations you put down side by side on the same level are one platoon (ten
 riflemen placed one by one along a wall are a section, not ten men); a platoon shares its morale and
@@ -370,7 +370,7 @@ a careful commander (resupplies dry sectors, strikes siege engines before they r
 shells the thickest of the press) within the Command Point budget; `none` gives no orders.
 `--opt key=value` overrides any battle option (`sandbox=true` switches to per-kind support uses),
 `--json` prints one summary line including the score, and `--verify` runs twice and checks the
-state hashes match. Each run also reports how the siege went: ladders raised and thrown down,
+two fingerprints match. Each run also reports how the siege went: ladders raised and thrown down,
 engines dropped and picked up again, when the first attacker reached the wall and when the first
 foothold was won, how far from the works each kind of attacker fell, and the cost of the dearest
 ten steps. `tools/matrix.js` runs the lot in parallel and summarizes wins, end time
@@ -420,8 +420,8 @@ node tools/headless.js --preset siege-train --garrison rifles --policy auto   # 
 **Guarding a change.** Three quicker tools say whether a change did what it meant to and nothing
 else: `npm run maplint` stands every preset's armies on the map and solves the paths the battle
 needs (a ram to the gate, the horde to the wall, the garrison between court, walls and the Deep),
-then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and whole
-battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
+then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and how whole
+battles end against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
 meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
 fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
 earlier set (`-- --out /tmp/after --compare /tmp/before`). A fourth, `npm run uicheck`, checks in

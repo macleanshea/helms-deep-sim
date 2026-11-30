@@ -15,6 +15,7 @@ import { KEEP } from '../map.js';
 import { S_MOVE, S_WAIT, S_DONE, WIRE_COST, DOOR_COST } from './sim.js';
 import { LAYOUT } from '../layout.js';
 import { COMMITTED } from './director.js';
+import { G_ROUT } from './morale.js';
 
 const HOLD = 1, BACK = 2;        // company orders
 const AP = LAYOUT.approach;
@@ -256,7 +257,7 @@ export const warlordMethods = {
       for (const f of wl.forces) {
         if (f.reserve) continue;
         let lead = -1e9;
-        for (const gid of f.groups) if (this.gType[gid] === U.uruk && this.gAlive[gid] >= 12 && this.gState[gid] < 2 && this.gCx[gid] > lead) lead = this.gCx[gid];
+        for (const gid of f.groups) if (this.gType[gid] === U.uruk && this.gAlive[gid] >= 12 && this.gState[gid] < G_ROUT && this.gCx[gid] > lead) lead = this.gCx[gid];
         const cap = lead > -1e8 && f.far > 120 && !wl.allIn ? lead - 6 : 1e9;
         for (const gid of f.groups) { const t = this.gType[gid]; this.gCapX[gid] = t === U.archer || t === U.berserker ? cap : 1e9; }
       }
@@ -275,7 +276,7 @@ export const warlordMethods = {
         for (const f of wl.forces) { f.state = 0; if (f.pend) f.pend.t = this.time; }
         for (let w = 0; w < wl.waveGo.length; w++) if (wl.waveGo[w] < 0) wl.waveGo[w] = this.time;
         for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] === S_WAIT) this.aux[i] = Math.min(this.aux[i], this.time + (i % 7));
-        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.centre, true, true);
+        this._alert(null, 0, 'Whole horde attacking', 'bad', AP.alertX, AP.center, true, true);
       }
     }
 
@@ -287,7 +288,7 @@ export const warlordMethods = {
         wl.resOut = 1;
         let any = false;
         for (const f of wl.forces) if (f.reserve) for (const gid of f.groups) { this.gOrder[gid] = 0; this.gField[gid] = 0; if (this.gAlive[gid]) any = true; }
-        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.centre, true);
+        if (any) this._alert(null, 0, 'Warg riders attacking', 'bad', RES_X, AP.center, true);
       } else if (wl.resOut !== 1) {
         const hunt = wl.exposed >= 6;
         if (hunt) wl.huntT = this.time;
@@ -303,7 +304,7 @@ export const warlordMethods = {
         if (!wl.notedRes && this.time > 25 && wl.resOut === 0) { // (not while they are out hunting)
           wl.notedRes = true;
           const f = wl.forces.find((q) => q.reserve && q.n > 0);
-          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.centre);
+          if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.center);
         }
       }
     }
@@ -492,7 +493,7 @@ export const warlordMethods = {
       // (inside the reach of small arms: of the walls, or of troops it can see standing in the open)
       const seen = this.time - this.gSeenT[g] < 2 ? this.gSeenD[g] : 1e9;
       const at = wl.shieldAt;
-      let on = this.gType[g] === uruk && outside && this.gState[g] < 2 && this.gOrder[g] !== BACK && ((d > 45 && d < at) || (seen > 30 && seen < at - 30));
+      let on = this.gType[g] === uruk && outside && this.gState[g] < G_ROUT && this.gOrder[g] !== BACK && ((d > 45 && d < at) || (seen > 30 && seen < at - 30));
       this.gOpen[g] = outside && d >= at && seen >= at - 30 ? 1 : 0;
       if (on && (this.ob[((this.gCy[g] / CELL) | 0) * GW + ((this.gCx[g] / CELL) | 0)] & OB.WIRE)) on = false;
       if (on && !this.gShield[g]) {
@@ -581,7 +582,7 @@ export const warlordMethods = {
     const wl = this.wl, bu = wl.lossFar[0], he = wl.lossFar[1];
     if (bu + he >= 60) {
       const share = he / (bu + he), at = share > 0.6 ? 200 : share > 0.42 ? 310 : SHIELD_FAR;
-      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.centre); }
+      if (at < wl.shieldAt && !wl.openNoted) { wl.openNoted = true; this._alert(null, 0, 'Horde spreading out under shellfire', 'warn', AP.mid, AP.center); }
       wl.shieldAt = at;
       wl.lossFar[0] *= 0.4; wl.lossFar[1] *= 0.4;
     }
@@ -605,7 +606,7 @@ export const warlordMethods = {
           if (!a) continue;
           any = true;
           const t = this.gType[g];
-          if (this.gForm[g] && a >= 6 && this.gState[g] < 2) { all++; if (this.gAx[g] >= wl.formX - 6) at++; }
+          if (this.gForm[g] && a >= 6 && this.gState[g] < G_ROUT) { all++; if (this.gAx[g] >= wl.formX - 6) at++; }
           else if ((t === U.tower || t === U.ram) && this.gCx[g] < wl.formX + run) {
             const sp = UNITS[t].speed, left = run - (this.gCx[g] - wl.formX);
             if (left / sp > slow) slow = left / sp;
@@ -626,7 +627,7 @@ export const warlordMethods = {
       if (up && engines) {
         wl.waveGo[w] = this.time;
         const plan = wl.plans[w], k = plan && plan.main >= 0 ? plan.main : -1;
-        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.centre);
+        if (all >= 3) this._alert(null, 0, k >= 0 ? `Horde advancing · ${this.sectors[k].short}` : 'Horde advancing', 'warn', wl.formX, k >= 0 ? this.sectors[k].y : AP.center);
       }
     }
   },
@@ -647,7 +648,7 @@ export const warlordMethods = {
       // the leading half of his companies
       const f = this.wl.forces[this.gForce[g]];
       let n = 0, sx = 0, sy = 0, lead = -1e9;
-      const ok = (h) => this.gAlive[h] >= 5 && !this.gExempt[h] && this.gState[h] < 2 && this.gTeam[h] === ORC; // a company of his side in good order
+      const ok = (h) => this.gAlive[h] >= 5 && !this.gExempt[h] && this.gState[h] < G_ROUT && this.gTeam[h] === ORC; // a company of his side in good order
       const scan = (h) => { if (ok(h) && this.gCx[h] > lead) lead = this.gCx[h]; };
       const use = (h) => {
         if (!ok(h) || this.gCx[h] < lead - 90) return;

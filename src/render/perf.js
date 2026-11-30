@@ -114,7 +114,7 @@ export class Perf {
     const cells = new Map();
     for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === 1) { const k = ((sim.y[i] / 80) | 0) * 100 + ((sim.x[i] / 80) | 0); cells.set(k, (cells.get(k) || 0) + 1); }
     let bk = 0, bv = 0; for (const [k, v] of cells) if (v > bv) { bv = v; bk = k; }
-    const hx = (bk % 100) * 80 + 40, hy = ((bk / 100) | 0) * 80 + 40, keep = app.keepCentre;
+    const hx = (bk % 100) * 80 + 40, hy = ((bk / 100) | 0) * 80 + 40, keep = app.keepCenter;
     const views = [['whole map', null], ['horde, zoom 2.5', [hx, hy, 2.5]], ['horde, zoom 3.5', [hx, hy, 3.5]], ['horde, zoom 6', [hx, hy, 6]], ['horde, zoom 11', [hx, hy, 11]], ['horde, zoom 14', [hx, hy, 14]], ['horde, zoom 24', [hx, hy, 24]], ['horde, zoom 36', [hx, hy, 36]], ['keep, zoom 4', [keep[0], keep[1], 4]], ['keep, zoom 12', [keep[0], keep[1], 12]]];
     const rows = [];
     for (const [view, c] of views) {

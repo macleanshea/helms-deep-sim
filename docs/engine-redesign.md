@@ -117,8 +117,9 @@ New module, mixed into `Sim.prototype`.
 - **Wire is found, not known**: a man in ranks held up at wire looks along it for a gap within a few
   meters (`_gapSeek`) instead of the whole host being routed through the nearest cut.
 - Modes: marching, **loose** (every man for himself: within 55 m of the aim, an enemy at hand, inside
-  the works, or too few to keep ranks), **standing** (crossbows halted at volley range, 84 m; nobody
-  stops to shoot on the march). A loose company re-forms once clear of the fight.
+  the works, or too few to keep ranks), **standing** (halted in ranks: crossbows at volley range, 84 m,
+  nobody stops to shoot on the march; or any company held at its wave's forming-up line). A loose
+  company re-forms once clear of the fight.
 - **Crossbow volleys** (part 5): a crossbow company halted at volley range holds its shot until a ladder of its
   own force is being raised or stands within 150 m of it, then looses at the men at the heads of its force's
   ladders (`_headTarget`) for 10 s; after that each man picks his own target again. (Aimed at the heads for the
@@ -474,6 +475,5 @@ fall-back is bimodal and still pays, as the owner accepted. Room for everyone pe
 
 ## 10. Still open
 
-- Crossbows halt at volley range but do not yet time their volleys to the ladders going up.
 - Feints and a visible reserve for the horde; answering a sally.
 - The `rifles` yardstick and the behavior checks are reported in the pull request.

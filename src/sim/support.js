@@ -134,7 +134,7 @@ export const supportMethods = {
       this.events.push({ type: 'log', text: 'Resupply inbound', cls: 'good', x, y });
     } else if (kind === 'reinforce') {
       const sx = WORLD_W + 200, sy = y + 50;
-      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, grp: this.newGroup(DEF) });
+      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, tries: 0, grp: this.newGroup(DEF) });
       this.fx.sound('helo', x, y, 1);
       this.events.push({ type: 'log', text: 'Reinforcements inbound', cls: 'good', x, y });
     }
@@ -188,7 +188,7 @@ export const supportMethods = {
             // the whole platoon gets off: a spot that cannot be stood on is skipped, not counted
             const mix = ['rifle', 'rifle', 'rifle', 'rifle', 'rifle', 'mg', 'rifle', 'rifle', 'rifle', 'marksman', 'rifle', 'rifle', 'at', 'rifle', 'rifle'];
             const ti = U[mix[a.dropped % mix.length]], d = UNITS[ti];
-            const n = a.tries = (a.tries || 0) + 1;
+            const n = ++a.tries;
             const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4;
             const ux = a.cx + Math.cos(ang) * rr, uy = a.cy + Math.sin(ang) * rr;
             if (canPlace(this.map, d, ux, uy, null)) { const j = this.spawn(ti, ux, uy, Math.PI, a.grp); if (j >= 0) { this.fx.dust(ux, uy, this.unitZ(j), 1.5); a.dropped++; this.stats.reinforced++; } }

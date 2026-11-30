@@ -7,6 +7,7 @@ import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, 
 import { scoreBattle } from './score.js';
 import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
+import { G_ROUT } from './sim/morale.js';
 import { drawAtlas } from './render/atlas.js';
 import { Renderer, HERO_SCALE_DEFAULT } from './render/renderer.js';
 import { Perf } from './render/perf.js';
@@ -457,7 +458,11 @@ function fireTool(x0, y0, x1, y1) {
     audio.play('confirm');
   } else {
     const k = t.name;
-    if (!sim.callSupport(k, x0, y0, x1, y1)) { audio.play('deny'); return; }
+    if (!sim.callSupport(k, x0, y0, x1, y1)) {
+      // refused though it is paid for and ready: it is the place (nowhere a platoon can stand, a drop off the map). Nothing is spent and the tool stays armed
+      if (sim.canSupport(k)) ui.toast(k === 'supply' ? "Can't drop here" : "Can't land here", 'warn');
+      audio.play('deny'); return;
+    }
     audio.play('confirm');
     if (k === 'air') { const L = Math.hypot(x1 - x0, y1 - y0); if (L < 20) marker(x0, y0, 20, 7, '240,179,74', 'Air Strike', x0, y0 - 115); else marker((x0 + x1) / 2, (y0 + y1) / 2, 20, 7, '240,179,74', 'Air Strike', x1, y1); }
     else if (k === 'gunship') marker(x0, y0, 150, 48, '111,220,154', 'Gunships');
@@ -1054,7 +1059,7 @@ function drawOverlay(dtReal) {
     c.fill(); c.stroke();
     c.font = `700 11px ${FONT}`; c.textAlign = 'left';
     c.fillStyle = 'rgba(10,13,16,0.82)'; c.beginPath(); c.roundRect(vw - 246, 62, 232, 44, 8); c.fill();
-    c.fillStyle = '#e8573d'; c.fillText(`● Attackers killed  ${fmt(sim.initial[1] - sim.count[ORC] - sim.stats.fled)}`, vw - 234, 80);
+    c.fillStyle = '#e8573d'; c.fillText(`● Attackers killed  ${fmt(sim.initial[ORC] - sim.count[ORC] - sim.stats.fled)}`, vw - 234, 80);
     c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
   }
   if (app.overlay.ranges) drawRanges(c);
@@ -1103,7 +1108,7 @@ function drawOverlay(dtReal) {
     const p = S(gx, gy, heightAt(gx, gy) + 5);
     if (p[0] < 0 || p[1] < 60 || p[0] > vw || p[1] > vh) continue;
     const orc = sim.gTeam[g] === ORC;
-    const txt = st >= 2 ? '⚑ Routed' : conf ? '? Confused' : st ? '! Wavering' : wall ? '▣ Shield wall' : '▼ Pinned';
+    const txt = st >= G_ROUT ? '⚑ Routed' : conf ? '? Confused' : st ? '! Wavering' : wall ? '▣ Shield wall' : '▼ Pinned';
     // keep the field legible: never stack labels on top of one another
     let clash = false;
     for (let k = 0; k < nLab; k += 2) if (Math.abs(labXY[k] - p[0]) < 96 && Math.abs(labXY[k + 1] - p[1]) < 24) { clash = true; break; }
@@ -1519,7 +1524,7 @@ if (params.get('assets') !== '0') {
   app.assetsReady = loadUnitPacks((name, pack, image) => renderer.addUnitAsset(name, pack, image), null, (name, prop) => renderer.addProp(name, prop), (name, image) => renderer.addTexture(name, image));
 }
 const perf = new Perf(app, renderer);
-app.keepCentre = [KEEP.cx, KEEP.cy];
+app.keepCenter = [KEEP.cx, KEEP.cy];
 app.homeView = () => { app.cam.yaw = DEFAULT_YAW; fitCamera(); };
 await loading.set(85);
 // the menus wait a few seconds for the painted portraits; without them they show placeholders, and fill in if the pictures turn up late

@@ -63,7 +63,7 @@ export async function loadUnitPacks(onUnit, progress, onProp, onTexture) {
       ]);
       onUnit(name, pack, image);
     } catch (err) { console.warn(`unit model "${name}" did not load; its built-in model stays`, err); }
-    if (progress) progress(++done, names.length);
+    done++; if (progress) progress(done, names.length);
   })]);
   return done;
 }

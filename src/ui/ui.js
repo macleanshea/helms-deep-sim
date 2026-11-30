@@ -297,7 +297,7 @@ export function buildUI(app, portraits) {
     }
     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
-      `Hold out this long to win.${sb ? '' : ' The final wave attacks shortly before dawn.'}`);
+      `Hold out this long to win.${sb ? '' : ' The whole horde attacks shortly before dawn.'}`);
     sel(winOpts, 'Horde routs at', o.rout, [[0, 'Never'], [0.01, '1% strength'], [0.05, '5% strength'], [0.08, '8% strength'], [0.15, '15% strength'], [0.25, '25% strength']], (v) => { o.rout = v; }, 'You win when the horde falls to this share of its starting strength. The white mark on the attackers bar shows it.');
   };
 
@@ -427,10 +427,10 @@ export function buildUI(app, portraits) {
       return;
     }
     defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.defTotal)}`;
-    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[1])}`;
+    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[ORC])}`;
     defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.defTotal)) + '%';
     // the horde bar shows what is on the field, what is still to come, and the point at which it breaks
-    const o0 = Math.max(1, sim.initial[1]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
+    const o0 = Math.max(1, sim.initial[ORC]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
     orcBar.style.width = (100 * (sim.count[ORC] - res) / o0) + '%';
     orcRes.style.width = (100 * res / o0) + '%';
     orcRout.hidden = !(sim.opt.rout > 0); orcRout.style.left = (100 * sim.opt.rout) + '%';
@@ -550,9 +550,9 @@ export function buildUI(app, portraits) {
         [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
       ])}
       <h4>Support</h4>${rows([
-        [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
+        [`${k('1')}–${k('4')}`, 'Call support, then click a target.'],
         [k('T'), 'Target Artillery: aim your mortars and howitzers'],
-        [k('F'), 'Focus Fire: drag a circle; every weapon in range fires there'],
+        [k('F'), 'Focus Fire: drag a circle. Every weapon in range fires there.'],
         [`${k('Z')} · ${k('V')} · ${k('L')}`, 'Overlays: artillery range · weapon range · losses'],
       ])}
       <h4>Time and camera</h4>${rows([
@@ -561,7 +561,7 @@ export function buildUI(app, portraits) {
         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
         [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
         [k('Home'), 'Reset the view'],
-        [k('G'), 'Jump to the latest alert; press again for earlier ones'],
+        [k('G'), 'Jump to the latest alert. Press again for earlier ones.'],
         [k('F2'), 'Performance overlay'],
       ])}`],
     ['tips', 'Tips', `${rows([
@@ -692,7 +692,7 @@ export function buildUI(app, portraits) {
     onModalClose = null;
     modal.dataset.dismiss = '0';
     const kills = Object.entries(st.kills).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]);
-    const totalK = kills.reduce((a, b) => a + b[1], 0) + (st.kills.other || 0);
+    const totalK = sim.initial[ORC] - sim.count[ORC] - st.fled; // heads, as the Losses overlay and the score count them (the rows by weapon also count engines destroyed)
     const maxK = Math.max(1, ...kills.map((k) => k[1]));
     const lost = Object.entries(st.lostDef).sort((a, b) => b[1] - a[1]);
     const totalL = lost.reduce((a, b) => a + b[1], 0);

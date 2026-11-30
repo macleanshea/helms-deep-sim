@@ -13,6 +13,7 @@ import { CELL, GW, DT, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js'
 import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
+import { G_ROUT } from './morale.js';
 
 // Hands are drawn from the 3 x 3 block of 16 m attacker cells round the engine, so the reach is 16 to 32 m each way by where it stands in its
 // cell, not 45 m all round: this only trims the block's far corners. (A true 45 m would scan three cells each way, and engines would find crews sooner.)
@@ -64,7 +65,7 @@ export const engineMethods = {
         const sj = this.state[j];
         if (sj !== S_MOVE && sj !== S_WAIT) continue;
         const gj = this.grp[j];
-        if (this.gState[gj] >= 2 || this.gOrder[gj] === 2) continue;
+        if (this.gState[gj] >= G_ROUT || this.gOrder[gj] === 2) continue;
         const dx = this.x[j] - x, dy = this.y[j] - y, d2 = dx * dx + dy * dy;
         if (d2 > DRAFT_R2) continue;
         const sc = ty === troll ? d2 * 0.15 : d2; // a troll is worth several pairs of hands
@@ -95,7 +96,7 @@ export const engineMethods = {
   /** A soldier on an engine's crew. Returns false once he has left it (and should act for himself again). */
   _crewStep(i, d) {
     const e = this.crewOf[i], g = this.grp[i];
-    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= 2 || this.gOrder[g] === 2) {
+    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= G_ROUT || this.gOrder[g] === 2) {
       this.crewOf[i] = -1;
       return false;
     }
