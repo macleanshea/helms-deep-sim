@@ -46,3 +46,13 @@ Next: probes (scripts in scratchpad/revsim): (1) ladder-aim fallback reachabilit
 - tools/checks.js catapults at HEAD (run by the other reviewer, notes/rc-checks-catapults.txt): PASS 0%, 38%, 36%, 0%, 25%, 4%, 25% (limit 50%). It FAILED at 03:13 (53%) before f31bf77; base result in revsim/checks-catapults-base.txt.
 - rearm.mjs (61493a6, trips for ammo per platoon): three-hundred none s1: base 1 trip, 493 s in task 3; HEAD 1 trip, 34 s, 1 return. flood none: 0 trips. siege-train none: 0. garrison auto: 4 platoons, 1 trip each. No ping-pong between post and cache seen.
 - Queued behind /tmp/hd-cpu.lock: batch.sh (12 battles x 2 trees, --json) -> revsim/batch-base.jsonl, batch-head.jsonl; fuzzbatch.sh (random orders and support calls, invariants, 16 runs x 2 trees) -> revsim/fuzz-out.jsonl.
+
+## Step 6: results so far
+- fuzz batch 1 (revsim/fuzz-out.jsonl; random orderMove/orderRetreat/setAuto/setStance/setFocus/callSupport (incl. off-map points)/setArtyTarget/setArtyMode/stop every 3.7 s, invariants every 5 s):
+  HEAD: no exception in garrison s1,s2, three-hundred s1,s2, first-night s1,s2, benchmark 300 s, garrison sandbox + hand-placed attackers (3 captains in one formation, wargs, towers, ladders with a delay, ram, catapults, sappers, trolls). Violations at HEAD: none (no attacker in a rock cell, no crate off the world, no negative ladders/claimed, morale in 0..100, free list clean, ladderAt never stale).
+  BASE for comparison: attackers in rock cells 1 to 303 samples per battle, crates outside the world 12 to 443 samples: both gone at HEAD (c042db4/cf87d87, 6015001).
+  (escalade/siege-train/flood/empty ran without a garrison in batch 1, my harness's mistake: rerun as fuzz-out2.jsonl with garrison 'ref'.)
+- Determinism at HEAD: garrison auto 300 s reproduced (5e753be5); three-hundred auto seed 2, 500 s reproduced (4b6c86f1); siege-train none 500 s reproduced (fbd08e11).
+- node tools/maplint.js: 8 of 8 passed.
+- Other worktrees (app, render, tools) searched for users of names this branch removed or changed (_nearDef's first argument, propAt, FX_CALLS, MEDALS, isPlatoon, LASHED_COST, posternHead, rampZ, spr/turret, A.WOOD, orderSeq, cpStats.calls, waveInfo eta/lullS/note, dir.aimY, wl.gdef, g.spread): only the same base lines that this branch already edits (tools/checks.js:130 `_nearDef(i, ...)`, main.js g.spread). A 3-way merge takes this branch's side; after the merge grep for `_nearDef(i,` (a stale 4-argument call would not throw: it would read x as i).
+- Still running: batch-head.jsonl, fuzz-out2.jsonl, full tools/checks.js at HEAD (revsim/checks-head.txt).
