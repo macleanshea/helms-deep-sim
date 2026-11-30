@@ -176,6 +176,7 @@ export const directorMethods = {
     this.stats.fled += d.reserveN; this.count[ORC] -= d.reserveN;
     d.reserveN = 0; d.cmdReserve = 0;
     for (const w of d.waves) { w.groups = []; w.pend = []; w.left = 0; if (w.state !== COMMITTED) w.state = COMMITTED; }
+    d.waves.length = d.cur + 1; // (the waves that will not come now: waveInfo has no next one to count down to. d.W keeps the HUD's pips)
   },
 
   /** Attackers actually on the field. */
