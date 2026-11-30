@@ -5,7 +5,9 @@ import { WORLD_W, WORLD_H, DT, DEF, UNITS, U, WEAPONS, TR, C } from '../config.j
 import { canPlace } from '../scenarios.js';
 
 const W = WEAPONS;
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // must match the defender grid in sim.js
+// The defender grid: must match DEF_CELL in sim.js. Not imported from there: main.js and ui.js import this module for SUPPLY_R, and it
+// must load whether or not sim.js has been loaded first (sim.js imports it back).
+const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;
 export const SUPPLY_R = 60; // re-arm radius of caches and supply drops (m)
 
 // cruising height of each kind of aircraft over open ground, and how far it keeps above the hills
@@ -82,12 +84,19 @@ export const supportMethods = {
   /** Can this kind of support be paid for (Command Points, or uses left in the sandbox)? */
   affordSupport(kind) { const s = this.support[kind]; return !!s && (this.opt.sandbox ? s.left > 0 : this.cp >= s.cost); },
   canSupport(kind) { const s = this.support[kind]; return !!s && this.affordSupport(kind) && this.time >= s.ready && !this.result; },
+  /** Is there ground round x,y where a platoon off the helicopter can stand? (The landing's own search in _aircraft: keep the two alike.) */
+  canLand(x, y) {
+    for (let n = 1; n <= 90; n++) { const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4; if (canPlace(this.map, UNITS[U.rifle], x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, null)) return true; }
+    return false;
+  },
 
   callSupport(kind, x, y, x2 = x, y2 = y) {
     if (!this.canSupport(kind)) return false;
+    // a call that could land nobody (aimed into the cliffs, or off the map) is refused, not charged
+    if (kind === 'reinforce' && !this.canLand(x, y)) return false;
+    if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false; // (nor is a drop outside the world)
     const s = this.support[kind];
     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
-    this.cpStats.calls++;
     s.ready = this.time + s.cd;
     const rnd = this.rand;
     if (kind === 'air') {
@@ -125,7 +134,7 @@ export const supportMethods = {
       this.events.push({ type: 'log', text: 'Resupply inbound', cls: 'good', x, y });
     } else if (kind === 'reinforce') {
       const sx = WORLD_W + 200, sy = y + 50;
-      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, until: 0, dropped: 0, grp: this.newGroup(DEF) });
+      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, grp: this.newGroup(DEF) });
       this.fx.sound('helo', x, y, 1);
       this.events.push({ type: 'log', text: 'Reinforcements inbound', cls: 'good', x, y });
     }
@@ -154,7 +163,7 @@ export const supportMethods = {
         };
         if (a.st === 0) {
           const R0 = a.kind === 'helo' ? 85 : 0;
-          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; a.until = this.time + (a.kind === 'helo' ? 40 : 5); }
+          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; if (a.kind === 'helo') a.until = this.time + 40; }
         } else if (a.st === 1) {
           if (a.kind === 'helo') {
             a.phase += 0.32 * DT;
@@ -210,7 +219,10 @@ export const supportMethods = {
       dr.t += DT;
       if (dr.t >= dr.T) {
         let { x, y } = dr;
-        for (let a = 0; a < 12 && !canPlace(this.map, UNITS[U.crate], x, y); a++) { x = dr.x + Math.cos(a) * (6 + a * 2); y = dr.y + Math.sin(a) * (6 + a * 2); }
+        const cr = UNITS[U.crate];
+        // where it came down will not hold a crate: the first spot round it that will, or failing all of them the drop point itself
+        if (!canPlace(this.map, cr, x, y)) for (let a = 0; a < 12; a++) { const tx = dr.x + Math.cos(a) * (6 + a * 2), ty = dr.y + Math.sin(a) * (6 + a * 2); if (canPlace(this.map, cr, tx, ty)) { x = tx; y = ty; break; } }
+        x = Math.max(4, Math.min(WORLD_W - 4, x)); y = Math.max(4, Math.min(WORLD_H - 4, y));
         this.spawn(U.crate, x, y, this.rand() * 6.28, this.miscGroup[DEF]);
         this.fx.dust(x, y, this.map.groundZ(x, y), 3);
       } else this.drops[k++] = dr;

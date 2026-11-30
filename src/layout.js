@@ -12,7 +12,7 @@
 // against the southern cliff), z is up. All lengths are meters; ring bearings are degrees from +x,
 // turning toward +y.
 
-const PLATEAU = 12; // the Hornburg's rock and court stand this high (config.js PLATEAU_Z must agree)
+import { PLATEAU_Z } from './config.js'; // the height the Hornburg's rock and court stand at
 
 /**
  * The Hornburg: a ring wall round a court, and inside it two more courts stepping up to the cliff. `t1` is the inner
@@ -21,8 +21,8 @@ const PLATEAU = 12; // the Hornburg's rock and court stand this high (config.js 
  */
 const keep = {
   cx: 960, cy: 710, r: 72, half: 4.5,
-  t1: { x: 968, y: 724, r: 48, z: PLATEAU + 11 },
-  t2: { x: 984, y: 745, r: 27, z: PLATEAU + 19 },
+  t1: { x: 968, y: 724, r: 48, z: PLATEAU_Z + 11 },
+  t2: { x: 984, y: 745, r: 27, z: PLATEAU_Z + 19 },
   // the horn tower stands on the inner court toward the Deep, slender and far taller than anything else (it is solid:
   // nothing stands on it, and `foot` is how far round it the ground is taken up by its base)
   tower: { x: 1009, y: 724, r: 7.5, top: 90, foot: 3.5 },
@@ -30,8 +30,8 @@ const keep = {
 
 export const LAYOUT = {
   keep,
-  /** The ring wall's sections, and which of them hold the gate, the postern and the door from the Deeping Wall's walk. */
   /**
+   * The ring wall's sections, and which of them hold the gate, the postern and the door from the Deeping Wall's walk.
    * `bastions`: open platforms that swell out of the ring wall at these bearings, level with its walk (part of the
    * walk: men stand on them, nothing passes through them), `out` beyond the wall's center line and `r` across.
    * `gatehouse`: the two platforms that flank the gate, standing `deep` out from the wall's face and `wide` along it.
@@ -89,7 +89,10 @@ export const LAYOUT = {
    *   front     west of this is "in the open, in front of the wall"; `rout` is the same line for a broken company
    *   bled      the stretch of the approach where losses are counted against a sector
    *   lanes     the six lanes a wave is drawn up in, each `laneWidth` wide; `split` divides them into the three sectors
-   *   center    the valley's middle, where alerts with no better place are pinned
+   *   centre    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
+   *             wave coming on or the whole horde
+   *   open      a point in the open valley: an attacker is only stood on ground that can be walked to from here
+   *   captainY  the span of y a captain is kept within
    *   sapper    the lane sappers come up (the culvert's); `vanguard` is how far onto the field the first wave is set
    */
   approach: {

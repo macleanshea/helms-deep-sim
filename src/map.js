@@ -360,6 +360,10 @@ export function buildMap() {
   // court: nobody could be sent there or brought back from it
   {
     const seen = new Uint8Array(GW * GH), q = [];
+    // the search starts where troops muster in the outer court (posts.court), and only failing that at the first cell of
+    // court in the grid: started on a scrap, it would keep the scrap and turn the court itself to rock
+    const c0 = cellOf(L.posts.court[0], L.posts.court[1]);
+    if (type[c0] === T.COURT && !tier[c0]) { q.push(c0); seen[c0] = 1; }
     for (let c = 0; c < GW * GH && !q.length; c++) if (type[c] === T.COURT && !tier[c]) { q.push(c); seen[c] = 1; }
     for (let h = 0; h < q.length; h++) {
       const c = q[h];
@@ -387,7 +391,7 @@ export function buildMap() {
       const c = cellOf(s.ox, s.oy), t = type[c];
       if (t !== T.GROUND && t !== T.WATER) s.valid = false;
       // (where the wall runs into the Hornburg's rock its foot is up on the shelf: nothing can be set against it from the valley floor)
-      if (cz[c] > 3.3) s.valid = false;
+      if (cz[c] > STEP) s.valid = false;
     }
   });
 
@@ -426,8 +430,8 @@ export function buildMap() {
   }
 
   return {
-    type, seg, segments, hm, gz, cz, portal, wallAt, wallLen, keepSlots, stairs, alongStair, tierAt, tier, bastions, flanks, posternHead: rear[2], causeway: cause, rear, causeHalf: CAUSE_HALF, rearHalf: REAR_HALF,
-    GATE, POSTERN, DOOR, CULVERT: culvertSeg, wallTop: Tp, wallJoin: J, streamY, rampZ, causeZ, rearZ,
+    type, seg, segments, hm, gz, cz, portal, wallAt, wallLen, keepSlots, stairs, alongStair, tierAt, tier, bastions, flanks, causeway: cause, rear, causeHalf: CAUSE_HALF, rearHalf: REAR_HALF,
+    GATE, POSTERN, DOOR, CULVERT: culvertSeg, wallTop: Tp, wallJoin: J, streamY, causeZ, rearZ,
     layout: L,
     labels: [
       { x: culv.x + L.labels.wall[0], y: culv.y + L.labels.wall[1], text: 'DEEPING WALL' },

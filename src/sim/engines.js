@@ -9,12 +9,13 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { WORLD_W, WORLD_H, DT, ORC, UNITS, U, R, C, T } from '../config.js';
-import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+import { CELL, GW, DT, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
+import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
 
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
+// Hands are drawn from the 3 x 3 block of 16 m attacker cells round the engine, so the reach is 16 to 32 m each way by where it stands in its
+// cell, not 45 m all round: this only trims the block's far corners. (A true 45 m would scan three cells each way, and engines would find crews sooner.)
 const DRAFT_R2 = 45 * 45;
 
 export const engineMethods = {
@@ -44,11 +45,11 @@ export const engineMethods = {
     let v = speed * Math.min(1, pts / cr.need);
     // carried among locked shields, it keeps to their pace; the ladders make a run for it over the last stretch
     const rush = d.role === R.LADDER && this._fortDist(this.x[i], this.y[i]) < 250;
-    if (this.stuck[i]) { this.stuck[i]--; if (v > 3.36 && !rush) v = 3.36; }
+    if (this.stuck[i]) { this.stuck[i]--; const pace = UNITS[U.uruk].speed * SHIELD_PACE; if (v > pace && !rush) v = pace; }
     return v;
   },
 
-  /** Find hands for engine e among the troops standing or marching close by. */
+  /** Find hands for engine e among the troops standing or marching close by: in its cell of the attacker grid and the eight round it (see DRAFT_R2). */
   _draft(e, d) {
     if (this.time < this.eNoDraft[e]) return;
     const cr = d.crew, x = this.x[e], y = this.y[e];
@@ -115,7 +116,9 @@ export const engineMethods = {
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      this.x[i] = x + dx * f; this.y[i] = y + dy * f;
+      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place)
+      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, true)) { this.x[i] = qx; this.y[i] = qy; }
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }

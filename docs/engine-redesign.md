@@ -189,11 +189,12 @@ small probes of company state:
     post when above 80% (alert "Platoon going back for ammo");
   - keeps fire discipline by itself: holds to 150 m below 60% ammo and to 75 m below 30% (the player's
     own fire mode still applies, and the closer of the two wins);
-  - goes back to its post after 30 s with nothing to shoot.
-  Auto moves cost a path solve each, so the whole garrison is limited to two a second. On manual, a
+  - in reserve on the ground, goes back to its post after 30 s with nothing to shoot (a platoon that has
+    shifted along its wall stays on the stretch it went to).
+  Auto moves cost a path solve each, so the whole garrison is limited to two a look (2 s). On manual, a
   platoon holds the ground it was given.
 - **Remnants** of a platoon that has lost three men in four join the nearest platoon on their level
-  within 30 m.
+  (and in their court of the Hornburg) within 30 m.
 - **Reinforcements** landed by helicopter are one mixed platoon that forms a firing line on landing.
 
 ## 7. Rebalance
@@ -336,7 +337,7 @@ Siege Train it did, by far (about 90% alive against 10%), and on Medium a little
   fight) and heaved up: 14 s and five hands, against 4 s for a ladder. A pair is formed only from ladders that have
   hands to carry them (two or more), within 90 m of each other, of the same force first; the two are carried in
   together, each by the path to its own foot. A ladder left with fewer than two hands for 20 s gives up its pairing
-  and its stretch; a mate that is not closing is given up after 45 s. Men climb it one at a time, a man every 2 s,
+  and its stretch; a mate still not at the foot 45 s after the pair was made is given up. Men climb it one at a time, a man every 2 s,
   10 s up (4 s on a ladder), and 3% of them lose their footing on the way. With four or more on it, each man who
   steps on risks the lashing giving way (5% for each man past three). Defenders lever it off its hooks at half the
   speed of a ladder, and it breaks apart: it is not raised again. Only a near hit breaks its timber.

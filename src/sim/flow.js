@@ -14,8 +14,8 @@
 
 import { WAY_STEP } from '../config.js';
 
-export const DX = [1, 1, 0, -1, -1, -1, 0, 1];
-export const DY = [0, 1, 1, 1, 0, -1, -1, -1];
+const DX = [1, 1, 0, -1, -1, -1, 0, 1];
+const DY = [0, 1, 1, 1, 0, -1, -1, -1];
 const S2 = Math.SQRT1_2;
 export const DXN = [1, S2, 0, -S2, -1, -S2, 0, S2];
 export const DYN = [0, S2, 1, S2, 0, -S2, -1, -S2];
@@ -32,7 +32,8 @@ export class FlowSolver {
 
   /**
    * @param cost    Uint16Array, 0 = impassable, otherwise cost of entering the cell
-   * @param sources Int32Array of source cells
+   * @param sources Int32Array of source cells; a source on an impassable cell is ignored (seeded, it would hand its
+   *                neighbors distance 0 in a bucket already emptied, and they would wait a whole lap of the ring)
    * @param dirOut  Uint8Array receiving direction index 0..7 (255 = none)
    * @param nav     { cz, elev, portal, step, ladder?, virt?, way?, jump? }
    *                cz Float32 walking height, elev Uint8 (0 ground, else wall group + 1),
@@ -53,7 +54,7 @@ export class FlowSolver {
     let ec = 0, pending = 0;
     for (let i = 0; i < nsrc; i++) {
       const s = sources[i];
-      if (dist[s] !== 0) { dist[s] = 0; enode[ec] = s; edist[ec] = 0; enext[ec] = bhead[0]; bhead[0] = ec++; pending++; }
+      if (cost[s] !== 0 && dist[s] !== 0) { dist[s] = 0; enode[ec] = s; edist[ec] = 0; enext[ec] = bhead[0]; bhead[0] = ec++; pending++; }
     }
     for (let cur = 0; pending > 0; cur++) {
       const b = cur & MASK;

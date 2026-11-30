@@ -426,9 +426,9 @@ export function buildUI(app, portraits) {
       defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';
       return;
     }
-    defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.initial[0])}`;
+    defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.defTotal)}`;
     orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[1])}`;
-    defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.initial[0])) + '%';
+    defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.defTotal)) + '%';
     // the horde bar shows what is on the field, what is still to come, and the point at which it breaks
     const o0 = Math.max(1, sim.initial[1]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
     orcBar.style.width = (100 * (sim.count[ORC] - res) / o0) + '%';
@@ -711,7 +711,7 @@ export function buildUI(app, portraits) {
         <div class="stat"><small>Duration</small><b>${mmss(r.time)}</b></div>
         <div class="stat"><small>Attackers killed</small><b>${fmt(totalK)}</b></div>
         <div class="stat"><small>Attackers routed</small><b>${fmt(st.fled)}</b></div>
-        <div class="stat"><small>Defenders lost</small><b>${fmt(totalL)} <span style="font-size:12px;color:var(--dim)">/ ${fmt(sim.initial[0])}</span></b></div>
+        <div class="stat"><small>Defenders lost</small><b>${fmt(totalL)} <span style="font-size:12px;color:var(--dim)">/ ${fmt(sim.defTotal)}</span></b></div>
       </div>
       <div class="cols">
         <div><h3>Kills by weapon</h3>${kills.slice(0, 11).map(([k, v]) => `<div class="krow"><span>${wname(k)}</span><div class="kb"><i style="width:${(100 * v) / maxK}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}</div>

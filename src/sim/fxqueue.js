@@ -7,7 +7,7 @@
 // sent from a worker and replayed on the page.
 
 /** Every call the simulation makes on its `fx` (see the "sim-facing API" of render/fx.js). */
-export const FX_CALLS = ['tracer', 'muzzle', 'explosion', 'melee', 'death', 'dust', 'breach', 'spark', 'pickup', 'trail', 'claymore', 'sound'];
+const FX_CALLS = ['tracer', 'muzzle', 'explosion', 'melee', 'death', 'dust', 'breach', 'spark', 'pickup', 'trail', 'claymore', 'sound'];
 /** Most calls kept: stepping a battle with nothing playing them back must not grow without end. */
 const LIMIT = 60000;
 

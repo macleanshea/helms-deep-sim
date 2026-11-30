@@ -64,6 +64,13 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
 3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
    garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
    changing their cost.
+4. **The room check** (`npm run checks lanes`, "room for everyone") fails by one since f31bf77: 6 defenders standing
+   in one 2 m cell (limit 5) in the Hornburg Garrison, seed 2, stand-in commander. It is that battle re-rolled
+   (f31bf77 changes what the guns answer in the first seconds), not a new jam: at 1018 s five riflemen of one auto
+   platoon and one of another, going back for ammo, stop 165 m short in one cell of the ring walk, and `_platoons`
+   (`src/sim/platoon.js`) re-forms the stranded platoon at its next look, 2 s later. The check already sat on its
+   limit (its reviewer counted 5, 5, 5, 6, 4, 5, 5 for garrison seeds 2 to 8 before any fix). Raising the limit,
+   counting only a heap that lasts, or leaving it is the owner's call.
 
 ## Entries
 

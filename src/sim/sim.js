@@ -2,7 +2,7 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, DEFAULT_OPTIONS } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
@@ -10,10 +10,10 @@ import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
 import { moraleMethods } from './morale.js';
 import { directorMethods } from './director.js';
-import { warlordMethods } from './warlord.js';
+import { warlordMethods, SEC_GATE, SEC_RING, F_POST } from './warlord.js';
 import { engineMethods } from './engines.js';
 import { postMethods } from './posts.js';
-import { companyMethods } from './company.js';
+import { companyMethods, F_MARCH, F_LOOSE, F_STAND } from './company.js';
 import { platoonMethods } from './platoon.js';
 import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
 import { LAYOUT } from '../layout.js';
@@ -26,14 +26,16 @@ const FINE = 2, FW = WORLD_W / FINE, FH = WORLD_H / FINE; // separation / blast 
 const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS;   // coarse grid of attackers
 const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;    // coarse grid of defenders
 const BCS = 8, BW = WORLD_W / BCS, BH = WORLD_H / BCS;    // grid of big bodies (trolls, engines)
-const CAP = 4;            // most foot soldiers that fit in one fine cell (about one a square meter)
-const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300, DOOR_COST = 310; // the Hornburg's doors and the crossing price of the door in a path (map.js holds the stone defaults)
+export const CAP = 4;     // most foot soldiers that fit in one fine cell (about one a square meter)
+const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300; // the Hornburg's doors (map.js holds the stone defaults)
 export const FINE_CELL = FINE, FINE_W = FW, FINE_H = FH;
 export const LOSS_CELL = OCS, LOSS_W = OW, LOSS_H = OH;
+export const DEF_CELL = DCS, DEF_W = DW, DEF_H = DH;
 
 export const S_IDLE = 0, S_MOVE = 1, S_ACT = 2, S_DONE = 3, S_FLEE = 4, S_WAIT = 5, S_CLIMB = 6;
 export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to climb a ladder, a siege tower, a lashed ladder up the Hornburg's ring
 export const WIRE_COST = 70; // what a section of standing wire adds to the cost of a path through its cell (open ground is 10)
+export const DOOR_COST = 310; // the cost of a shut door's cell in a path: a way through at a price, the time it takes to batter down
 // direction index for a (dy+1)*3+(dx+1) neighbor offset
 const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
 /** How much further a man on a wall walk reaches, by the height of its top: more from the Hornburg's higher walls. */
@@ -73,6 +75,7 @@ export class Sim {
     this.gen = new Uint16Array(N);      // bumped each time a slot is reused, so a stored unit reference can be checked
     this.holdR = new Float32Array(N);   // fire discipline: 0 fire at will, >0 hold until the enemy is this close (m), <0 hold fire
     this.n = 0; this.free = [];
+    this.freed = [];                    // slots of the dead, held back until the grids and unit lists that may still name them are rebuilt (_buildAux)
     // crewed engines: which engine a soldier is carrying or pushing (with the engine's generation), and his place on it
     this.crewOf = new Int32Array(N).fill(-1); this.crewGen = new Uint16Array(N); this.slot = new Uint8Array(N);
     this.crewAcc = new Float32Array(N); this.crewPts = new Float32Array(N);     // crew strength in place (this tick / last tick)
@@ -109,12 +112,14 @@ export class Sim {
     this.deadG = new Uint8Array(NC);  // ground hugging the foot of a wall: hard to hit from on top of it
     this.orcBlock = new Uint8Array(NC);
     this.ladderAt = new Int32Array(NC).fill(-1); this.lad = new Uint8Array(NC);
+    this.wallHead = [];               // where a ladder or tower against each stretch of the Deeping Wall lands its men (see _wallHead)
     for (let c = 0; c < NC; c++) if (this.mtype[c] === T.DOOR) this.orcBlock[c] = 1;
     // field works
     this.ob = new Uint8Array(NC); this.wireHp = new Int16Array(NC); this.avHp = new Int16Array(NC); this.mines = new Uint8Array(NC);
     this.cover = new Uint8Array(NC); this.dyn = new Uint8Array(NC);
-    this.propAt = new Int32Array(NC).fill(-1);
+    this.propAt = new Int32Array(NC * 2).fill(-1); // a cell's wire prop (slot c * 2) and its obstacle prop (c * 2 + 1): the two can share a cell
     this.props = []; this.clays = []; this.propVersion = 0;
+    this.mineProps = new Map(); // cell -> the props of the mines still armed in it, so one can be taken off the map when it goes off
     this._syncWalls();
     this.structVersion = 1;
 
@@ -124,12 +129,13 @@ export class Sim {
     this.gateDir = new Uint8Array(NC).fill(255);
     this.srcBuf = new Int32Array(8192); this.srcMark = new Uint8Array(NC);
     this.navOrc = { cz: this.cz, elev: this.elev, portal: this.portal, step: STEP, ladder: this.lad, virt: this.virt, way: this.way };
+    this.navGround = { ...this.navOrc, ladder: null, jump: null }; // the same rules for those who cannot climb
     this.navHeavy = { cz: this.cz, elev: this.elev, portal: this.portal, step: 1.6, way: this.way };
     this.navDef = { cz: this.cz, elev: this.elevD, portal: this.portal, step: STEP, way: this.way };
     this.navVeh = { cz: this.cz, elev: this.elevD, portal: this.portal, step: 1.6, way: this.way };
     this.navDirty = true; this.lastNav = -100; this.gateDirty = true;
     this._initLashed();
-    this.orders = []; this.orderSeq = 0;
+    this.orders = [];
 
     this.time = 0; this.tick = 0;
     this.projectiles = []; this.aircraft = []; this.timed = []; this.drops = [];
@@ -145,7 +151,7 @@ export class Sim {
     const sb = !!this.opt.sandbox;
     for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
-    this.cpStats = { earned: this.cp, bounty: 0, spent: 0, calls: 0 };
+    this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
     this.bountyUnit = 0;
     this._cand = new Int32Array(24);
     this.defBox = [0, 0, 0, 0]; this.orcMaxX = 0;
@@ -179,7 +185,7 @@ export class Sim {
     if (!sb) {
       let w = 0;
       for (const k in BOUNTY) w += BOUNTY[k] * (this.stats.startOrc[k] || 0);
-      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : 1200)) / w : 0;
+      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : NIGHT)) / w : 0;
     }
     this._startMorale();
   }
@@ -193,7 +199,8 @@ export class Sim {
     if (!n) return 0;
     // the horde's foot and cavalry are drawn up by company: a large formation is several, side by side and in depth
     const gx = atX === undefined ? g.x : atX;
-    const parts = this._formable(d) && n >= 8 ? this._companySplit(d, pos, n, Math.cos(g.ang), Math.sin(g.ang), gx, g.y) : [null];
+    // (and captains put down together are a group each, as horde() places them: the warlord lends a captain by his group)
+    const parts = this._formable(d) && n >= 8 ? this._companySplit(d, pos, n, Math.cos(g.ang), Math.sin(g.ang), gx, g.y) : d.cmd && d.team === ORC && n > 1 ? Array.from({ length: n }, (_, k) => [k]) : [null];
     const face = d.team === DEF ? Math.PI : 0;
     let made = 0;
     for (const part of parts) {
@@ -216,7 +223,7 @@ export class Sim {
         made++; list.push(i);
         if (d.team === ORC) { this.state[i] = !marching && g.delay > 0 ? S_WAIT : S_MOVE; this.aux[i] = marching ? 0 : g.delay || 0; this.linkT[i] = this.time; if (d.crew) { this.cd2[i] = 0; this.eIdle[i] = this.time; } }
       }
-      if (part) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
+      if (part && !d.cmd) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
     }
     return made;
   }
@@ -231,6 +238,7 @@ export class Sim {
     this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y; this.vx[i] = this.vy[i] = 0; this.sepx[i] = this.sepy[i] = 0;
     this.bx[i] = x; this.by[i] = y;
     this.rot[i] = rot; this.trot[i] = rot;
+    this.tx[i] = 0; this.ty[i] = 0; // (nowhere to go yet: a reused slot must not hand on the last man's; _captain reads tx 0 as "not worked out")
     this.hp[i] = d.crew && d.crew.hp ? d.crew.hp : d.hp; this.rad[i] = d.rad;
     this.cd[i] = this.rand() * 1.2; this.cd2[i] = this.rand();
     const am = this.opt.ammoMult;
@@ -254,6 +262,8 @@ export class Sim {
   _per(d) { return strengthOf(d); }
 
   maxAmmo(i) { const d = UNITS[this.type[i]]; return d.pool ? d.pool : Math.ceil((d.ammo || 0) * Math.min(this.opt.ammoMult, 50)); }
+  /** The strength the garrison's head count is set against: the opening garrison and every man landed since. (`initial[0]` stays the opening strength: the tools and the stand-in commander read it as that.) */
+  get defTotal() { return this.initial[0] + (this.stats.reinforced || 0); }
 
   /** Which sector a wall segment belongs to. */
   segSector(k) { return k >= N_WALL ? 3 : Math.min(2, Math.floor((k * 3) / N_WALL)); }
@@ -317,9 +327,10 @@ export class Sim {
         this.stats.kills[key] = (this.stats.kills[key] || 0) + 1;
         this.stats.lostOrc[d.key] = (this.stats.lostOrc[d.key] || 0) + 1;
         if (this.bountyUnit && BOUNTY[d.key]) {
-          const amt = this.bountyUnit * BOUNTY[d.key];
-          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += amt; this.cpStats.earned += amt;
-          this.events.push({ type: 'cp', amt, x, y });
+          // (only what the pool had room for is counted and shown, as with the trickle in step)
+          const amt = this.bountyUnit * BOUNTY[d.key], got = Math.min(amt, Math.max(0, this.opt.cpCap - this.cp));
+          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += got; this.cpStats.earned += got;
+          if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });
         }
       }
       if (d.role === R.LADDER || d.role === R.TOWER) {
@@ -333,7 +344,8 @@ export class Sim {
           const aboard = this.ammo[i] | 0, out = silent ? aboard : Math.floor(aboard * 0.5);
           this.count[ORC] -= aboard;
           if (!silent && aboard - out > 0) { this.stats.kills[key] = (this.stats.kills[key] || 0) + aboard - out; this.stats.lostOrc.uruk = (this.stats.lostOrc.uruk || 0) + aboard - out; }
-          const tg = this.target[i] >= 0 ? this.target[i] : this.miscGroup[ORC];
+          let tg = this.target[i];
+          if (tg < 0 && out > 0) { tg = this.newGroup(ORC); this.gType[tg] = U.uruk; } // a company of their own, as when a tower is abandoned (_towerSpill): the misc group never breaks
           for (let k2 = 0; k2 < out; k2++) {
             const a = this.rand() * 6.28, rr = 3 + this.rand() * 6;
             let sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
@@ -352,7 +364,7 @@ export class Sim {
     }
     if (d.cmd && !silent) this._cmdDown(i, team, x, y);
     if (!silent) this.fx.death(this.type[i], x, y, this.unitZ(i), this.rot[i], this._bx, this._by, this._bp);
-    this.free.push(i);
+    this.freed.push(i);
   }
 
   // ------------------------------------------------------------- terrain
@@ -398,9 +410,9 @@ export class Sim {
   _addWork(kind, x, y, ang) {
     const c = this.map.cellOf(x, y);
     const prop = { kind, x, y, ang, alive: 1 };
-    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c] = this.props.length; }
-    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c] = this.props.length; }
-    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; }
+    if (kind === 'wire') { if (this.ob[c] & OB.WIRE) return; this.ob[c] |= OB.WIRE; this.wireHp[c] = WIRE_HP; this.propAt[c * 2] = this.props.length; }
+    else if (kind === 'av') { if (this.ob[c] & OB.AV) return; this.ob[c] |= OB.AV; this.avHp[c] = AV_HP; this.cover[c] = 1; this.propAt[c * 2 + 1] = this.props.length; }
+    else if (kind === 'mine') { if (this.mines[c] > 200) return; this.mines[c]++; let l = this.mineProps.get(c); if (!l) this.mineProps.set(c, l = []); l.push(prop); }
     else if (kind === 'claymore') {
       // face the enemy: the perpendicular to the laid line that points down the valley
       let dx = -Math.sin(ang), dy = Math.cos(ang);
@@ -415,9 +427,9 @@ export class Sim {
     if (!(this.ob[c] & flag)) return;
     this.ob[c] &= ~flag;
     if (flag === OB.AV) this.cover[c] = 0;
-    const p = this.propAt[c];
+    const q = c * 2 + (flag === OB.AV ? 1 : 0), p = this.propAt[q];
     if (p >= 0 && this.props[p].alive) { this.props[p].alive = 0; this.propVersion++; this.fx.dust(this.props[p].x, this.props[p].y, this.map.groundZ(this.props[p].x, this.props[p].y), 2.5); }
-    this.propAt[c] = -1;
+    this.propAt[q] = -1;
   }
 
   // mode: 0 attacker, 1 defender;  sz: 0 foot, 1 big, 2 heavy;  free: not held up by the press (routers, crews running to their engine)
@@ -495,12 +507,14 @@ export class Sim {
     let nx = x + vx * DT, ny = y + vy * DT;
     if (nx < 2) nx = 2; else if (nx > WORLD_W - 2) nx = WORLD_W - 2;
     if (ny < 2) ny = 2; else if (ny > WORLD_H - 2) ny = WORLD_H - 2;
+    nx = Math.fround(nx); ny = Math.fround(ny); // (as it will be stored: a double a hair short of a cell line rounds onto it, into a cell not tested below)
     let blocked = -1;
     const c1 = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
     if (c1 !== c0) {
       const orc = !mode;
-      // (someone shoved onto the edge of a rock face may always step off it onto open ground)
-      if (!this.canEnter(c0, c1, sz, orc) && !(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1])) {
+      // (someone shoved onto the edge of a rock face may always step off it onto open ground level with it or below it;
+      // not up onto higher ground, or men pushed onto the Hornburg's rock climb it to the shelf under the ring wall)
+      if (!this.canEnter(c0, c1, sz, orc) && !(t0 === T.CLIFF && this.mtype[c1] !== T.CLIFF && !this.elev[c1] && this.cz[c1] <= this.cz[c0])) {
         blocked = c1;
         if (orc) {
           // held up by wire or an obstacle: those at the front tear at it (it shows in its health, and goes when that is spent)
@@ -519,12 +533,18 @@ export class Sim {
             const gx0 = (x / CELL) | 0, gy0 = (y / CELL) | 0, qx = dirx > 0.2 ? 1 : dirx < -0.2 ? -1 : 0, qy = diry > 0.2 ? 1 : diry < -0.2 ? -1 : 0;
             if (orc && qx && qy && gx0 + qx >= 0 && gx0 + qx < GW && gy0 + qy >= 0 && gy0 + qy < GH && this.canEnter(c0, (gy0 + qy) * GW + gx0 + qx, sz, true)) {
               const ex = (gx0 + (qx > 0 ? 1 : 0)) * CELL + qx * 0.2 - x, ey = (gy0 + (qy > 0 ? 1 : 0)) * CELL + qy * 0.2 - y, el2 = Math.sqrt(ex * ex + ey * ey) || 1, stp = Math.min(el2, speed * DT + 0.05);
-              nx = x + (ex / el2) * stp; ny = y + (ey / el2) * stp; blocked = -1;
+              nx = Math.fround(x + (ex / el2) * stp); ny = Math.fround(y + (ey / el2) * stp); blocked = -1;
+              // (standing nearer one edge, the line to the corner crosses the cell beside it first: then close on the corner along one axis, inside his own cell)
+              const cc = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0);
+              if (cc !== c0 && cc !== (gy0 + qy) * GW + gx0 + qx) {
+                if (((y / CELL) | 0) * GW + ((nx / CELL) | 0) === c0) ny = y; else if (((ny / CELL) | 0) * GW + ((x / CELL) | 0) === c0) nx = x; else { nx = x; ny = y; }
+              }
             } else { vx = 0; vy = 0; }
           }
         }
       } else if (orc && this.mines[c1] && this.rand() < 0.55) {
         this.mines[c1]--;
+        { const l = this.mineProps.get(c1), p = l && l.pop(); if (p) { p.alive = 0; this.propVersion++; } }
         const mx = nx, my = ny;
         this.timed.push({ t: this.time, f: () => this.explode(mx, my, W.mine.aoe, W.mine.dmg, W.mine, DEF, false) });
       }
@@ -538,8 +558,10 @@ export class Sim {
         let to = f1;
         if (!free && !this._room(f1, lt, i)) {
           const fa = fy * FW + ((nx / FINE) | 0), fb = ((ny / FINE) | 0) * FW + fx;
-          if (fa !== f0 && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
-          else if (fb !== f0 && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
+          // (a slide may end in the cell beside the one tested above: it has to be one he may enter too, or the press carries him through a wall face)
+          const cN = ((ny / CELL) | 0) * GW + ((nx / CELL) | 0), cA = ((y / CELL) | 0) * GW + ((nx / CELL) | 0), cB = ((ny / CELL) | 0) * GW + ((x / CELL) | 0);
+          if (fa !== f0 && (cA === c0 || cA === cN || this.canEnter(c0, cA, 0, true)) && this._room(fa, lt, i)) { ny = y; vy *= 0.3; to = fa; }
+          else if (fb !== f0 && (cB === c0 || cB === cN || this.canEnter(c0, cB, 0, true)) && this._room(fb, lt, i)) { nx = x; vx *= 0.3; to = fb; }
           else { nx = x; ny = y; vx *= 0.25; vy *= 0.25; to = f0; if (this.stuck[i] < 250) this.stuck[i]++; }
         }
         if (to !== f0) {
@@ -674,6 +696,8 @@ export class Sim {
   }
 
   _buildAux() {
+    // the slots of those killed since the last pass may be given out again: every list is rebuilt here, and the grids straight after (step)
+    if (this.freed.length) { for (const i of this.freed) this.free.push(i); this.freed.length = 0; }
     const hv = this.hvt, ca = this.caches, he = this.heavy, en = this.engines; hv.length = 0; ca.length = 0; he.length = 0; en.length = 0;
     this.cmds[0].length = 0; this.cmds[1].length = 0;
     const dg = this.danger; dg.fill(0);
@@ -776,7 +800,7 @@ export class Sim {
   }
 
   // ---------------------------------------------------------- attackers
-  _nearDef(i, x, y, el) {
+  _nearDef(x, y, el) {
     const cx = (x / DCS) | 0, cy = (y / DCS) | 0;
     let best = -1, bd = 1e9, alt = -1, ad = 1e9;
     const y0 = cy > 0 ? cy - 1 : 0, y1 = cy < DH - 1 ? cy + 1 : DH - 1, x0 = cx > 0 ? cx - 1 : 0, x1 = cx < DW - 1 ? cx + 1 : DW - 1;
@@ -820,7 +844,7 @@ export class Sim {
     if (L < 0 || !this.alive[L] || this.state[L] !== S_DONE || this.time < this.linkT[L]) return false;
     const tower = this.type[L] === U.tower;
     this.linkT[L] = this.time + (tower ? 0.35 : this.isLashed[L] ? LASHED_GAP : 0.75);
-    if (this.isLashed[L]) this._lashedLoad(L);
+    if (this.isLashed[L] && this._lashedLoad(L)) return false; // (the lashing gave way as he stepped on: it is gone, and he is still on the ground)
     this.state[i] = S_CLIMB; this.aux[i] = this.time; this.target2[i] = L; this.climbLong[i] = this.isLashed[L];
     if (this.isLashed[L]) {
       // up 24 m of lashed timber that flexes under him: now and then a man loses his footing (and where on the climb)
@@ -852,16 +876,35 @@ export class Sim {
       // (off a lashed ladder he steps exactly onto the walk: the ring's walk is narrow against its 4 m cells)
       const j = long ? 0 : 1;
       this.x[i] = this.tx[i] + (this.rand() - 0.5) * j; this.y[i] = this.ty[i] + (this.rand() - 0.5) * j;
+      if (!this.elev[this.map.cellOf(this.x[i], this.y[i])]) { this.x[i] = this.tx[i]; this.y[i] = this.ty[i]; } // (a step to the side that would put him off the walk: he is back on the ground the next tick)
       this.state[i] = S_MOVE; this.target2[i] = -1; this.el[i] = 1; this.target[i] = -1;
       return;
     }
     this.x[i] = this.bx[i] + (this.tx[i] - this.bx[i]) * u; this.y[i] = this.by[i] + (this.ty[i] - this.by[i]) * u;
   }
 
+  /**
+   * Where on the walk a ladder or tower against stretch k of the Deeping Wall lands its men: a pace inside the parapet,
+   * stepped inward until it stands squarely in the stretch's own cells (as for the ring: see _ringHeadAt). On a 4 m grid
+   * the point a fixed 1.6 m inside the face lies in a ground cell on some stretches, and nobody could start up a ladder there.
+   */
+  _wallHead(k) {
+    let h = this.wallHead[k];
+    if (!h) { const s = this.segs[k]; h = this.wallHead[k] = this._ringHeadAt(k) || { x: s.x + s.nx * (s.half - 1.6), y: s.y + s.ny * (s.half - 1.6) }; }
+    return h;
+  }
+
   _unlink(L) {
     if (this.isLashed[L]) this.jumpDirty = true; // (its path link from the foot goes with it: see lashed.js)
     const c = this.map.cellOf(this.tx[L], this.ty[L]);
-    if (this.ladderAt[c] === L) { this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true; }
+    if (this.ladderAt[c] !== L) return;
+    this.ladderAt[c] = -1; this.lad[c] = 0; this.navDirty = true;
+    // another ladder or tower standing at the same head takes its place (the cell holds one: the last raised)
+    for (let j = 0; j < this.n; j++) {
+      if (j === L || !this.alive[j] || this.state[j] !== S_DONE) continue; // (L itself may still be alive and raised: _throwCheck unlinks before it drops it)
+      const r = UNITS[this.type[j]].role;
+      if ((r === R.LADDER || r === R.TOWER) && this.map.cellOf(this.tx[j], this.ty[j]) === c) { this.ladderAt[c] = j; this.lad[c] = 1; break; }
+    }
   }
 
   _orc(i) {
@@ -884,7 +927,6 @@ export class Sim {
     const g = this.grp[i], gs = this.gState[g];
     if (st === S_FLEE || (gs >= 2 && !el && x < AP.rout)) {
       // broken: run for the valley mouth
-      if (st === S_DONE) return;
       if (crewed) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; } // nobody carries timber in a rout
       if (gs === 2 && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
         // a broken company falls back on its captain rather than quitting the field
@@ -917,24 +959,24 @@ export class Sim {
     // with them. Towers, rams and catapults roll on: they are the slow ones the rest are waiting for.
     if (!el && st === S_MOVE && !this.gForm[g] && x >= this.wl.formX - (i % 5) * 3 && x < this.wl.formX + 50 && this._forming(g) && d.role !== R.TOWER && d.role !== R.RAM && d.role !== R.CATAPULT && !d.cmd && !d.cav) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; }
     const shut = this.gShield[g] !== 0 || this.time < this.gShieldT[g]; // shields locked, or still coming down
-    if (this.gShield[g]) speed *= 0.7;
-    else if (x > this.gCapX[g] && speed > 3.3) speed = 3.3; // keeping behind the shield wall
+    if (this.gShield[g]) speed *= SHIELD_PACE;
+    else if (x > this.gCapX[g] && speed > CAP_PACE) speed = CAP_PACE; // keeping behind the shield wall
     if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
     // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)
     const fld = this.gField[g] && (!el || this._viaDeep(g)) ? this._fieldFor(g, c, d.sz > 0) : this.orcDir;
-    // in ranks: 1 on the march, 3 halted at a stand-off (see company.js); 0 when every man acts for himself
-    const fm = el || this.gFree[g] || this.gForm[g] === 2 ? 0 : this.gForm[g];
+    // in ranks: F_MARCH on the march, F_STAND halted at a stand-off (see company.js); 0 when every man acts for himself
+    const fm = el || this.gFree[g] || this.gForm[g] === F_LOOSE ? 0 : this.gForm[g];
     switch (d.role) {
       case R.ARCHER: {
         let t = this.target[i];
         const w = d.wdef;
-        if (fm === 1) t = this.target[i] = -1; // on the march nobody stops to shoot
+        if (fm === F_MARCH) t = this.target[i] = -1; // on the march nobody stops to shoot
         if (t >= 0) {
           if (this.alive[t] && this.team[t] === DEF) {
             const dx = this.x[t] - x, dy = this.y[t] - y, d2 = dx * dx + dy * dy;
             if (d2 <= w.range * w.range) {
               this.vx[i] *= 0.5; this.vy[i] *= 0.5;
-              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== 3 || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
+              if (this.cd[i] <= 0 && pin < 2 && (this.gVol[g] !== 1 || this.gForm[g] !== F_STAND || d2 < 1600)) { // (halted holding for the volley, unless the enemy is within 40 m)
                 this.cd[i] = w.reload * (0.8 + 0.4 * this.rand()); this.fireT[i] = this.time; this.gFireT[g] = this.time;
                 this.rot[i] = Math.atan2(dy, dx);
                 let acc = w.acc; if (this.el[t] && !el) acc *= 0.22;
@@ -948,12 +990,12 @@ export class Sim {
               return;
             }
           }
-          this.target[i] = t = -1;
+          this.target[i] = -1;
         }
-        if (fm !== 1 && (this.tick + i) % 12 === 0) {
+        if (fm !== F_MARCH && (this.tick + i) % 12 === 0) {
           const b = this.defBox, rg = w.range;
           if (x > b[0] - rg && x < b[2] + rg && y > b[1] - rg && y < b[3] + rg) {
-            t = (this.gForm[g] === 3 && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
+            t = (this.gForm[g] === F_STAND && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
             if (t < 0) t = this._findDefInRange(x, y, rg * 0.92, el);
             if (t >= 0) { this.target[i] = t; return; }
           }
@@ -966,7 +1008,7 @@ export class Sim {
       }
       case R.MELEE:
       case R.TROLL: {
-        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(i, x, y, el) : -1; }
+        if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, el) : -1; }
         const t = this.target[i];
         let dirx = 0, diry = 0, direct = false;
         if (t >= 0 && this.alive[t] && this.team[t] === DEF) {
@@ -989,7 +1031,7 @@ export class Sim {
           }
         }
         // at the foot of a lashed ladder standing against the ring: up it, if the way he is going lies up it
-        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] >= 6) && this._footClimb(i, c)) return;
+        if (!el && !d.sz && !d.cav && this.footAt[c] >= 0 && !shut && (this.gField[g] === 0 || this.gField[g] > F_POST) && this._footClimb(i, c)) return;
         if (fm && !direct && this.snagT[i] <= this.time) { this._formStep(i, d, g, x, y, speed); return; }
         if (!el && !d.sz && ((this.tick + i) & 63) === 0) {
           // a man who has got nowhere in six seconds, with nobody to fight, has lost the way: for a while
@@ -1058,7 +1100,7 @@ export class Sim {
         if (!tower && st !== S_ACT && k < 0 && this.lashMate[i] >= 0 && this._mateStep(i, d, speed)) return;
         const ring = k >= 0 && this.segs[k].group === 1;
         if (st === S_ACT) {
-          if (crewed && !tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
+          if (!tower && this.crewPts[i] < (ring ? LASHED_HANDS : d.crew.min)) { this.aux[i] += DT; return; } // nobody left to heave it up
           if (this.time >= this.aux[i]) {
             const s = this.segs[k];
             if (s.breached) { this.state[i] = S_MOVE; s.claimed--; this.aux2[i] = -1; return; }
@@ -1068,7 +1110,7 @@ export class Sim {
             const off = tower ? 4.6 : 2.8;
             this.x[i] = s.x + s.nx * (s.half + off); this.y[i] = s.y + s.ny * (s.half + off);
             this.px[i] = this.x[i]; this.py[i] = this.y[i];
-            this.tx[i] = s.x + s.nx * (s.half - 1.6); this.ty[i] = s.y + s.ny * (s.half - 1.6);
+            { const h = this._wallHead(k); this.tx[i] = h.x; this.ty[i] = h.y; }
             this.rot[i] = Math.atan2(-s.ny, -s.nx);
             const cw = this.map.cellOf(this.tx[i], this.ty[i]);
             this.ladderAt[cw] = i; this.lad[cw] = 1; this.navDirty = true;
@@ -1083,7 +1125,7 @@ export class Sim {
         if (k < 0 || this.segs[k].breached) {
           if (k >= 0) this.segs[k].claimed--;
           const fo = this.wl.forces[this.gForce[g]], fsec = fo ? this._wlSec(fo) : -1;
-          if (!tower && this.wl.abandoned && (fsec === 5 || fsec === 3)) {
+          if (!tower && this.wl.abandoned && (fsec === SEC_RING || fsec === SEC_GATE)) {
             // the Deeping Wall given up for the Hornburg: two ladders lashed together, up the ring from the valley floor
             // (a stretch is claimed only once there are hands to carry the ladder there)
             k = this.crewPts[i] >= d.crew.min ? this._pickRingSeg(x, y, g) : -1; this.aux2[i] = k;
@@ -1091,11 +1133,11 @@ export class Sim {
           } else {
             // most crews of a wave make for the stretch of wall it has been aimed at
             const fy = this._forceAimY(g);
-            const aim = fy >= 0 ? (i % 5 < 4 ? fy : y) : this.dir && this.dir.aimY >= 0 && i % 5 < 3 ? this.dir.aimY : y;
+            const aim = fy >= 0 && i % 5 < 4 ? fy : y;
             k = this._pickLadderSeg(aim); this.aux2[i] = k; if (k >= 0) this.segs[k].claimed++;
           }
         }
-        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed, crewed, g); return; }
+        if (k >= 0 && this.segs[k].group === 1 && !tower) { this._ringLadder(i, d, k, speed); return; }
         if (k < 0) { if (speed > 0 && this._flow(x, y)) this._move(i, this.fdx, this.fdy, speed, d.sz, 0); return; }
         const s = this.segs[k];
         const ax = s.ox + (tower ? s.nx * 2.2 : 0), ay = s.oy + (tower ? s.ny * 2.2 : 0);
@@ -1108,11 +1150,12 @@ export class Sim {
           else this._alert('ladIn' + this.segSector(k), 30, `Ladder crews approaching · ${where}`, 'warn', x, y);
         }
         if (l < 2.5) {
-          if (crewed && (speed <= 0 || this.gShield[g])) { this.vx[i] = this.vy[i] = 0; return; } // set down at the foot of the wall until there are hands to raise it
-          this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return;
+          if (speed > 0) { this.state[i] = S_ACT; this.aux[i] = this.time + (tower ? 3 : 4); this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-s.ny, -s.nx); return; }
+          // set down at the foot of the wall until there are hands to raise it (a tower goes on to the check below: left standing there, it too lets its company out)
+          this.vx[i] = this.vy[i] = 0; if (!tower) return;
         }
         let bc = -1;
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; }
         else {
           let mx = dx / l, my = dy / l;
           // far out, follow the path to that stretch of wall; close in, make straight for the chosen spot
@@ -1124,8 +1167,8 @@ export class Sim {
           if (bc >= 0 && (this.ob[bc] & OB.AV) && (this.tick & 15) === 0) this.fx.dust((bc % GW) * CELL + 2, ((bc / GW) | 0) * CELL + 2, this.cz[bc], 3); // (see _move: being held up is what wears the obstacle down)
           // a tower that cannot get forward lets its company out where it stands
           if (Math.abs(this.x[i] - this.bx[i]) + Math.abs(this.y[i] - this.by[i]) > 1.5) { this.bx[i] = this.x[i]; this.by[i] = this.y[i]; this.linkT[i] = this.time; }
-          else if (this.time - this.linkT[i] > (crewed ? 40 : 9)) {
-            if (crewed && speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
+          else if (this.time - this.linkT[i] > 40) {
+            if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
             else {
               this._alert(null, 0, 'Siege tower stuck · troops dismounting', 'good', x, y);
               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
@@ -1137,26 +1180,20 @@ export class Sim {
       }
       case R.RAM: {
         const gseg = this.segs[this.map.GATE];
-        if (this.gateDir[c] !== 255) this.linkT[i] = this.time;
-        if (gseg.breached || (!crewed && this.time - this.linkT[i] > 12)) {
-          if (!crewed) for (let k = 0; k < 8; k++) { const j = this.spawn(U.uruk, x + (this.rand() - 0.5) * 6, y + (this.rand() - 0.5) * 6, this.rot[i], g); if (j >= 0) this.state[j] = S_MOVE; }
-          this.kill(i, null, true);
-          return;
-        }
+        if (gseg.breached) { this.kill(i, null, true); return; }
         const dx = gseg.ox - x, dy = gseg.oy - y, l = Math.sqrt(dx * dx + dy * dy);
         if (l < 140 && !this.ammo2[i]) { this.ammo2[i] = 1; this._alert('ramIn', 20, 'Battering ram on the causeway', 'bad', x, y); }
         if (l < 5.5) {
-          this.linkT[i] = this.time;
           this.vx[i] = this.vy[i] = 0; this.rot[i] = Math.atan2(-gseg.ny, -gseg.nx);
-          if (this.cd[i] <= 0 && !(crewed && this.crewPts[i] < d.crew.min)) {
-            this.cd[i] = crewed ? 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 2.5; this.fireT[i] = this.time;
+          if (this.cd[i] <= 0 && this.crewPts[i] >= d.crew.min) {
+            this.cd[i] = 2.5 * d.crew.need / Math.min(d.crew.need, this.crewPts[i]); this.fireT[i] = this.time;
             this.fx.dust(gseg.ox - gseg.nx * 3, gseg.oy - gseg.ny * 3, this.cz[c] + 2, 4); this.fx.sound('ram', gseg.ox, gseg.oy, 1);
             this.damageSeg(this.map.GATE, d.sdmg);
           }
           return;
         }
         const k = this.gateDir[c];
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
         if (k !== 255 && l > 10) this._move(i, DXN[k], DYN[k], speed, 2, 0); else this._move(i, dx / l, dy / l, speed, 2, 0);
         return;
       }
@@ -1195,9 +1232,9 @@ export class Sim {
         const w = d.wdef;
         if (st === S_ACT) {
           if (this.cd[i] > 0) return;
-          if (crewed && this.crewPts[i] < d.crew.min) return; // nobody to wind it
+          if (this.crewPts[i] < d.crew.min) return; // nobody to wind it
           if (!this._catTarget(i, w)) { this.state[i] = S_MOVE; return; }
-          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (crewed ? d.crew.need / Math.min(d.crew.need, this.crewPts[i]) : 1); this.fireT[i] = this.time;
+          this.cd[i] = w.reload * (0.9 + 0.2 * this.rand()) * (d.crew.need / Math.min(d.crew.need, this.crewPts[i])); this.fireT[i] = this.time;
           const tx = this.tx[i] + (this.rand() - 0.5) * 2 * w.scatter, ty = this.ty[i] + (this.rand() - 0.5) * 2 * w.scatter;
           this.rot[i] = Math.atan2(ty - y, tx - x);
           this._launch(x, y, this.cz[c] + 3, tx, ty, this.surfZ(tx, ty), w, ORC, 3, w.flight);
@@ -1208,7 +1245,7 @@ export class Sim {
           return;
         }
         if ((this.tick + i) % 10 === 0 && this._catTarget(i, w)) { this.state[i] = S_ACT; this.vx[i] = this.vy[i] = 0; this.cd[i] = 2 + this.rand() * 3; return; }
-        if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+        if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
         if (this.catWary && !this.wl.allIn) {
           // rockets have found one of them: the rest keep beyond their reach (until everything is thrown in)
           const fd = this._fortDist(x, y);
@@ -1223,11 +1260,13 @@ export class Sim {
 
   _towerUnload(i) {
     if (this.ammo[i] < 1 || this.tick % 3) return;
-    if (this.target[i] < 0) this.target[i] = this.newGroup(ORC);
+    if (this.target[i] < 0) { this.target[i] = this.newGroup(ORC); this.gType[this.target[i]] = U.uruk; } // (as _towerSpill names its company: a group's type is not set by newGroup, and 0 is a rifleman)
     const k = this.aux2[i], s = this.segs[k];
     const a = (this.rand() - 0.5) * 3;
     this.ammo[i]--; this.count[ORC]--;
-    const j = this.spawn(U.uruk, this.tx[i] + s.tx * a, this.ty[i] + s.ty * a, this.rot[i], this.target[i]);
+    let ux = this.tx[i] + s.tx * a, uy = this.ty[i] + s.ty * a;
+    if (!this.elev[this.map.cellOf(ux, uy)]) { ux = this.tx[i]; uy = this.ty[i]; } // (off the end of the walk: he steps out at the head itself)
+    const j = this.spawn(U.uruk, ux, uy, this.rot[i], this.target[i]);
     if (j >= 0) { this.state[j] = S_MOVE; this.el[j] = 1; }
   }
 
@@ -1455,9 +1494,12 @@ export class Sim {
     const cdA = slot ? this.cd2 : this.cd, el = eg ? 1 : 0;
     const z0 = (eg ? this.segTop[this.mseg[c]] : this.map.groundZ(x, y)) + (d.cls === C.INF ? 1.4 : 2.2);
     // fire discipline: the player's, or what an auto platoon keeps by itself as its ammo runs down (the closer of the two);
-    // a focus-fire order overrides it
-    let hold = this.focus ? 0 : this.holdR[i];
-    if (hold >= 0 && !this.focus) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
+    // a focus-fire order lifts it for a man who can reach the circle (a mortar, its center), and only for what stands inside it:
+    // own is the fire mode he keeps outside it
+    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? 1.2 : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
+    let hold = this.holdR[i];
+    if (hold >= 0) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
+    const own = hold; if (fNear) hold = 0;
     if (hold < 0) { cdA[i] = 0.4; return; }
     if (w.arc) {
       const o = this.artyOrd[this.grp[i]];
@@ -1487,6 +1529,7 @@ export class Sim {
     const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;
     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
+    const rest = own === hold ? reach : own < 0 ? -1 : own > 0 && own < range ? Math.max(own, (w.min || 0) + 15) : range; // reach outside the circle
     let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
     // on a wall he covers the ground before him, not along it
     this._arcOn = !!eg;
@@ -1494,9 +1537,10 @@ export class Sim {
     if (t >= 0 && this.alive[t] && this.team[t] === ORC) {
       dx = this.x[t] - x; dy = this.y[t] - y; d2 = dx * dx + dy * dy;
       ok = d2 <= reach * reach && d2 >= (w.min || 0) * (w.min || 0) && this._arc(t, dx, dy, d2);
+      if (ok && rest < reach) ok = (rest >= 0 && d2 <= rest * rest) || (this.x[t] - f.x) ** 2 + (this.y[t] - f.y) ** 2 <= f.r * f.r;
     }
     if (!ok) {
-      t = this._acquireDirect(i, w, reach, eg, x, y);
+      t = this._acquireDirect(i, w, reach, eg, x, y, rest);
       tA[i] = t;
       if (t < 0) { cdA[i] = 0.25 + this.rand() * 0.4; return; }
       dx = this.x[t] - x; dy = this.y[t] - y; d2 = dx * dx + dy * dy;
@@ -1602,9 +1646,9 @@ export class Sim {
     return -1;
   }
 
-  _acquireDirect(i, w, range, eg, x, y) {
+  _acquireDirect(i, w, range, eg, x, y, rest = range) {
     if (x - this.orcMaxX > range) return -1; // the whole horde is still out of reach
-    const r2 = range * range, m2 = (w.min || 0) * (w.min || 0), el = eg ? 1 : 0;
+    let r2 = range * range; const m2 = (w.min || 0) * (w.min || 0), el = eg ? 1 : 0;
     const f = this.focus;
     if (f) {
       const dx = f.x - x, dy = f.y - y, rr = range + f.r;
@@ -1634,6 +1678,8 @@ export class Sim {
         }
       }
     }
+    // outside the circle he keeps his own fire mode: rest is the reach it allows him, -1 for Hold fire
+    if (rest < range) { if (rest < 0) return -1; range = rest; r2 = range * range; }
     if (w.pref) {
       let best = -1, bs = 1e18;
       const hv = this.hvt;
@@ -1702,7 +1748,7 @@ export class Sim {
       // counter-battery: the guns, and one round in three of the mortars', answer a catapult that has just loosed
       let best = -1, bd = r2;
       for (const e of this.engines) {
-        if (!this.alive[e] || this.type[e] !== U.catapult || this.time - this.fireT[e] > 25) continue;
+        if (!this.alive[e] || this.type[e] !== U.catapult || this.fireT[e] < 0 || this.time - this.fireT[e] > 25) continue; // (fireT starts at -10: not yet loosed)
         const dx = this.x[e] - x, dy = this.y[e] - y, d2 = dx * dx + dy * dy;
         if (d2 < bd && d2 >= m2) { bd = d2; best = e; }
       }
@@ -1799,6 +1845,7 @@ export class Sim {
       let cnt = 0, near = false;
       for (let yy = y0; yy <= y1 && !near; yy++) for (let xx = x0; xx <= x1; xx++) {
         for (let j = this.ocHead[yy * OW + xx]; j >= 0; j = this.cnext[j]) {
+          if (!this.alive[j]) continue; // (killed since the grids were built this tick: the dead set nothing off)
           const dx = this.x[j] - m.x, dy = this.y[j] - m.y, d2 = dx * dx + dy * dy;
           if (d2 > R2 * 0.45) continue;
           const dot = dx * m.dx + dy * m.dy;
@@ -1887,9 +1934,11 @@ export class Sim {
         } else pos = this._lineSlots(x, y, fx, fy, inf.length, tt);
         if (pos.length / 2 >= inf.length) {
           this._assignSlots(inf, pos, rx, ry, false, fi);
-          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; if (!auto) { this.gTask[g] = 0; this.gHomeX[g] = -1; } }
+          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; }
           any = true;
         } else any = this._blockMove(inf, x, y, false, fi, te, tt) || any;
+        // the player's order, by slots or as a block, ends the platoon's own task: it no longer walks back to its old post
+        if (!auto && any) for (const i of inf) { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }
       }
     }
     if (veh.length) { const fi = this._orderField(x, y, true, Math.sqrt(veh.length) * 11 * 0.75 + 10); if (fi >= 0) any = this._blockMove(veh, x, y, true, fi, te, tt) || any; }
@@ -1918,6 +1967,12 @@ export class Sim {
   /** Fire discipline for the given defenders: 0 at will, a distance in meters to hold until, or -1 to hold fire. */
   setStance(ids, v) { for (const i of ids) if (this.alive[i] && this.team[i] === DEF) { this.holdR[i] = v; this.target[i] = -1; this.target2[i] = -1; } }
 
+  /** How far a man outside the Hornburg is from its center, or 0 if he is in it (one on a bastion of the ring, which stands out past the circle, is in it). */
+  _outsideKeep(i) {
+    const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
+    return dk > KEEP.r + 6 && this.elevD[this.map.cellOf(this.x[i], this.y[i])] !== 2 ? dk : 0;
+  }
+
   /** Send the listed [distance, unit] pairs to free positions inside the Hornburg. */
   _toKeep(list) {
     if (!list.length) return 0;
@@ -1932,6 +1987,7 @@ export class Sim {
     const sect = this._keepSectors(), rk = KEEP.t1;
     let s = this._slotCursor || 0;
     for (const [, i] of list) {
+      { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; } // (a platoon sent to the Hornburg has given its post up: it is not to walk back out to it)
       let slot = null;
       for (let tries = 0; tries < slots.length && !slot; tries++) {
         const q = slots[s++ % slots.length];
@@ -1953,9 +2009,11 @@ export class Sim {
     return list.length;
   }
 
-  /** Path fields into each twelfth of the Hornburg's court (by bearing from the inner rock). Built once: the rock does not move. */
+  /** Path fields into each twelfth of the Hornburg's court (by bearing from the inner rock). They are solved over the garrison's
+   *  walks, so they are built again after each breach (orders[40 + k] are replaced in place, and men on the way follow the new one). */
   _keepSectors() {
-    if (this._keepSect) return this._keepSect;
+    if (this._keepSect && this._keepSectV === this.structVersion) return this._keepSect;
+    this._keepSectV = this.structVersion;
     const lists = []; for (let k = 0; k < 12; k++) lists.push([]);
     const rk = KEEP.t1, seen = new Uint8Array(GW * GH);
     for (const q of this.map.keepSlots) {
@@ -1988,8 +2046,8 @@ export class Sim {
       if (!this.alive[i] || this.team[i] !== DEF) return;
       const d = UNITS[this.type[i]];
       if (d.cls !== C.INF || !d.speed) return;
-      const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
-      if (dk > KEEP.r + 6 && this.elevD[this.map.cellOf(this.x[i], this.y[i])] !== 2) list.push([dk, i]); // (a man on one of the ring's bastions is in the keep already)
+      const dk = this._outsideKeep(i);
+      if (dk) list.push([dk, i]);
     };
     if (ids) for (const i of ids) consider(i); else for (let i = 0; i < this.n; i++) consider(i);
     if (!list.length) return 0;
@@ -2018,7 +2076,7 @@ export class Sim {
       const k = (names.get(label) || 0) + 1; names.set(label, k);
       if (k > 1) label += ` ${k}`;
       this.arty.push({ g: a.g, key: a.key, w: a.w, label, n: 0, cx, cy, ammo: 1 });
-      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0 };
+      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0, t: -1e9 };
     }
     this.updateArtillery();
   }
@@ -2058,12 +2116,14 @@ export class Sim {
     let reach = 0;
     for (const a of this.arty) {
       if (groups && !groups.includes(a.g)) continue;
-      if (!a.n) continue;
+      if (!a.n || !this.artyReach(a, x, y)) continue; // a battery out of range keeps the orders it had
+      reach++;
       const o = this.artyOrd[a.g];
+      // reset the reload so the first rounds go out promptly on a new mission: not again within one reload of the last,
+      // or a mission issued over and over would fire far faster than the guns can load
+      const fresh = o.mode !== 'target' || !(this.time - o.t < a.w.reload);
       o.mode = 'target'; o.x = x; o.y = y; o.r = r;
-      // reset the reload so the first rounds go out promptly on the new target
-      for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2;
-      if (this.artyReach(a, x, y)) reach++;
+      if (fresh) { o.t = this.time; for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2; }
     }
     return reach;
   }
@@ -2101,7 +2161,7 @@ export class Sim {
   }
 
   // ------------------------------------------------------------- queries
-  /** Cheap fingerprint of the whole battle state, for checking that runs are reproducible. */
+  /** Cheap fingerprint of the battle (tick, head counts, and each living unit's position and health), for checking that runs are reproducible: ammo, wall hp, projectiles, morale and the RNG are not in it. */
   hash() {
     let h = 0x811c9dc5;
     const mix = (v) => { h = Math.imul(h ^ (v | 0), 0x01000193); };

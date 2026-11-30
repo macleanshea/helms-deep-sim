@@ -14,13 +14,12 @@
 // Lobbed and indirect weapons (grenade launchers, mortars) go over friends' heads and are exempt.
 
 import { WORLD_W, WORLD_H, DEF, ORC, T, UNITS, C } from '../config.js';
-import { S_MOVE, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+import { S_MOVE, CAP as FULL, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js'; // (FULL: bodies that fit in one fine cell, as for the attackers)
 
 const LANE = 6;            // how far ahead a friend still blocks (m)
 const LANE_HALF = 0.5;     // half the width of the lane
 const REACH2 = 30 * 30;    // a man will not go further than this from his post for a firing position
 const ARC2 = 0.067;        // cos^2 of 75 degrees
-const FULL = 4;            // bodies that fit in one fine cell (as for the attackers)
 
 export const postMethods = {
   /**

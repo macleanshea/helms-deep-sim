@@ -4,6 +4,7 @@ import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP, 
 import { KEEP, N_WALL, WALL_HALF } from './map.js';
 import { LAYOUT } from './layout.js';
 import { mulberry } from './rng.js';
+import { CELL, GW, GH, STEP } from './config.js';
 
 // where things stand on this map: the horde's lanes and lines, and the garrison's posts (see src/layout.js)
 const AP = LAYOUT.approach, PO = LAYOUT.posts;
@@ -32,7 +33,7 @@ export function canPlace(map, def, x, y, onWall = null) {
  */
 function walkable(map) {
   if (map._walkable) return map._walkable;
-  const gw = WORLD_W / 4, gh = WORLD_H / 4, ok = new Uint8Array(gw * gh), q = new Int32Array(gw * gh);
+  const gw = GW, gh = GH, ok = new Uint8Array(gw * gh), q = new Int32Array(gw * gh);
   let h = 0, t = 0;
   const start = map.cellOf(AP.open[0], AP.open[1]);
   ok[start] = 1; q[t++] = start;
@@ -43,7 +44,7 @@ function walkable(map) {
       if ((!dx && !dy) || x < 0 || y < 0 || x >= gw || y >= gh) continue;
       const n = y * gw + x;
       const dz = Math.abs(map.cz[n] - map.cz[c]);
-      if (ok[n] || map.type[n] === T.CLIFF || map.seg[n] >= 0 || dz > 3.3 || ((map.type[n] === T.ROAD) !== (map.type[c] === T.ROAD) && dz > WAY_STEP)) continue;
+      if (ok[n] || map.type[n] === T.CLIFF || map.seg[n] >= 0 || dz > STEP || ((map.type[n] === T.ROAD) !== (map.type[c] === T.ROAD) && dz > WAY_STEP)) continue;
       ok[n] = 1; q[t++] = n;
     }
   }
@@ -84,7 +85,7 @@ export function parapetAt(map, wall, x, y, nx, ny, half) {
  */
 function runPositions(map, def, g) {
   const { wall, a, b } = g.run, half = wall === 1 ? KEEP.half : WALL_HALF, len = wallRunLength(map, wall, a, b), out = [];
-  const st = Math.min(def.spacing * (g.spread || 1), 1.5), cap = Math.max(1, Math.floor(len / st) + 1);
+  const st = Math.min(def.spacing, 1.5), cap = Math.max(1, Math.floor(len / st) + 1);
   let left = g.count;
   for (let rank = 0; rank < 14 && left > 0; rank++) {
     const n = Math.min(left, cap);
@@ -104,39 +105,39 @@ function runPositions(map, def, g) {
 const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8))));
 
 /**
- * Positions for every unit of a group: rows of `spacing` laid along the group's line.
- * `strict`: attackers are not stood on ground they could never walk off.
- */
-/**
  * A belt of wire, or a row of anti-vehicle obstacles: one piece in every 4 m cell the drawn line passes through, and where
  * the line steps across a corner between two cells, one in a cell beside the corner too. Nothing on foot or on wheels
  * can slip between two pieces. (With a width it fills the whole width; without, `count` pieces in a row.)
  */
 function obstacleRow(map, def, g) {
-  const ux = Math.cos(g.ang), uy = Math.sin(g.ang), L = g.w > 0 ? g.w : Math.max(0, (g.count - 1) * 4);
+  const ux = Math.cos(g.ang), uy = Math.sin(g.ang), L = g.w > 0 ? g.w : Math.max(0, (g.count - 1) * CELL);
   const ax = g.x - (ux * L) / 2, ay = g.y - (uy * L) / 2, out = [], seen = new Set();
-  const off = (gx, gy) => Math.abs((gx * 4 + 2 - ax) * uy - (gy * 4 + 2 - ay) * ux);
+  const off = (gx, gy) => Math.abs((gx * CELL + CELL / 2 - ax) * uy - (gy * CELL + CELL / 2 - ay) * ux);
   const put = (gx, gy) => {
     const k = gy * 4096 + gx; if (seen.has(k) || out.length >= g.count * 2) return; seen.add(k);
     // the piece lies on the drawn line where the line crosses its cell, or as near the line as its cell allows
-    const cx = gx * 4 + 2, cy = gy * 4 + 2, t = Math.max(0, Math.min(L, (cx - ax) * ux + (cy - ay) * uy));
+    const cx = gx * CELL + CELL / 2, cy = gy * CELL + CELL / 2, t = Math.max(0, Math.min(L, (cx - ax) * ux + (cy - ay) * uy));
     const x = Math.max(cx - 1.7, Math.min(cx + 1.7, ax + ux * t)), y = Math.max(cy - 1.7, Math.min(cy + 1.7, ay + uy * t));
     if (canPlace(map, def, x, y, false)) out.push(x, y);
   };
   let pgx = null, pgy = null;
   for (let t = 0; t <= L + 1e-6; t += 0.5) {
-    const gx = Math.floor((ax + ux * t) / 4), gy = Math.floor((ay + uy * t) / 4);
+    const gx = Math.floor((ax + ux * t) / CELL), gy = Math.floor((ay + uy * t) / CELL);
     if (pgx !== null && gx !== pgx && gy !== pgy) { if (off(pgx, gy) < off(gx, pgy)) put(pgx, gy); else put(gx, pgy); }
     put(gx, gy); pgx = gx; pgy = gy;
   }
   return out;
 }
 
+/**
+ * Positions for every unit of a group: rows of `spacing` laid along the group's line.
+ * `strict`: attackers are not stood on ground they could never walk off.
+ */
 export function groupPositions(map, g, strict = false) {
   const def = UNITS[U[g.type]];
   if (def.cls === C.OBST && (def.ob === 'wire' || def.ob === 'av')) return obstacleRow(map, def, g);
   if (g.run && def.team === DEF && def.cls === C.INF) return runPositions(map, def, g);
-  const sp = def.spacing * (g.spread || 1);
+  const sp = def.spacing;
   const out = [];
   // (`g.lv`, when the player has put the group down by hand: the level that was pointed at, { wall, tier })
   const onWall = def.team === DEF && def.cls === C.INF ? (g.lv ? !!g.lv.wall : map.seg[map.cellOf(g.x, g.y)] >= 0) : null;
@@ -203,15 +204,15 @@ function alongWall(map, type, count, t0, t1, off = 0) {
   }
   return out;
 }
-function alongRing(type, count, a0, a1, r = KEEP.r) {
+function alongRing(type, count, a0, a1) {
   const out = [];
   const segs = Math.max(1, Math.round(Math.abs(a1 - a0) / 14));
   for (let k = 0; k < segs; k++) {
     const a = ((a0 + ((a1 - a0) * (k + 0.5)) / segs) * Math.PI) / 180;
     const n = Math.round((count * (k + 1)) / segs) - Math.round((count * k) / segs);
-    const w = ((Math.abs(a1 - a0) / segs) * Math.PI / 180) * r - 2;
+    const w = ((Math.abs(a1 - a0) / segs) * Math.PI / 180) * KEEP.r - 2;
     // (the perpendicular of a group turned a quarter round from its bearing points into the keep: outward is the other way)
-    if (n > 0) out.push(makeGroup(type, n, KEEP.cx + r * Math.cos(a), KEEP.cy + r * Math.sin(a), a + Math.PI / 2, w, twoDeep && r === KEEP.r ? { parapet: { s: -1, half: KEEP.half } } : {}));
+    if (n > 0) out.push(makeGroup(type, n, KEEP.cx + KEEP.r * Math.cos(a), KEEP.cy + KEEP.r * Math.sin(a), a + Math.PI / 2, w, twoDeep ? { parapet: { s: -1, half: KEEP.half } } : {}));
   }
   return out;
 }
@@ -294,23 +295,24 @@ export function horde(total, mix = {}) {
       for (let k = 0; k < cnt; k++) { const [y, back] = at(k); g.push(makeGroup(type, 1, x - back, y, V, 0, { phase: w, kind: kinds[w], hd: 4 })); if (back + 8 > deep) deep = back + 8; }
       return deep;
     };
-    {
-      // By task force. The slow engines stand in front, for they step off first, with the trolls that
-      // push them close behind; the ladders are carried inside the body of Uruk-hai; the captains are
-      // spread across the whole front behind their own companies; sappers stand well apart; and the
-      // warg riders wait on the rear flanks for a way in.
-      const mid = [lanes[1], lanes[2], lanes[3], lanes[4]];
-      next(Math.max(column('tower', [lanes[2], lanes[1], lanes[3]], 40), column('ram', [gaps[3] - 4], 30)));
-      next(column('troll', mid, 60));
-      next(column('uruk', lanes, Wd, 0.4));
-      next(column('ladder'));
-      next(column('uruk', lanes, Wd, -0.4));
-      const order = [2, 3, 1, 4, 0, 5];
-      next(Math.max(column('catapult', mid, 60), singles('chief', (k) => [lanes[order[k % 6]] + ((k / 6) | 0) * 38 - 19 * ((k / 6) | 0 ? 1 : 0), 6 + (k % 3) * 16])));
-      next(Math.max(column('archer'), 0));
-      next(Math.max(column('berserker'), singles('sapper', (k) => [AP.sapper + (k & 1 ? -1 : 1) * 46 * Math.ceil(k / 2), 6 + (k % 2) * 12])));
-      next(column('warg', [lanes[0], lanes[5]], 90));
-    }
+    // By task force. The slow engines stand in front, for they step off first, with the trolls that
+    // push them close behind; the ladders are carried inside the body of Uruk-hai; the captains are
+    // spread across the whole front behind their own companies; sappers stand well apart; and the
+    // warg riders wait on the rear flanks for a way in. (The captains and the sappers are fanned out sideways, and
+    // both fans stay between the outer lanes: a lane's fourth to sixth captains fill in round its first three, and the
+    // fourteenth sapper begins again midway between the first thirteen. A fan that kept on outward ended on the
+    // cliffs or off the map, and a figure with nowhere to stand is left out of the battle without a word.)
+    const mid = [lanes[1], lanes[2], lanes[3], lanes[4]];
+    next(Math.max(column('tower', [lanes[2], lanes[1], lanes[3]], 40), column('ram', [gaps[3] - 4], 30)));
+    next(column('troll', mid, 60));
+    next(column('uruk', lanes, Wd, 0.4));
+    next(column('ladder'));
+    next(column('uruk', lanes, Wd, -0.4));
+    const order = [2, 3, 1, 4, 0, 5];
+    next(Math.max(column('catapult', mid, 60), singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })));
+    next(Math.max(column('archer'), 0));
+    next(Math.max(column('berserker'), singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })));
+    next(column('warg', [lanes[0], lanes[5]], 90));
     if (w === 0) {
       // the vanguard stands on the field with its rear rank just inside the valley mouth
       // (drawn up by task force, the front rank stands back out of reach of the mortars in the Deep)

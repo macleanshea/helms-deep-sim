@@ -237,7 +237,7 @@ app.removeGroup = (g) => { app.setup.groups = app.setup.groups.filter((q) => q !
 /** The band of wall walk a group posted along a wall takes up: its length, and how far out and in from the wall's center line it reaches. */
 function runBand(g) {
   const r = g.run, d = UNITS[U[g.type]], half = r.wall ? KEEP.half : WALL_HALF, len = wallRunLength(map, r.wall, r.a, r.b);
-  const st = Math.min(d.spacing * (g.spread || 1), 1.5), ranks = Math.ceil(g.count / Math.max(1, Math.floor(len / st) + 1));
+  const st = Math.min(d.spacing, 1.5), ranks = Math.ceil(g.count / Math.max(1, Math.floor(len / st) + 1));
   return { len, out: half, inn: Math.max(-half, half - 2 - (ranks - 1) * 1.6), top: r.wall ? RING_TOP : WALL_H };
 }
 /**
@@ -247,7 +247,7 @@ function runBand(g) {
  */
 const extents = new WeakMap();
 function groupExtent(g) {
-  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.spread || 1},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
+  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
   let e = extents.get(g);
   if (e && e.key === key) return e;
   const d = UNITS[U[g.type]], pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);

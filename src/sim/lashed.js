@@ -16,13 +16,14 @@
 // ladder's foot to the wall walk it leans on (src/sim/flow.js `jump`). Raising, climbing and throwing down share the
 // ladder code in sim.js and engines.js.
 
-import { GW, GH, T, OB, U, WORLD_W } from '../config.js';
-import { S_DONE, S_ACT } from './sim.js';
+import { GW, GH, T, OB, U, UNITS } from '../config.js';
+import { S_MOVE, S_ACT, S_DONE, S_WAIT, S_CLIMB, WIRE_COST, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js';
+import { F_RING, F_POSTG } from './warlord.js'; // (warlord.js's path-field slots; it imports sim.js: use these inside functions only)
 
 const FOOT_MIN = 6, FOOT_MAX = 20;  // how far out from the wall's center line, beyond its half-thickness, a foot may stand (m)
 const FLOOR_Z = 4;                  // the foot stands on the valley floor: ground no higher than this (m)
 const MAXJ = 64;                    // most lashed ladders standing at once
-const MATE_WAIT = 45;               // seconds a ladder at its foot waits for a mate that is not closing before it looks for another
+const MATE_WAIT = 45;               // seconds after a pair is made before a ladder waiting at its foot gives up a mate that has not come up, and looks for another
 
 export const lashedMethods = {
   _initLashed() {
@@ -70,7 +71,7 @@ export const lashedMethods = {
    */
   _ringHeadAt(k) {
     const s = this.segs[k];
-    const on = (x, y) => { const c = this.map.cellOf(x, y); return this.mseg[c] === k && this.map.seg[c] === k; };
+    const on = (x, y) => this.mseg[this.map.cellOf(x, y)] === k; // (mseg is map.seg)
     for (let o = s.half - 1.6; o > -s.half + 0.6; o -= 0.25) {
       const x = s.x + s.nx * o, y = s.y + s.ny * o;
       if (on(x, y) && on(x + 0.6, y) && on(x - 0.6, y) && on(x, y + 0.6) && on(x, y - 0.6)) return { x, y };
@@ -116,7 +117,7 @@ export const lashedMethods = {
    * Returns true if it let go.
    */
   _ringRelease(i) {
-    const min = 2;
+    const min = UNITS[this.type[i]].crew.min;
     if (this.crewPts[i] >= min || !(this.eIdle[i] > 0) || this.time - this.eIdle[i] < 20) return false;
     this._unpair(i);
     const k = this.aux2[i];
@@ -128,11 +129,11 @@ export const lashedMethods = {
   _findMate(L) {
     this.lashT[L] = this.time;
     let best = -1, bd = 90 * 90; // (close by: the two carried in together, not one waiting alone at the foot for the other)
-    const min = 2; // (hands enough to carry it: a ladder crew's least)
+    const min = UNITS[this.type[L]].crew.min; // (hands enough to carry it: a ladder crew's least)
     for (const e of this.engines) {
       if (e === L || this.type[e] !== this.type[L] || !this.alive[e] || this.lashMate[e] >= 0 || this.isLashed[e]) continue;
       const st = this.state[e];
-      if (st !== 1 && st !== 5) continue;               // (on the move or waiting: one raised or being raised stays where it is)
+      if (st !== S_MOVE && st !== S_WAIT) continue;     // (on the move or waiting: one raised or being raised stays where it is)
       if (this.crewPts[e] < min) continue;              // (one lying with nobody to carry it is no use)
       const k = this.aux2[e];
       // one still bound for the Deeping Wall is taken only if it is a long way from it; one bound for the ring with no
@@ -177,7 +178,7 @@ export const lashedMethods = {
    * A ladder bound for a stretch of the ring (k): carried to the foot of the rock below it, where it waits for its mate;
    * the two are lashed together there and heaved up (see the S_ACT branch of the ladder case in Sim._orc).
    */
-  _ringLadder(i, d, k, speed, crewed) {
+  _ringLadder(i, d, k, speed) {
     const f = this.ringFoot[k], x = this.x[i], y = this.y[i];
     // the garrison is back on the Deeping Wall: the ring is not the plan any more
     if (!this.wl.abandoned) { this.segs[k].claimed--; this.aux2[i] = -1; this._unpair(i); return; }
@@ -193,14 +194,14 @@ export const lashedMethods = {
       // a mate that is not closing (its carriers cut down on the way) is given up for another
       if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT) { this._unpair(i); this._findMate(i); return; }
       // both ladders at the foot and hands to work them: lash them together and heave the long ladder up
-      if (!near || (crewed && (speed <= 0 || this.crewPts[i] < LASHED_HANDS))) return;
+      if (!near || speed <= 0 || this.crewPts[i] < LASHED_HANDS) return;
       this.fx.dust(this.x[m], this.y[m], this.map.groundZ(this.x[m], this.y[m]), 2);
       this.hp[i] = Math.min(1800, this.hp[i] + this.hp[m]); // (the timber of both)
       this._unpair(i); this.kill(m, null, true); // (its timber is now part of this one; its carriers go back to the fight)
       this.state[i] = S_ACT; this.aux[i] = this.time + LASHED_RAISE; this.rot[i] = Math.atan2(-this.segs[k].ny, -this.segs[k].nx);
       return;
     }
-    if (crewed && speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
+    if (speed <= 0) { this.vx[i] *= 0.4; this.vy[i] *= 0.4; return; }
     this._carryTo(i, d, k, f, dx, dy, l, speed);
   },
 
@@ -271,11 +272,11 @@ export const lashedMethods = {
       // the head: on the Hornburg's ring for a lashed ladder, else on the Deeping Wall's walk
       const s = this.segs[k], ring = s.group === 1, f = ring ? this.ringFoot[k] : null;
       if (ring && !f) continue;
-      const hx = ring ? f.hx : s.x + s.nx * (s.half - 1.6), hy = ring ? f.hy : s.y + s.ny * (s.half - 1.6);
-      if ((hx - x) ** 2 + (hy - y) ** 2 > bd + 400) continue;
-      const cx = (hx / 8) | 0, cy = (hy / 8) | 0, DW = WORLD_W / 8; // (the defender grid: 8 m cells)
+      const h = ring ? null : this._wallHead(k), hx = ring ? f.hx : h.x, hy = ring ? f.hy : h.y;
+      if ((hx - x) ** 2 + (hy - y) ** 2 > (Math.sqrt(bd) + 10) ** 2) continue; // (a man up to 10 m from the head counts: see below)
+      const cx = (hx / DCS) | 0, cy = (hy / DCS) | 0;
       for (let yy = cy - 2; yy <= cy + 2; yy++) for (let xx = cx - 2; xx <= cx + 2; xx++) {
-        if (xx < 0 || yy < 0 || xx >= DW) continue;
+        if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;
         for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) {
           if (!this.alive[j] || !this.el[j]) continue;
           if ((this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2 > 100) continue;
@@ -301,11 +302,11 @@ export const lashedMethods = {
       if (t === T.CLIFF || this.orcBlock[c]) { cost[c] = 0; continue; }
       let v = t === T.GROUND ? 10 : t === T.WATER ? 13 : t === T.STAIR ? 14 : t === T.WALL ? (elev[c] ? 12 : 22) : 10;
       const o = ob[c];
-      if (o) v += (o & OB.WIRE ? 70 : 0) + (o & OB.AV ? 6 : 0);
+      if (o) v += (o & OB.WIRE ? WIRE_COST : 0) + (o & OB.AV ? 6 : 0);
       cost[c] = v;
     }
     this.srcBuf[0] = this.ringFoot[k].c;
-    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround || (this.navGround = { ...this.navOrc, ladder: null, jump: null }));
+    this.solver.solve(cost, this.srcBuf, 1, ff.dir, this.navGround);
     ff.ver = this.structVersion; ff.t = this.time;
     return ff.dir;
   },
@@ -323,7 +324,7 @@ export const lashedMethods = {
    */
   _lashedLoad(L) {
     let on = 1; // (the man stepping on)
-    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === 6 /* S_CLIMB */) on++;
+    for (let i = 0; i < this.n; i++) if (this.alive[i] && this.target2[i] === L && this.state[i] === S_CLIMB) on++;
     if (on >= 4 && this.rand() < 0.05 * (on - 3)) {
       const k = this.aux2[L], x = this.x[L], y = this.y[L];
       this._alert('lashBreak', 20, 'Lashed ladder collapsed · Hornburg', 'good', x, y);
@@ -360,9 +361,6 @@ export const lashedMethods = {
   },
 };
 
-/** The warlord's path field to the feet of the rock below the ring, and its ground path to the back doors (see warlord.js `fields`). */
-export const F_RING = 7, F_POSTG = 6;
-
 /** Hands needed to heave a lashed ladder up (a ladder's crew is six), and how long it takes (a ladder takes 4 s). */
 export const LASHED_HANDS = 5, LASHED_RAISE = 14;
 
@@ -376,4 +374,4 @@ export const LASHED_SLIP = 0.03;
 export const LASHED_GAP = 2;
 
 /** What the climb adds to a path, over and above the cells walked: a lashed ladder is a slow, exposed way in. */
-export const LASHED_COST = 160;
+const LASHED_COST = 160;

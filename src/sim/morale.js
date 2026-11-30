@@ -8,9 +8,8 @@
 // company around him.
 
 import { ORC, UNITS, C, CAPTAIN_REACH } from '../config.js';
-import { KEEP } from '../map.js';
 
-const MAXG = 4096;
+export const MAXG = 4096; // most groups: the size of every per-group array (company.js and platoon.js size theirs by it too)
 export const G_OK = 0, G_SHAKEN = 1, G_ROUT = 2, G_GONE = 3;
 const HALF_LIFE = 0.5 ** (0.5 / 12); // per 0.5 s update
 const SUP_FADE = 0.5 ** (0.5 / 4);   // suppression halves every 4 s
@@ -96,7 +95,8 @@ export const moraleMethods = {
       if (st >= G_ROUT) regen += 2;
       const cap = 100 - 18 * this.gBreaks[g];
       let m = this.gMorale[g] + (regen - pressure * (team === ORC ? 13 : 30) - 6 * Math.min(1.5, sup)) * 0.5;
-      if (m > cap) m = cap; else if (m < 0) m = 0;
+      if (m > cap) m = cap;
+      if (m < 0) m = 0; // (a defending platoon's cap goes below 0 at its sixth break)
       if (team === ORC && insp && m < 30 && pressure < 1.4) m = 30; // under his eye a company stands, short of a massacre
       this.gMorale[g] = m;
       if (st <= G_SHAKEN) {
@@ -133,8 +133,8 @@ export const moraleMethods = {
         if (!this.alive[i] || this.grp[i] !== g) continue;
         const d = UNITS[this.type[i]];
         if (d.cls !== C.INF || !d.speed) continue;
-        const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
-        if (dk > KEEP.r + 6) list.push([dk, i]);
+        const dk = this._outsideKeep(i); // (the same test as the ordered fall-back's)
+        if (dk) list.push([dk, i]);
       }
       if (list.length) {
         this._toKeep(list);
