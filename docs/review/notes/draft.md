@@ -49,3 +49,4 @@ only if worse. No re-tune. golden without --update at end.
 - golden (no --update): map 6 same; 7 battles DIFFERENT (golden.txt, copied notes/golden-draft-1.txt). running benchmark preset timing.
 - benchmark preset (none, seed 1, 400 s), tickAvg ms: base 3.64/3.53, fix2 3.38/3.77 (noise); tick10 base 191.5/184.6, fix2 181.4/183.1.
 - DONE. commits 93ff723 (reach), 5a7a90f (walk rule). Open: stuck check FAIL (berserker jitter, garrison/2), towers/rams at gate fewer, long holds by crowding at wall foot (pre-existing kind).
+- 23:17 second pass (mending skeptic's findings) started; read diff 5e3f954..HEAD.

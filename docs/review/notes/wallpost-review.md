@@ -20,3 +20,9 @@
 - quiet-new (24, pocket): 98 shifts, 31 arrivals, 21 returns; arrToRet sorted: -1 1 18.5 then 31.1..131.5. The three under 30 s are all from the ground branch (retFromGround 3): platoons a shift put on the ground (door 66) -> old ground rule. pp 0/0, leave in range 0, ladders 0, offWalk 0, short 31/257 (shift walks 95/506).
 - Agent's probe skipped exactly these: `if (was !== 1 || !onWall) return;` in its _goHome wrapper -> its 'min 31.7 s' excludes them.
 - determinism: first-night auto 2 twice -> identical. order300: g9 ordered, not returned.
+- checks stuck lanes intel yoyo: 8/9, lanes room-for-everyone fails identically on base (my run). maplint below.
+- maplint 8/8.
+## Verdict
+- HIGH: shift to group-1 door/ring seg puts a task-1 platoon on the ground; ground rule's clock includes the march -> turns round on/before arrival (3 of 21 pocket returns <30 s; 3 of 50 real arrivals reach this state). Agent's probe filtered them out. One-line fix: ground rule uses max(gFireT, gArrT) for task 1, or shift skips segs whose centre is off the walk.
+- low: doc says 'attackers within range' (code: >=6 in a box); _pressed def can go <0; walkLinks false for non-breach reasons gives post up; 'leave in range 0' is tautological in a pocket.
+- OK: numbers, docs/baseline/worklog/review untouched, golden 13/13, determinism, breach, order, ping-pong 0, off-walk 0.

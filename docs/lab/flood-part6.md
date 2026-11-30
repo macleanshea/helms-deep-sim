@@ -72,6 +72,16 @@ the causeway's mouth is 1.06 m in the carriers' row against a limit of 0.9 m. Be
 causeway's foot were shed the same way. Whether the ram reached the gate then hung on troops happening to shove
 the carriers back onto the road, which is why The Flood's result moved so much from commit to commit.
 
-The repair and its measurements are in the work log (`docs/worklog.md`, Part 6).
+The cure (four commits, merged at aba976b; the work log's Part 6 entry has each): over The Flood seeds 1 to 30
+the ram reaches the gate in 25 battles (20 on the faulty tree, 26 before the review) at 648.9 s on average (681.5
+s, 648.7 s), with 7.89 of 8 carriers at their places 10 to 25 s after the turn (4.94, 8.00); wins 15 (14, 21),
+gate breached in 11 (8, 4).
+
+## After the owner's three fixes
+
+The ladder section pick, the wall platoons' return to post and the crew draft reach were then fixed by the
+owner's word, with nothing re-tuned. Each re-rolls every battle. The hundred-seed run was not repeated on that
+tree; golden's Flood line (seed 1, the stand-in commander) is a loss at 819.5 s, and the three-seed matrix
+(`matrix-part6.txt`) reads 1 win of 3, as before them.
 
 Nothing is re-tuned. The Flood's horde (preset `flood` in `src/scenarios.js`) is the owner's to trim or leave.

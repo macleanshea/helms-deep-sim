@@ -6,120 +6,62 @@ from **Next**.
 
 ## Next
 
-Part 6 (review and fixes) is in progress; its steps come first, and step 10 is where to start. The older items follow.
+Part 6 (review and fixes) is finished and pull request macleanshea/helms-deep-sim#16 is ready for the owner to
+merge. Its record is the Part 6 entry below; what it leaves open comes first here.
 
-0. **Part 6.** State and files: the review is `docs/review/part6-findings.md` (table) and `part6-findings.json` (evidence, the
-   checker's verdict and fix plan for every finding); reviewers' and fixers' running notes are in `docs/review/notes/`.
-   Fixes were made by four teams in git worktrees on local branches. All four are merged (tools, site and docs at
-   73ba1d9; renderer at 08cb6fb; app and UI at 275eb04; simulation at 3dd3a29). Steps, in order:
-   1. (Done.) The review: 359 findings, every one checked: 348 confirmed, 6 refuted, 5 uncertain.
-   2. (Done.) The four teams are merged; 16ae7c5 is the merged tree. On it `npm run golden` reads 9 of 13 different
-      from the recorded `docs/baseline/golden.json`, all meant: the two "fortress mesh" lines (the Horn tower's turn,
-      7d58142, and the normals fix, cf05af1) and the seven battles (the simulation fixes; each moved line's outcome
-      before and after is in its commit message). golden.json is NOT yet re-recorded.
-   3. (Done.) The last pass on the merged tree, 33 commits, merged at a1c57dd: the held-back edits (step 6), an
-      audit of the 62 findings the teams reported as skipped or partly fixed, a read of the seams between the teams
-      and of the docs against the merged code, a repair of what those found, two reviewers and a refix. No golden
-      line moved (every run identical to the merged tree's). One battle outside golden moved, on purpose (3ad3d55,
-      the reach of a focus order: the hunter's battle in `npm run checks captains`, which still passes 2 of 2).
-   4. (Done, on 16ae7c5; results in steps 8 and 9.) The measurements: `node tools/matrix.js > docs/lab/matrix-part6.txt` (compare with
-      `docs/lab/matrix-part5.txt`), `node tools/matrix.js --policies auto --seeds 10` on the merged tree and on the
-      base cb4870c (three seeds are too few to tell a re-roll from a shift), and `npm run checks` (half an hour).
-      Known before the run: 23 of 25 on the sim branch, "lanes: room for everyone" failing by one (item 4 below) and
-      "keep" reading open (its numbers are in `docs/review/notes/refix-sim.md`). Write the results into the Part 6
-      entry and the pull request. If the last pass moves no battle the numbers stand for the final tree; if it does,
-      run them again.
-   5. (Done but for the cleanup.) On the final tree (3d03976): `npm run golden` identical line for line to the
-      merged tree's run, then re-recorded (`docs/baseline/golden.json`, 2153848, the nine moved lines and why in its
-      message; a second run reads all 13 identical); maplint 8 of 8; uicheck 9 of 9; lint 0 errors (20 warnings:
-      19 use-before-define, judged harmless, and one unused `stats` in `tools/headless.js`); the smoke test with
-      packs and with `?assets=0` starts a battle and fights 120 s with no page error (both screenshots looked at);
-      `npm run checks` 23 of 25, each line as on the merged tree except "captains: can be hunted", 11 of 23 to 18
-      of 23 (3ad3d55). Left to do: remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt` and the local
-      `part6-*` branches, once the roll-call check below is in.
-   6. The held-back edits given to the last pass (so a new session can see what was meant, and check each on the tree):
-      - Three patches the sim team's last agent made on a trial merge: `def: 4` and `drag: true` off the SUPPORT
-        rows in `src/config.js` (`sim.js` reads `this.opt.support[k]`); the layout key `centre` renamed `center`
-        (`src/layout.js`, `director.js`, `warlord.js`; afterwards `grep -rn centre src` prints nothing); the
-        `defTotal` getter tidied and read by `src/score.js`.
-      - `src/sim/platoon.js` `_initPlatoons`: the repeated `stats.autoMoves`/`ladderParties` initializer.
-      - `tools/checks.js`: `R.ARCHER` and `CAP` for the literals `1` and `4`.
-      - `src/sim/sim.js` and `src/scenarios.js`: fold the config import written on two lines.
-      - `src/main.js`: what the player is told when Reinforce is refused by the new `sim.canLand(x, y)`.
-      - `docs/engine-redesign.md`: "mode 3 is also the halt at the forming-up line" (cfl-d1).
-      - The wording of the two siege tower alerts in `src/sim/sim.js` (`sim-tower-stuck-alert-wording`).
-      - `src/config.js`: the unread `spr:` fields; `src/scenarios.js`: `groupPositions`'s doc comment on its function.
-      - Lint leftovers: unused `C` in director.js, `travel` and `tot` in warlord.js, a useless assignment in sim.js.
-      Done by the sim team's last agent before the merge: the HUD and report against `sim.defTotal` (5fadd11), the
-      sector names in `tools/checks.js` (b4f7d0a), the 45 s `MATE_WAIT` sentence in the doc (60e7edf).
-   7. The owner's decisions (given on 2026-11-30), and where each stands:
-      - Applied on branch `part6-owner` (worktree `/home/user/hd-wt/owner`, 8 commits, reviewed; patch in
-        `docs/review/wip/owner.patch` until merged): the Fall Back tooltip says what the button does; the Help tab
-        "Enemy" is "Attackers"; the unused art is deleted (`assets/support/*.webp`,
-        `assets/splash/loading-source.webp`); golden plays the three Build challenges too (16 lines; the baseline is
-        to be re-recorded on the merged tree); the room check's limit is 6; CLAUDE.md's line on `src/main.js`.
-      - "Fix all three, and re-run the golden, but don't re-tune": the ladder parties' section pick
-        (`_pickLadderSeg`, branch `part6-ladderpick`), wall platoons going back to their post after a shift
-        (`part6-wallpost`), and the reach within which an engine drafts a new crew (`part6-draft`). Each is one
-        agent's fix in its own worktree under `/home/user/hd-wt`, then a skeptic's review and a mend; notes in
-        `docs/review/notes/{ladderpick,wallpost,draft}*.md`, patches in `docs/review/wip/`. All three re-roll every
-        battle. Nothing is to be re-tuned to compensate.
-      - Left as they are, by the owner's word: The Flood's horde; the "keep" check reading open (the fall-back being
-        free on some challenges is something to address in future: item 2 below); the six strongest scene lights;
-        the siege tower's company typed as Uruk-hai; the HUD and the Machine Gunner items; the half pace of a
-        company with 15 to 20% of its men stuck far behind.
-      - Still open for the owner: the full-size unit paintings in `assets/units` (never loaded; only the atlas is);
-        three old faults seen in passing and not touched (an all-crew party's box marches on empty; men inside the
-        fortress drafted through the wall by a ladder outside, and replacements drafted from under the causeway
-        who never arrive: the draft fix measures both and guards them only if the true reach makes them worse).
-   8. Difficulty, measured (step 4): ten seeds of every challenge with the stand-in commander, before (cb4870c)
-      and after (16ae7c5), wins and mean share of the garrison left: First Night 9 and 61% to 10 and 60%; Hornburg
-      Garrison 8 and 29% to 9 and 26%; Three Hundred 3 and 12% to 5 and 16%; Escalade 10 and 91% to 10 and 90%;
-      Siege Train 10 and 55% to 10 and 37%; The Flood 8 and 21% to 3 and 1%. Ten and even thirty seeds of The Flood
-      proved too few (a thirty-seed count moves by about 3 from chance). A hundred seeds (`docs/lab/flood-part6.md`):
-      56 wins before the review, 48 on the merged tree 3d03976, which is about one standard error of the
-      difference; no one commit stands out. The owner's word: leave The Flood as it is. Nothing is re-tuned.
-   9. `npm run checks` on the merged tree (16ae7c5): 23 of 25, as on the sim branch: "lanes: room for everyone"
-      fails by one (item 4 below); "keep" is open (Hornburg Garrison and Three Hundred fall back 0/3).
-
-   10. **To do now, in order** (the branches are local; their commits are saved as patches in `docs/review/wip/`,
-       restored with `git am`):
-       1. The ram's crew (a fault this review made, ca0c33f: the ram lost its four left-hand carriers at the turn
-          onto the causeway; `docs/lab/flood-part6.md`). Branch `part6-ram`: c6134b6 (the cure) and 9b9360f (the
-          waiver capped at 1.6 m); two more commits were being tried (a man counts as in place only on the engine's
-          level; a refused carrier takes the part of the step the ground allows), kept only if a census of every
-          engine kind is clean, then two reviewers. Notes: `docs/review/notes/ram-*.md`. Merge up to the last commit
-          both reviewers judge sound (`git merge --no-ff`), never c6134b6 alone.
-       2. Merge `part6-owner`, then `part6-ladderpick`, `part6-wallpost`, `part6-draft` (`src/sim/engines.js` is
-          touched by the ram and the draft fixes, in different functions). After each merge `touch
-          docs/review/wip/<name>.merged` and remove its patch.
-       3. On the merged tree: `node tools/golden.js` (16 lines; read every moved line), `node tools/golden.js
-          --update`, a second run "all 16 identical", commit `docs/baseline/golden.json` with each battle's outcome
-          before and after; `npm run maplint`; `node tools/uicheck.js`; the smoke test with and without `?assets=0`;
-          lint; `npm run checks` (half an hour; the room check should pass with its limit of 6).
-       4. Measure, do not tune: `node tools/matrix.js > docs/lab/matrix-part6.txt`; `node tools/matrix.js --policies
-          auto --seeds 10`; `node tools/matrix.js --presets flood --policies auto --seeds 100` (start long runs
-          detached). Results into `docs/lab/flood-part6.md`, the Part 6 entry and the pull request.
-       5. Remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt` and the local `part6-*` branches; mark
-          the pull request ready for review. The merge is the owner's.
+0. **Left by part 6**, on the final tree (the ram cure, the owner's decisions and the owner's three fixes merged;
+   golden re-recorded at 16 lines):
+   1. **Two checks fail and one is open** (`npm run checks`, 22 of 25; the figures are also in the
+      Part 6 entry). Neither limit was touched, and nothing was re-tuned (the owner's word).
+      - "throw-down": 0 ladders thrown down of 92 raised in the check's seven battles (it wants more than none).
+        The rule works: the same tree's matrix shows ladders thrown down in other battles (5 in each Three Hundred
+        without orders). With the stand-in commander it was always rare (2 of 140 before these fixes), so the
+        check sat one re-roll from failing. A check that counts over more battles, or without orders, would be
+        steadier: `tools/checks.js`, group `throwdown`.
+      - "catapults": in the Hornburg Garrison on seed 2, 58% of the defenders' losses were to catapult rocks
+        (limit 50%; 140 rocks, where the tree before the three fixes threw 93). The crew draft now reaches a true
+        45 m, so engines find crews sooner; whether catapults now do too much is a balance question for the owner
+        (`node tools/checks.js catapults`; catapult data in `src/config.js`).
+      - "keep" is open as before (item 2 below); the owner's word is to leave it and to note the free fall-back
+        as something to address in future.
+   2. **Difficulty after the three fixes** is measured only by the three-seed matrix (`docs/lab/matrix-part6.txt`;
+      the one on the tree before them is in git at 5a1c44c). With the stand-in commander, wins before and now:
+      First Night 3 and 3 (median garrison left 78% to 53%), Hornburg Garrison 3 and 3 (24% to 51%), Three Hundred
+      2 and 1, Escalade 3 and 2 (seed 2 is the first Escalade the stand-in commander has lost), Siege Train 3 and
+      3, The Flood 1 and 1. Three seeds cannot tell a re-roll from a shift (see the Part 6 entry on The Flood):
+      before trimming anything, run `node tools/matrix.js --policies auto --seeds 10`, and a hundred seeds of
+      The Flood (`--presets flood --policies auto --seeds 100`, about an hour and a half on four cores).
+   3. **Open for the owner**:
+      - The full-size unit paintings in `assets/units` are never loaded (only `atlas.webp` is). `.vercelignore`
+        notes it; deleting them is the owner's call.
+      - Ladders still share sections about as often as before the section pick was fixed: the fallback of
+        `_pickLadderSeg` (`src/sim/sim.js`) stacks them by design. Spreading them means changing the pick.
+      - The wall platoons' return to post works but almost never happens in play (0 times in 24 battles): the
+        horde stays in range until a fall-back or dawn. The guard that holds a platoon (six or more attackers
+        within its weapons' range) may be stricter than wanted: `_wallHome` in `src/sim/platoon.js`.
+      - A shift on the Hornburg's ring can pick a door or a stretch whose middle is on the ground, so the platoon
+        walks off the wall (3 of 50 arrivals in 24 battles; old). `_autoThink`, the wall branch's candidate filter.
+      - The draft takes only men whose straight walk to the engine is clear, so men with a way round are passed
+        over (in 73 of 90,072 draft calls nobody was called though enough of them stood within 45 m). A drafted
+        man who never arrives still holds his place until the engine gives up; a time-out would free it.
+      - Old faults seen in passing, not touched: an all-crew party's box marches on empty; up to a quarter of a
+        platoon stops short where a wall walk narrows to two cells; a berserker can stand jammed among parked
+        wargs for two minutes (Hornburg Garrison seed 2 on the draft branch alone, 140 s).
+   4. Housekeeping done: `docs/review/wip/`, the worktrees and the local `part6-*` branches are removed. The
+      reviewers' and fixers' notes stay in `docs/review/notes/`.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
    If that is too hard, trim its horde in `src/scenarios.js` (preset `three-hundred`) and rerun
    `node tools/matrix.js --presets three-hundred --policies auto`.
-2. **The Siege Train's fall-back** is free (`npm run checks keep`, open): its towers and trolls cannot touch the
-   Hornburg. The owner asked to leave it; the score's "Wall held" carries the cost.
+2. **The fall-back is free on some challenges** (`npm run checks keep`, open): the Siege Train's towers and trolls
+   cannot touch the Hornburg, and First Night reads free too. The owner asked to leave it and to note it as
+   something to address in future; the score's "Wall held" carries the cost meanwhile.
 3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
    garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
    changing their cost. Part of that lead was the old figure's rounding: since 85112c6 the lab divides by the
    points fielded (4 tanks are 1,360 pts, counted before as 1,200), and the fixer read 1.59 for the same duels.
-4. **The room check** (`npm run checks lanes`, "room for everyone") fails by one since f31bf77: 6 defenders standing
-   in one 2 m cell (limit 5) in the Hornburg Garrison, seed 2, stand-in commander. It is that battle re-rolled
-   (f31bf77 changes what the guns answer in the first seconds), not a new jam: at 1018 s five riflemen of one auto
-   platoon and one of another, going back for ammo, stop 165 m short in one cell of the ring walk, and `_platoons`
-   (`src/sim/platoon.js`) re-forms the stranded platoon at its next look, 2 s later. The check already sat on its
-   limit (its reviewer counted 5, 5, 5, 6, 4, 5, 5 for garrison seeds 2 to 8 before any fix). The owner's word:
-   raise the limit (6, on `part6-owner`).
+4. (Settled.) The room check's limit is 6 by the owner's word; on the final tree the check reads 4.
 
 ## Entries
 
@@ -322,3 +264,20 @@ Part 6 (review and fixes) is in progress; its steps come first, and step 10 is w
     the engine passes `canEnter` (`_walkClear`): 17, of whom 1 never arrived. Over 24 battles: calls that found
     nobody though enough stood within 45 m 22,448 to 140 (those the rule excludes); engine-seconds short of a
     full crew 154,123 to 131,712; ladders raised 266 to 298. The cost of the scan is 17 ms a battle.
+- The reviews of the three fixes. Ladder pick: sound; two comment points mended (c899c97). Crew draft: sound; its
+  comments now say the straight-walk rule is stricter than "can get there". Wall platoons: one real fault, mended
+  on the branch after the merge: a shift on the Hornburg's ring can end on the ground, where the old 30 s (run
+  down during the march) still turned the platoon round on arrival; the ground rule now counts from the arrival
+  for a shifted platoon (the reviewer's probe: returns 1 s after and before arrival become none under 30 s). The
+  mend moves no golden line.
+- Final tree, measured: golden re-recorded at 16 lines, 10 moved, no result flipped, each battle's outcome at
+  three stages in the commit's message; a second run reads all 16 identical. maplint 8 of 8; uicheck all pass;
+  lint 0 errors (20 warnings as before); the smoke test with packs and with `?assets=0` fights 120 s with no page
+  error (battle screenshot looked at). `npm run checks` 22 of 25: "throw-down" and "catapults" fail, "keep" is
+  open (Next, item 0.1); "stuck" passes (longest 110 s of 120; on the draft branch alone it failed at 140 s);
+  "room for everyone" reads 4 (limit 6). The matrix is `docs/lab/matrix-part6.txt` (Next, item 0.2). The ten-seed
+  and hundred-seed runs were not repeated on the final tree: the owner asked to wrap up and not to re-tune.
+- How the time went, for the next session: every fix was followed by an independent review and a mend, each
+  measuring over dozens of whole battles on four cores, and only two agents run at once there; the thirty-seed
+  misreading of The Flood cost most of a day. Merge a reviewed branch as soon as its review is in, and mend small
+  review points by hand.
