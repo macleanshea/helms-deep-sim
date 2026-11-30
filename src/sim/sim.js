@@ -196,7 +196,8 @@ export class Sim {
     if (!n) return 0;
     // the horde's foot and cavalry are drawn up by company: a large formation is several, side by side and in depth
     const gx = atX === undefined ? g.x : atX;
-    const parts = this._formable(d) && n >= 8 ? this._companySplit(d, pos, n, Math.cos(g.ang), Math.sin(g.ang), gx, g.y) : [null];
+    // (and captains put down together are a group each, as horde() places them: the warlord lends a captain by his group)
+    const parts = this._formable(d) && n >= 8 ? this._companySplit(d, pos, n, Math.cos(g.ang), Math.sin(g.ang), gx, g.y) : d.cmd && d.team === ORC && n > 1 ? Array.from({ length: n }, (_, k) => [k]) : [null];
     const face = d.team === DEF ? Math.PI : 0;
     let made = 0;
     for (const part of parts) {
@@ -219,7 +220,7 @@ export class Sim {
         made++; list.push(i);
         if (d.team === ORC) { this.state[i] = !marching && g.delay > 0 ? S_WAIT : S_MOVE; this.aux[i] = marching ? 0 : g.delay || 0; this.linkT[i] = this.time; if (d.crew) { this.cd2[i] = 0; this.eIdle[i] = this.time; } }
       }
-      if (part) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
+      if (part && !d.cmd) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
     }
     return made;
   }

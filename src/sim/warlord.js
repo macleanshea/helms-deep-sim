@@ -378,6 +378,7 @@ export const warlordMethods = {
         let best = -1, bd = 1e12;
         for (const ci of this.cmds[ORC]) {
           if (!this.alive[ci] || this.gForce[this.grp[ci]] !== hi.id) continue;
+          if (2 * this.gAlive[this.grp[ci]] > hc - lc) continue; // (his whole group goes with him: not if that only turns the gap round)
           const d = Math.hypot(this.x[ci] - lo.cx, this.y[ci] - lo.cy);
           if (d < bd) { bd = d; best = ci; }
         }
