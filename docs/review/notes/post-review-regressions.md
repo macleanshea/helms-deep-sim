@@ -39,3 +39,10 @@ Measured (post-rr/layout.txt; "after" = post on 5450, "before" = merged tree on 
 - The repair agent's note (post-repair.md "what the lift costs") gives the minimap at 1024 x 640 and 1100 x 700 only, says "none at 1280 x 720 or 1366 x 768", had no control group set (grpbar null) and did not try the key under the panel.
 Fix (one of): in the same query, keep the HUD above what was lifted: `#leftHud { max-height: calc(100vh - 66px - 362px); }` with `#artyPanel { overflow-y: auto; min-height: 0; }` (flex column: the panel scrolls, the key is pushed no further); or lift only where there is height for it (`@media (max-width: 1479px) and (min-height: 720px)`), which leaves the bar over the corners in short windows as before. For the coordinator/owner to choose. Not a battle change.
 Still running: the "before" half of layout.js (holds the browser lock), `checks.js captains` under the cpu lock -> post-rr/captains.txt. Then smoke.js on 5452 and uicheck (--port 5453).
+
+## Step 5: more runs
+- layout.js finished ("before" half stopped by my own 900 s limit after 1440 x 700; enough). Before, artillery panel alone: 0 over minimap and grpbar at 1366 x 657, 1280 x 633, 1280 x 720, 1440 x 700. Before, panel + key: 1280 x 720 grpbar 94 x 17, minimap 0; 1440 x 700 grpbar all, minimap 276 x 7; 1280 x 633 minimap 276 x 74.
+- `checks.js captains` on the worktree (post-rr/captains.txt, 7 min): "killed 18 of 23 (the stand-in, not hunting, 7) ... the hunter won", spread 44 m, 2 of 2 passed: the "after" figures of 3ad3d55's message reproduced. (Before figures read from post-repair/captains-before.txt: 11 of 23, the hunter lost.)
+- smoke.js on 5452 (post-rr/smoke.txt): {"started":true,"t":120.3,"def":501,"orc":16871}, no page errors, exit 0 (assets on: the rebuilt mg pack and texture loaded without a 404). smoke/3-battle.png looked at.
+- uicheck on 5453 running -> post-rr/uicheck.txt (first five lines PASS).
+Verdict so far: one finding (72f9d53, the lifted panels under the left HUD), one stale-comment nit (map.js:363 after da56d8b). Every other commit: no regression found.
