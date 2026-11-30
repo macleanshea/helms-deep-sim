@@ -427,10 +427,10 @@ export function buildUI(app, portraits) {
       return;
     }
     defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.defTotal)}`;
-    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[1])}`;
+    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[ORC])}`;
     defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.defTotal)) + '%';
     // the horde bar shows what is on the field, what is still to come, and the point at which it breaks
-    const o0 = Math.max(1, sim.initial[1]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
+    const o0 = Math.max(1, sim.initial[ORC]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
     orcBar.style.width = (100 * (sim.count[ORC] - res) / o0) + '%';
     orcRes.style.width = (100 * res / o0) + '%';
     orcRout.hidden = !(sim.opt.rout > 0); orcRout.style.left = (100 * sim.opt.rout) + '%';
