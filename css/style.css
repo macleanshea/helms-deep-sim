@@ -367,11 +367,19 @@ button.mini.open .chev { transform: rotate(90deg); }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* the command bar between the corner panels (the minimap, the selection panel): from 1580 px down its buttons narrow so that
+   it still fits between them; under 1480 px it cannot, and the panels stand above it */
+@media (max-width: 1580px) {
+  .cmd { width: 70px; }
+  .cmd .name { font-size: 10px; }
+}
 @media (max-width: 1500px) {
   .brand small { display: none; }
   .force { min-width: 104px; }
-  .cmd { width: 70px; }
-  .cmd .name { font-size: 10px; }
+}
+@media (max-width: 1479px) {
+  #minimap, #selinfo { bottom: 136px; }
+  #grpbar { bottom: 330px; }
 }
 @media (max-width: 1280px) {
   .force { min-width: 92px; }
