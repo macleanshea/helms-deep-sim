@@ -80,6 +80,9 @@ export const warlordMethods = {
     f.sector = f.reserve ? -1 : plan.sec[f.lane];
     // a wave planned against the Deeping Wall that comes on after the wall has been given up goes for the Hornburg
     if (f.sector >= 0 && f.sector < 3 && this.wl.abandoned) f.sector = this._keepSecs()[f.lane];
+    // ... and one planned against the Hornburg's back doors or ring that comes on after the wall has been manned again
+    // turns on the wall in front of it, as those already on the field were turned (_wlSurvey)
+    else if ((f.sector === SEC_POST || f.sector === SEC_RING) && !this.wl.abandoned) f.sector = NATURAL[f.lane];
     for (const gid of f.groups) this._wlField(gid, f);
   },
 
