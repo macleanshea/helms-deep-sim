@@ -21,3 +21,22 @@ Task: review only, change nothing. Lens: regressions in each commit.
 - 3a859a8 (_wallHead): callers updated in lashed.js, platoon.js, sim.js; no other "half - 1.6" left in src/tools.
 - 4604b6b (freed list): _buildAux callers: step (tick%5==1, followed by _buildGrids) and _startMorale. OK.
 - a006cbe: to settle: is a ladder's group always exempt (gShield test dropped).
+
+## Step 4: all 88 diffs read once (notes per commit; "ok" = re-derived in the code, no regression found)
+- 1581522 ok (comment). cb86dbd ok (3 callers of _nearDef updated, incl. tools/checks.js). 0fc71d1 ok (propAt only read in _addWork/_clearOb). 9b374db ok (mines[] decremented at one place only).
+- 3e1884d ok: only src/sim/support.js is imported from outside sim.js (main.js, ui.js); company.js/director.js now import sim.js but use it inside functions only; config.js imports nothing, so layout.js -> config.js (e6b50f7) is no cycle.
+- c042db4, ca0c33f, 3a859a8, d0ea24a, c5a300e, 4604b6b: read with the code round them; no defect established by reading. To probe: engines still arrive (ram at the gate, towers docked, ladders raised) after ca0c33f.
+- a006cbe ok: every engine's group is exempt (_spawnGroup: d.sz > 0), the warlord never locks an exempt group's shields; linkT of a ram is read nowhere else.
+- 4d29197, b56d269, 430e885, 12707c3 ok.
+- bfe820f..1ce38d3 ok. 6465220 ok (_gapSeek: offset 0,0 is blk, which has wire, so the dropped test was always true; _trailAt's b<=0 arm set hx,hy that the b<=s0 arm overwrites; max is 110 or 45).
+- 1bebc37 ok: cost 0 is CLIFF only in _nav (doors cost DOOR_COST), _orderField refuses a point on cost 0, warlord filters its sources.
+- 811c363, cf87d87, 2530000, eb3f361, abc0e87, 20d7bff ok.
+- 153ca0d ok (morale.js _break sets a DEF group to G_SHAKEN only). 39e88c0, 958d347 ok. 61493a6: ok by reading; cache test `fed` is on this.caches, which holds crates too (cls CACHE). 60edeaa, b5a51d8, 88e4172, b693eae, bc38b50, be6ac0a, 7144cf4 ok.
+- 706c0a7, 6505482 ok: waveGo[w] is defined only for waves with groups on the field (w <= dir.cur), so dir.waves[w] exists after 462db8d's truncation. 3fb1db8, f568054, 462db8d ok (tools/headless.js reads dir.lullS, which is kept).
+- b62eecc ok (gWaitT of a group not in a company is read by no code path). 47321df: TO PROBE: ladder aim lost its `dir.aimY` fallback (taken when _forceAimY < 0): is it ever reached?
+- 7d7dab0, ffa5592, 3a7d59a, 8d59d33, e50f01f, 762accc ok. e67efe8, 6015001, 270b55b, 21a4647, 3f4bb77, 754eadb, 36deac9 ok (no reader of scoreBattle().win, cpStats.calls, MEDALS, FX_CALLS left in src/tools).
+- 8554a9f, 3bd2679 ok: ARMOR_MULT's columns checked row by row against the old table minus column 2; one reader (sim.js damage: d.crew ? A.ENGINE : d.armor); every unit without crew has armor.
+- 88e9a7a ok (formulas equal the old ones for k < 18 captains, k < 13 sappers). 080877c, 3e7d750, e6b50f7, e998a46, 7822934, 48cd76e, 2ef827f, 72658d7, a2e8191, a97d2a6 ok.
+- a4fd217, a87cb89, 39f0506, 828dcc2, 4c8916f, 876c84e, c3127dc, 3c20d5b, f31bf77 ok by reading.
+
+Next: probes (scripts in scratchpad/revsim): (1) ladder-aim fallback reachability; (2) engines arriving: baseline tree vs worktree stats over presets and seeds; (3) other determinism checks (first-night, three-hundred); (4) tools/checks.js and maplint; (5) browser smoke on port 5430.

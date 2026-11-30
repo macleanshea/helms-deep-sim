@@ -22,3 +22,21 @@ Step 4: warlord-director: all 12 diffs match the checker's plans (706c0a7 A, 650
 sim-orc vs xcut: sim-tower-survivors checker said leave _towerUnload's gType "unless the owner wants it"; F11's checker confirmed the same change as a separate finding and measured it neutral; a97d2a6 made it. Golden neutral. Flag to coordinator, low.
 sim-setup-move c042db4 matches plan (a)(b)(c). Its agent recorded flips (first-night none, three-hundred auto s2) and the stuck check at 180 s at 4604b6b; later the warlord agent's checks at 762accc had stuck PASS (110 s).
 Next: platoon-posts-morale, company-flow-lashed, sim-def-fire, data-tables diffs vs plans.
+Step 5: platoon-posts-morale diffs match plans; 61493a6 also took the checker's optional "nobody at or below 40%" exit (allowed, optional in plan; no oscillation: task 3 starts only at frac < 0.15). 927e038 edits docs/engine-redesign.md (tools team) for wall-never-returns: the plan was doc-only, acceptable.
+cfl-f17: lashed.js comment done (93ded57); its docs/engine-redesign.md:340 half ("given up after 45 s" -> "45 s after the pair was made") done nowhere (also not on part6-tools). Gap.
+hud-strength-ignores-reinforcements: ui.js:429/431/714 on part6-app still divide by sim.initial[0]; checker's plan also has a defTotal getter in sim.js (our file). Not done anywhere. Gap, hand to app team.
+sim-def-fire diffs match plans. Behavior checks: base 25/25 (scratchpad/base/checks.txt); at 828dcc2 23/25: catapults FAIL (garrison/1 34% -> 53%, rocks 93 -> 139), keep PASS -> OPEN. Not bisected by anyone; catapults not re-run after f31bf77. Running `node tools/checks.js catapults` at HEAD now -> notes/rc-checks-catapults.txt.
+Step 6: company-flow-lashed battle diffs (811c363 cf87d87 2530000 abc0e87 eb3f361 20d7bff 1bebc37) match the checker's plans. 12707c3 (tower foot) differs in form from the plan (falls through to the existing linkT/speed<=0 spill branch) but has the same effect. 8554a9f/3bd2679: no reader of spr/turret/WOOD on any of the four branches.
+Re-ran at HEAD: fsdf/keep.mjs early -> t=120 wall 0 keep 241 (cured). fpm/rearm.mjs flood -> leaves task 3 at t=23.1, home at (1031,448) (cured; stays at frac 0.26 by the 0.15 trigger, by design).
+Waiting on rc-checks-catapults.txt.
+Step 7: `node tools/checks.js catapults` at HEAD f31bf77: PASS, 0%, 38%, 36%, 0%, 25%, 4%, 25% (garrison/1 rocks 108, 5/12 catapults lost). The FAIL seen at 828dcc2 (53%) is gone. keep: PASS at base, OPEN since the sim-setup-move fixes (not attributed by anyone).
+Verified on part6-app: stats.reinforced (sim.js literal, support.js:185, score.js:22). part6-tools tools/checks.js:95 still writes `f.sector === 4 || f.sector === 5`.
+FINAL list of issues for the report:
+ 1 cfl-f17 doc half (docs/engine-redesign.md:340) done nowhere.
+ 2 hud-strength-ignores-reinforcements done nowhere (ui.js on part6-app; optional defTotal getter in sim.js).
+ 3 support-dead-fields rest (`def: 4` x4, `?? SUPPORT[k].def` sim.js:149) and 4 support-drag-dead (`drag: true` config.js:175): skipped for merge conflicts only; do after merge.
+ 5 X2 / layout-centre-key-doc rename AP.centre -> center: after merge.
+ 6 F11 a97d2a6 vs sim-tower-survivors checker ("leave unless the owner wants it"): flag.
+ 7 dir-weaksector-magic-16: tools/checks.js:95 literals, tools team.
+ 8 checks keep PASS -> OPEN since sim-setup-move battle fixes.
+No fix found that fails to cure its defect; no rule/balance overreach beyond the optional exit in 61493a6 (in the checker's plan). DONE.
