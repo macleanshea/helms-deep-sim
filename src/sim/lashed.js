@@ -191,7 +191,7 @@ export const lashedMethods = {
     if (l < 3) {
       this.vx[i] = this.vy[i] = 0;
       const near = m >= 0 && Math.hypot(this.x[m] - f.x, this.y[m] - f.y) <= 8;
-      // a mate that is not closing (its carriers cut down on the way) is given up for another
+      // a mate still not at the foot MATE_WAIT after the pair was made (its carriers cut down on the way, or just slow) is given up for another
       if (m >= 0 && !near && this.time - this.lashT[i] > MATE_WAIT) { this._unpair(i); this._findMate(i); return; }
       // both ladders at the foot and hands to work them: lash them together and heave the long ladder up
       if (!near || speed <= 0 || this.crewPts[i] < LASHED_HANDS) return;
