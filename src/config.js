@@ -29,20 +29,21 @@ export const OB = { WIRE: 1, AV: 2 };
 export const WIRE_HP = 1000, AV_HP = 1500;
 
 // armor classes
-export const A = { FLESH: 0, HEAVY: 1, WOOD: 2, INF: 3, VEH: 4, GUN: 5, ENGINE: 6 };
+export const A = { FLESH: 0, HEAVY: 1, INF: 2, VEH: 3, GUN: 4, ENGINE: 5 };
 // damage kinds
 export const K = { BULLET: 0, HEAVY: 1, HE: 2, AP: 3, MELEE: 4, BOLT: 5, ROCK: 6, SMASH: 7 };
 
-// damage multiplier [kind][armor]. ENGINE is a crewed siege engine: small arms cannot hurt the timber, only its carriers.
+// damage multiplier [kind][armor]. ENGINE is a crewed siege engine, which is given no armor of its own in the unit table (sim.js takes
+// this column for anything with a `crew`): small arms cannot hurt the timber, only its carriers.
 export const ARMOR_MULT = [
-  /* bullet */ [1, 0.22, 0.12, 1, 0.3, 0.6, 0],
-  /* heavy  */ [1, 0.7, 0.6, 1, 1, 1, 0.5],
-  /* he     */ [1, 0.75, 1.5, 1, 0.5, 1, 1],
-  /* ap     */ [1, 1.3, 0.45, 1, 1, 1, 0.45],
-  /* melee  */ [1, 1, 1, 1, 0.12, 0.5, 1],
-  /* bolt   */ [1, 1, 1, 1, 0.03, 0.3, 1],
-  /* rock   */ [1, 1, 1, 1, 0.8, 1, 1],
-  /* smash  */ [1, 1, 1, 1, 1, 1, 1],
+  /* bullet */ [1, 0.22, 1, 0.3, 0.6, 0],
+  /* heavy  */ [1, 0.7, 1, 1, 1, 0.5],
+  /* he     */ [1, 0.75, 1, 0.5, 1, 1],
+  /* ap     */ [1, 1.3, 1, 1, 1, 0.45],
+  /* melee  */ [1, 1, 1, 0.12, 0.5, 1],
+  /* bolt   */ [1, 1, 1, 0.03, 0.3, 1],
+  /* rock   */ [1, 1, 1, 0.8, 1, 1],
+  /* smash  */ [1, 1, 1, 1, 1, 1],
 ];
 
 // tracer styles (see fx.js)
@@ -136,22 +137,22 @@ export const UNITS = [
   { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
     desc: 'Shrugs off rifle fire. Smashes gates, walls and vehicles.',
     note: 'Pushes siege towers, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
-  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, armor: A.FLESH, big: true, hvt: 1, pri: 1.2,
+  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, big: true, hvt: 1, pri: 1.2,
     crew: { need: 6, min: 2, troll: 0, hp: 900, box: [5.2, 0.4], slots: [[3.6, 0.7], [3.6, -0.7], [0, 0.7], [0, -0.7], [-3.6, 0.7], [-3.6, -0.7]] },
     desc: 'Raises a ladder so infantry can scale the Deeping Wall. Two lashed together reach the Hornburg.',
     note: 'Six Uruk-hai carry each ladder. Bullets hurt only the carriers, and others replace them.', counter: 'Marksmen on the carriers, explosives on the ladder, and troops on the wall to throw it down.' },
-  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, big: true, heavy: true, hvt: 2,
     crew: { need: 8, min: 3, troll: 0, roof: true, box: [3.0, 1.2], slots: [[1.9, 0.85], [1.9, -0.85], [0, 0.85], [0, -0.85], [-1.9, 0.85], [-1.9, -0.85], [-3.7, 0.6], [-3.7, -0.6]] },
     desc: 'Climbs the causeway to breach the Hornburg gate.',
     note: 'Eight Uruk-hai push it under a roof that shields them from the wall. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
   { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spacing: 4, armor: A.FLESH, hvt: 1,
     desc: 'Carries a charge to the culvert to breach the wall.',
     note: 'Hides in the ranks and sprints for the culvert at the last moment.', counter: 'Marksmen as it sprints. Mines and wire in front of the culvert.' },
-  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, big: true, heavy: true, hvt: 2,
     crew: { need: 6, min: 2, troll: 0, box: [2.6, 2.0], slots: [[-3.4, 1.6], [-3.4, -1.6], [-1.2, 3.0], [-1.2, -3.0], [1.2, 3.0], [1.2, -3.0]] },
     desc: 'Hurls rocks at defenders from a distance.',
     note: 'Hunt mortars that stay put, batter the wall where trolls attack, or pin a sector.', counter: 'Howitzers, mortars and air strikes. Move mortars they are targeting, or hold their fire.' },
-  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, armor: A.WOOD, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
+  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
     desc: 'Rolls to the wall and unloads 50 Uruk-hai onto it.',
     note: 'Trolls push it ahead of its wave to reach the wall with the ladders. Small arms cannot stop it.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
