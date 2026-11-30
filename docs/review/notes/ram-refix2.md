@@ -63,3 +63,7 @@ Next: checks crews on tree-C; then commit B (engines.js from tree-B), golden; co
 - maplint 8 of 8 passed. checks crews 2 of 2 (8 s, 0/488, 14%, 51 s, 0 a minute) = tree-C's.
 - smoke (scratchpad/smoke.js, port 5480) -> ram/smoke2/: no page errors; 3-battle.png looked at: battle at 02:00, wave 1 ladder assault, HUD, minimap, command bar drawn normally.
 - Running now: Flood 1-30 on tree-B (the before for C's message, which used A's numbers), then seeds 1, 11, 22 at the head path to confirm = out-C.
+## Step 13: B's Flood 30 and the head
+- out-B (tree-B, Flood 1-30): totals = A's exactly (wins 15, ram at gate 27, breached 13, 8.00/8.00/7.46, 651.02 s, ladders 22.53); only seed 14 differs in hash (87cbc5fb -> 59203558). So C's message "before" numbers (taken from A) hold for B.
+- Head path run.mjs seeds 1, 11, 22 = out-C hashes (e5e219b4, 10b58310, 3a1ac578): the Flood 30 of tree-C is the head's.
+- DONE: head 2c8afc2 = c6134b6 + A 9b9360f + B 47059d8 + C 2c8afc2. Worktree clean. Nothing left running.

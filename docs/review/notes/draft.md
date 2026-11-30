@@ -7,3 +7,16 @@ only if worse. No re-tune. golden without --update at end.
 
 ## Log
 - start: no prior notes. reading code.
+- read: engines.js _draft (3x3 OCS=16 cells, DRAFT_R2 45 m, top-2 by score d2 (troll d2*0.15), ties: first seen wins (strict <) so scan order decides),
+  _crewStep (walks STRAIGHT to slot with _move, no path field; d2>6400 (80 m) released; idle>20s & pts<min releases all and eNoDraft+30),
+  _buildGrids (ocHead per 16 m cell, orcs only, crew engines excluded; cnext lists in reverse index order).
+  canEnter(cf,ct,sz,orc,raw) knows walls (elev), rock, roadway sides (way + WAY_STEP). el[j] excluded from draft already.
+- probe: three/draft/probe.mjs (wraps _draft/_crewStep on instance, read-only; hash equal to headless 8ccdd055 siege-train s1 auto -> no perturbation).
+  metrics: calls, unseen3 (eligible within 45 m outside 3x3), mismatch (drafted != brute-force true-45 m top-2, ties by index), wantFail
+  (brute says draft, nothing drafted), cross (straight walk man->engine refused by canEnter raw), inside (COURT/tier differs), arrive / never-arrive
+  with hold time, shortNeed/shortMin engine-seconds, rams at gate, cats firing, ladders/towers up.
+- base tree snapshot: three/draft/base (git archive 5e3f954).
+- siege-train s1 auto base: calls 5672 unseen3 1264 mismatch 825 wantFail 745 drafted 809 cross 5 inside 0 never 54 (died 43) hold max 5.7 s
+  ; headless time 28.0 s real.
+- running 24-battle base: three/draft/runall.sh base -> base.jsonl
+- commit 93ff723: fix (span from DRAFT_R & OCS, tie -> lower index). waiting for base run.
