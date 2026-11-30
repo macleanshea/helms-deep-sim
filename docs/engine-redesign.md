@@ -109,6 +109,8 @@ New module, mixed into `Sim.prototype`.
   a file 200 m long; each man now stops at his own depth, up to nine deep, closing in on his company's middle.
 - It **waits for its men**: a roll-call each tick measures how far behind their places they are; a
   company whose front rank is held up (at wire, in a defile) slows and stops rather than leaving them.
+  One man counts for at most 20 m (`ROLL_MAX`), so it waits when its front rank or about a third of the
+  company is held, and does not wait for a few stragglers far behind.
 - Companies **keep station**: one does not tread on the heels of a company marching ahead of it, and
   the leading companies of a force **dress** on each other so they arrive abreast.
 - **Frontage is shared out**: the companies bound for a sector are each given their own stretch of its
