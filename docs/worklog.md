@@ -10,50 +10,64 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
 
 0. **Part 6.** State and files: the review is `docs/review/part6-findings.md` (table) and `part6-findings.json` (evidence, the
    checker's verdict and fix plan for every finding); reviewers' and fixers' running notes are in `docs/review/notes/`.
-   Fixes were made by four teams in git worktrees on local branches. Three are merged (tools, site and docs at
-   73ba1d9; renderer at 08cb6fb; app and UI at 275eb04). The fourth, `part6-sim`, is still at work: until it is
-   merged its commits are kept as a patch in `docs/review/wip/sim.patch` (restore with
-   `git am docs/review/wip/sim.patch` on a branch cut from cb4870c). Steps, in order:
-   1. (Done.) The review is complete: 359 findings, every one checked: 348 confirmed, 6 refuted, 5 uncertain.
-   2. (Done.) The tools, renderer and app teams are merged. On the merged tree: `npm run golden` moves only the two
-      "fortress mesh" lines (the Horn tower's turn and the normals fix; not yet re-recorded), `npm run maplint` 8 of 8,
-      `npm run uicheck` 9 of 9, and the game starts and fights with and without the asset packs with no page error.
-   3. A fourth team (`part6-sim`, patches in `docs/review/wip/sim.patch`) is fixing the simulation area by area:
-      first the fixes that do not change battles (golden identical), then the battle-changing ones, one commit each,
-      with each moved golden battle's outcome before and after in the commit message. It does not re-record golden.
-      The fire-control part of `src/sim/sim.js` (lines 1373 on) trips the model's safety filter and is given to
-      another model.
-   4. After merging the sim team: `npm run golden -- --update` once, with the reason; `npm run checks` (half an hour);
-      `node tools/matrix.js --policies auto` against `docs/lab/matrix-part5.txt` to see how far the difficulty moved.
-   5. Owner's decisions, not made by the fixers: the Fall Back button against its tooltip; the ladder parties' section
-      pick (`_pickLadderSeg` samples past the wall: fixing it makes First Night last about 50 s longer); unused asset
-      files that ship (`assets/support/*.webp`, `assets/splash/loading-source.webp`); adding the Build challenges to golden.
-      Added by the fixers' reviewers: the six scene lights are now the six strongest, not the six newest (211d050
-      changes how battles are lit, not how they play; undo in `src/render/renderer.js` if unwanted); the Help tab
-      "Enemy" against the vocabulary's "Attackers" (left as "Enemy", the owner's earlier choice).
-   6. (Done, 6b22859.) CLAUDE.md's two sections on session continuity are one.
-   7. Left for after the sim merge (each was held back because two teams' branches touch the same lines, or the
-      file belongs to another team). From the fixers' and reviewers' reports:
-      - `src/sim/platoon.js` `_initPlatoons`: delete the repeated `stats.autoMoves`/`ladderParties` initializer.
-      - `tools/checks.js`: `R.ARCHER` and `CAP` for the literals `1` and `4` (lines 129 and 170); the sector names
-        for `4` and `5` (line 95).
-      - `src/sim/sim.js` and `src/scenarios.js`: fold the split config import lines.
-      - `src/config.js` SUPPORT air row: delete the unread `drag: true` (and see `def: 4` on the same row in
-        `docs/review/notes/fix-support-engines-misc.md`).
-      - The layout key `centre` becomes `center`: `sed -i 's/\bAP\.centre\b/AP.center/g' src/sim/director.js
-        src/sim/warlord.js`, `centre: 480` and the doc line in `src/layout.js`; then `grep -rn centre src` prints
-        nothing (`docs/review/notes/fix-data-tables.md`).
-      - `src/ui/ui.js` 429, 431, 714: the defenders' bar and the report divide by `sim.initial[0]`, which leaves
-        out reinforcements (`hud-strength-ignores-reinforcements`; score.js already uses
-        `sim.initial[0] + st.reinforced`).
-      - `src/main.js`: Reinforce refused by the new `sim.canLand(x, y)` needs its toast.
-      - `docs/engine-redesign.md`: the 45 s `MATE_WAIT` text and "mode 3 is also the halt at the forming-up line"
-        (cfl-f17, cfl-d1); the wording of the two siege tower alerts in `src/sim/sim.js`
-        (`sim-tower-stuck-alert-wording`).
-      - Lint leftovers in sim files: unused `C` in director.js, `travel` and `tot` in warlord.js.
-   8. The sim team's fixes move every golden battle, with win/loss flips both ways along the way (the per-commit
-      outcomes are in the commit messages and `docs/review/notes/fix-*.md`). The matrix in step 4 is what says
-      whether the difficulty moved; do not re-tune by hand before reading it.
+   Fixes were made by four teams in git worktrees on local branches. All four are merged (tools, site and docs at
+   73ba1d9; renderer at 08cb6fb; app and UI at 275eb04; simulation at 3dd3a29). Steps, in order:
+   1. (Done.) The review: 359 findings, every one checked: 348 confirmed, 6 refuted, 5 uncertain.
+   2. (Done.) The four teams are merged; 16ae7c5 is the merged tree. On it `npm run golden` reads 9 of 13 different
+      from the recorded `docs/baseline/golden.json`, all meant: the two "fortress mesh" lines (the Horn tower's turn,
+      7d58142, and the normals fix, cf05af1) and the seven battles (the simulation fixes; each moved line's outcome
+      before and after is in its commit message). golden.json is NOT yet re-recorded.
+   3. (Running.) A last pass on the merged tree, on the local branch `part6-post` cut from 16ae7c5 (its unmerged
+      commits are kept as `docs/review/wip/post.patch`; restore with `git am` on a branch cut from 16ae7c5): the
+      edits held back until the branches were together (the list is below, step 6), an audit of the 62 findings the
+      teams reported as skipped or partly fixed, a read of the seams between the teams and of the docs against the
+      merged code, a repair of what those find, then two reviewers and a refix. Every change is meant to leave the
+      battles as they are (golden identical to the merged tree's run). When it ends: merge `part6-post`
+      (`git merge --no-ff part6-post`), `touch docs/review/wip/post.merged`, delete `post.patch`.
+   4. (Running, on 16ae7c5.) The measurements: `node tools/matrix.js > docs/lab/matrix-part6.txt` (compare with
+      `docs/lab/matrix-part5.txt`), `node tools/matrix.js --policies auto --seeds 10` on the merged tree and on the
+      base cb4870c (three seeds are too few to tell a re-roll from a shift), and `npm run checks` (half an hour).
+      Known before the run: 23 of 25 on the sim branch, "lanes: room for everyone" failing by one (item 4 below) and
+      "keep" reading open (its numbers are in `docs/review/notes/refix-sim.md`). Write the results into the Part 6
+      entry and the pull request. If the last pass moves no battle the numbers stand for the final tree; if it does,
+      run them again.
+   5. Then, on the final tree: `npm run golden` once more, read every moved line, `npm run golden -- --update` and
+      commit `docs/baseline/golden.json` with the reason; `npm run maplint`; `npm run uicheck`; the game started in
+      the browser with and without `?assets=0`. Remove `docs/review/wip/`, the worktrees under `/home/user/hd-wt`
+      and the local `part6-*` branches.
+   6. The held-back edits given to the last pass (so a new session can see what was meant, and check each on the tree):
+      - Three patches the sim team's last agent made on a trial merge: `def: 4` and `drag: true` off the SUPPORT
+        rows in `src/config.js` (`sim.js` reads `this.opt.support[k]`); the layout key `centre` renamed `center`
+        (`src/layout.js`, `director.js`, `warlord.js`; afterwards `grep -rn centre src` prints nothing); the
+        `defTotal` getter tidied and read by `src/score.js`.
+      - `src/sim/platoon.js` `_initPlatoons`: the repeated `stats.autoMoves`/`ladderParties` initializer.
+      - `tools/checks.js`: `R.ARCHER` and `CAP` for the literals `1` and `4`.
+      - `src/sim/sim.js` and `src/scenarios.js`: fold the config import written on two lines.
+      - `src/main.js`: what the player is told when Reinforce is refused by the new `sim.canLand(x, y)`.
+      - `docs/engine-redesign.md`: "mode 3 is also the halt at the forming-up line" (cfl-d1).
+      - The wording of the two siege tower alerts in `src/sim/sim.js` (`sim-tower-stuck-alert-wording`).
+      - `src/config.js`: the unread `spr:` fields; `src/scenarios.js`: `groupPositions`'s doc comment on its function.
+      - Lint leftovers: unused `C` in director.js, `travel` and `tot` in warlord.js, a useless assignment in sim.js.
+      Done by the sim team's last agent before the merge: the HUD and report against `sim.defTotal` (5fadd11), the
+      sector names in `tools/checks.js` (b4f7d0a), the 45 s `MATE_WAIT` sentence in the doc (60e7edf).
+   7. Owner's decisions, not made by the fixers (each is left as it was unless said otherwise):
+      - The Fall Back button against its tooltip (the button retreats everyone; the tooltip says the selection).
+      - The ladder parties' section pick (`_pickLadderSeg` samples past the wall: fixing it re-rolls every battle
+        and makes First Night last about 50 s longer).
+      - Unused asset files in the repository (`assets/support/*.webp`, `assets/splash/loading-source.webp`): now
+        kept off the deployment by `.vercelignore`, not deleted.
+      - Adding the Build challenges to golden.
+      - The six scene lights are now the six strongest, not the six newest (211d050 changes how battles are lit,
+        not how they play; undo in `src/render/renderer.js` if unwanted).
+      - The Help tab "Enemy" against the vocabulary's "Attackers" (left as "Enemy", the owner's earlier choice).
+      - Whether wall platoons go back to their post after a shift (`wall-never-returns`: the doc now says what the
+        code does; the checker's trial of a return turned a platoon round on arrival).
+      - The reach within which an engine drafts a new crew (left as it is: a balance call).
+      - A company let out of a siege tower is now typed as Uruk-hai like its fellows (a97d2a6, F11): measured
+        neutral in ten paired battles; one checker advised leaving it for the owner. Undo: one line in `_towerUnload`.
+      - The room check's limit (item 4 below) and the "keep" check reading open (step 4).
+   8. Difficulty: the sim fixes re-roll every golden battle, with win/loss flips both ways along the way. Read the
+      matrix of step 4 before any re-tuning, and report the shift; re-tuning is the owner's call.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
@@ -184,6 +198,31 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
   purpose by 7d58142 (the Horn tower was built a twelfth of a turn off its footprint) and cf05af1 (normals of
   scaled parts); maplint 8 of 8; uicheck 9 of 9; smoke test with packs and with `?assets=0`: battle starts, 120 s
   fought, no page error. The fortress was looked at before and after (tower from afar, the rock lumps by the hall).
+- Simulation: 92 commits over nine areas (`src/sim`, `src/config.js`, `src/scenarios.js`, `src/layout.js`,
+  `src/score.js`), merged at 3dd3a29. The neutral fixes first, golden identical after each group; then the
+  battle-changing ones, one commit each, each shown to cure its defect by the checker's script and followed by a full
+  golden run, with the moved battles' outcomes in the commit message. Skipped for the owner: `_pickLadderSeg`'s
+  section pick; whether wall platoons return; the crew draft reach.
+- What the simulation fixes repair, in play: units no longer step into cells the map refuses or get pulled through
+  walls; a slot is not reused in the tick its holder died; ladders register both sections and their heads stand in
+  wall cells; a tower's company spills at the foot when it cannot unload; the roll call no longer over-counts
+  (cfl-f16); platoons leave the re-arming task (61493a6), forget a post they were ordered off, and are recalled
+  from a stale party; the warlord re-plans after a wall is retaken and attacks with no line troops left; a focus
+  order lifts the fire mode only for men who can reach the circle (828dcc2); a fire mission out of reach no longer
+  takes a battery off Hold (4c8916f) or cuts its reload when repeated (876c84e); the Hornburg's sector paths are
+  rebuilt after a breach (3c20d5b); counter-battery fire answers only catapults that have loosed (f31bf77).
+- Golden on the sim branch against the recorded lines (seed 1 unless said): First Night without orders loss at
+  546.5 s to win with 19/91; First Night stand-in win 64/91 to win 80/91; Garrison without orders loss at 1073.5 s
+  to loss at 1056.5 s; Garrison stand-in win 220/497 to win 211/497; Three Hundred without orders loss at 774 s to
+  loss at 840 s; Three Hundred stand-in seed 2 loss at 764 s to loss at 824.5 s; benchmark 23,663 to 23,317
+  attackers left at 400 s. Along the way single commits flipped battles both ways (the largest: c042db4, 430e885,
+  811c363, 61493a6); the reviewers' twenty-seed and twelve-battle comparisons read these as re-rolls with no lean
+  (garrison stand-in: mean 171 to 167 of 497 left, wins 16/20 to 19/20), but the keep check's nights show holding
+  the wall on The Flood going from 3/3 to 1/3, so the matrix is what decides (Next, step 4).
+- The sim team's reviewers: no regression found in 88 commits (22 fuzzed battles with random orders and support
+  calls: no exception; step time no slower); every confirmed finding matched to a commit or an allowed skip, with
+  five small leftovers given to the last pass. `npm run checks` on the branch: 23 of 25, "lanes: room for
+  everyone" failing by one (Next, item 4) and "keep" open.
 - The model's weekly limit was reached once during the fixes; the five agents it stopped were carried on with
-  another model from their notes, as were the two more that the safety filter stopped (`fix:ui`, and the
-  fire-control area, which is given to the other model from the start).
+  another model from their notes, as were those the safety filter stopped (`fix:ui`, the sim team's completeness
+  reviewer, and the fire-control area, which is given to the other model from the start).
