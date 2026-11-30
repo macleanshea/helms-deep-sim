@@ -23,3 +23,16 @@ FALSE / STALE (established):
  F5 docs/roadmap.md wire paragraph "a man 1 a tick" / "Wire is 5 points a section": config.js:27-29 says two ticks in five, cost 3 (config.js wire cost 3). Dated milestone text, low.
 STRINGS: sim alerts all conform. ui.js help rows half-converted (periods). To report.
 Next: company.js volley check; posts.js (30 m, 75 deg); renderer LOD table + auto quality numbers (README 242-287); perf.js; shots/uicheck/lab headers; sw.js; file headers of render/*.js; css/index.html strings.
+
+## Progress 3 (final checks)
+TRUE on check: README LOD table (computed from renderer.js:38-42,636 and main.js GFX: 1.41/3.57/9.0, 1.22/2.54/5.25, 1.10/1.90/3.3, 0.95/1.53/2.48), auto-quality numbers (main.js:1326-1352), UNIT_TRI_BUDGET 2.5e6, 16 materials, 12 fx calls, maplint 8 of 8 (run), keys table (main.js:667-710), support costs, Focus 30 s, sandbox defaults dawn 0 / rout 1%, layout keys all read somewhere, CLAUDE.md "Where the text lives" and its examples, vocabulary table vs STANCES/MODES.
+`node tools/golden.js --quick` on the merged tree: 2 of 6 differ (the two fortress mesh lines, now 147090 403a8ef8a4ba8348 / 151596 087fff598f12025f) - already in docs/worklog.md Next (golden.json to be re-recorded on the final tree); not a docs finding, but `npm test` fails until then.
+More FALSE/STALE:
+ F6 src/ui/ui.js:300 tooltip "The final wave attacks shortly before dawn." - waves.mjs: last wave steps off at 270/600, 696/1200, 522/900, 390/720 s; what comes shortly before dawn is the all-in (warlord.js ALLIN 240). Help's own tip says "Shortly before dawn, the whole horde attacks at once."
+ F7 src/sim/director.js:5-6 header says the last assault "lands shortly before dawn"; its own code comment (line ~44) and README:88 say the last wave steps off well before dawn.
+ F8 tools/golden.js:9-11 + tools/headless.js:8 + README:372,423 call sim.hash() "the state of whole battles ... identical battle, tick for tick"; sim.js:2164 (corrected by the sim team) says it is a fingerprint without ammo, wall hp, projectiles, morale, RNG.
+ F9 docs/roadmap.md:119-120 lists morale.js among the KEEP.r tests: none there now (the rout uses sim.js _outsideKeep); platoon.js:442 has one that is not listed.
+ F10 src/layout.js:108 "`court` is where reinforcements land": only the stand-in commander's (tools/autopilot.js:91); the player's land where clicked (support.js callSupport).
+STRINGS brought in by the merge: none breaks a rule outright. Low: ui.js:553,555,564 Help rows that are two-clause sentences still without a period after the app team's pass (59e2dcf kept "one-phrase rows" as labels).
+Not reported (owner's own text / owner's list): main.js:203 "right-click to finish" (from the owner's text pass 2270deb), Help tab "Enemy", Fall Back tooltip.
+Done. Nothing was changed in any checkout; scripts are in scratchpad/post/docs-truth/.
