@@ -149,7 +149,7 @@ export class Sim {
       laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, rallied: 0, reposts: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0 };
     this.support = {};
     const sb = !!this.opt.sandbox;
-    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k], ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
     this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
     this.bountyUnit = 0;
