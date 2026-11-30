@@ -316,7 +316,7 @@ export const warlordMethods = {
           wl.resOut = 0;
           for (const f of wl.forces) if (f.reserve) for (const gid of f.groups) { this.gOrder[gid] = HOLD; this.gHoldX[gid] = RES_X; this.gField[gid] = 0; }
         }
-        if (!wl.notedRes && this.time > 25) {
+        if (!wl.notedRes && this.time > 25 && wl.resOut === 0) { // (not while they are out hunting)
           wl.notedRes = true;
           const f = wl.forces.find((q) => q.reserve && q.n > 0);
           if (f) this._alert(null, 0, 'Warg riders waiting for a breach', 'warn', f.cx || RES_X, f.cy || AP.centre);
