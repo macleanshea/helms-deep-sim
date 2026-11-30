@@ -84,9 +84,16 @@ export const supportMethods = {
   /** Can this kind of support be paid for (Command Points, or uses left in the sandbox)? */
   affordSupport(kind) { const s = this.support[kind]; return !!s && (this.opt.sandbox ? s.left > 0 : this.cp >= s.cost); },
   canSupport(kind) { const s = this.support[kind]; return !!s && this.affordSupport(kind) && this.time >= s.ready && !this.result; },
+  /** Is there ground round x,y where a platoon off the helicopter can stand? (The landing's own search in _aircraft: keep the two alike.) */
+  canLand(x, y) {
+    for (let n = 1; n <= 90; n++) { const ang = n * 2.4, rr = 3 + Math.sqrt(n) * 2.4; if (canPlace(this.map, UNITS[U.rifle], x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, null)) return true; }
+    return false;
+  },
 
   callSupport(kind, x, y, x2 = x, y2 = y) {
     if (!this.canSupport(kind)) return false;
+    // a call that could land nobody (aimed into the cliffs, or off the map) is refused, not charged
+    if (kind === 'reinforce' && !this.canLand(x, y)) return false;
     const s = this.support[kind];
     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
     this.cpStats.calls++;
