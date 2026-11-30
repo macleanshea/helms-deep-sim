@@ -79,3 +79,17 @@ Next: probes (scripts in scratchpad/revsim): (1) ladder-aim fallback reachabilit
   No line moved without a commit that names it; no unexplained difference.
 - Player-facing strings: none changed by the 88 commits (diff searched for _alert/text/name/desc/note/counter lines: only the unit table's spr/turret/armor columns and waveInfo's fields). American English in the added comments (only the key `centre`, kept on purpose).
 Next: wait for tools/checks.js to end (deep, door, layout, keep), then the structured report.
+
+## Step 9: last checks and the result
+- tools/checks.js at HEAD, complete (revsim/checks-head.txt): 23 of 25 passed; FAILED "lanes: room for everyone" (6, limit 5); known and open: keep; exit 1. On the base code the check's seven battles give 4,4,4,4,4,4,5 (revsim/cellb-*.json, cell-base-garrison-2.json): it passed there.
+- Is f31bf77's re-roll a lean against the garrison? No. Stand-in commander, garrison, 3c20d5b (HEAD~1, tree revsim/prev) -> HEAD, defenders left of 497:
+  seeds 1-8: 236,234,87,239,255,0,194,304 -> 211,121,23,21,0,87,194,196 (mean 194 -> 107);
+  seeds 9-20: 115,199,0,254,0,292,218,166,297,220,0,104 -> 177,268,201,219,229,233,145,310,187,220,126,167 (mean 155 -> 207).
+  All 20: mean 171 -> 167; wins 16/20 -> 19/20. A re-roll with no lean. (three-hundred s1, escalade s1 and flood s1 are the same battle before and after: no gun answered an unfired catapult in them.)
+  The six-in-a-cell heap is in both: 3c20d5b seed 13 has 6, seeds 3 and 16 have 5; HEAD seeds 2 and 4 have 6.
+- Browser smoke at HEAD (port 5430, revsim/smoke): {"started":true,"t":120.3,"def":501,"orc":16871}, no page errors; 3-battle.png looked at: HUD, map, shield walls and shell bursts all drawn.
+
+## Findings (nothing changed in the worktree)
+1. LOW, f31bf77: `npm run checks` now exits 1 on "lanes: room for everyone" (garrison seed 2 re-rolled into a battle with a heap of six on the ring walk). Re-roll, not a lean (20 seeds); the heap is older than the branch. Fix: none in the commit; record it in the worklog, and either let the check stand as a known item or fix the heap (platoon.js _platoons re-forms a heap only after a platoon's own move, `gMoveT > 0`).
+2. LOW, 3e1884d (+ ffa5592): src/sim/director.js and src/sim/company.js can no longer be the first module loaded (TDZ on directorMethods/companyMethods). No importer outside src/sim in any worktree. Fix: none needed now; keep importing them only through sim.js (the comments on the import lines say so).
+No other regression established in the 88 commits.
