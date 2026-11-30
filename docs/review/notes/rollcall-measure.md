@@ -65,3 +65,21 @@ defenders/horde/at-wall curves, gate hits); check every run against its matrix r
   removed its v1-format out-after-s1.json. Only the batch started 09:14 with all 30 seeds runs now. Seed 9 after: hash 516e0b24 from both runner versions.
 - Scripts: measure/analyze.mjs <seed...> (one seed, before and after side by side), measure/aggregate.mjs (means ± s.e. over all seeds done in both trees,
   and a check of every run against its matrix row).
+
+## Step 5. First aggregate (4 seeds: 1 9 14 22, v2 outputs now in measure/v2/) and runner v3
+- Check against the matrix rows: result, end time, defenders, horde left, gate time, ladders raised, foothold time all equal for the 8 runs.
+  (Only "peak on wall" differs by a few: I sample it once a second over company men, headless every 5 s over all attackers. Not a disturbance.)
+- 4-seed means, before -> after: stall dissolves 15.3 -> 3.3 per battle; re-forms 13.3 -> 3.3; company-seconds halted by the roll 176 -> 55 (of ~46,000 on the march);
+  slowed 2774 -> 2283. Up to 600 s NOTHING differs in the aggregate: companies within 110 m by 600 s 41 vs 40, men in them 2055 vs 1980,
+  step-off to arrival 151 s both, defenders at 600 s 169 vs 175, horde 6768 vs 6819. Waves step off at the same times (wave 3 at 493 s, wave 4 at 524 s).
+  So whatever loses the battles happens with waves 3 and 4 (arriving from about 640 s).
+- Men behind at the moment a company breaks ranks at its aim: over 20 m 1.1% -> 2.7% of the men, over 60 m 0.6% -> 2.1%. Small, but 3x.
+- Men standing for no reason for 120 s+: at most 3-4 men at any moment in either tree.
+- Seed 22 (gate breached after, not before): the gate falls to the RAM. Before: the ram's crew is shot down 47 m short of the gate at ~670 s (crew 8 -> 4 -> 3 -> 0)
+  and it lies there to the end. After: the crew stays at 8, the ram is at the gate at 654.6 s, 34 blows, gate breached 740.5 s.
+  engines.js _draft (line 51-80): an engine short of crew drafts uruks within 45 m who are not routed/ordered back. So whether the ram gets through
+  can depend on uruk companies being about it. To measure: hands within 45 m of the ram while it closes on the gate.
+- Runner v3 adds: ramNear (once a second inside 260 m of the gate: distance, crew, hp, uruks within 45 m that could be drafted, of them in a marching company,
+  all uruks within 45 m, defenders alive); fellAt (attackers killed per minute by distance band from the works; sim.kill wrapped on the instance as
+  tools/headless.js itself does); attackers within 150 m by their company's mode. Hash at 150 s re-checked: after d3981f27, before 92a58b5c.
+- batch.sh now stops between battles if measure/STOP exists. Batch restarted on all 30 seeds (same order). pkill pattern that works: pkill -f batch.sh.

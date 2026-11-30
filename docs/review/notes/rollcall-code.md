@@ -78,3 +78,85 @@ Checks passed: flood s9 auto to 700 s in rc-after: hash with the wrapper 395121d
  predicted lag (from the recorded roll) = sim.gLag on 379,619 company-ticks, 0 mismatches > 0.02.
 Running (runall2.sh, sequential, background): flood 9 to 900 s, garrison 1 to 1200 s, flood 20 to 900 s, before/after each -> p2-<preset><seed>-<before|after>.{json,txt}.
 Summary script to write: sum2.mjs.
+
+## Step 8: probe3.mjs (= probe2 + mean anchor speed, pace lost to the roll-call, timeline, arrivals kept) — Flood seed 9, full battles
+Files: p3-flood9-before.json / p3-flood9-after.json, text summary sum-flood9.txt (made by `node sum3.mjs <before.json> <after.json>`).
+Both runs reproduce the matrix rows (before WIN 900 37/206 v 3726, after loss 767 0/206 v 6142); probe self-check 0 bad of 456,927 / 426,099 company-ticks.
+(probe2 outputs were deleted by mistake when the chain was restarted as runall3.sh; f9a-700.json/txt from probe2 remain.)
+                                   before (1f07b4b)        after (811c363)
+ stall dissolves / re-forms        4 / 5                   2 / 2
+ halted company-ticks              193 of 463,675          589 of 433,362
+ mean anchor speed on the march    3.106 m/s               3.033 m/s
+ pace lost to the roll-call        1.12%                   1.23% (the same men with an uncapped mean: 2.87%)
+ man-ticks on the roll >20 m back  0.09%                   0.23%
+ company-ticks, anchor moving with >=10% / >=20% / >=30% of the roll >20 m behind:  53 / 8 / 2    vs   1201 / 97 / 5
+ breaking ranks at aim or enemy:   106 companies, 9 men of 6044 on the roll >20 m behind   vs   47 companies (battle ends 767 s), 0 of 2238
+ companies with >=10% of roll >20 m behind when breaking ranks: 0 vs 0
+ crawl (slowed only by men at the cap): 0 vs 6248 company-ticks (1.4%); longest run 33.8 s, 1 run over 30 s
+ lower clamp at -20 would change the band on 4 vs 73 company-ticks
+ cap changes the band (after tree): no-slow 11,198, no-stall-clock 6,569, no-halt 2,685 company-ticks; 9,128 of them with exactly 1 man at the cap, 12,070 with <=7.5% at the cap, none with >30%.
+ paired first arrivals (36 companies arriving in both): after-before median +8 s, mean +2.9 s (after is NOT earlier).
+ timeline (orcs on the ground within 60 m of the works): t=660: before 963, after 489; t=710: 1850 vs 1643; defenders t=710: 91 vs 102; t=760: 83 vs 11.
+What this establishes for Flood seed 9:
+ - Before the commit the defect hardly bit in this battle (4 dissolves, 5 re-forms, 193 halted ticks). The garrison numbers of the commit message (71/73/4624) are not The Flood's.
+ - After the commit companies do not reach the wall sooner or in greater number in this battle (fewer orcs at the works at 660 and 710 s). The loss comes as a collapse of the
+   garrison between 710 and 760 s (102 -> 11 defenders) from a position no worse than before's. That is a tipping event in a battle that was close, not a horde that "arrives together".
+ - No company breaks ranks at its aim with a tenth of its roll behind, in either tree. "Marches on and arrives with most of its men cut off": not seen (0 men at the cap of 2238 at arrival).
+NOTE for the measurement agent: I did not log what happens 710-760 s in the after run (events/banners); worth a look there. I am not running more Flood battles than the chain below.
+Chain still running (runall3.sh): garrison 1 before/after, flood 20 before/after -> p3-*.json.
+
+## Step 9: hold.mjs, broad hold-up of the front (hold-front-broad.txt)
+50%, 59%, 81%, 100% of the front third frozen (two companies each): the before and after outputs are IDENTICAL line for line
+(anchor walks 6-12 m, halts at lag ~6, dissolves by the stall clock at +16.7..20.7 s). So where the front rank is really held up
+(the case the design names: wire, a defile) the cap is inert: the mean reaches 6 m before any man is 20 m behind.
+
+## Step 10: garrison seed 1 auto, full battles (p3-garrison1-*.json, sum-garrison1.txt)
+Reproduces the commit message's golden rows: before loss 1196 s 0/497 v 5427; after WIN 1200 s 220/497 v 3822. Probe self-check 0 bad.
+                                   before                  after
+ stall dissolves / re-forms        73 / 71                 8 / 3        (the commit message's 73->8, 71->3: confirmed)
+ halted company-ticks              6828 of 808,510         1406 of 797,519
+ pace lost to the roll-call        3.20%                   1.62% (uncapped mean on the same men: 3.41%)
+ mean anchor speed                 2.513                   2.569 m/s
+ paired first arrivals (45 companies): after-before median -11 s, mean -20.8 s (after arrives earlier here)
+ breaking ranks at aim: companies with >=10% / >=20% / >=30% of roll >20 m behind: 0/0/0 of 68  vs  2/1/0 of 73 (the two are depleted companies: 2 of 10, 6 of 31)
+ anchor moving with >=10% / >=20% / >=30% of roll >20 m behind: 1153/36/25 vs 1860/88/3 company-ticks (of ~800,000)
+ crawl (slowed only by men at the cap): 0 vs 10,161 company-ticks (1.3%); 827 runs, median 0.3 s, 4 over 30 s, 2 over 60 s, longest 99.2 s
+ episodes of one man >20 m behind on the roll: before 1600 (19 over 60 s, longest 170 s, 114 open at the end); after 1366 (23 over 60 s, longest 363 s, 6 open at the end)
+ lower clamp at -20 would change the band: 43 vs 2 company-ticks
+So in garrison the repair does what it says, companies arrive ~20 s sooner, and the DEFENDERS do better in this seed (loss -> win). The cap is not a one-way gift to the horde.
+
+## Step 11: Flood seed 20 auto, full battles (p3-flood20-*.json, sum-flood20.txt) and arrivals (arrivals.mjs)
+Reproduces the matrix rows (before WIN 900 31/206 v 3815; after loss 741 0/206 v 5921). Probe self-check 0 bad.
+                                   before                  after
+ stall dissolves / re-forms        22 / 19                 1 / 2
+ halted company-ticks              4545 of 481,382         436 of 404,578
+ pace lost to the roll-call        2.68%                   1.10% (uncapped mean on the same men 2.92%)
+ mean anchor speed                 2.937                   3.162 m/s
+ paired first arrivals (39 companies): after-before median -4 s, mean -7.6 s
+ breaking ranks at aim with >=10% / 20% / 30% of roll >20 m behind: 0/0/0 of 71 vs 1/0/0 of 52 (6 of 40)
+ crawl 0 vs 6576 company-ticks (1.6%), longest run 39.7 s; episodes over 60 s: 13 (max 188 s) vs 5 (max 315 s)
+ timeline: defenders at 660 s 172 vs 182; at 710 s 157 vs 40 (collapse inside 50 s as the third wave reaches the works; orcs within 60 m at 710 s: 1576 vs 1916)
+arrivals.mjs (men in companies that broke ranks at their aim, up to the after-battle's end):
+ flood s9 to 765 s: before 53 companies / 2745 men, after 47 / 2373 (fewer after).   flood s20 to 740 s: before 42 / 2343, after 52 / 2854 (more after).
+ garrison s1: 68 / 4345 vs 73 / 4398.
+So: seed 20 is a battle where the defect bit before the fix (22 dissolves) and the repaired horde brings ~20% more men to the wall in ranks by 740 s;
+seed 9 is a battle where it hardly bit and the flip is not explained by more men at the wall. In both, the garrison of ~100-180 collapses within 50 s around 700-760 s.
+bisect/summary.txt in commit order (git rev-list --count): 21, 21, 21 before 811c363; 13, 13, 15, 15, 16, 17, 17, then 14 x10 after. The lower level persists through later battle-changing commits.
+
+## CONCLUSIONS (code lens)
+1. Only reader of the roll: company.js _companies() pace + stall clock (rc-after :456-460). Nothing in sim.js, warlord.js, morale.js or tools reads fAcc/gLag. So the commit
+   can act on a battle only through a company's anchor speed and through fewer stall dissolves (and the re-forms that follow them). [grep + reading]
+2. Direction: a share can only get smaller, so for the same positions lag_after <= lag_before: never slower, never more halts, never more dissolves. [reading]
+3. Broad hold-ups (front rank at wire, a defile): cap inert, outputs identical in both trees. [hold-front-broad.txt]
+4. Thresholds with the cap: slow >7.5% of the roll at the cap, stall clock >20%, halt >30% (same shares of the front third). One straggler cannot stall or halt a roll of 6+;
+   two cannot halt a roll of 7+ (stall under 10). Depleted companies with a front third of 3-4 men can still be halted by one front straggler. [arithmetic; hold-rear/front.txt]
+5. New with the cap (the uncapped mean excluded it): up to about a fifth of a company can be any distance behind and the company neither halts nor dissolves; it marches on at
+   44-100% pace ("crawl" when the men are truly stuck). Real battles: >=20% of roll at the cap with the anchor moving on 50-97 company-ticks of 400-800 thousand; no company
+   broke ranks at its aim with >=30% of its roll >20 m behind; >=10%: 0/47, 1/52, 2/73 (all depleted companies). Crawl: 1.3-1.6% of company-ticks, runs median 0.3-0.4 s, longest 99 s.
+   It slows the horde where it happens; it is not a path to a stronger horde. [hold.mjs + p3 runs]
+6. Men left behind for long exist in both trees in the same small numbers (5-23 episodes over 60 s per battle; longest 170-221 s before, 225-363 s after); the cap neither makes nor frees them. [p3 runs]
+7. No lower clamp: a man far ahead still counts negative. Would change the band on 1-73 company-ticks per battle: no practical effect. [p3 runs]
+8. The two places apply the same cap; their other differences (rigid place, no front count in the gap branch) are older than the commit. [reading]
+9. Breach queue, ladder foot, gate: the company is already loose there (LOOSE_AT 55 m, inside the works, enemy within 34 m), the roll is not consulted. [reading :329-330, :415]
+10. Docs: docs/engine-redesign.md:110-111 was not updated for the cap though the fix plan asked for it. [git diff]
+Verdict: correct repair. No new defect found that strengthens the horde for a bad reason. Not settled by my lens: why The Flood's garrison collapses (measurement agent).
