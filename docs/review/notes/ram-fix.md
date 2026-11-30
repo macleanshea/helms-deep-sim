@@ -68,3 +68,13 @@ Next: when the before batch ends: guard.mjs on base / before / worktree for thre
   drafted through the wall by a ladder lying outside it (ladder #703, 18-20 m away) walk up the stairs at it. A legal step (stairs), not the guard's branch; old or not, not this fault. Report.
 - worktree with the repair (hash 5b81727f, 41 up): in-place moves into wall cells 0, over a rock edge 0 for ladder, catapult, tower, ram; across a roadway's side: ladder 19 (largest 1.07 m),
   ram 7 (largest 1.06 m) = the causeway's mouth, what the repair allows (base: 18 up to 0.97 for ladders); wall-cell ticks 63, released on the walk 1 (to check: the stair route again).
+
+## Step 7. Before batch done (ram/w1/out-before-s1..30.json; summary: node ram/w1/summary.mjs ram/w1 before)
+- BEFORE (f966b34 frozen in ram/w1/tree-before), The Flood seeds 1-30, stand-in commander: wins 14/30; ram at the gate 20/30; gate breached 8/30;
+  carriers at their places (of 8): 8.00 before the turn, 4.89 at 1-8 s after it, 4.94 at 10-25 s after it; no battle with 7 or more at 10-25 s, 15 with 5 or fewer;
+  mean crew from the turn (141 m) to the gate 3.79; mean arrival 681.5 s; ram blows on the gate 14.6 a battle.
+- worktree's src frozen as ram/w1/tree-after (code as in Step 5) so that later comment edits cannot touch the batch. After batch running (out-after-s*.json), then
+  ram/w1/batch-lite.sh base /home/user/hd-wt/base 1..30 (ramlite.mjs: the ram only; run.mjs reads fields the pre-review tree has not).
+- guard.mjs worktree three-hundred s1: the 1 man "released on the walk" is the stair route again (walking branch, (241,119) stair -> (240,119) walk, ladder #703).
+- guard chain queued: siege-train 1 none, flood 22 auto, escalade 1 none, garrison 1 auto, each on tree-before then tree-after -> ram/w1/guard-more.txt.
+Next: summary after/base; then golden, headless verify, maplint, checks crews (before: on tree-before; after: worktree), smoke; commit.
