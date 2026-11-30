@@ -3,7 +3,7 @@
 // The director (director.js) decides WHEN each wave comes on. The warlord decides what the
 // troops on the field are trying to do. It groups the attacker formations of each wave into
 // task forces by lane, gives each an objective (a third of the Deeping Wall, or the gate),
-// holds each formation back just long enough that the force reaches the wall together, keeps
+// halts each wave at a forming-up line until it has closed up, so that it goes in together, keeps
 // the cavalry in reserve for a breach, swings forces toward a foothold or a sector that has
 // fallen silent, pulls a spent force back to regroup, and throws everything in before dawn.
 //
@@ -31,22 +31,11 @@ const FORM_OFF = 470;            // the forming-up line lies this far short of t
 const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
 const SHIELD_FAR = 430;          // shields are locked this far out to begin with (m from the works)
 
-/** Seconds for a formation of this type to cover `dist` meters, allowing for the shield wall's pace. */
-function travel(type, dist) {
-  const d = UNITS[U[type]];
-  let v = d.speed || 1;
-  if (type === 'uruk' || type === 'ladder') { // the last stretch behind locked shields
-    const band = Math.min(dist, 385), vb = Math.min(v, 3.36); // 0.7 of an Uruk's pace
-    return (dist - band) / v + band / vb;
-  }
-  return dist / v;
-}
-
 export const warlordMethods = {
   _initWarlord() {
     const NC = GW * GH;
     this.wl = {
-      forces: [], byKey: new Map(), plans: [], gdef: [],
+      forces: [], byKey: new Map(), plans: [],
       main: -1, mainY: -1, breachSeg: -1,
       allIn: false, resOut: 0, huntT: -100, open: false,
       foot: [0, 0, 0, 0], footN: 0, footSec: -1, swungT: -100,
@@ -70,7 +59,6 @@ export const warlordMethods = {
     const reserve = g.type === 'warg';
     const lane = g.y < AP.split[0] ? 0 : g.y < AP.split[1] ? 1 : 2;
     const key = wave * 8 + (reserve ? 3 : lane);
-    wl.gdef[gid] = { type: g.type, x: this.gCx[gid] || g.x, y: g.y, delay: g.delay || 0 };
     let f = wl.byKey.get(key);
     if (!f) {
       f = { id: wl.forces.length, wave, lane, reserve, sector: -1, groups: [], n0: 0, n: 0, cx: 0, cy: 0, far: 1e9, state: 0, t0: this.time, wheel: false, swung: false, chiefT: -1, hadChief: false, chiefs: 0, pend: null };
@@ -214,7 +202,10 @@ export const warlordMethods = {
     return out;
   },
 
-  /** The battle opens: plan for the troops on the field and set their step-off times. */
+  /**
+   * The battle opens: plan for the troops on the field. (They close up at the forming-up line and step off from it
+   * together: see _wlForm. Formations put down by hand keep their own "advance after" delay, set in _spawnGroup.)
+   */
   _wlStart(groups) {
     const wl = this.wl;
     if (!wl.forces.length) return;
@@ -222,21 +213,7 @@ export const warlordMethods = {
     let kind = 'assault', hasRam = false;
     for (const g of groups) if (g.team === ORC && !(g.phase > 0)) { if (g.kind) kind = g.kind; if (g.type === 'ram') hasRam = true; }
     this._wlPlan(0, kind, hasRam);
-    const gids = [];
-    for (const f of wl.forces) {
-      if (f.wave !== 0) continue;
-      this._wlAim(f);
-      for (const gid of f.groups) gids.push(gid);
-    }
-    // (a wave closes up at its forming-up line and steps off together from there: see _wlForm. Formations put down by
-    // hand keep their own "advance after" delay.)
-    const wait = new Float32Array(this.ng);
-    gids.forEach((gid) => { wait[gid] = wl.gdef[gid].delay; if (wait[gid] > 0.5) this.gWaitT[gid] = this.time + wait[gid]; });
-    for (let i = 0; i < this.n; i++) {
-      if (!this.alive[i] || this.team[i] !== ORC) continue;
-      const w = wait[this.grp[i]];
-      if (w > 0.5) { this.state[i] = S_WAIT; this.aux[i] = this.time + w; }
-    }
+    for (const f of wl.forces) if (f.wave === 0) this._wlAim(f);
   },
 
   // ------------------------------------------------------------- the plan in play

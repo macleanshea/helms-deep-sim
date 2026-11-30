@@ -102,8 +102,7 @@ export const directorMethods = {
       d.aimY = next.sector >= 0 ? this.sectors[next.sector].y : -1;
       d.lossMark = this.loss[ORC].slice();
       const groups = this._wlEscorts(next.groups);
-      // each rank comes over the edge when it would have marched that far; the warlord also holds the
-      // quicker formations back so that the wave reaches the wall together
+      // each rank comes over the edge when it would have marched that far
       // (the wave closes up again at its forming-up line and goes in from there together: warlord.js _wlForm)
       next.pend = groups.map((g) => ({ g, t: this.time + Math.max(0, -(g.x + (g.hd || 0))) / MARCH })).sort((a, b) => b.t - a.t);
       next.contactT = this.time + Math.max(20, (this.defBox[0] - 240 - EDGE) / APPROACH) + (allIn ? 0 : 30);
