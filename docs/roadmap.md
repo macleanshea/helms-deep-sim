@@ -535,7 +535,7 @@ Run before and after any change that touches the map or the simulation:
 
 ```bash
 npm run maplint     # is the battlefield still playable? (a second)
-npm run golden      # did anything change? map, fortress mesh and whole battles, hashed (under a minute)
+npm run golden      # did anything change? map, fortress mesh and whole battles, hashed (about three minutes)
 npm run checks      # does the siege still behave? (about ten minutes)
 npm run matrix      # is it still balanced? (a few minutes)
 npm run uicheck     # does pointing at the picture still find the right place and the right soldiers? (three minutes)

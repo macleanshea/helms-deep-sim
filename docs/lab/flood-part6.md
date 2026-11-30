@@ -1,8 +1,8 @@
 # The Flood before and after the fixes of part 6
 
 `node tools/matrix.js --presets flood --policies auto --seeds N`: The Flood (11,574 attackers against the 206
-defenders of the reference garrison), played by the stand-in commander, seeds 1 to N. The golden battles do not
-include The Flood, so a fix checked as "golden identical" could still move it.
+defenders of the reference garrison), played by the stand-in commander, seeds 1 to N. The golden battles did not
+include The Flood then, so a fix checked as "golden identical" could still move it (they do now: seed 1, the stand-in commander).
 
 ## A hundred seeds
 
