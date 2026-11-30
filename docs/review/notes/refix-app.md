@@ -24,3 +24,26 @@ af9680c Help's fourth tab is "Enemy" again: the owner's text pass name
   help.tabs "Attackers:88" -> "Enemy:71", bar 626, no overflow; Victory row 36.4 px = 2 lines of 18.2 (both).
   card: b still computes 13px; heights 58,58,58,58,72,58,... and the b rows' heights identical before and after. errors [].
 Next: strengthOf (config.js export; ui.js, main.js, sim.js _per, scenarios.js waveSummary) + full golden; then REG-APP-2.
+
+## ui-strength-duplicate-and-stale-comment: real (4 copies: ui.js strength, main.js startBattle, sim.js _per, scenarios.js waveSummary), fixed, commit a219a2a
+- config.js: export const strengthOf after the UNITS.forEach block. ui.js: local strength gone, two uses -> strengthOf. main.js startBattle: strengthOf(ud(g)) > 0.
+  sim.js: _per(d) { return strengthOf(d); } (method kept: director.js, warlord.js, tools/checks.js, tools/maplint.js call it). scenarios.js waveSummary: crews ? strengthOf(d) : 1 + (d.carry || 0).
+- Full golden (refix-app/golden-strength.txt): all 13 identical. refix-app/ws.mjs: 93 values (every unit; every preset's wave sizes, challenge and sandbox, crews on and off) against the old formula: 0 differ.
+- Merge trial after it: see the merge-tree lines in the next entry.
+Next: REG-APP-2 (sim.js: wallReach below KDIR; director.js: part6-sim's doc lines and next: line), full golden, merge-tree with all three branches.
+
+## REG-APP-2: real, repaired on this branch, commit 47682eb
+- While I worked part6-sim moved to 36deac9, which adds SHIELD_PACE, NIGHT to sim.js's config import line: my strengthOf commit a219a2a (which added strengthOf to that line) made a THIRD conflict. Trial: git merge-file per file (scratchpad/refix-app/*.merged.mjs).
+- Change: director.js waveInfo: doc lines and the next: line are part6-sim's text (function now byte-identical to part6-sim's; next.name is back, nothing reads it).
+  sim.js: wallReach's two lines moved below KDIR (the sim branch adds DOOR_COST after WIRE_COST); strengthOf imported on its own line after the LAYOUT import, line 5 back as at base.
+- Full golden (refix-app/golden-merge.txt): all 13 identical.
+- git merge-tree --write-tree part6-app <b>: part6-sim (36deac9) clean -> tree 17a5f51; part6-tools (37bdfd7) clean; part6-render (aa13f55) clean.
+- Merged app+sim tree exported to refix-app/merged: node --check on every src and tools .js passes; no startDef, pinnedDef, support max, waveInfo eta/lullS in it; platoon.js:51 still zeroes autoMoves/ladderParties (see below).
+- Running in the background (cpu lock): full golden on refix-app/simtree (part6-sim 36deac9) -> refix-app/golden-simtree.txt, then on refix-app/merged -> refix-app/golden-merged.txt. The two outputs must be the same line for line (the app branch moves no battle).
+- NOTE for the merge: part6-sim is still being committed to; if it touches these lines again the trial must be repeated. After the merge the two config imports in sim.js can be folded into one line.
+
+## Skips
+- sim-fields-for-consumers-unread (platoon.js:54): real, SKIPPED here. Deleting the line conflicts with part6-sim's rewritten this.parties line (git merge-file trial rc=1, refix-app/pl.merged.js). For the merge: delete "this.stats.autoMoves = 0; this.stats.ladderParties = 0;" in _initPlatoons (merged platoon.js:51), full golden.
+- tools-enum-literals: real on part6-tools 37bdfd7 (tools/checks.js:129 role !== 1, :170 >= 4; import line 14 has no R, line 13 no CAP). SKIPPED: tools team's file, CAP exported only on part6-sim. After the merge.
+- lab-base-garrison-cost-doc: real on part6-tools 37bdfd7 (docs/engine-redesign.md:54 "1,470 pt"). SKIPPED: tools team's file in the tools worktree; not in this worktree's remit.
+Next: smoke.js (5340), look at screenshots, uicheck, read the two golden outputs, StructuredOutput.
