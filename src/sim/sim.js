@@ -1285,8 +1285,8 @@ export class Sim {
   _pickLadderSeg(y, any) {
     // (an empty wall is still worth a ladder: it is the quickest way into the Deep, and on to the back doors of the keep)
     // Draws come from the Deeping Wall's sections only (0..N_WALL-1; the Hornburg's ring follows them in segs), so each
-    // try can land: six for a section near y (unclaimed and not the culvert, unless `any`), then, failing those, eight
-    // for any with fewer than three ladders or claims.
+    // try can land: six for a section near y (with no ladder or claim on it and not the culvert, unless `any`), then, if
+    // none of those lands and not `any`, eight for any section but the culvert with fewer than three ladders and claims.
     let best = -1, bs = 1e9;
     for (let tries = 0; tries < 6; tries++) {
       const k = (this.rand() * N_WALL) | 0;
