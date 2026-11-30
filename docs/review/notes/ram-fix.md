@@ -22,3 +22,28 @@ Next: read the engine's own movement (sim.js ~900-1200), then run a crew trace o
 - BASE tree (cb4870c), s22: all 8 slots P551 (every tick in place), no walking; pace 2.7 m/s; at 640 s the ram is 28 m from the gate with crew 8.
 - So on seed 22 the fault is MADE BY THE REVIEW (the guard of ca0c33f in _crewStep). To confirm on more seeds and with numbers.
 Next: map cells round (192..195,147..151); why the ram itself passes; why troops free the men; batch of 30 seeds on base/final.
+
+## Step 3. The cause (map cells: ram/w1/cells.mjs <tree> gx0 gx1 gy0 gy1; no battle), and why bystanders free the men (ram/w1/trace-rcafter-s22.txt)
+- Cells at the causeway's foot (type/way/cz): column 192 is ground (z -0.42 row 148, -0.48 row 149, -0.40 row 150); column 193 is ROAD from row 147 down
+  (z 0.22 row 147, 0.35 row 148, 0.58 row 149, 0.75 row 150). Steps west->east onto the road: row 147 0.62, row 148 0.77 (both <= WAY_STEP 0.9: the mouth),
+  row 149 1.06, row 150 1.15 (> 0.9: "a roadway's walled side", canEnter line `way[ct] !== way[cf] && |dz| > WAY_STEP`).
+- The ram comes in along y = 595.93, i.e. in row 148 (y 592..596), 7 cm from the row line, and its own _move (sz 2, tested at its center only) steps
+  (192,148) -> (193,148): 0.77, allowed. Its four left-hand places are 0.85 m to the side, y = 596.78 = row 149, where the same edge is 1.06 m: refused.
+  So engine and crew are one body tested at different cells: the center passes at the last level cell of the mouth, the left file meets the first walled one.
+- The guard (ca0c33f) then does nothing for him at all (no step, no slide): he stands at (771.75,596.78) while the ram goes on; 1.7 s later his place is > 4.47 m
+  away (d2 >= 20), he stops counting (crewAcc) and runs straight at his place with _move, which refuses the same edge and slides him SOUTH along it (the place
+  is to the SE), away from the only level cells (rows 147-148, to the north). _move steers, it does not path: he trails below the causeway's side for good.
+- Why troops about the ram free him (rc-after s22, k0): refused 595.8-598.1 at (771.98, 596.8-600.3); at 598.2-598.6 he is carried NORTH (y 599.4 -> 595.5,
+  against his own SE heading: the press's separation push) into (192,148); from there (193,148) is a legal step (598.8), he runs up the road and is in place
+  at 600.3. So "freed" = shoved by chance one cell north to the mouth. Without a crowd nobody shoves him (final s22: never back).
+- The review's own verifier wrote the risk down (part6-findings.json, engines-crew-snap-through-wall, verify.risk): "A carrier whose slot lies across ground canEnter
+  refuses (a roadway's walled side, a cliff edge) now lags beside it ... so an engine could lose a hand on awkward ground."
+- Batch "before" (frozen copy of f966b34 in ram/w1/tree-before, runner = measure/run.mjs, one battle at a time under ram/w1/battle.lock) started: out-before-s*.json, results-before.txt.
+
+## Step 4. Plan of the repair
+- Keep the guard for what it was for (wall face / wall walk: elev mismatch; cliff; rock edge > STEP; door) judged from the man's own cell, but judge the ROADWAY'S SIDE
+  from the engine's cell: if the cell he would step to is roadway like the engine's cell (or ground like it), the WAY_STEP line does not bar him.
+  canEnter gets raw === 2 ("nor a roadway's sides"); _crewStep passes `way[c1] === way[ce] ? 2 : 1`.
+- Considered and dropped: (A) dropping the roadway rule for carriers altogether: a man whose place hangs over the causeway's side would step off it wherever it is under
+  3.3 m high and be stranded below higher up. (E) testing the place from the engine's cell only: a man below the side would be hoisted any height. (H) sending a refused
+  man through the engine's center: passes here only because the diagonal (192,149)->(193,148) is 0.83 < 0.9, by 7 cm: luck.
