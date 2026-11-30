@@ -48,3 +48,8 @@ Next: write mycens.mjs (census: into wall/cliff/door/over STEP/way side over cap
 - chain6 queued: checks crews on tB.
 - checks crews tB: PASS, 8 s, 0/488, 12%, 44 s, 0 (= B's message). flood 22 auto: A = c6 = B = 8dda3609, laddersUp 15.
 ## Step 10: head C seed 2, 12 battles: clean. No cliff/door/block/step/wayOver; wayP up to 1.22 m (300 2 auto); lvl 0; still60 0; NaN 0; no exception; wallInW 2 and 4 (walking branch). 300 2 auto ee3eb5d8 = golden-C line.
+## Step 11: ladders raised per battle, 24 battles (6 presets x none/auto x seeds 1,2)
+- table (before / c6 / A / B / C), seed 1 sums: 222 / 239 / 239 / 240 / 217; seed 2 (B, C only): 213 / 164. B -> C over 24 battles 453 -> 381 (-16%): 9 battles fewer (garrison 1 none 40->14, garrison 2 auto 41->24, 300 2 auto 32->17, siege 2 none 19->9 ...), 4 more (300 1 auto 27->38, siege 1 none 13->17, esc 2 auto 0->3, siege 2 auto 3->6), 11 equal.
+- Against the before tree (seed 1): C 217 vs 222. Not lower than before.
+- Mechanism check: share of ladder carrier-ticks NOT counted (in place): B 3.95% / 4.22% (s1/s2), C 3.87% / 4.25%: unchanged; ram 1.78/2.27 -> 1.78/1.63. C does not shed ladder hands more. The drop vs B is in which battles happen (refix2's Flood 30: 22.53 -> 22.93, no drop).
+- chain7 started: garrison, three-hundred, siege-train auto, seeds 3-6, B and C (24 battles) to widen the ladders sample off The Flood.

@@ -46,3 +46,6 @@ only if worse. No re-tune. golden without --update at end.
   Found with a debug copy (three/draft/fix2/tools/checks-dbg.js): berserker i 8006, x 122.6 y 792, group 320, not on a crew, jittering
   in place (vy +-1) from t 600 to 740. Berserkers are never drafted: this is a movement fault the changed battle happens to reach, not the draft. Open.
 - maplint 8/8 pass. golden running (one worker: os.cpus patched by --import) -> golden.txt
+- golden (no --update): map 6 same; 7 battles DIFFERENT (golden.txt, copied notes/golden-draft-1.txt). running benchmark preset timing.
+- benchmark preset (none, seed 1, 400 s), tickAvg ms: base 3.64/3.53, fix2 3.38/3.77 (noise); tick10 base 191.5/184.6, fix2 181.4/183.1.
+- DONE. commits 93ff723 (reach), 5a7a90f (walk rule). Open: stuck check FAIL (berserker jitter, garrison/2), towers/rams at gate fewer, long holds by crowding at wall foot (pre-existing kind).
