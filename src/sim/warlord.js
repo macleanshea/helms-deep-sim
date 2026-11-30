@@ -517,7 +517,7 @@ export const warlordMethods = {
     // exploit silence: a sector the horde is close to, whose fire has died away, has run dry
     if (this.time - wl.swungT > 90) {
       for (let k = 0; k < 3; k++) {
-        // (troops at the foot of that wall, and next to nothing coming down at them, two looks running)
+        // (troops at the foot of that wall, and next to nothing coming down at them, seven looks running: 7 s)
         if (wl.atFoot[k] < 25 || wl.peak[k] < 40 || wl.heat[k] > 0.08 * wl.peak[k] || k === wl.footSec) { wl.quiet[k] = 0; continue; }
         if (++wl.quiet[k] < 7) continue;
         let any = false;
