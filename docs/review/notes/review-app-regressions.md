@@ -43,3 +43,11 @@ Waiting on t2.js.
 - 59e2dcf: Help Controls tab screenshot reads fine (periods on sentence rows).
 - f9a0dad: #loading read 2.5 s after ready had class "done" but computed visibility visible / opacity 1 (frames are ~1.3 s here, the transition had only just begun); screenshot right after shows no loading screen. Rechecking the end state in t3.js.
 Running: t3.js (loading end state; arty panel across battles and on the HUD tick; Escape mid-drag in setup and battle; G with a tool armed). Output t3.out.
+
+## Integration check (scratch clone rev-app/mclone, `git clone --shared` of the app worktree; nothing written to the worktrees)
+`git merge-tree --write-tree origin/part6-app origin/<b>`: part6-tools clean, part6-render clean, part6-sim -> 2 files conflict:
+- FINDING B (c010665 + 9190186 vs part6-sim), ESTABLISHED: src/sim/director.js waveInfo(): both branches trimmed it; part6-sim keeps `next.name` and adds a doc line, part6-app drops name too -> conflict in the doc comment and the `next:` line. src/sim/sim.js line ~37: part6-app adds `export const wallReach`, part6-sim adds `export const DOOR_COST` at the same spot -> conflict (keep both lines).
+  Rest of the merged sim files checked: stats literal merges to the app version (routsDef/reinforced/reformed/autoMoves/ladderParties present), no reader of startDef/pinnedDef/support.max/sectors[].name left in the merged tree, morale.js pin line merged as in app. So only the two textual conflicts; resolution: sim.js keep both exports; director.js take either (nothing reads next.name; main.js/ui.js read only next.in, next.forming, next.sector).
+- Names main.js/ui.js use on renderer, fx, perf, camera, and sim.* all exist in the render and sim branches (grep), and what the render branch's perf.js reads on app exists in app main.js.
+- 4ba8c2e also edits tools/headless.js (tools team's file, one token); merges clean with part6-tools.
+Waiting on t3.out.
