@@ -1523,7 +1523,7 @@ if (params.get('assets') !== '0') {
   app.assetsReady = loadUnitPacks((name, pack, image) => renderer.addUnitAsset(name, pack, image), null, (name, prop) => renderer.addProp(name, prop), (name, image) => renderer.addTexture(name, image));
 }
 const perf = new Perf(app, renderer);
-app.keepCentre = [KEEP.cx, KEEP.cy];
+app.keepCenter = [KEEP.cx, KEEP.cy];
 app.homeView = () => { app.cam.yaw = DEFAULT_YAW; fitCamera(); };
 await loading.set(85);
 // the menus wait a few seconds for the painted portraits; without them they show placeholders, and fill in if the pictures turn up late
