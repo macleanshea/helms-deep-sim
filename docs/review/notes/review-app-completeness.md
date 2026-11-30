@@ -26,3 +26,9 @@ Step 14: checked the unconfirmed findings (part6-findings.json): UT-15 (Help tab
  Other refuted ones untouched: UT-02, UT-03, UT-17, UT-26 ('right-click to finish' still at main.js:198), audio-horn-no-running-check, rout-hud-next-wave.
  Owner's choice items: Fall Back button line unchanged (ui.js addCmd 'retreat', retreat(false), old tooltip); no asset deleted; docs/baseline untouched (diff stat: 15 files, none under assets or docs).
 Next: wait for m2/m2E/ui/hc/xsc outputs.
+Step 15: reruns at HEAD 4ba8c2e:
+ m2.out (fix-main-2/repro.mjs all sections): H simMs 0; B arty row "Destroyed", cachedN 0; D selection [1]; C lost 6; toasts with " · "; F hint keeps Focus Fire; G marker held behind Help, slowT 0.5; I wet 0.84 in a flash; E report not reopened; no page errors. All as after-1.out/after-E.out.
+ ui.out (fixui-check.mjs): roster 497 = top bar 497; Best 1,012; battle 2 rows fresh, 0 disabled; orcForce title "" in setup; raise box after Clear "Raise"; page errors [].
+ hc.out (fixhc/check.mjs): title, welcome role, loading visibility hidden, brand, feed polite, card .nm color, 0 unnamed controls x3, aria-expanded false/true/false/false, info tip on focus: all pass. The last section (Sound then Enter) threw a Playwright timeout in page.click('#btnSound') "waiting for scheduled navigations to finish" (click action done; 2 s frames here): a harness timeout, not a page error. Re-queued that part as compl/sound.mjs (page.mouse.click) -> compl/sound.out.
+ xsc.out: still running.
+Next: read sound.out and xsc.out, then final report (StructuredOutput).
