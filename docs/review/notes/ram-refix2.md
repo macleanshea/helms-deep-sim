@@ -36,3 +36,9 @@ Next: B (in-place test on the engine's level) in _crewStep.
 - laddersUp A -> C: 300 41 -> 41 (B 42), siege-train 13 -> 17, escalade 13 -> 13, garrison 27 -> 22, flood 22 15 -> 14. Two battles fewer: a fail on face value; one sample each of a chaotic battle, so judge with The Flood's 30 (result.laddersUp in run.mjs outputs) before deciding.
 - under C: 0 in all three.
 - Experiment C2 (ram/refix2/tree-C2, never in the worktree): C's slide only when the refused step crosses between road and ground (way[c1] !== way[c0]); a refusal at a wall face or rock edge stays as in B. Aim: the hug cure without moving every ladder at the wall. chk C2 running; fl C2 queued after fl B.
+## Step 8: C2's census (cens-C2-*, guard-C2-*; node cmp.mjs A B C2)
+- synth C2: 0/0 crossings, crewPts 0/0.
+- escalade 1 none unchanged (b85a1086); the other four move: 300 81ea377c laddersUp 41 -> 40; siege-train 7f448633 13 -> 17; garrison 1 auto 12b0cb19 27 -> 20; flood 22 385fc67c 15 -> 13.
+- bad = wayP only (<= 1.07); wall/cliff/block/step 0; intoWall 0, overEdge 0. flood 22: ladder carrier-ticks in wall cells 247 -> 2547, released on the walk 2 -> 10 (the old stair/drafting route, chaotic; not a move the guard allows into a wall: intoWall 0).
+- ram in flood 22: C and C2 identical (inPlace 28030, walk 83; A 27612 / 223, refused 592 -> 6): the roadway slide alone does the ram's cure.
+- Both C and C2 give fewer ladders raised in garrison 1 auto and flood 22 auto on single battles; decide on The Flood 30 (laddersUp per battle), still running.
