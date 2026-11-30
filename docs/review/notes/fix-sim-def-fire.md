@@ -28,3 +28,5 @@ Next: keep-sectors-stale (battle-changing), then counterbattery-unfired-catapult
   verify reproduced. golden-7: garrison no orders loss 1069.5 s 0/497 v 7910 -> loss 1056.5 s 0/497 v 7944;
   garrison stand-in win 1200 s 236/497 v 3614 -> win 1200 s 211/497 v 3885 (defenders -11%, attackers +7.5%). Others same. Committed; golden-last updated.
 Next: browser smoke, uicheck, maplint.
+- Browser: smoke.js -> no page errors, battle at t=120 def 501 orc 16871; 3-battle.png looks sane. uicheck: all PASS, no page errors. maplint 8 of 8 passed.
+DONE: all 7 findings fixed. Commits 39f0506 828dcc2 4c8916f 876c84e c3127dc 3c20d5b f31bf77.
