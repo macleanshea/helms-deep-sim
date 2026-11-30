@@ -297,7 +297,7 @@ export function buildUI(app, portraits) {
     }
     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
-      `Hold out this long to win.${sb ? '' : ' The final wave attacks shortly before dawn.'}`);
+      `Hold out this long to win.${sb ? '' : ' The whole horde attacks shortly before dawn.'}`);
     sel(winOpts, 'Horde routs at', o.rout, [[0, 'Never'], [0.01, '1% strength'], [0.05, '5% strength'], [0.08, '8% strength'], [0.15, '15% strength'], [0.25, '25% strength']], (v) => { o.rout = v; }, 'You win when the horde falls to this share of its starting strength. The white mark on the attackers bar shows it.');
   };
 
