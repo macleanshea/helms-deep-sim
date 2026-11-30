@@ -40,3 +40,12 @@ Next: neutral commits, golden run 1 (must equal notes/golden-last.txt), then F9,
 - headless first-night auto --verify: "deterministic: hash 96a7c00f reproduced".
 - golden run 2 (golden-xcut-determinism-2.txt): identical to the run before; copied to golden-last.txt.
 Next: F10 (spawn resets tx/ty), repro, verify, golden run 3; then browser checks (smoke.js, uicheck, maplint).
+(F9 commit: a4fd217)
+
+## Step 5: F10 DONE (commit in git log after a4fd217: "spawn clears tx and ty")
+- sim.js spawn(): `this.tx[i] = 0; this.ty[i] = 0;` after rot/trot; warlord.js _captain: a word on the tx === 0 test.
+- Repro scratchpad/xd/f10.mjs <root>: before: captain in reused slot 19 has tx,ty 957,439 at spawn and "STALE" after one tick; after: 0,0 at spawn, 325.5,215.4 "worked out afresh".
+- scratchpad/xd/f10b.mjs <root> <preset>: counts spawns into slots with a stale tx. first-night none: 81 (1 captain, slot 390 at tick 2859, whose first tick happens to be his tick+i%10 tick); three-hundred none: 204, no captain. So the golden battles do not move now (the checker's run on the original code did, with other slot numbers).
+- headless first-night auto --verify: hash 96a7c00f reproduced (same hash as before the fix).
+- golden run 3 (golden-xcut-determinism-3.txt): identical to the run before; copied to golden-last.txt.
+Next: browser checks: smoke.js on port 5420, uicheck, maplint; then the final report.
