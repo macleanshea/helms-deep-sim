@@ -83,8 +83,8 @@ formations you place yourself take an "advance after" delay. Sandbox battles are
 
 ### The night
 
-In a challenge the horde attacks in waves: a vanguard that starts on the field, then ladder assaults, siege
-assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
+In a challenge the horde attacks in waves: a first assault that starts on the field, then ladder, siege
+and main assaults and a final assault, which wait beyond the valley mouth and march on in turn. Releases
 are paced so the last wave has time to fight at the wall before dawn; cutting a wave down quickly
 earns a lull (the next may step off up to a minute early). The top bar counts down to the
 next wave, and an alert names the stretch of wall it is aimed at.
@@ -103,7 +103,7 @@ the force and rushed over the last stretch.
 objective: a third of the Deeping Wall, or the gate. Two forces of three go in against whichever
 sector looks weakest *from what the horde has seen* (heads counted on the wall once it is close
 enough to look, and how hard each sector has been firing), so troops kept below the wall are a
-surprise, and the vanguard is a real probe. A force steps off together, with slow engines given a
+surprise. A force steps off together, with slow engines given a
 head start. Warg riders are held out of range until there is a breach, a fallen gate, or infantry
 caught outside the walls. A force that is spent before it has closed pulls back and comes on again
 with the next wave. A foothold on the wall, or a sector whose fire dies away, draws in whoever has
