@@ -7,6 +7,7 @@ import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, 
 import { scoreBattle } from './score.js';
 import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
+import { G_ROUT } from './sim/morale.js';
 import { drawAtlas } from './render/atlas.js';
 import { Renderer, HERO_SCALE_DEFAULT } from './render/renderer.js';
 import { Perf } from './render/perf.js';
@@ -1107,7 +1108,7 @@ function drawOverlay(dtReal) {
     const p = S(gx, gy, heightAt(gx, gy) + 5);
     if (p[0] < 0 || p[1] < 60 || p[0] > vw || p[1] > vh) continue;
     const orc = sim.gTeam[g] === ORC;
-    const txt = st >= 2 ? '⚑ Routed' : conf ? '? Confused' : st ? '! Wavering' : wall ? '▣ Shield wall' : '▼ Pinned';
+    const txt = st >= G_ROUT ? '⚑ Routed' : conf ? '? Confused' : st ? '! Wavering' : wall ? '▣ Shield wall' : '▼ Pinned';
     // keep the field legible: never stack labels on top of one another
     let clash = false;
     for (let k = 0; k < nLab; k += 2) if (Math.abs(labXY[k] - p[0]) < 96 && Math.abs(labXY[k + 1] - p[1]) < 24) { clash = true; break; }

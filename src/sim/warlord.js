@@ -15,6 +15,7 @@ import { KEEP } from '../map.js';
 import { S_MOVE, S_WAIT, S_DONE, WIRE_COST, DOOR_COST } from './sim.js';
 import { LAYOUT } from '../layout.js';
 import { COMMITTED } from './director.js';
+import { G_ROUT } from './morale.js';
 
 const HOLD = 1, BACK = 2;        // company orders
 const AP = LAYOUT.approach;
@@ -256,7 +257,7 @@ export const warlordMethods = {
       for (const f of wl.forces) {
         if (f.reserve) continue;
         let lead = -1e9;
-        for (const gid of f.groups) if (this.gType[gid] === U.uruk && this.gAlive[gid] >= 12 && this.gState[gid] < 2 && this.gCx[gid] > lead) lead = this.gCx[gid];
+        for (const gid of f.groups) if (this.gType[gid] === U.uruk && this.gAlive[gid] >= 12 && this.gState[gid] < G_ROUT && this.gCx[gid] > lead) lead = this.gCx[gid];
         const cap = lead > -1e8 && f.far > 120 && !wl.allIn ? lead - 6 : 1e9;
         for (const gid of f.groups) { const t = this.gType[gid]; this.gCapX[gid] = t === U.archer || t === U.berserker ? cap : 1e9; }
       }
@@ -492,7 +493,7 @@ export const warlordMethods = {
       // (inside the reach of small arms: of the walls, or of troops it can see standing in the open)
       const seen = this.time - this.gSeenT[g] < 2 ? this.gSeenD[g] : 1e9;
       const at = wl.shieldAt;
-      let on = this.gType[g] === uruk && outside && this.gState[g] < 2 && this.gOrder[g] !== BACK && ((d > 45 && d < at) || (seen > 30 && seen < at - 30));
+      let on = this.gType[g] === uruk && outside && this.gState[g] < G_ROUT && this.gOrder[g] !== BACK && ((d > 45 && d < at) || (seen > 30 && seen < at - 30));
       this.gOpen[g] = outside && d >= at && seen >= at - 30 ? 1 : 0;
       if (on && (this.ob[((this.gCy[g] / CELL) | 0) * GW + ((this.gCx[g] / CELL) | 0)] & OB.WIRE)) on = false;
       if (on && !this.gShield[g]) {
@@ -605,7 +606,7 @@ export const warlordMethods = {
           if (!a) continue;
           any = true;
           const t = this.gType[g];
-          if (this.gForm[g] && a >= 6 && this.gState[g] < 2) { all++; if (this.gAx[g] >= wl.formX - 6) at++; }
+          if (this.gForm[g] && a >= 6 && this.gState[g] < G_ROUT) { all++; if (this.gAx[g] >= wl.formX - 6) at++; }
           else if ((t === U.tower || t === U.ram) && this.gCx[g] < wl.formX + run) {
             const sp = UNITS[t].speed, left = run - (this.gCx[g] - wl.formX);
             if (left / sp > slow) slow = left / sp;
@@ -647,7 +648,7 @@ export const warlordMethods = {
       // the leading half of his companies
       const f = this.wl.forces[this.gForce[g]];
       let n = 0, sx = 0, sy = 0, lead = -1e9;
-      const ok = (h) => this.gAlive[h] >= 5 && !this.gExempt[h] && this.gState[h] < 2 && this.gTeam[h] === ORC; // a company of his side in good order
+      const ok = (h) => this.gAlive[h] >= 5 && !this.gExempt[h] && this.gState[h] < G_ROUT && this.gTeam[h] === ORC; // a company of his side in good order
       const scan = (h) => { if (ok(h) && this.gCx[h] > lead) lead = this.gCx[h]; };
       const use = (h) => {
         if (!ok(h) || this.gCx[h] < lead - 90) return;

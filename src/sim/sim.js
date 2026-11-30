@@ -8,7 +8,7 @@ import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
 import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
-import { moraleMethods } from './morale.js';
+import { moraleMethods, G_SHAKEN, G_ROUT, G_GONE } from './morale.js';
 import { directorMethods } from './director.js';
 import { warlordMethods, SEC_GATE, SEC_RING, F_POST } from './warlord.js';
 import { engineMethods } from './engines.js';
@@ -924,10 +924,10 @@ export class Sim {
     const el = this.elev[c] ? 1 : 0;
     this.el[i] = el;
     const g = this.grp[i], gs = this.gState[g];
-    if (st === S_FLEE || (gs >= 2 && !el && x < AP.rout)) {
+    if (st === S_FLEE || (gs >= G_ROUT && !el && x < AP.rout)) {
       // broken: run for the valley mouth
       if (crewed) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; } // nobody carries timber in a rout
-      if (gs === 2 && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
+      if (gs === G_ROUT && st !== S_FLEE && this.gRallyX[g] >= 0 && this.gRallyX[g] < x + 40) {
         // a broken company falls back on its captain rather than quitting the field
         const rx = this.gRallyX[g] - x, ry = this.gRallyY[g] - y, rl = Math.sqrt(rx * rx + ry * ry);
         if (rl < 30) { this._move(i, 0, 0, 0, d.sz, 0); return; } // gathered about him: stand, and keep a body's room
@@ -935,7 +935,7 @@ export class Sim {
         return;
       }
       this._move(i, -1, ((i % 9) - 4) * 0.05, d.speed * 1.15, d.sz, 0, 1);
-      if (x < AP.exit) { if (st === S_FLEE || gs === 3) { this.stats.fled++; this.kill(i, null, true); } else { this.vx[i] = 0; this.vy[i] = 0; } }
+      if (x < AP.exit) { if (st === S_FLEE || gs === G_GONE) { this.stats.fled++; this.kill(i, null, true); } else { this.vx[i] = 0; this.vy[i] = 0; } }
       return;
     }
     let speed = d.speed;
@@ -1450,7 +1450,7 @@ export class Sim {
       if (d.cls !== C.VEH) { if (this.cd[i] > 0) this.cd[i] -= DT; return; }
     }
     const g = this.grp[i];
-    let slow = this.gState[g] >= 1 || this.gConf[g] > this.time ? 0.6 : 1;
+    let slow = this.gState[g] >= G_SHAKEN || this.gConf[g] > this.time ? 0.6 : 1;
     if (this.gPin[g]) slow *= this.gPin[g] === 2 ? 0.45 : 0.75; // heads down under volleys and rocks
     const w = d.wdef;
     if (lanes && (this.tick + i) % 5 === 0) this._post(i, d, x, y, eg, c);

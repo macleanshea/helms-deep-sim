@@ -23,7 +23,7 @@
 
 import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H, SHIELD_PACE, CAP_PACE } from '../config.js';
 import { N_WALL } from '../map.js';
-import { MAXG } from './morale.js';
+import { MAXG, G_ROUT } from './morale.js';
 import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 import { SEC_GATE, SEC_RING } from './warlord.js'; // (inside functions only, too: warlord.js imports sim.js)
 
@@ -411,7 +411,7 @@ export const companyMethods = {
       fAcc[g] = 0; fN[g] = 0; fAccF[g] = 0; fNF[g] = 0;
       if (!this.gAlive[g] || this.gTeam[g] !== ORC) continue;
       // broken, ordered back or held in reserve: the men act for themselves, and the box is put round them again after
-      if (this.gState[g] >= 2 || this.gOrder[g]) { this.gFree[g] = 1; continue; }
+      if (this.gState[g] >= G_ROUT || this.gOrder[g]) { this.gFree[g] = 1; continue; }
       if (this.gFree[g]) { this.gFree[g] = 0; if (fm !== F_LOOSE) { this.gForm[g] = F_MARCH; this._reanchor(g); } }
       if ((this.tick + g) % 5 === 0) this._companyThink(g);
       if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; this.gStallT[g] = -1; continue; } // (a halt ends a stall: the clock starts again when it marches on)
