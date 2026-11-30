@@ -20,3 +20,4 @@ Next: B (in-place test on the engine's level) in _crewStep.
 ## Step 5: C written in the worktree on top of B (both uncommitted), copied to ram/refix2/tree-C
 - C: _crewStep in-place branch: if canEnter refuses c1, try cx (x part alone: cell of (qx, y)), then cy (y part alone: (x, qy)), each with the same raw (2 when the cell is of the engine's way kind, else 1). Comment says why (as _move slides; keeps abreast along the edge).
 - Queue: chk A -> chk B flood -> chk C flood -> tr.sh B, tr.sh C (skeptic-cure/trace.mjs on 16 Flood seeds + first-night none 1, three-hundred none 1, siege-train auto 1, escalade auto 1, garrison auto 1; outputs ram/refix2/tr/, compare with skeptic-cure *-after-* = c6134b6).
+- chk.sh bug: `set -- $a` overwrote $3, so its Flood stage never runs. Added fl.sh <label> <tree> (Flood 1-30 -> out-<label>-s*.json), queued after the traces: fl C, then fl B.
