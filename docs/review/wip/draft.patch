@@ -1,8 +1,8 @@
 From 93ff723822b4df9c732e321629fe7c195e9d3f49 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 20:28:22 +0000
-Subject: [PATCH] Engines draft hands from a true 45 m circle, not the 3 x 3
- cell block
+Subject: [PATCH 1/2] Engines draft hands from a true 45 m circle, not the 3 x
+ 3 cell block
 
 _draft declared a 45 m reach (DRAFT_R2) but scanned only the engine's 16 m
 attacker cell and the eight round it, so the real reach was 16 to 32 m by
@@ -74,6 +74,85 @@ index d49d201..a5bbd5c 100644
        }
      }
      // nobody is called over unless there are hands enough in reach to shift it
+-- 
+2.43.0
+
+
+From 5a7a90f813986b409488ac5c6e5fd1e27e67a85e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 21:30:43 +0000
+Subject: [PATCH 2/2] Draft only men who can walk straight to the engine
+
+A drafted man walks straight to his place (_crewStep has no path field),
+so a man on the far side of the Deeping Wall, or under the causeway, was
+called over and then never came, holding a place on the crew until he was
+let go. The true 45 m reach of the previous commit made this more common.
+_draft now skips a man whose straight walk to the engine crosses a cell
+step canEnter refuses on the lie of the ground (walls, rock, a roadway's
+walled side; wire is left out, as it can be cut). He is not counted among
+the hands in reach either, so he holds no place.
+
+Measured over 24 battles (siege-train, escalade, flood with auto; first
+night with none; seeds 1-6), read-only probe, base 5e3f954 / 45 m reach /
+this commit:
+  drafted men whose straight walk is refused: 190 / 246 / 17
+  of those, never reached their place: 79 / 130 / 1
+  still holding a place unreached at the end: 0 / 8 / 0
+  engine-seconds short of the full crew: 154,123 / 139,454 / 131,712
+  ladders raised 266 / 276 / 298 of 773; rams at the gate 12 / 10 / 8
+  of 24; towers docked 5 / 4 / 6 of 24; defender wins 16 / 15 / 15.
+(The 17 left are a stricter one-meter walk in the probe against the
+rule's half-cell steps.) No difficulty number was changed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/engines.js | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index a5bbd5c..587d81b 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -16,7 +16,7 @@ import { LASHED_GAP } from './lashed.js';
+ import { G_ROUT } from './morale.js';
+ 
+ // Hands are drawn from within 45 m of the engine, all round. The scan covers every attacker cell the circle touches (worked out from the
+-// radius and the cell size, so it stays right if either changes) and then keeps only the men inside the circle.
++// radius and the cell size, so it stays right if either changes) and then keeps only the men inside the circle who can walk straight to it.
+ const DRAFT_R = 45, DRAFT_R2 = DRAFT_R * DRAFT_R;
+ 
+ export const engineMethods = {
+@@ -73,6 +73,9 @@ export const engineMethods = {
+         if (this.gState[gj] >= G_ROUT || this.gOrder[gj] === 2) continue;
+         const dx = this.x[j] - x, dy = this.y[j] - y, d2 = dx * dx + dy * dy;
+         if (d2 > DRAFT_R2) continue;
++        // a man is called over only if he can walk straight to it, as he will (_crewStep): not through the wall from the far side of it,
++        // nor up the causeway's walled side from under it
++        if (!this._walkClear(this.x[j], this.y[j], x, y, UNITS[ty].sz)) continue;
+         const sc = ty === troll ? d2 * 0.15 : d2; // a troll is worth several pairs of hands
+         avail += ty === troll ? cr.troll : 1;
+         if (sc < s1 || (sc === s1 && j < b1)) { b2 = b1; s2 = s1; b1 = j; s1 = sc; } else if (sc < s2 || (sc === s2 && j < b2)) { b2 = j; s2 = sc; }
+@@ -98,6 +101,19 @@ export const engineMethods = {
+     }
+   },
+ 
++  /** Can an attacker of size sz walk the straight line from (x0, y0) to (x1, y1)? Only the lie of the ground counts (walls, rock, a roadway's sides), not wire. */
++  _walkClear(x0, y0, x1, y1, sz) {
++    const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL / 2)); // (steps of half a cell: none can skip past a cell)
++    let c0 = ((y0 / CELL) | 0) * GW + ((x0 / CELL) | 0);
++    for (let k = 1; k <= n; k++) {
++      const c1 = (((y0 + dy * k / n) / CELL) | 0) * GW + (((x0 + dx * k / n) / CELL) | 0);
++      if (c1 === c0) continue;
++      if (!this.canEnter(c0, c1, sz, true, true)) return false;
++      c0 = c1;
++    }
++    return true;
++  },
++
+   /** A soldier on an engine's crew. Returns false once he has left it (and should act for himself again). */
+   _crewStep(i, d) {
+     const e = this.crewOf[i], g = this.grp[i];
 -- 
 2.43.0
 

@@ -33,3 +33,6 @@ only if worse. No re-tune. golden without --update at end.
   wins 16->15. => (a)/(b) made WORSE: add the reach rule (separate commit).
 - plan: in _draft skip a man whose straight walk to the engine crosses a cell step canEnter(raw) refuses (he walks straight in _crewStep).
 - fix2 = fix1 + _walkClear rule in _draft (uncommitted, patch three/draft/fix2.patch, snapshot three/draft/fix2). running 24.
+- FIX2 24 battles: cross 17 (probe 1 m steps vs rule 2 m), neverCross 1, holdingAtEndCross 0, shortNeed 131712, ladders up 298, towers 6, rams 8/24, wins 15.
+  remaining long unarrived holds (>40 s) are not crossings: flood 1/5 ladders at wall foot, crowd; siege-train 3 tower at x=30 (275 s, also in fix1). Pre-existing kind (base max 359.7 s). left alone.
+- commit 5a7a90f: reach rule (_walkClear). next: benchmark (bench.sh), checks, golden.
