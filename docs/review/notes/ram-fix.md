@@ -47,3 +47,15 @@ Next: map cells round (192..195,147..151); why the ram itself passes; why troops
 - Considered and dropped: (A) dropping the roadway rule for carriers altogether: a man whose place hangs over the causeway's side would step off it wherever it is under
   3.3 m high and be stranded below higher up. (E) testing the place from the engine's cell only: a man below the side would be hoisted any height. (H) sending a refused
   man through the engine's center: passes here only because the diagonal (192,149)->(193,148) is 0.83 < 0.9, by 7 cm: luck.
+
+## Step 5. The change (uncommitted so far), and its first trace
+- src/sim/sim.js canEnter: the roadway line gets `&& raw !== 2`; comment on `raw` extended.
+- src/sim/engines.js _crewStep (in-place branch): guard call is now canEnter(c0, c1, d.sz, true, way[c1] === way[engine's cell] ? 2 : 1); comment says why.
+- trace on the worktree, s22 (ram/w1/trace-fix1-s22.txt): all 8 carriers in the in-place branch through the turn (594-604 s: every tick), crew 8, pace 2.7 m/s;
+  ram at the gate (5 m) at 651 s with 8 carriers. (trace.mjs at that run still looked for raw === true, so its G column read 0: fixed to `raw` truthy afterwards.)
+- LEFT, seen in the same trace and in the final tree's (not in base): on the causeway the ram hugs its NE side; the right-hand file's next step clips the corner
+  of an off-road cell (the 45-degree road's sawtooth edge), is refused (rightly: over the side), the man stands still until 4.5 m behind, then runs back in with _move.
+  crew dips 8 -> 6-7 for a second or two (606-630 s), pace 2.2-2.6 instead of 2.7. To quantify from the batch (mean crew, arrival time against base).
+- guard.mjs written (ram/w1/guard.mjs <tree> <preset> <seed> <policy> [max]): the purpose of the earlier guard, per kind of engine: moves into/out of standing-wall cells,
+  carrier-ticks in wall and cliff cells, moves over a rock edge (> STEP / cliff / door), moves across a roadway's side (> WAY_STEP), released onto the wall walk without climbing.
+Next: when the before batch ends: guard.mjs on base / before / worktree for three-hundred s1 none and siege-train s1 none and flood s22 auto; then after batch; then golden etc.
