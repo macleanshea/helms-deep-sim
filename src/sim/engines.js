@@ -123,8 +123,12 @@ export const engineMethods = {
       // higher than 1.6 m is waived when he steps to a cell of the engine's kind, road or ground (raw 2): the engine is tested at its middle alone, and
       // where that goes onto the causeway by the last level cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there,
       // four of a ram's eight dropped off and stayed off, and ladders carried along the causeway's foot shed men the same way. A higher side is still refused)
-      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
-      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[ce] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0), we = this.way[ce];
+      const cx = ((y / CELL) | 0) * GW + ((qx / CELL) | 0), cy = ((qy / CELL) | 0) * GW + ((x / CELL) | 0);
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === we ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+      // refused, he takes the part of the step the ground allows, as _move slides: he keeps abreast along the edge instead of standing while the engine goes on
+      else if (cx === c0 || this.canEnter(c0, cx, d.sz, true, this.way[cx] === we ? 2 : 1)) this.x[i] = qx;
+      else if (cy === c0 || this.canEnter(c0, cy, d.sz, true, this.way[cy] === we ? 2 : 1)) this.y[i] = qy;
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }
