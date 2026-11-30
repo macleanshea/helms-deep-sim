@@ -235,6 +235,7 @@ export class Sim {
     this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y; this.vx[i] = this.vy[i] = 0; this.sepx[i] = this.sepy[i] = 0;
     this.bx[i] = x; this.by[i] = y;
     this.rot[i] = rot; this.trot[i] = rot;
+    this.tx[i] = 0; this.ty[i] = 0; // (nowhere to go yet: a reused slot must not hand on the last man's; _captain reads tx 0 as "not worked out")
     this.hp[i] = d.crew && d.crew.hp ? d.crew.hp : d.hp; this.rad[i] = d.rad;
     this.cd[i] = this.rand() * 1.2; this.cd2[i] = this.rand();
     const am = this.opt.ammoMult;

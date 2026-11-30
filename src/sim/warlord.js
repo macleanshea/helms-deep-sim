@@ -643,7 +643,7 @@ export const warlordMethods = {
     if (((this.tick + i) & 3) === 0) { const b = this.defBox; this.target[i] = x > b[0] - 20 && x < b[2] + 20 && y > b[1] - 20 && y < b[3] + 20 ? this._nearDef(x, y, 0) : -1; }
     const t = this.target[i];
     if (t >= 0 && this.alive[t] && this.team[t] === DEF && !this.el[t]) { const dx = this.x[t] - x, dy = this.y[t] - y; if (dx * dx + dy * dy < 100) return false; }
-    if ((this.tick + i) % 10 === 0 || this.tx[i] === 0) {
+    if ((this.tick + i) % 10 === 0 || this.tx[i] === 0) { // (tx is 0 from spawn until his place is first worked out)
       // the leading half of his companies
       const f = this.wl.forces[this.gForce[g]];
       let n = 0, sx = 0, sy = 0, lead = -1e9;
