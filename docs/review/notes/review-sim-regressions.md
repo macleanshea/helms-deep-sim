@@ -40,3 +40,9 @@ Task: review only, change nothing. Lens: regressions in each commit.
 - a4fd217, a87cb89, 39f0506, 828dcc2, 4c8916f, 876c84e, c3127dc, 3c20d5b, f31bf77 ok by reading.
 
 Next: probes (scripts in scratchpad/revsim): (1) ladder-aim fallback reachability; (2) engines arriving: baseline tree vs worktree stats over presets and seeds; (3) other determinism checks (first-night, three-hundred); (4) tools/checks.js and maplint; (5) browser smoke on port 5430.
+
+## Step 5: probes (scripts in scratchpad/revsim: batch.sh, fuzz.mjs, fuzzbatch.sh, rearm.mjs; base tree extracted to revsim/base from cb4870c)
+- 47321df ladder aim: the dropped `dir.aimY` fallback was unreachable: _wlAdd aims a force as soon as its wave has a plan (made at FORMING, before any group arrives; wave 0 in _wlStart, in the constructor), so _forceAimY < 0 only for a group with no force. No probe needed. OK.
+- tools/checks.js catapults at HEAD (run by the other reviewer, notes/rc-checks-catapults.txt): PASS 0%, 38%, 36%, 0%, 25%, 4%, 25% (limit 50%). It FAILED at 03:13 (53%) before f31bf77; base result in revsim/checks-catapults-base.txt.
+- rearm.mjs (61493a6, trips for ammo per platoon): three-hundred none s1: base 1 trip, 493 s in task 3; HEAD 1 trip, 34 s, 1 return. flood none: 0 trips. siege-train none: 0. garrison auto: 4 platoons, 1 trip each. No ping-pong between post and cache seen.
+- Queued behind /tmp/hd-cpu.lock: batch.sh (12 battles x 2 trees, --json) -> revsim/batch-base.jsonl, batch-head.jsonl; fuzzbatch.sh (random orders and support calls, invariants, 16 runs x 2 trees) -> revsim/fuzz-out.jsonl.
