@@ -47,3 +47,10 @@ Next: REG-APP-2 (sim.js: wallReach below KDIR; director.js: part6-sim's doc line
 - tools-enum-literals: real on part6-tools 37bdfd7 (tools/checks.js:129 role !== 1, :170 >= 4; import line 14 has no R, line 13 no CAP). SKIPPED: tools team's file, CAP exported only on part6-sim. After the merge.
 - lab-base-garrison-cost-doc: real on part6-tools 37bdfd7 (docs/engine-redesign.md:54 "1,470 pt"). SKIPPED: tools team's file in the tools worktree; not in this worktree's remit.
 Next: smoke.js (5340), look at screenshots, uicheck, read the two golden outputs, StructuredOutput.
+
+## Checks after the last commit (HEAD 47682eb)
+- Golden on the merged app+sim tree (refix-app/golden-merged.txt) equals the golden on part6-sim's own tree at 36deac9 (refix-app/golden-simtree.txt) line for line:
+  6 map/mesh lines same, 7 battle lines DIFFERENT from the baseline in both, with the same "now" hashes (the sim branch's own changes; the app branch adds none).
+- smoke.js (5340, 7 min 24 s): {"started":true,"t":120.2,"def":501,"orc":16766}, "no page errors", rc 0 (refix-app/smoke.txt). Screenshots scratchpad/smoke-app/2-setup.png and 3-battle.png looked at: setup with cards, coach and map labels; battle at 02:00 with the command bar. Sane.
+  refix-app/after-help.png: tabs Basics Controls Tips Enemy; Victory row on two lines.
+- uicheck: started (browser lock) -> refix-app/uicheck.txt. Then StructuredOutput.
