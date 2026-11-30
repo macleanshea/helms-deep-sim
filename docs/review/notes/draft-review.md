@@ -9,3 +9,7 @@
 - truly unreachable (BFS) drafts: base 40 -> fix1 15 (not worse); straight-line-blocked (L+U): 162 -> 198, never 66 -> 98, end-holds 0 -> 8. Rule justified-ish.
 - L men in base arrived 86/122 (70%): rule over-excludes path-reachable men (957 calls in head; 73 calls drafting nobody though enough path-reachable).
 - running checks stuck crews on head then base copies.
+- checks stuck+crews: head FAIL stuck (garrison/2 140 s), base PASS (50 s). crews pass both.
+- bz.mjs: berserker 8006 jammed among a parked warg pack at (122.6,792) t560-740, no engine within 30 m. Not the draft code; chaotic consequence. Suite still red.
+- determinism: headless --verify siege-train s1 auto on worktree: e71ae300 reproduced. Diff touches only src/sim/engines.js; no difficulty number, docs untouched.
+- verdict: sound (merge-able) with medium items: red stuck check needs owner decision; straight-line rule over-excludes path-reachable men.

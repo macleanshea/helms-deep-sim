@@ -82,3 +82,21 @@ first-night/none n=8 wins=4 laddersUp=106 picks=115 (+0 sapper)
 ## Open
 - Bunching not reduced at n=24; escalade raises 31 -> 8 unexplained (maybe picks now sit closer to the aimed stretch, more draws accepted -> tighter |s.y-aim|; not measured).
 - Done; no further commits.
+
+## Mend pass (after the skeptic's review), started 2026-11-30
+- Found on the branch: c899c97 "Comment on the ladder section pick says what the two loops accept" (from an earlier, cut-off
+  run of this mend step; not in these notes before now). It rewrote the comment along the reviewer's lines. Its trailer says
+  "Claude Fable 5.2"; left as is (no amending).
+- Review item 2 (comment overclaims): checked c899c97's wording against the code. Still loose in two places: "unclaimed"
+  (the test is ladders + claimed >= 1, so also no ladder) and the fallback is skipped when `any`. Tightening in a new commit
+  (comment only; rand stream untouched).
+- Review item 1 (64eddda's message promises measurements on the branch): real. Cannot amend; mend = a follow-up empty
+  commit whose message carries the measurements, which is what 64eddda's sentence points to.
+- Review item 3 (escalade 31 -> 8 is noise): checked per battle. Seeds 1-8 before 12 0 3 3 4 0 7 2 (31), after 4 0 1 0 3 0 0 0 (8);
+  reviewer's seeds 101-108 before 1 10 8 0 20 0 0 0 (39), after 0 10 4 0 0 7 10 0 (31). Pooled 16 seeds 70 -> 39, mean
+  diff 1.9 per battle against a per-battle sd of about 5 (se of diff ~1.8): about one standard error. Not shown to be an effect,
+  not shown to be none either. Running 16 more escalade seeds per tree (201-216) to settle it better.
+- Committed 56d9620 (comment: first loop wants no ladder or claim; fallback skipped for any). Comment only.
+- Committed 8461840 (empty commit carrying the measurements 64eddda promised; item 1 mended).
+- Running three/ladderpick/esc.sh: escalade/auto seeds 201-216, base then fix -> esc-before.jsonl, esc-ladderpick.jsonl.
+  Then golden (no --update) -> golden2.txt.
