@@ -97,3 +97,14 @@ defenders/horde/at-wall curves, gate hits); check every run against its matrix r
   The company then STANDS at volley range and the tail walks up to it (episodes closed "released:stand").
 - The ram (seed 1 9 14 22): inside ~120 m of the gate (the causeway) there are no uruks within 45 m to draft, in either tree; the crew that is on it at 125 m
   is what it has. Before s9, s22: crew falls 8 -> 4 at ~600 s and dies out 47-78 m short. After: reaches the gate in all four. 4 seeds only: wait for 30.
+
+## Step 7. The ram (14 seed pairs done so far: 1 2 9 14 15 16 18 20 22 23 25 26 28 30; all 28 runs equal their matrix rows)
+- Ram at the gate: 7 of 13 battles before (54%), 13 of 13 after at the 13-pair mark. Strong and systematic, to confirm on 30.
+- The ram comes within 260 m of the gate at 546 s in every battle. At 590-600 s (about 140 m out, where "Battering ram on the causeway" is announced) its crew
+  drops from 8 to about 4.6-4.9 in BOTH trees. After that: before, crew stays ~4.8 then decays to 2.6 by 680 s and the ram often lies down 30-80 m short;
+  after, crew is back to ~5.8-6.0 and stays there. Uruks within 45 m that could be drafted: ~330-360 at 600 s, ~250-270 at 610 s, under 50 by 630-640 s in both trees
+  (on the causeway nobody is in reach).
+- NOT the stand-in commander: it never has the command points for a strike on the ram (cp <= 4 all battle; its calls are air at 60/160/290/410 s then
+  resupply at ~520/640/760 s in both trees). tools/autopilot.js siegeTarget would strike a ram inside 170 m if it could.
+- Open: what kills the crew on the causeway and why less after. Probe written: measure/ram.mjs <tree> <seed> [max] (crew losses with the weapon, men drafted,
+  defenders with the ram in reach / aiming at it, once a second). To run when the batch is done (one battle at a time).
