@@ -23,3 +23,8 @@ Step 1: saved fixlist to notes/fixlist-sim-def-fire.txt; reading findings.
 Next: keep-sectors-stale (battle-changing), then counterbattery-unfired-catapults (battle-changing), then browser checks.
 - keep-sectors-stale: _keepSectors caches by structVersion (_keepSectV), doc comment reworded. keep.mjs early: wall 113/keep 128 at t=240 -> wall 0/keep 241 by t=120.
   verify reproduced; golden-6 identical. Committed. checks.js keep running -> notes/checks-sim-def-fire-keep.txt (before: OPEN keep, line in checks-sim-def-fire-focus.txt).
+  checks keep after fix: identical to before (OPEN keep, same numbers per preset).
+- counterbattery-unfired-catapults: _acquireIndirect skips catapults with fireT < 0. cb.mjs picks before t=20: 2 -> 0; cb300 still 16 picks by t=300.
+  verify reproduced. golden-7: garrison no orders loss 1069.5 s 0/497 v 7910 -> loss 1056.5 s 0/497 v 7944;
+  garrison stand-in win 1200 s 236/497 v 3614 -> win 1200 s 211/497 v 3885 (defenders -11%, attackers +7.5%). Others same. Committed; golden-last updated.
+Next: browser smoke, uicheck, maplint.
