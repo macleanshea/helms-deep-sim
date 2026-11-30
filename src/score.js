@@ -19,7 +19,7 @@ export function scoreBattle(sim, req) {
   const add = (label, pts, detail) => { lines.push([label, Math.round(pts), detail]); };
   const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : NIGHT;
   if (r.win) {
-    const all = sim.initial[0] + st.reinforced;
+    const all = sim.defTotal;
     const surv = all > 0 ? Math.min(1, sim.defCombat / all) : 0;
     add('Victory', 400, '');
     add('Defenders alive', 300 * surv, `${Math.round(surv * 100)}% of the garrison`);
