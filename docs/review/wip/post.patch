@@ -1,7 +1,7 @@
 From 30dff5b4a816b12d7241736efd27db216414db98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:22 +0000
-Subject: [PATCH 01/31] SUPPORT's rows lose def and drag, which nothing read: a
+Subject: [PATCH 01/32] SUPPORT's rows lose def and drag, which nothing read: a
  sandbox battle's uses come from support in DEFAULT_OPTIONS, which Sim always
  merges in, and the air strike's drag is main.js's own
 
@@ -56,7 +56,7 @@ index 556ce2a..7edbd88 100644
 From 8d2d221b2c4f3d7edf10626d7aa9501b363924a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:49 +0000
-Subject: [PATCH 02/31] LAYOUT.approach's key centre becomes center, with its
+Subject: [PATCH 02/32] LAYOUT.approach's key centre becomes center, with its
  seven readers in director.js and warlord.js: the last British spelling in src
 
 X2, layout-centre-key-doc
@@ -169,7 +169,7 @@ index 27ef197..6562954 100644
 From 8cdee6b2165c342da864d0b44788d428b663734c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:01 +0000
-Subject: [PATCH 03/31] score.js reads the garrison's strength from
+Subject: [PATCH 03/32] score.js reads the garrison's strength from
  sim.defTotal, and the getter drops its || 0: the stats literal always holds
  reinforced
 
@@ -213,7 +213,7 @@ index 7edbd88..d9702ca 100644
 From 0a28363a1bc23c1e6bdd66b57b64c2ba0e4b6728 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:30 +0000
-Subject: [PATCH 04/31] _initPlatoons no longer zeroes stats.autoMoves and
+Subject: [PATCH 04/32] _initPlatoons no longer zeroes stats.autoMoves and
  stats.ladderParties a second time: the stats literal in Sim's constructor is
  the one place
 
@@ -244,7 +244,7 @@ index 0d0a78a..801bb84 100644
 From 9f252f50b3e449cc5e3774dfe9bd6b376ffd4642 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:53 +0000
-Subject: [PATCH 05/31] tools/checks.js names the archer's role and a full fine
+Subject: [PATCH 05/32] tools/checks.js names the archer's role and a full fine
  cell by config.js's R.ARCHER and sim.js's CAP, where it wrote 1 and 4
 
 tools-enum-literals
@@ -295,7 +295,7 @@ index 6e493eb..7c89289 100644
 From a0b8a1addf5c9faf5c2fa36a7aeb47778eb1ddb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:15 +0000
-Subject: [PATCH 06/31] sim.js and scenarios.js each import from config.js in
+Subject: [PATCH 06/32] sim.js and scenarios.js each import from config.js in
  one statement, where a second line had been added for strengthOf and for the
  grid constants
 
@@ -350,7 +350,7 @@ index d9702ca..89ad1fc 100644
 From 6a1c76c7e418cb81c47ab80201bf2eefb84edb29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:54 +0000
-Subject: [PATCH 07/31] A support call refused for its place says so: Reinforce
+Subject: [PATCH 07/32] A support call refused for its place says so: Reinforce
  aimed where no platoon can stand toasts "Can't land here", Resupply aimed off
  the map "Can't drop here"; there was only the deny sound
 
@@ -386,7 +386,7 @@ index 5b60920..a757031 100644
 From de4cecd20223e09334aaaaf636ddc319f6c658a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:38:07 +0000
-Subject: [PATCH 08/31] docs/engine-redesign.md: a company's standing mode is
+Subject: [PATCH 08/32] docs/engine-redesign.md: a company's standing mode is
  also the halt at its wave's forming-up line, as company.js's header says; the
  doc gave it to crossbows at volley range only
 
@@ -421,7 +421,7 @@ index 939f20f..207db59 100644
 From a0c8bff2002aa43920f827c945db5e40ddc81835 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:39:13 +0000
-Subject: [PATCH 09/31] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
+Subject: [PATCH 09/32] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
  =?UTF-8?q?abandoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
  =?UTF-8?q?=20for,=20as=20the=20other=20tower=20alerts=20do:=20"Siege=20to?=
  =?UTF-8?q?wer=20stuck=20=C2=B7=20center",=20where=20the=20second=20part?=
@@ -463,7 +463,7 @@ index 89ad1fc..5b788cb 100644
 From 174cc73115e0e6197822d676ace578660e6776c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 10/31] lashed.js: the comment on giving up a mate says what
+Subject: [PATCH 10/32] lashed.js: the comment on giving up a mate says what
  the test measures (not at the foot MATE_WAIT after the pair was made), not
  that the mate is "not closing", which nothing measures
 
@@ -495,7 +495,7 @@ index 13e07dc..383e9fa 100644
 From 5157bf1d432fd93a9d95a52548968d3407cdc3a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 11/31] The transport helicopter's tries counter starts at 0 in
+Subject: [PATCH 11/32] The transport helicopter's tries counter starts at 0 in
  its literal, beside dropped, where it was made on first use
 
 transport-tries-first-use
@@ -535,7 +535,7 @@ index 8712629..e8c694b 100644
 From 77087371eac43f20c2037ab066b57008c8150edd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 12/31] loadUnitPacks returns the number of unit packs
+Subject: [PATCH 12/32] loadUnitPacks returns the number of unit packs
  attempted, as its comment says: the count advanced only when a progress
  callback was passed, and the page passes none
 
@@ -567,7 +567,7 @@ index 011cb18..55a555c 100644
 From 46c9f5221f40472beb8c036816a7f007a81fd435 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 13/31] tools/checks.js tests a routed platoon by morale.js's
+Subject: [PATCH 13/32] tools/checks.js tests a routed platoon by morale.js's
  G_ROUT, where it wrote 2
 
 tools-enum-literals-g-rout (tools-enum-literals)
@@ -613,7 +613,7 @@ index 7c89289..4213ab3 100644
 From 384329d7442e40e813ea6979fe530983360a4386 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:39 +0000
-Subject: [PATCH 14/31] README: a challenge opens with a first assault, not a
+Subject: [PATCH 14/32] README: a challenge opens with a first assault, not a
  vanguard (only the hidden benchmark has a Vanguard wave), and the list of
  waves names the main assaults; the README already said the first wave is no
  probe
@@ -657,7 +657,7 @@ index b046a74..7a9fb4e 100644
 From f566a713821c4251231bc456d8194891458dc6b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:40 +0000
-Subject: [PATCH 15/31] The Dawn after tooltip says the whole horde attacks
+Subject: [PATCH 15/32] The Dawn after tooltip says the whole horde attacks
  shortly before dawn, as Help does: the final wave steps off about halfway
  through the night, and it is the all-in that comes 240 s before dawn
 
@@ -689,7 +689,7 @@ index abf2410..53489d0 100644
 From 69c6dd1f7d596cafec5584651800d8f689e3aeaa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:49 +0000
-Subject: [PATCH 16/31] Help's Controls: the three rows that are two clauses
+Subject: [PATCH 16/32] Help's Controls: the three rows that are two clauses
  (call support, Focus Fire, jump to the latest alert) end with a period, as
  the other sentence rows do since 59e2dcf
 
@@ -733,7 +733,7 @@ index 53489d0..f7c1c38 100644
 From 751ea55365ff7c60be6e39860b3c860dabf150c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 17/31] docs/engine-redesign.md: Still open no longer lists the
+Subject: [PATCH 17/32] docs/engine-redesign.md: Still open no longer lists the
  crossbows' volley timing, done in part 5 and described in section 3
 
 docs-3
@@ -762,7 +762,7 @@ index 207db59..1d9f921 100644
 From 8d7a3fd84be9379d8a3a5c4dfb6368675a4e5558 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 18/31] director.js's header says the last wave steps off well
+Subject: [PATCH 18/32] director.js's header says the last wave steps off well
  before dawn, as the schedule beneath it does on purpose (330 to 520 s
  before), where it said the assault lands shortly before dawn; TAIL is the
  least
@@ -809,7 +809,7 @@ index dbae92f..687b3ec 100644
 From c130fa5a898b12d34b8979e6e89a3935ec118879 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 19/31] golden.js, headless.js and the README call the battle
+Subject: [PATCH 19/32] golden.js, headless.js and the README call the battle
  hash what Sim.hash() is, a fingerprint of how the battle ended (tick, head
  counts, living units' places and health): they said the state of whole
  battles, identical tick for tick
@@ -889,7 +889,7 @@ index ba41e8e..a2fc7cf 100644
 From 7f52640f3f7594cccf76c499926541fc2e8037dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 20/31] docs/roadmap.md brought into line with the code in four
+Subject: [PATCH 20/32] docs/roadmap.md brought into line with the code in four
  places: the newest 2,500 dead stay models; the models are 17 MB; the wire
  paragraph marks its two superseded figures; the list of KEEP.r tests names
  _outsideKeep and platoon.js, not morale.js
@@ -959,7 +959,7 @@ index 23a97ef..ff97ca1 100644
 From da56d8bdf89cb0c3ae01c4ad7f8773f0adc0ee33 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 21/31] layout.js: posts.court is where the fall-back's path
+Subject: [PATCH 21/32] layout.js: posts.court is where the fall-back's path
  leads and where the stand-in commander lands reinforcements; the men muster
  at courtMuster, and reinforcements land where the player clicks
 
@@ -992,7 +992,7 @@ index 1681039..ed1975d 100644
 From 9b6c11db4460f8b78d1588c37b21da66f3f02cd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:30:17 +0000
-Subject: [PATCH 22/31] The report's Attackers killed is the head count the
+Subject: [PATCH 22/32] The report's Attackers killed is the head count the
  Losses overlay and the score show under the same label: it was the sum of
  kills by weapon, which also counts each engine destroyed
 
@@ -1024,7 +1024,7 @@ index f7c1c38..057d876 100644
 From 72f9d53a1af7fb29024affd91f7d5b7eda21e0aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:51:06 +0000
-Subject: [PATCH 23/31] The command bar no longer lies over the minimap and the
+Subject: [PATCH 23/32] The command bar no longer lies over the minimap and the
  selection panel in a window under 1,600 px: its buttons narrow from 1,580 px
  down so that it fits between them, and under 1,480 px, where it cannot, the
  two panels and the control groups stand above it (at 1280 x 720 it covered 92
@@ -1071,7 +1071,7 @@ index b4c9095..b177667 100644
 From 3ad3d555f95b16325a0d8f4c31c95f3822658ed2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:52:15 +0000
-Subject: [PATCH 24/31] A focus-fire order lifts a man's fire mode only if he
+Subject: [PATCH 24/32] A focus-fire order lifts a man's fire mode only if he
  can reach the circle by the wall's own range rule (wallReach: 1.12 on the
  Deeping Wall, 1.2 on the Hornburg's), where _fire reckoned 1.2 for any wall:
  a rifleman on the Deeping Wall had his Hold fire lifted for a circle up to 17
@@ -1110,7 +1110,7 @@ index 5b788cb..c051d03 100644
 From 40ad766bd74cf24caf8fef95c35f269588f147c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:57:36 +0000
-Subject: [PATCH 25/31] The machine gunner's shipped pack and texture are
+Subject: [PATCH 25/32] The machine gunner's shipped pack and texture are
  rebuilt with the build as it now stands (node tools/assets/build.js mg): the
  wrap fix of c3daea0 had not reached the files that ship, so mg was the one
  unit whose committed files the build did not reproduce
@@ -4470,7 +4470,7 @@ HcmV?d00001
 From cc222da288ffe2a00dbaa7b39979649929a74d35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 07:59:51 +0000
-Subject: [PATCH 26/31] map.js's comment on the court search says what
+Subject: [PATCH 26/32] map.js's comment on the court search says what
  posts.court is, the point the fall-back's path leads to, as layout.js does
  since da56d8b: it still said troops muster there (they muster at
  courtMuster); layout.js names the search among the point's uses
@@ -4519,7 +4519,7 @@ index 2ccdbfd..95904df 100644
 From 924e87a246bef0f187087b02b3a9cfd71b16b195 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:13 +0000
-Subject: [PATCH 27/31] app.keepCentre becomes app.keepCenter (set in main.js,
+Subject: [PATCH 27/32] app.keepCentre becomes app.keepCenter (set in main.js,
  read by the perf overlay's heatmap): 8d2d221's search for British spellings
  in src was case-sensitive and missed it
 
@@ -4565,7 +4565,7 @@ index 6eb15ad..96ff806 100644
 From a334ba2568b37e7f96c8e653aceb4f3047549d0d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:13 +0000
-Subject: [PATCH 28/31] The Losses overlay's Attackers killed reads
+Subject: [PATCH 28/32] The Losses overlay's Attackers killed reads
  sim.initial[ORC], as the report and the score do for the same count, where it
  wrote the side as 1
 
@@ -4597,7 +4597,7 @@ index d8cdc62..c654a81 100644
 From 858749233ba9b5e359958f8281d92a14d5f03f1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:29 +0000
-Subject: [PATCH 29/31] The top bar's Attackers count reads sim.initial[ORC] in
+Subject: [PATCH 29/32] The top bar's Attackers count reads sim.initial[ORC] in
  its two places, beside sim.count[ORC], where it wrote the side as 1
 
 losses-overlay-literal-1
@@ -4632,7 +4632,7 @@ index 057d876..0f38d0a 100644
 From 41baace43ac188ddbdfac56b5000d0a85dd3a849 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:55 +0000
-Subject: [PATCH 30/31] The morale state is tested by morale.js's names in src
+Subject: [PATCH 30/32] The morale state is tested by morale.js's names in src
  too (G_SHAKEN, G_ROUT, G_GONE in company.js, warlord.js, engines.js, sim.js
  and the map's company flags in main.js), where it was 1, 2 and 3;
  tools/checks.js went over in 46c9f52
@@ -4821,7 +4821,7 @@ index 6562954..ec9d408 100644
 From ae4d382f778cdb2ae99cb9b0482132625ae1d41b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:01:07 +0000
-Subject: [PATCH 31/31] README: the paragraph on the horde's plan is reflowed
+Subject: [PATCH 31/32] README: the paragraph on the horde's plan is reflowed
  to the file's 100 columns: 384329d took words out of one line and left it
  short
 
@@ -4862,6 +4862,220 @@ index eedb430..0687431 100644
  
  **Your platoons.** Formations you put down side by side on the same level are one platoon (ten
  riflemen placed one by one along a wall are a section, not ten men); a platoon shares its morale and
+-- 
+2.43.0
+
+
+From 6a46234afa02c0f78d930491e855fc10c6262936 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 08:04:15 +0000
+Subject: [PATCH 32/32] The asset tools spell their names the American way
+ (color, colorOf, neighbors), where they wrote colour, colourOf and
+ neighbours; the stored file stays colour.jpg, and source.js says the file
+ keeps its old spelling, as prop.js does for the recipe key centre
+
+tools-assets-colour-identifiers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ tools/assets/build.js    | 20 ++++++++++----------
+ tools/assets/import.js   |  8 ++++----
+ tools/assets/prop.js     |  2 +-
+ tools/assets/simplify.js |  6 +++---
+ tools/assets/source.js   | 10 +++++-----
+ 5 files changed, 23 insertions(+), 23 deletions(-)
+
+diff --git a/tools/assets/build.js b/tools/assets/build.js
+index 757ddeb..a1790f7 100644
+--- a/tools/assets/build.js
++++ b/tools/assets/build.js
+@@ -78,7 +78,7 @@ function gearModel(kind, opt) {
+       nrm[q * 3] = g.nrm[v * 3 + aL] * sg[0]; nrm[q * 3 + 1] = g.nrm[v * 3 + aM] * sg[1]; nrm[q * 3 + 2] = g.nrm[v * 3 + aT] * sg[2];
+       uv[q * 2] = g.uv[v * 2]; uv[q * 2 + 1] = g.uv[v * 2 + 1];
+     });
+-    out = { pos, nrm, uv, index: Uint32Array.from(idx, (v) => map[v]), ext: [ex[aL], ex[aM], ex[aT]], colour: S.colour };
++    out = { pos, nrm, uv, index: Uint32Array.from(idx, (v) => map[v]), ext: [ex[aL], ex[aM], ex[aT]], color: S.color };
+   }
+   gearCache.set(kind, out);
+   return out;
+@@ -87,7 +87,7 @@ function gearModel(kind, opt) {
+ function buildUnit(name) {
+   const recipe = JSON.parse(fs.readFileSync(path.join(here, 'units', `${name}.json`), 'utf8'));
+   const S = readSource(recipe.use || name); // (`use`: another unit's body and clips, with gear and a choice of clips of its own)
+-  let m = S.mesh, colour = S.colour, riderArms = null;
++  let m = S.mesh, color = S.color, riderArms = null;
+   if (recipe.rider) {
+     // a rider: another unit's figure, seated, made part of this mesh and carried by the bones of the back. The two
+     // textures go side by side, so each model's texture coordinates are squeezed into its own half.
+@@ -112,7 +112,7 @@ function buildUnit(name) {
+     const index = new Uint32Array(m.index.length + fig.index.length);
+     index.set(m.index); for (let q = 0; q < fig.index.length; q++) index[m.index.length + q] = fig.index[q] + n0;
+     m = { ...m, pos, nrm, uv, joints, weights, index };
+-    colour = `${S.colour}+${rs.colour}`;
++    color = `${S.color}+${rs.color}`;
+     // his sword hand and shield arm, in this model's space: he rides armed (see the gear, below)
+     const at = (n) => fig.joint(n).map((q, e) => (q - fig.hips[e]) * k + seat[e]);
+     riderArms = { hand: at('RightHand'), fore: at('LeftForeArm'), left: at('LeftHand'), bone: bones[bones.length - 1][0], k: R.height / 1.9 };
+@@ -310,9 +310,9 @@ function buildUnit(name) {
+   }
+   // ---- join the gear's models to the figure: their vertices follow one bone each, their pictures go beside the figure's
+   let partOf = null; // which piece each vertex belongs to once gear is joined: 0 the figure, then each piece of gear
+-  const nBody = nv, bodyIndex = m.index, texParts = colour ? colour.split('+').length : 1; // (the painted picture is as wide as the figure's own pictures: its gear is painted into the same space)
+-  if (fitted.length && colour) {
+-    const parts = colour.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
++  const nBody = nv, bodyIndex = m.index, texParts = color ? color.split('+').length : 1; // (the painted picture is as wide as the figure's own pictures: its gear is painted into the same space)
++  if (fitted.length && color) {
++    const parts = color.split('+').length, total = parts + fitted.length, add = fitted.reduce((a, f) => a + f.G.pos.length / 3, 0), addI = fitted.reduce((a, f) => a + f.G.index.length, 0);
+     const pos = new Float32Array((nv + add) * 3), nrm = new Float32Array((nv + add) * 3), uv = new Float32Array((nv + add) * 2), joints = new Uint8Array((nv + add) * 4), weights = new Float32Array((nv + add) * 4), index = new Uint32Array(m.index.length + addI);
+     pos.set(m.pos); nrm.set(m.nrm); joints.set(m.joints); weights.set(m.weights); index.set(m.index);
+     const wrap = (q) => (q > 0 && q === Math.floor(q) ? 0.9999 : q - Math.floor(q)); // (1 stays at the far edge of its own part, as for a rider above)
+@@ -335,7 +335,7 @@ function buildUnit(name) {
+     });
+     partOf = new Uint8Array(nv + add); { let q = nv; fitted.forEach((f, slot) => { const n = f.G.pos.length / 3; partOf.fill(slot + 1, q, q + n); q += n; }); }
+     m = { ...m, pos, nrm, uv, joints, weights, index };
+-    colour = [colour, ...fitted.map((f) => f.G.colour)].join('+');
++    color = [color, ...fitted.map((f) => f.G.color)].join('+');
+     nv = m.pos.length / 3; toGame();
+   }
+ 
+@@ -349,10 +349,10 @@ function buildUnit(name) {
+   // islands, and reduced triangles smear across them. One image holds them all: the finest level in a square on top,
+   // the rest in a band half as tall beneath it, and the gear's swatches in the band's last eighth.
+   let paint = null, TW = 0, TH = 0, swRect = null;
+-  if (colour) {
++  if (color) {
+     if (reduced.length > 4) throw new Error(`${name}: ${reduced.length} levels of detail (4 at most)`);
+     const size = recipe.texture || 512, raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
+-    const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', colour, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
++    const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', color, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
+     const src = { w: sw, h: sh, px: new Uint8Array(fs.readFileSync(raw)) }; fs.unlinkSync(raw);
+     TW = size * texParts; TH = size + size / 2;
+     const q = size / 2;
+@@ -406,7 +406,7 @@ function buildUnit(name) {
+   // ---- colors
+   fs.mkdirSync(OUT, { recursive: true });
+   let texFile = null;
+-  if (colour) {
++  if (color) {
+     const outTmp = path.join(os.tmpdir(), `hd-${name}-${process.pid}.webp`), raw = path.join(os.tmpdir(), `hd-${name}-${process.pid}.rgb`);
+     const sw = recipe.swatches ? [['iron', 'wood', 'leather', 'paint'].map((k) => recipe.swatches[k].join(',')).join(';')] : [];
+     fs.writeFileSync(raw, paint.px);
+diff --git a/tools/assets/import.js b/tools/assets/import.js
+index b9392f6..bd1c2d1 100644
+--- a/tools/assets/import.js
++++ b/tools/assets/import.js
+@@ -18,7 +18,7 @@ import { rigid } from './rigid.js';
+ 
+ const here = fileURLToPath(new URL('.', import.meta.url)), root = path.resolve(here, '../..'), FPS = 30;
+ /** A model's color texture as a JPEG worth keeping (1024 px at most). */
+-function colourOf(g, image) {
++function colorOf(g, image) {
+   if (image == null) return null;
+   const tmp = path.join(os.tmpdir(), `hd-import-${process.pid}`), out = `${tmp}.jpg`;
+   fs.writeFileSync(tmp, g.image(image).bytes);
+@@ -35,14 +35,14 @@ for (const name of process.argv.slice(2)) {
+   if (recipe.quadruped) {
+     // a beast the generator could not rig: its skeleton and clips are made here (see quadruped.js)
+     const g = readGlb(src(recipe.quadruped.file)), q = quadruped(g, recipe.quadruped);
+-    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, colour: colourOf(g, q.image), note: recipe.source || null });
++    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, color: colorOf(g, q.image), note: recipe.source || null });
+     report(name, q.mesh, q.mesh.skin.names.length, q.clips);
+     continue;
+   }
+   if (recipe.rigid) {
+     // a machine: a hull, and a turret if the recipe says where it begins (see rigid.js)
+     const g = readGlb(src(recipe.rigid.file)), q = rigid(g, recipe.rigid);
+-    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, colour: colourOf(g, q.image), note: recipe.source || null });
++    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, color: colorOf(g, q.image), note: recipe.source || null });
+     report(name, q.mesh, q.mesh.skin.names.length, q.clips);
+     continue;
+   }
+@@ -72,6 +72,6 @@ for (const name of process.argv.slice(2)) {
+     rows.forEach((row, f) => row.forEach((M, j) => mats.set(M, (f * nj + j) * 16)));
+     clips.push({ name: c.name, loop: !!c.loop, frames: nf, stride, mats });
+   }
+-  writeSource(name, { mesh: m, clips, fps: FPS, colour: colourOf(g, m.baseColorImage), note: recipe.source || null });
++  writeSource(name, { mesh: m, clips, fps: FPS, color: colorOf(g, m.baseColorImage), note: recipe.source || null });
+   report(name, m, nj, clips);
+ }
+diff --git a/tools/assets/prop.js b/tools/assets/prop.js
+index c27664a..043b274 100644
+--- a/tools/assets/prop.js
++++ b/tools/assets/prop.js
+@@ -23,7 +23,7 @@ const name = process.argv[2];
+ if (!name) { console.error('usage: node tools/assets/prop.js <name>'); process.exit(2); }
+ const S = readSource(name), m = S.mesh, nv = m.pos.length / 3;
+ const raw = path.join(os.tmpdir(), `hd-prop-${process.pid}.rgb`);
+-const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', S.colour, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
++const [sw, sh] = execFileSync('python3', ['-I', path.join(here, 'texture.py'), 'raw', S.color, raw], { encoding: 'utf8' }).trim().split(' ').map(Number);
+ const px = fs.readFileSync(raw); fs.unlinkSync(raw);
+ const lumAt = (u, v) => { const x = Math.min(sw - 1, Math.max(0, Math.floor((u - Math.floor(u)) * sw))), y = Math.min(sh - 1, Math.max(0, Math.floor((v - Math.floor(v)) * sh))), o = (y * sw + x) * 3; return 0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]; };
+ // places: vertices that share a position (the generator splits them along its texture's seams)
+diff --git a/tools/assets/simplify.js b/tools/assets/simplify.js
+index 6094cbc..05f0b8b 100644
+--- a/tools/assets/simplify.js
++++ b/tools/assets/simplify.js
+@@ -69,8 +69,8 @@ export function simplify(pos, uv, index, target) {
+     return top;
+   };
+   const offer = (u, v) => push([errAt(u, px[v * 3], px[v * 3 + 1], px[v * 3 + 2]) + errAt(v, px[v * 3], px[v * 3 + 1], px[v * 3 + 2]), u, v, stamp[u], stamp[v]]);
+-  const neighbours = (p) => { const s = new Set(); for (const t of tris[p]) for (let k = 0; k < 3; k++) { const q = place[tri[t * 3 + k]]; if (q !== p) s.add(q); } return s; };
+-  for (let p = 0; p < np; p++) for (const q of neighbours(p)) offer(p, q);
++  const neighbors = (p) => { const s = new Set(); for (const t of tris[p]) for (let k = 0; k < 3; k++) { const q = place[tri[t * 3 + k]]; if (q !== p) s.add(q); } return s; };
++  for (let p = 0; p < np; p++) for (const q of neighbors(p)) offer(p, q);
+ 
+   while (live > target && heap.length) {
+     const [, u, v, su, sv] = pop();
+@@ -113,7 +113,7 @@ export function simplify(pos, uv, index, target) {
+     tris[u].clear(); gone[u] = 1;
+     for (let k = 0; k < 10; k++) Q[v * 10 + k] += Q[u * 10 + k];
+     stamp[v]++;
+-    for (const q of neighbours(v)) { offer(v, q); offer(q, v); }
++    for (const q of neighbors(v)) { offer(v, q); offer(q, v); }
+   }
+   const out = new Uint32Array(live * 3);
+   let o = 0;
+diff --git a/tools/assets/source.js b/tools/assets/source.js
+index 7ab808d..79a97ea 100644
+--- a/tools/assets/source.js
++++ b/tools/assets/source.js
+@@ -1,7 +1,7 @@
+ // A unit's source, as the repository keeps it: tools/assets/src/<unit>/
+ //   model.json   what is in the other files, and where
+ //   model.bin    the rigged mesh as the generator made it (its own axes and scale)
+-//   colour.jpg   its color texture
++//   colour.jpg   its color texture (the file keeps its old spelling)
+ //   clips.bin    every clip as bone matrices (rest place -> place in that frame), a 4x4 per bone per frame
+ // The generator's own files are far larger (each clip repeats the mesh and three textures) and are not kept.
+ import fs from 'node:fs';
+@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
+ const dir = (name) => path.join(fileURLToPath(new URL('./src/', import.meta.url)), name);
+ const PARTS = [['pos', Float32Array], ['nrm', Float32Array], ['uv', Float32Array], ['joints', Uint8Array], ['weights', Float32Array], ['index', Uint32Array], ['ibm', Float32Array]];
+ 
+-export function writeSource(name, { mesh, clips, fps, colour, note }) {
++export function writeSource(name, { mesh, clips, fps, color, note }) {
+   const d = dir(name); fs.mkdirSync(d, { recursive: true });
+   const parts = {}, bufs = []; let off = 0;
+   for (const [k, T] of PARTS) {
+@@ -23,7 +23,7 @@ export function writeSource(name, { mesh, clips, fps, colour, note }) {
+   let coff = 0; const cb = [];
+   const cl = clips.map((c) => { const b = Buffer.from(c.mats.buffer, c.mats.byteOffset, c.mats.byteLength), e = { name: c.name, loop: c.loop, frames: c.frames, stride: +c.stride.toFixed(5), offset: coff }; cb.push(b); coff += b.length; return e; });
+   fs.writeFileSync(path.join(d, 'clips.bin'), Buffer.concat(cb));
+-  if (colour) fs.writeFileSync(path.join(d, 'colour.jpg'), colour);
++  if (color) fs.writeFileSync(path.join(d, 'colour.jpg'), color);
+   fs.writeFileSync(path.join(d, 'model.json'), JSON.stringify({ unit: name, note, fps, bones: mesh.skin.names, parts, clips: cl }, null, 2) + '\n');
+ }
+ 
+@@ -36,6 +36,6 @@ export function readSource(name) {
+   for (const [k, T] of PARTS) { const a = view(bin, T, j.parts[k].offset, j.parts[k].length); if (k === 'ibm') mesh.skin.ibm = a; else mesh[k] = a; }
+   const nj = j.bones.length;
+   const clips = j.clips.map((c) => ({ ...c, mats: view(cbin, Float32Array, c.offset, c.frames * nj * 16) }));
+-  const colour = path.join(d, 'colour.jpg');
+-  return { mesh, clips, fps: j.fps, colour: fs.existsSync(colour) ? colour : null };
++  const color = path.join(d, 'colour.jpg');
++  return { mesh, clips, fps: j.fps, color: fs.existsSync(color) ? color : null };
+ }
 -- 
 2.43.0
 

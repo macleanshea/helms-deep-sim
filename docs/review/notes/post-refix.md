@@ -20,3 +20,20 @@ Step 1: read each in the code as it stands.
 - node --check main.js, ui.js. Left: sim.js, tools and perf.js index sides by 0/1 in their own code (hash, headless output); not the same-rule-two-spellings case.
 
 Next: src-gstate-literals (company.js, warlord.js x4, engines.js x2, sim.js x3, main.js x1), readme reflow, tools/assets identifiers, then the css.
+
+## src-gstate-literals: fixed, commit 41baace
+- Real: gState compared with 1, 2, 3 in company.js (_assignWall area, >= 2), warlord.js (four < 2), engines.js (two >= 2), sim.js (_stepOrc: slow >= 1; rout branch gs >= 2, gs === 2, gs === 3), main.js company flags (st >= 2).
+- Changed to G_SHAKEN / G_ROUT / G_GONE imported from sim/morale.js (which imports only config.js: no cycle). Left: main.js `!st` / `st ?` truthiness and tools/plot.js's color table indexed by state.
+- Checked: node --check on the five files; sim.js loads in node; golden run golden-post-refix-1.txt (HEAD 41baace) IDENTICAL to golden-post.txt (diff empty; "9 of 13 differ" against golden.json as expected).
+
+## readme-reflow-short-line: fixed, commit ae4d382
+- Real (line 106 was 63 columns). Reflowed the "The horde has a plan." paragraph with textwrap at 100; git diff --word-diff shows no word changed.
+
+## tools-assets-colour-identifiers: fixed (identifiers renamed, stored names kept), commit after ae4d382
+- colour -> color (source.js writeSource's parameter and readSource's key; build.js; prop.js S.color; import.js), colourOf -> colorOf (import.js), neighbours -> neighbors (simplify.js). 'colour.jpg' kept, with "(the file keeps its old spelling)" in source.js's header. No other reader of the key in the repository (grep colour over js/py/json/md outside docs/review and concepts: only the three 'colour.jpg' strings left).
+- Checked: node --check on the five; `node tools/assets/build.js mg`, `warg` (rider: rs.color), `archer` (gear: f.G.color), `node tools/assets/prop.js gatehorse`: same file names (content hashes mg.d806ec95fc.bin, warg.eabfd4a682.bin, archer.124aae48d9.bin, gatehorse-prop.b8c6ad7564.bin) and git status shows nothing changed under assets/ (output in scratchpad/post-refix/build.txt). import.js cannot be run (the generator's files are not kept): syntax check only.
+
+## lifted-panels-under-left-hud + cmdbar-lift-overlaps-arty-panel (one matter): css edited, NOT YET COMMITTED, page run in progress
+- Real by the reviewer's own run (scratchpad/post-rr/layout.txt, measured on this worktree's css as 72f9d53 left it) and the picture post-rr/layout/after-1280x720.png: panel + key lie over the control groups and 111 px of the minimap at 1280 x 720.
+- Chosen: the reviewer's (a). In the 1479 px query: #leftHud { max-height: calc(100vh - 428px) } (66 top + 354, the lifted control groups' top edge from the bottom, + 8 gap), #artyPanel { min-height: 0; overflow-y: auto }, #overlayKey { flex: none }. Why (a) and not (b)/(c): (b) and (c) leave the HUD over clickable things; with (a) nothing is covered and the cost is a scrolling artillery panel in a short window. The artillery panel is built once per battle (ui.js buildArty), so its scroll survives HUD updates.
+- Check running: scratchpad/post-refix/layout.js -> layout.txt and layout/*.png (ten window sizes; elementFromPoint over the control groups and minimap; scroll kept; click on a control group; perf and Losses overlays).
