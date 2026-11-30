@@ -22,3 +22,39 @@ Decision: do not repeat an edit another branch has already made to the same line
 - reinforce toast in main.js:438: app team's file. Sim part (canLand + refusal) done here.
 
 Order: A reinforce canLand, B drops, C bounty, D draft comment, E dead fields (until, cpStats.calls, score win), F exports (FX_CALLS, MEDALS), G SHIELD_PACE + NIGHT, then golden, then repro checks for crew/cache, then browser.
+
+## A reinforce-unlandable-target-charged: FIXED e67efe8
+support.js: new canLand(x, y) beside canSupport (same 90-point spiral as the landing, rifleman's canPlace); callSupport returns false before charging when kind === 'reinforce' && !canLand.
+Check: scratchpad/fsem2/support.mjs <root> (output before: fsem2/support-before.txt). Before: reinforce at (306, 10) returned true, cp 10 -> 6, landed 0. After: returned false, cp stays 10, ready 0; court (936, 676) still lands 30. canLand vs the spiral on an 8 m grid incl. 40 m beyond the world: 24,700 points, 0 disagree.
+Not done: toast in main.js:438 (app team's file).
+
+## B drops-spawn-at-untested-point: FIXED (commit after e67efe8, see git log)
+support.js _drops: crate moved only to a candidate that passes canPlace (12 candidates, as the checker's plan), else stays at drop point; clamped to [4, W-4] x [4, H-4]. callSupport refuses 'supply' aimed outside that box before charging.
+Check: fsem2/support.mjs B lines: off-world W/E/N now return false, cp stays 10, no crates. Inner court (968, 724): crates 9.0 and 10.0 m off (were 29.9 and 25.2), still canPlace false (owner's rule). fsem2/drops-eq.mjs: 40,016 drop points on a 6 m grid, same spot at 24,647 (all that had a placeable spot), 15,369 fall-through; outside the world old 2,054, new 0.
+
+Next: C bounty (sim.js kill), D draft comment, E dead fields, F exports, G constants, golden.
+
+## C bounty-at-cap-reported-in-full: FIXED 270b55b
+sim.js kill: got = min(amt, max(0, cpCap - cp)); cpStats.bounty/earned += got; 'cp' event only when got > 0, carrying got. cp computed as before.
+Check (fsem2/support.mjs C lines): at the cap before: bounty +0.3627, events [0.073, 0.29]; after: +0, no events; 0.1 under the cap: +0.1, event 0.1; at 5: +0.2902 as before.
+
+## D draft-radius-never-applied: FIXED (comments only) 21a4647
+engines.js: comment on DRAFT_R2 and on _draft's doc line. Scan untouched (balance: owner).
+
+## E support-dead-fields: PARTLY 3f4bb77
+Done: transport `until` (support.js literal and the st 0 -> 1 line), cpStats.calls (sim.js, support.js), scoreBattle().win (score.js).
+Not done here: support[k].max (removed on part6-app 4ba8c2e, same line), FxQueue.dropped (removed on part6-render a7b2711, same lines), SUPPORT `def: 4` x4 in config.js + `?? SUPPORT[k].def` in sim.js + config.js comment naming `def` (part6-app changed the air row and the support[k] line: do after the merge).
+
+## F fxqueue-score-unneeded-exports: FIXED 754eadb (grep of all four worktrees: no import of FX_CALLS or MEDALS)
+
+## G engines-support-magic-numbers: FIXED (commit after 754eadb): config.js SHIELD_PACE, NIGHT; used in sim.js (2), engines.js, director.js, score.js, DEFAULT_OPTIONS.dawn. Grid part: 3e1884d.
+
+Next: full golden (must equal golden-last.txt), headless verify, then repro checks for crew-pulled (ca0c33f) and stale cache slot (4604b6b), then browser checks (smoke, uicheck, maplint).
+
+## Checks after the seven commits (HEAD 36deac9)
+- Full golden: notes/golden-support-engines-misc-1.txt, identical line for line to golden-last.txt as it stood (7 of 13 differ from the baseline, all from earlier agents' fixes). Copied over golden-last.txt.
+- headless first-night --max 300 --policy auto --verify: "deterministic: hash 96a7c00f reproduced".
+- crew-pulled-into-wall-cells (ca0c33f): checker's instrumented battle pointed at this worktree (fsem2/battle.mjs siege-train 1 -> fsem2/battle-siege.json): carriers in wall cells 0 (was 8), released on the walk 0 (was 8), ladders up 16, loss at 885.5 s. Bounty in the same run: 0 clipped bounties counted (was 8), cpStats.earned 20 = cp 20.
+- supply-stale-cache-slot (4604b6b): fsem2/cache.mjs. Original checkout: rifleman takes the dead cache's slot 392, is drained and killed, "Ammo cache empty". This worktree: he gets slot 4278, alive with 60 rounds, _supply sees 0 live non-cache entries. No type guard added (not needed).
+
+Next: smoke.js on 5420, screenshots, uicheck, maplint; a page check of the Reinforce refusal if cheap.

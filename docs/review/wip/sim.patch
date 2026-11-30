@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/60] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/66] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/60] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/66] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/60] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/66] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/60] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/66] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/60] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/66] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/60] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/66] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/60] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/66] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/60] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/66] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/60] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/66] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/60] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/66] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/60] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/66] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/60] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/66] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/60] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/66] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/60] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/66] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1139,7 +1139,7 @@ index cdfd77a..58b1b51 100644
 From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:54:04 +0000
-Subject: [PATCH 15/60] The survivors of a siege tower destroyed or stuck on
+Subject: [PATCH 15/66] The survivors of a siege tower destroyed or stuck on
  its way form a company of their own, not part of the misc group
 
 kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
@@ -1182,7 +1182,7 @@ index db66d1c..31b0bc1 100644
 From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:57:11 +0000
-Subject: [PATCH 16/60] A siege tower left without a crew at the foot of the
+Subject: [PATCH 16/66] A siege tower left without a crew at the foot of the
  wall lets its company out after 40 s, as one left short of it does
 
 The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
@@ -1223,7 +1223,7 @@ index 31b0bc1..238ea69 100644
 From bfe820f768327534dc4a74101739d978076e2d5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:49:58 +0000
-Subject: [PATCH 17/60] The price of a shut door in a path is DOOR_COST,
+Subject: [PATCH 17/66] The price of a shut door in a path is DOOR_COST,
  exported from sim.js, in warlord.js's field solve too (it wrote 310)
 
 cfl-f1
@@ -1285,7 +1285,7 @@ index 58b1b51..049793a 100644
 From 0ee1ae0afb7f88035429e9dbf4866c1c70b5bc8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:50:52 +0000
-Subject: [PATCH 18/60] The field slots F_RING and F_POSTG are defined once, in
+Subject: [PATCH 18/66] The field slots F_RING and F_POSTG are defined once, in
  warlord.js, and lashed.js imports them; sim.js tests a field past the back
  doors as > F_POST, not >= 6
 
@@ -1365,7 +1365,7 @@ index 049793a..58e23f1 100644
 From 5e55c69fb9822f7e2e6bd5d54194e55f60f6da61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:08 +0000
-Subject: [PATCH 19/60] sim.js names the company modes F_MARCH, F_LOOSE and
+Subject: [PATCH 19/66] sim.js names the company modes F_MARCH, F_LOOSE and
  F_STAND, imported from company.js, where it compared gForm with 1, 2 and 3
 
 The state numbers in company.js and lashed.js were named by 3e1884d.
@@ -1435,7 +1435,7 @@ index 089eb3f..3b5dcc5 100644
 From 1ce38d33155012817e060922d57c33ec8a55d031 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:16 +0000
-Subject: [PATCH 20/60] DX and DY in flow.js and LASHED_COST in lashed.js are
+Subject: [PATCH 20/66] DX and DY in flow.js and LASHED_COST in lashed.js are
  no longer exported: no other file uses them
 
 company.js keeps F_MARCH, F_LOOSE and F_STAND exported, as sim.js now imports them.
@@ -1481,7 +1481,7 @@ index fa66b4c..b6c4442 100644
 From 6465220a28b2da685f9ab745edc2be2b083fa656 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:38 +0000
-Subject: [PATCH 21/60] Dead code in company.js removed: an unused tg kept
+Subject: [PATCH 21/66] Dead code in company.js removed: an unused tg kept
  quiet with void, a min that never bit, a test that was always true, a branch
  whose result was overwritten, _gapSeek's unread return value and
  _groundDefNear's unread _ndx/_ndy
@@ -1579,7 +1579,7 @@ index 84f7a7d..e1eaedd 100644
 From 93ded57ad76f52a65a88beae45381f88c6138e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:47 +0000
-Subject: [PATCH 22/60] Comments corrected: mode 3 is also the halt at the
+Subject: [PATCH 22/66] Comments corrected: mode 3 is also the halt at the
  forming-up line; _gapSeek takes any open cell beside the wire; MATE_WAIT
  counts from when the pair was made, not from when the mate stopped closing
 
@@ -1636,7 +1636,7 @@ index b6c4442..b62a2c7 100644
 From eeba74da4f2749c80eaefcb00e049a6d47e642c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:02 +0000
-Subject: [PATCH 23/60] navGround is built once in the constructor beside
+Subject: [PATCH 23/66] navGround is built once in the constructor beside
  navOrc, not lazily by the same expression in lashed.js and warlord.js
 
 cfl-f11
@@ -1694,7 +1694,7 @@ index 58e23f1..c4c5d06 100644
 From 9fd165a73b8601d864b3868db09c0e652238e443 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:08 +0000
-Subject: [PATCH 24/60] _ringHeadAt tests mseg once: it is map.seg, so the
+Subject: [PATCH 24/66] _ringHeadAt tests mseg once: it is map.seg, so the
  second test was the same one
 
 cfl-f5
@@ -1725,7 +1725,7 @@ index 4c0d931..eed1a96 100644
 From fcff4e33fc4be585c1c3f95ac8aad677d3e6f8ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:12 +0000
-Subject: [PATCH 25/60] lashed.js reads a ladder crew's least from the unit
+Subject: [PATCH 25/66] lashed.js reads a ladder crew's least from the unit
  table, as sim.js and company.js do, in place of a literal 2
 
 cfl-f12
@@ -1774,7 +1774,7 @@ index eed1a96..a48dba5 100644
 From 1bebc373ad6e6301915cefeeca7b919e34fb547e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:19 +0000
-Subject: [PATCH 26/60] FlowSolver ignores a source on an impassable cell:
+Subject: [PATCH 26/66] FlowSolver ignores a source on an impassable cell:
  seeded, its neighbors came out 8192 too far and the field led away from it
 
 cfl-f13
@@ -1815,7 +1815,7 @@ index 61342e8..18dc9d3 100644
 From 1f07b4b7eabb32b964fc507fbe2b6a1f97c9d441 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:34 +0000
-Subject: [PATCH 27/60] MAXG is defined once, in morale.js, which hands out the
+Subject: [PATCH 27/66] MAXG is defined once, in morale.js, which hands out the
  group numbers; company.js and platoon.js import it
 
 The defender-grid part of the finding was done in 3e1884d.
@@ -1879,7 +1879,7 @@ index f3e0f02..38bfb39 100644
 From 811c3632f01833fcf6266fe24dfdb68919151e89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:58:11 +0000
-Subject: [PATCH 28/60] One man counts for at most 20 m in his company's
+Subject: [PATCH 28/66] One man counts for at most 20 m in his company's
  roll-call, so that one or two stragglers far behind no longer halt the whole
  company and dissolve it
 
@@ -1953,7 +1953,7 @@ index 592c65f..f5551e0 100644
 From cf87d876f33e49cebf8c63e9a654a5defa31b8dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:03:05 +0000
-Subject: [PATCH 29/60] A man in a rock cell may step off it only onto open
+Subject: [PATCH 29/66] A man in a rock cell may step off it only onto open
  ground level with it or below: no longer up the Hornburg's rock to the shelf
  under the ring wall
 
@@ -1991,7 +1991,7 @@ index c8bf355..4eb8f68 100644
 From 25300008215ec2e2211e95718ea02091ecd87777 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:05:01 +0000
-Subject: [PATCH 30/60] A company's trail point is dropped where the front rank
+Subject: [PATCH 30/66] A company's trail point is dropped where the front rank
  crossed the 1.5 m mark, not a step past it, so a marching company is as deep
  as gDepth says
 
@@ -2041,7 +2041,7 @@ index f5551e0..2723ddd 100644
 From eb3f361e175e9dabcb14d69cbb491ee2cfb4f8fe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:11:26 +0000
-Subject: [PATCH 31/60] A company's stall clock is cleared while it stands
+Subject: [PATCH 31/66] A company's stall clock is cleared while it stands
  halted or loose, so it no longer dissolves the tick it steps off after a halt
 
 Count of company-ticks holding a stale stall clock while not marching: garrison stand-in commander 16586 -> 0, three-hundred 10071 -> 0.
@@ -2077,7 +2077,7 @@ index 2723ddd..021d9cb 100644
 From abc0e871912a5d368c40315d55b46dfe300599b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:18:01 +0000
-Subject: [PATCH 32/60] A company that re-forms from loose order asks for a
+Subject: [PATCH 32/66] A company that re-forms from loose order asks for a
  fresh share-out of the frontage, in place of keeping a slot from one it took
  no part in
 
@@ -2118,7 +2118,7 @@ index 021d9cb..11c532a 100644
 From 20d7bff9802fab23f1bf03857c6e9ac745a5e640 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:20:01 +0000
-Subject: [PATCH 33/60] _headTarget's prefilter lets through a ladder head up
+Subject: [PATCH 33/66] _headTarget's prefilter lets through a ladder head up
  to range + 10 m away, as the 10 m look round the head allows; bd + 400 was a
  margin of about 2 m
 
@@ -2155,7 +2155,7 @@ index a48dba5..13e07dc 100644
 From 153ca0df442fa6c29646147cc566d818084b659f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:47:57 +0000
-Subject: [PATCH 34/60] platoon.js no longer tests a defender group for a rout
+Subject: [PATCH 34/66] platoon.js no longer tests a defender group for a rout
  state it can never hold: morale.js gives the garrison's groups G_OK or
  G_SHAKEN only; _orcMassNear's fallback range inside `if (w)` is dropped
 
@@ -2216,7 +2216,7 @@ index 38bfb39..c5a2cb2 100644
 From 07108662af5beca9d13ef36cd4418ce478bd0a3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:08 +0000
-Subject: [PATCH 35/60] platoon.js comments corrected: a platoon looks round
+Subject: [PATCH 35/66] platoon.js comments corrected: a platoon looks round
  every 2 s, not twice a second; the remnant rule applies to manual platoons
  too; a party's record also holds k, lx, ly
 
@@ -2282,7 +2282,7 @@ index c5a2cb2..2de7f86 100644
 From 39e88c0b7292027f8c8a81eb08c1dc673609f7e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:25 +0000
-Subject: [PATCH 36/60] A platoon's morale is kept at 0 or above when its cap
+Subject: [PATCH 36/66] A platoon's morale is kept at 0 or above when its cap
  goes below it: six breaks stored -8, shown as "Morale -8%"
 
 The two ends of the clamp are tested one after the other, not as either-or. The cap itself is unchanged.
@@ -2317,7 +2317,7 @@ index afb5156..25140b2 100644
 From 958d347ec1c6456aea8e0221dc112109473f7410 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:31 +0000
-Subject: [PATCH 37/60] isPlatoon removed from platoon.js: nothing imports it,
+Subject: [PATCH 37/66] isPlatoon removed from platoon.js: nothing imports it,
  and main.js makes the same test where it selects a platoon
 
 isplatoon-unused
@@ -2347,7 +2347,7 @@ index 2de7f86..43ec13a 100644
 From 927e0383b75811673cfb57bc429a95cdc3727190 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:47 +0000
-Subject: [PATCH 38/60] docs/engine-redesign.md: the return to post after 30 s
+Subject: [PATCH 38/66] docs/engine-redesign.md: the return to post after 30 s
  is a ground reserve's; a platoon shifted along its wall stays where it went,
  as the code has it
 
@@ -2386,7 +2386,7 @@ index 1a721d2..66b70c3 100644
 From 61493a6b6b7701f8780d24ea821536c3df54ed6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:55:44 +0000
-Subject: [PATCH 39/60] A platoon gone back for ammo leaves the re-arming task
+Subject: [PATCH 39/66] A platoon gone back for ammo leaves the re-arming task
  when there is nothing left to draw, and a return to post that could not start
  no longer wipes the post
 
@@ -2457,7 +2457,7 @@ index 43ec13a..7deb6ff 100644
 From 60edeaaca74616775b2ebc8bcb2137586d918f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:58:21 +0000
-Subject: [PATCH 40/60] A platoon sent to the Hornburg, by a fall-back or a
+Subject: [PATCH 40/66] A platoon sent to the Hornburg, by a fall-back or a
  rout, gives up its auto task and its remembered post: it no longer walks back
  out
 
@@ -2496,7 +2496,7 @@ index 4eb8f68..98e58fb 100644
 From b5a51d89798521c2b86f0a07e3afaeee2b862323 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:08:38 +0000
-Subject: [PATCH 41/60] A ladder party's recall takes only the men still posted
+Subject: [PATCH 41/66] A ladder party's recall takes only the men still posted
  at that ladder: one ordered elsewhere since keeps his new place
 
 The recall sent every living party man to the party's old post, whatever had been ordered since: a move by the
@@ -2541,7 +2541,7 @@ index 7deb6ff..94e4fe9 100644
 From 88e417298a2c5926573d9b9b919dd172e7a20cca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:11:14 +0000
-Subject: [PATCH 42/60] A platoon joined from small formations is exempt or not
+Subject: [PATCH 42/66] A platoon joined from small formations is exempt or not
  by its size once joined, not by the first formation's
 
 A formation of fewer than five men is placed as an exempt group (no morale, no pinning, no moves of its own, not
@@ -2586,7 +2586,7 @@ index 94e4fe9..2338895 100644
 From b693eaedd26b8b1d8bb67efdd313421381bfde63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:14:12 +0000
-Subject: [PATCH 43/60] An auto platoon's post is where the man nearest its
+Subject: [PATCH 43/66] An auto platoon's post is where the man nearest its
  centroid stands, not the centroid, which for a platoon along a bowed wall is
  off the walk
 
@@ -2676,7 +2676,7 @@ index 2338895..090159a 100644
 From bc38b50b398c0ff74c0eac31d06f85407928a864 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:16:26 +0000
-Subject: [PATCH 44/60] The search for the nearest man to send to a ladder
+Subject: [PATCH 44/66] The search for the nearest man to send to a ladder
  passes over mortar gunners: a battery nearest the ladder gave no party at all
 
 A battery of six or more mortars on a wall walk is an auto group like a platoon, so its gunner could be the nearest
@@ -2713,7 +2713,7 @@ index 090159a..0093262 100644
 From be6ac0a0d0773e411125d34313a31262f3206244 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:18:39 +0000
-Subject: [PATCH 45/60] The rout and the ordered fall-back share one test for a
+Subject: [PATCH 45/66] The rout and the ordered fall-back share one test for a
  man outside the Hornburg: a platoon that breaks on a bastion of the ring
  stays on it
 
@@ -2795,7 +2795,7 @@ index 98e58fb..fc9f145 100644
 From 7144cf45fc71474857c5d04fc08684ce5df83c14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:20:46 +0000
-Subject: [PATCH 46/60] A remnant joins a platoon in its own court of the
+Subject: [PATCH 46/66] A remnant joins a platoon in its own court of the
  Hornburg only, as formations are joined when the battle opens
 
 _remnant matched on the level alone, which cannot tell the courts apart: a remnant in the outer court joined a
@@ -2854,7 +2854,7 @@ index 0093262..e4e1624 100644
 From 706c0a70ebbea9b177ea27da465011af262f5858 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:00:40 +0000
-Subject: [PATCH 47/60] A horde with no line troops goes in at once: warg
+Subject: [PATCH 47/66] A horde with no line troops goes in at once: warg
  riders alone were held in reserve for a breach nothing on the field could
  make, and loosed to hunt they halted at the forming-up line for good
 
@@ -2887,7 +2887,7 @@ index c4c5d06..affa930 100644
 From 65054826038dc0df79a90ce4d230711bb585ea03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:01:22 +0000
-Subject: [PATCH 48/60] A wave all on the field whose line troops are dead
+Subject: [PATCH 48/66] A wave all on the field whose line troops are dead
  before it stepped off counts as gone in: its warg riders, loosed at a breach
  or to hunt, were halted at the forming-up line while other waves still waited
 
@@ -2947,7 +2947,7 @@ index affa930..6a40fec 100644
 From 3fb1db8c092f1e8553e8f1f77af39850b70a5875 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:16 +0000
-Subject: [PATCH 49/60] Uruk captains put down together are a group each, and
+Subject: [PATCH 49/66] Uruk captains put down together are a group each, and
  the warlord lends a captain only where that narrows the gap: a formation of
  two went back and forth between forces every 31 s
 
@@ -3002,7 +3002,7 @@ index 6a40fec..08c2f8b 100644
 From f568054962bf33cb83248d022471e9bea6ecaf18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:40 +0000
-Subject: [PATCH 50/60] The note that the warg riders are waiting for a breach
+Subject: [PATCH 50/66] The note that the warg riders are waiting for a breach
  is held back while they are out hunting
 
 wl-waiting-note-while-hunting
@@ -3033,7 +3033,7 @@ index 08c2f8b..aadc0e3 100644
 From 462db8d4bc5e7f8305f1de99ab5c6d50ddcf1c0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:47 +0000
-Subject: [PATCH 51/60] At a rout the waves still waiting are dropped from the
+Subject: [PATCH 51/66] At a rout the waves still waiting are dropped from the
  director's list, so the HUD no longer counts down to one that has melted away
 
 dir-next-wave-after-rout
@@ -3063,7 +3063,7 @@ index 49defdc..5933b95 100644
 From b62eecc03d73bea13466a94680425ae307b11f56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:03:49 +0000
-Subject: [PATCH 52/60] Leftovers of per-formation step-off timing removed from
+Subject: [PATCH 52/66] Leftovers of per-formation step-off timing removed from
  warlord.js: travel(), wl.gdef and the loop in _wlStart that set again the
  waits _spawnGroup had set; the comments now say a wave halts at the
  forming-up line
@@ -3178,7 +3178,7 @@ index aadc0e3..66ef928 100644
 From 47321df88c5bfa2e7bdc49bd94b2d36aaa1f4a6d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:04:34 +0000
-Subject: [PATCH 53/60] Director state that was written and never read is
+Subject: [PATCH 53/66] Director state that was written and never read is
  removed: a wave's left and depth, dir.aimY and its fallback in the ladder
  aim, waveInfo's eta, lullS and next.note, and the import of C; waveInfo's
  comment lists what it returns
@@ -3328,7 +3328,7 @@ index 66ef928..f0b8a1a 100644
 From 7d7dab090c2a4c14183340f22d6bfde3ccbfbf95 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:01 +0000
-Subject: [PATCH 54/60] _captain no longer sums a total it never reads, and
+Subject: [PATCH 54/66] _captain no longer sums a total it never reads, and
  tests a company once for both passes; a wave's plan no longer stores its
  kind, which nothing read
 
@@ -3382,7 +3382,7 @@ index f0b8a1a..239bce6 100644
 From ffa5592841291b34bb7b3a5811c24bb5879c492c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:35 +0000
-Subject: [PATCH 55/60] The gate and the back doors as a force's objective are
+Subject: [PATCH 55/66] The gate and the back doors as a force's objective are
  SEC_GATE and SEC_POST, beside SEC_RING in warlord.js, where warlord.js,
  sim.js and company.js wrote 3, 4 and 5
 
@@ -3532,7 +3532,7 @@ index 239bce6..0e8bf82 100644
 From 3a7d59a640f508a19dee33cc36b9fbf223a2a15e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:53 +0000
-Subject: [PATCH 56/60] warlord.js comment corrected: a sector must be quiet
+Subject: [PATCH 56/66] warlord.js comment corrected: a sector must be quiet
  for seven looks running before the horde surges at it, not two
 
 wl-comments-out-of-step
@@ -3563,7 +3563,7 @@ index 0e8bf82..6b36931 100644
 From 8d59d339066855fd42252728b30f50dc706b0173 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:10:03 +0000
-Subject: [PATCH 57/60] A wave planned for the Hornburg's back doors and ring
+Subject: [PATCH 57/66] A wave planned for the Hornburg's back doors and ring
  while the Deeping Wall was given up turns on the wall when it comes on after
  the wall is manned again, as the forces already on the field do
 
@@ -3598,7 +3598,7 @@ index 6b36931..840e63c 100644
 From e50f01fb24180826888f0396d5bab1f361bfd2a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:13:53 +0000
-Subject: [PATCH 58/60] A wave with a ram aimed at the center puts its northern
+Subject: [PATCH 58/66] A wave with a ram aimed at the center puts its northern
  force on the center with the middle one: half the time the southern force was
  picked, and then sent to cover the ram, leaving one force on the main effort
 
@@ -3642,7 +3642,7 @@ index 840e63c..f545e6b 100644
 From 762accc71f5da03f236eeb4f4469f78aa5ecc521 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:19:22 +0000
-Subject: [PATCH 59/60] The late wheel is spent by a force of the main effort
+Subject: [PATCH 59/66] The late wheel is spent by a force of the main effort
  only: a supporting force first within sight of the wall used up the wave's
  one look without looking
 
@@ -3679,7 +3679,7 @@ index f545e6b..b41c6a7 100644
 From e67efe8d2c20e4b14c8cfe8fb8f82a968d946575 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:01:09 +0000
-Subject: [PATCH 60/60] Reinforce aimed where nobody can stand is refused, not
+Subject: [PATCH 60/66] Reinforce aimed where nobody can stand is refused, not
  charged: the call took its 4 command points and its cooldown, the helicopter
  came and went, and no one got off
 
@@ -3718,6 +3718,417 @@ index 6aad196..9114ae9 100644
      const s = this.support[kind];
      if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
      this.cpStats.calls++;
+-- 
+2.43.0
+
+
+From 60150016795457bc3ac04f4793b78df39c095162 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:02:02 +0000
+Subject: [PATCH 61/66] A crate with no spot to stand on comes down at the drop
+ point, inside the world: it went to a twelfth point 28 m off that was never
+ tested, and Resupply called beyond the map's edge is refused
+
+_drops left x, y at the last candidate when the drop point and the eleven tested round it all failed canPlace, so
+a drop into the inner court landed 25 to 30 m from the aim on ground just as closed to a crate, and a call on the
+rendered margin put crates outside the world (defBox[0] went to -68.9). The search now moves the crate only to a
+spot that passes (the twelfth is tested too), keeps the drop point otherwise, and holds it 4 m inside the edge;
+callSupport refuses 'supply' aimed outside that before charging. Over a 6 m grid of 40,016 drop points the crate
+lands where it did at every point that had a placeable spot (24,647); the 15,369 others had none, old or new,
+and 2,054 of the old ones were outside the world, none now. Whether a crate may stand in the inner courts at all
+is a rule left to the owner: one dropped there still lands there.
+
+drops-spawn-at-untested-point
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/support.js | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/support.js b/src/sim/support.js
+index 9114ae9..270e39c 100644
+--- a/src/sim/support.js
++++ b/src/sim/support.js
+@@ -94,6 +94,7 @@ export const supportMethods = {
+     if (!this.canSupport(kind)) return false;
+     // a call that could land nobody (aimed into the cliffs, or off the map) is refused, not charged
+     if (kind === 'reinforce' && !this.canLand(x, y)) return false;
++    if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false; // (nor is a drop outside the world)
+     const s = this.support[kind];
+     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
+     this.cpStats.calls++;
+@@ -219,7 +220,10 @@ export const supportMethods = {
+       dr.t += DT;
+       if (dr.t >= dr.T) {
+         let { x, y } = dr;
+-        for (let a = 0; a < 12 && !canPlace(this.map, UNITS[U.crate], x, y); a++) { x = dr.x + Math.cos(a) * (6 + a * 2); y = dr.y + Math.sin(a) * (6 + a * 2); }
++        const cr = UNITS[U.crate];
++        // where it came down will not hold a crate: the first spot round it that will, or failing all of them the drop point itself
++        if (!canPlace(this.map, cr, x, y)) for (let a = 0; a < 12; a++) { const tx = dr.x + Math.cos(a) * (6 + a * 2), ty = dr.y + Math.sin(a) * (6 + a * 2); if (canPlace(this.map, cr, tx, ty)) { x = tx; y = ty; break; } }
++        x = Math.max(4, Math.min(WORLD_W - 4, x)); y = Math.max(4, Math.min(WORLD_H - 4, y));
+         this.spawn(U.crate, x, y, this.rand() * 6.28, this.miscGroup[DEF]);
+         this.fx.dust(x, y, this.map.groundZ(x, y), 3);
+       } else this.drops[k++] = dr;
+-- 
+2.43.0
+
+
+From 270b55bfa2b14d4d5ab900ea5bca443692f0b2ee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:02:35 +0000
+Subject: [PATCH 62/66] A bounty counts and shows only what the pool had room
+ for: with command points at the cap it was added to cpStats and drawn as "+N
+ CP" on the map though nothing was banked
+
+kill adds `got`, the part of the bounty under cpCap, to cpStats.bounty and cpStats.earned and to the 'cp' event,
+and pushes no event when that is nothing; cp itself is computed as before. Garrison with the pool full: a troll
+and a captain killed gave bounty +0.3627 and events of 0.073 and 0.29 before, +0 and no event now; 0.1 below the
+cap a captain gives +0.1; at 5 he gives the whole 0.29 as before.
+
+bounty-at-cap-reported-in-full
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index b381d80..9092231 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -321,9 +321,10 @@ export class Sim {
+         this.stats.kills[key] = (this.stats.kills[key] || 0) + 1;
+         this.stats.lostOrc[d.key] = (this.stats.lostOrc[d.key] || 0) + 1;
+         if (this.bountyUnit && BOUNTY[d.key]) {
+-          const amt = this.bountyUnit * BOUNTY[d.key];
+-          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += amt; this.cpStats.earned += amt;
+-          this.events.push({ type: 'cp', amt, x, y });
++          // (only what the pool had room for is counted and shown, as with the trickle in step)
++          const amt = this.bountyUnit * BOUNTY[d.key], got = Math.min(amt, Math.max(0, this.opt.cpCap - this.cp));
++          this.cp = Math.min(this.opt.cpCap, this.cp + amt); this.cpStats.bounty += got; this.cpStats.earned += got;
++          if (got > 0) this.events.push({ type: 'cp', amt: got, x, y });
+         }
+       }
+       if (d.role === R.LADDER || d.role === R.TOWER) {
+-- 
+2.43.0
+
+
+From 21a4647dec05183a6b8fd151e62f506f59d0eeb2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:02:35 +0000
+Subject: [PATCH 63/66] engines.js says how far the crew draft reaches: the 3 x
+ 3 block of 16 m cells round the engine, 16 to 32 m each way, where DRAFT_R2
+ read as 45 m all round
+
+Comments only. The scan is left as it is: widening it to a true 45 m lets engines find crews sooner, which is a
+change to the balance for the owner (it would scan three cells each way and move every recorded battle).
+
+draft-radius-never-applied
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/engines.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index 1c6e356..a6472b7 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -14,6 +14,8 @@ import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as
+ 
+ import { LASHED_GAP } from './lashed.js';
+ 
++// Hands are drawn from the 3 x 3 block of 16 m attacker cells round the engine, so the reach is 16 to 32 m each way by where it stands in its
++// cell, not 45 m all round: this only trims the block's far corners. (A true 45 m would scan three cells each way, and engines would find crews sooner.)
+ const DRAFT_R2 = 45 * 45;
+ 
+ export const engineMethods = {
+@@ -47,7 +49,7 @@ export const engineMethods = {
+     return v;
+   },
+ 
+-  /** Find hands for engine e among the troops standing or marching close by. */
++  /** Find hands for engine e among the troops standing or marching close by: in its cell of the attacker grid and the eight round it (see DRAFT_R2). */
+   _draft(e, d) {
+     if (this.time < this.eNoDraft[e]) return;
+     const cr = d.crew, x = this.x[e], y = this.y[e];
+-- 
+2.43.0
+
+
+From 3f4bb77dcd08a7dab51afc2a6c803db429a9da8c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:02:57 +0000
+Subject: [PATCH 64/66] Fields written and never read are removed: the
+ transport helicopter's `until`, cpStats.calls and the `win` in scoreBattle's
+ result
+
+A transport leaves when its platoon is off or its 90 tries are spent, so only the gunships take `until`. Nothing
+reads cpStats.calls (headless prints the stand-in commander's own tally) or scoreBattle().win (the callers read
+sim.result.win). The rest of this finding is on other branches or waits for them: support[k].max is removed on
+part6-app (4ba8c2e) and FxQueue.dropped on part6-render (a7b2711), on the same lines; SUPPORT's `def` and the
+`?? SUPPORT[k].def` that reads it stay until those are merged, since part6-app has changed both lines.
+
+support-dead-fields
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/score.js       | 2 +-
+ src/sim/sim.js     | 2 +-
+ src/sim/support.js | 5 ++---
+ 3 files changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/src/score.js b/src/score.js
+index d28258a..c40a751 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -43,5 +43,5 @@ export function scoreBattle(sim, req) {
+   }
+   const total = lines.reduce((a, l) => a + l[1], 0);
+   const medal = r.win ? MEDALS.find((m) => total >= m.min) : null;
+-  return { total, medal, lines, win: r.win };
++  return { total, medal, lines };
+ }
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 9092231..fb70cd7 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -148,7 +148,7 @@ export class Sim {
+     const sb = !!this.opt.sandbox;
+     for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, max: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+     this.cp = sb ? 0 : this.opt.cpStart;
+-    this.cpStats = { earned: this.cp, bounty: 0, spent: 0, calls: 0 };
++    this.cpStats = { earned: this.cp, bounty: 0, spent: 0 };
+     this.bountyUnit = 0;
+     this._cand = new Int32Array(24);
+     this.defBox = [0, 0, 0, 0]; this.orcMaxX = 0;
+diff --git a/src/sim/support.js b/src/sim/support.js
+index 270e39c..b7012ac 100644
+--- a/src/sim/support.js
++++ b/src/sim/support.js
+@@ -97,7 +97,6 @@ export const supportMethods = {
+     if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false; // (nor is a drop outside the world)
+     const s = this.support[kind];
+     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
+-    this.cpStats.calls++;
+     s.ready = this.time + s.cd;
+     const rnd = this.rand;
+     if (kind === 'air') {
+@@ -135,7 +134,7 @@ export const supportMethods = {
+       this.events.push({ type: 'log', text: 'Resupply inbound', cls: 'good', x, y });
+     } else if (kind === 'reinforce') {
+       const sx = WORLD_W + 200, sy = y + 50;
+-      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, until: 0, dropped: 0, grp: this.newGroup(DEF) });
++      this.aircraft.push({ kind: 'transport', x: sx, y: sy, px: sx, py: sy, cx: x, cy: y, rot: Math.PI, t: 0, st: 0, dropped: 0, grp: this.newGroup(DEF) });
+       this.fx.sound('helo', x, y, 1);
+       this.events.push({ type: 'log', text: 'Reinforcements inbound', cls: 'good', x, y });
+     }
+@@ -164,7 +163,7 @@ export const supportMethods = {
+         };
+         if (a.st === 0) {
+           const R0 = a.kind === 'helo' ? 85 : 0;
+-          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; a.until = this.time + (a.kind === 'helo' ? 40 : 5); }
++          if (fly(a.cx + Math.cos(a.phase || 0) * R0, a.cy + Math.sin(a.phase || 0) * R0)) { a.st = 1; if (a.kind === 'helo') a.until = this.time + 40; }
+         } else if (a.st === 1) {
+           if (a.kind === 'helo') {
+             a.phase += 0.32 * DT;
+-- 
+2.43.0
+
+
+From 754eadb7bb445a54469258839016baf354a53cba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:02:58 +0000
+Subject: [PATCH 65/66] FX_CALLS and MEDALS are no longer exported: each is
+ used only in its own file
+
+fxqueue-score-unneeded-exports
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/score.js       | 2 +-
+ src/sim/fxqueue.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/score.js b/src/score.js
+index c40a751..0486506 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -2,7 +2,7 @@
+ 
+ import { ORC } from './config.js';
+ 
+-export const MEDALS = [
++const MEDALS = [
+   { key: 'gold', name: 'Gold', min: 850 },
+   { key: 'silver', name: 'Silver', min: 650 },
+   { key: 'bronze', name: 'Bronze', min: 0 },
+diff --git a/src/sim/fxqueue.js b/src/sim/fxqueue.js
+index f053323..a3cbd31 100644
+--- a/src/sim/fxqueue.js
++++ b/src/sim/fxqueue.js
+@@ -7,7 +7,7 @@
+ // sent from a worker and replayed on the page.
+ 
+ /** Every call the simulation makes on its `fx` (see the "sim-facing API" of render/fx.js). */
+-export const FX_CALLS = ['tracer', 'muzzle', 'explosion', 'melee', 'death', 'dust', 'breach', 'spark', 'pickup', 'trail', 'claymore', 'sound'];
++const FX_CALLS = ['tracer', 'muzzle', 'explosion', 'melee', 'death', 'dust', 'breach', 'spark', 'pickup', 'trail', 'claymore', 'sound'];
+ /** Most calls kept: stepping a battle with nothing playing them back must not grow without end. */
+ const LIMIT = 60000;
+ 
+-- 
+2.43.0
+
+
+From 36deac948304600abf1ab51b2c9480ba656d9144 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 01:03:40 +0000
+Subject: [PATCH 66/66] The pace under locked shields and the length of the
+ night are named once in config.js: SHIELD_PACE (0.7) and NIGHT (1200), where
+ engines.js wrote their product with the Uruk-hai's speed as 3.36 and three
+ files repeated 1200
+
+engines.js caps a ladder carried among locked shields at UNITS[U.uruk].speed * SHIELD_PACE (4.8 * 0.7 is 3.36
+exactly in doubles), and sim.js slows the company by the same constant; the fallback for a battle with no dawn in
+sim.js, director.js and score.js and the default `dawn` read NIGHT. Values are unchanged. The defender grid, the
+third part of this finding, was done in 3e1884d (support.js keeps its own copy there, with the reason).
+
+engines-support-magic-numbers
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/config.js       | 4 +++-
+ src/score.js        | 4 ++--
+ src/sim/director.js | 4 ++--
+ src/sim/engines.js  | 4 ++--
+ src/sim/sim.js      | 6 +++---
+ 5 files changed, 12 insertions(+), 10 deletions(-)
+
+diff --git a/src/config.js b/src/config.js
+index 6b97b85..f629681 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -181,6 +181,8 @@ export const SUPPORT = {
+ export const BOUNTY = { chief: 4, tower: 4, ram: 3, catapult: 2, troll: 1 };
+ export const CAPTAIN_REACH = 1.3; // an Uruk captain's presence carries this much further than his `aura`
+ export const BOUNTY_SHARE = 0.35; // size of the pool, as a fraction of the trickle income up to dawn
++export const SHIELD_PACE = 0.7; // a company with shields locked marches at this share of its pace, and the ladders carried among it keep to that
++export const NIGHT = 1200;     // seconds from the first shot to dawn, and the length reckoned with where a battle has no dawn
+ 
+ export const DEFAULT_OPTIONS = {
+   ammoMult: 1,
+@@ -189,7 +191,7 @@ export const DEFAULT_OPTIONS = {
+   cpRate: 2 / 60, // Command Points gained per second (a whole number a minute)
+   cpCap: 20,      // most that can be banked
+   support: { air: 4, gunship: 4, supply: 4, reinforce: 4 },
+-  dawn: 1200, // seconds until relief arrives (0 = never)
++  dawn: NIGHT, // seconds until relief arrives (0 = never)
+   rout: 0.08, // horde breaks when this fraction remains (0 = fights to the last)
+   morale: true, // companies waver, break and rally
+   seed: 1,
+diff --git a/src/score.js b/src/score.js
+index 0486506..cf62edc 100644
+--- a/src/score.js
++++ b/src/score.js
+@@ -1,6 +1,6 @@
+ // Scoring for challenge battles. Pure: used by the end-of-battle report and the headless harness.
+ 
+-import { ORC } from './config.js';
++import { ORC, NIGHT } from './config.js';
+ 
+ const MEDALS = [
+   { key: 'gold', name: 'Gold', min: 850 },
+@@ -17,7 +17,7 @@ export function scoreBattle(sim, req) {
+   if (!r) return null;
+   const lines = [];
+   const add = (label, pts, detail) => { lines.push([label, Math.round(pts), detail]); };
+-  const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : 1200;
++  const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : NIGHT;
+   if (r.win) {
+     const all = sim.initial[0] + (st.reinforced || 0);
+     const surv = all > 0 ? Math.min(1, sim.defCombat / all) : 0;
+diff --git a/src/sim/director.js b/src/sim/director.js
+index 257b48f..e63e2c4 100644
+--- a/src/sim/director.js
++++ b/src/sim/director.js
+@@ -9,7 +9,7 @@
+ // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
+ // own "advance after" delay exactly as before.
+ 
+-import { DEF, ORC, UNITS, U } from '../config.js';
++import { DEF, ORC, UNITS, U, NIGHT } from '../config.js';
+ import { LAYOUT } from '../layout.js';
+ import { groupBounds, waveSummary } from '../scenarios.js';
+ import { G_ROUT } from './morale.js';
+@@ -37,7 +37,7 @@ export const directorMethods = {
+     if (!reserve.length) return;
+     const sum = waveSummary(groups);
+     const W = sum.length;
+-    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : 1200;
++    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : NIGHT;
+     // the last wave steps off well before dawn and the middle ones are brought forward:
+     // an assault needs time at the wall, not only time to walk to it
+     const span = Math.max(0, dawnEff - Math.max(TAIL, Math.min(520, dawnEff * 0.42)));
+diff --git a/src/sim/engines.js b/src/sim/engines.js
+index a6472b7..7e737da 100644
+--- a/src/sim/engines.js
++++ b/src/sim/engines.js
+@@ -9,7 +9,7 @@
+ //
+ // Also here: defenders throwing a raised ladder back off the wall.
+ 
+-import { CELL, GW, DT, ORC, UNITS, U, R, C, T } from '../config.js';
++import { CELL, GW, DT, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
+ import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+ 
+ import { LASHED_GAP } from './lashed.js';
+@@ -45,7 +45,7 @@ export const engineMethods = {
+     let v = speed * Math.min(1, pts / cr.need);
+     // carried among locked shields, it keeps to their pace; the ladders make a run for it over the last stretch
+     const rush = d.role === R.LADDER && this._fortDist(this.x[i], this.y[i]) < 250;
+-    if (this.stuck[i]) { this.stuck[i]--; if (v > 3.36 && !rush) v = 3.36; }
++    if (this.stuck[i]) { this.stuck[i]--; const pace = UNITS[U.uruk].speed * SHIELD_PACE; if (v > pace && !rush) v = pace; }
+     return v;
+   },
+ 
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index fb70cd7..6d99b6e 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -2,7 +2,7 @@
+ // Units live in structure-of-arrays typed buffers; visual effects are reported
+ // through the `fx` interface and UI notifications through `events`.
+ 
+-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, DEFAULT_OPTIONS } from '../config.js';
++import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
+ import { FlowSolver, DXN, DYN } from './flow.js';
+ import { groupPositions } from '../scenarios.js';
+ import { mulberry } from '../rng.js';
+@@ -182,7 +182,7 @@ export class Sim {
+     if (!sb) {
+       let w = 0;
+       for (const k in BOUNTY) w += BOUNTY[k] * (this.stats.startOrc[k] || 0);
+-      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : 1200)) / w : 0;
++      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : NIGHT)) / w : 0;
+     }
+     this._startMorale();
+   }
+@@ -953,7 +953,7 @@ export class Sim {
+     // with them. Towers, rams and catapults roll on: they are the slow ones the rest are waiting for.
+     if (!el && st === S_MOVE && !this.gForm[g] && x >= this.wl.formX - (i % 5) * 3 && x < this.wl.formX + 50 && this._forming(g) && d.role !== R.TOWER && d.role !== R.RAM && d.role !== R.CATAPULT && !d.cmd && !d.cav) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; }
+     const shut = this.gShield[g] !== 0 || this.time < this.gShieldT[g]; // shields locked, or still coming down
+-    if (this.gShield[g]) speed *= 0.7;
++    if (this.gShield[g]) speed *= SHIELD_PACE;
+     else if (x > this.gCapX[g] && speed > 3.3) speed = 3.3; // keeping behind the shield wall
+     if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
+     // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)
 -- 
 2.43.0
 
