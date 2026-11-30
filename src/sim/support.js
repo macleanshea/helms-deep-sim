@@ -94,6 +94,7 @@ export const supportMethods = {
     if (!this.canSupport(kind)) return false;
     // a call that could land nobody (aimed into the cliffs, or off the map) is refused, not charged
     if (kind === 'reinforce' && !this.canLand(x, y)) return false;
+    if (kind === 'supply' && (x < 4 || y < 4 || x > WORLD_W - 4 || y > WORLD_H - 4)) return false; // (nor is a drop outside the world)
     const s = this.support[kind];
     if (this.opt.sandbox) s.left--; else { this.cp -= s.cost; this.cpStats.spent += s.cost; }
     this.cpStats.calls++;
@@ -219,7 +220,10 @@ export const supportMethods = {
       dr.t += DT;
       if (dr.t >= dr.T) {
         let { x, y } = dr;
-        for (let a = 0; a < 12 && !canPlace(this.map, UNITS[U.crate], x, y); a++) { x = dr.x + Math.cos(a) * (6 + a * 2); y = dr.y + Math.sin(a) * (6 + a * 2); }
+        const cr = UNITS[U.crate];
+        // where it came down will not hold a crate: the first spot round it that will, or failing all of them the drop point itself
+        if (!canPlace(this.map, cr, x, y)) for (let a = 0; a < 12; a++) { const tx = dr.x + Math.cos(a) * (6 + a * 2), ty = dr.y + Math.sin(a) * (6 + a * 2); if (canPlace(this.map, cr, tx, ty)) { x = tx; y = ty; break; } }
+        x = Math.max(4, Math.min(WORLD_W - 4, x)); y = Math.max(4, Math.min(WORLD_H - 4, y));
         this.spawn(U.crate, x, y, this.rand() * 6.28, this.miscGroup[DEF]);
         this.fx.dust(x, y, this.map.groundZ(x, y), 3);
       } else this.drops[k++] = dr;
