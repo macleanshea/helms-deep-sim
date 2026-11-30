@@ -32,10 +32,28 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
       changes how battles are lit, not how they play; undo in `src/render/renderer.js` if unwanted); the Help tab
       "Enemy" against the vocabulary's "Attackers" (left as "Enemy", the owner's earlier choice).
    6. (Done, 6b22859.) CLAUDE.md's two sections on session continuity are one.
-   7. Left for after the sim merge, found by the reviewers: delete the repeated `stats.autoMoves`/`ladderParties`
-      initializer in `src/sim/platoon.js` `_initPlatoons`; in `tools/checks.js` use `R.ARCHER` and `CAP` for the
-      literals `1` and `4` (lines 129 and 170); fold the two config import lines in `src/sim/sim.js`; the unread
-      `spr:` field on the 27 unit rows of `src/config.js` if the sim team's data-tables stage has not removed it.
+   7. Left for after the sim merge (each was held back because two teams' branches touch the same lines, or the
+      file belongs to another team). From the fixers' and reviewers' reports:
+      - `src/sim/platoon.js` `_initPlatoons`: delete the repeated `stats.autoMoves`/`ladderParties` initializer.
+      - `tools/checks.js`: `R.ARCHER` and `CAP` for the literals `1` and `4` (lines 129 and 170); the sector names
+        for `4` and `5` (line 95).
+      - `src/sim/sim.js` and `src/scenarios.js`: fold the split config import lines.
+      - `src/config.js` SUPPORT air row: delete the unread `drag: true` (and see `def: 4` on the same row in
+        `docs/review/notes/fix-support-engines-misc.md`).
+      - The layout key `centre` becomes `center`: `sed -i 's/\bAP\.centre\b/AP.center/g' src/sim/director.js
+        src/sim/warlord.js`, `centre: 480` and the doc line in `src/layout.js`; then `grep -rn centre src` prints
+        nothing (`docs/review/notes/fix-data-tables.md`).
+      - `src/ui/ui.js` 429, 431, 714: the defenders' bar and the report divide by `sim.initial[0]`, which leaves
+        out reinforcements (`hud-strength-ignores-reinforcements`; score.js already uses
+        `sim.initial[0] + st.reinforced`).
+      - `src/main.js`: Reinforce refused by the new `sim.canLand(x, y)` needs its toast.
+      - `docs/engine-redesign.md`: the 45 s `MATE_WAIT` text and "mode 3 is also the halt at the forming-up line"
+        (cfl-f17, cfl-d1); the wording of the two siege tower alerts in `src/sim/sim.js`
+        (`sim-tower-stuck-alert-wording`).
+      - Lint leftovers in sim files: unused `C` in director.js, `travel` and `tot` in warlord.js.
+   8. The sim team's fixes move every golden battle, with win/loss flips both ways along the way (the per-commit
+      outcomes are in the commit messages and `docs/review/notes/fix-*.md`). The matrix in step 4 is what says
+      whether the difficulty moved; do not re-tune by hand before reading it.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
