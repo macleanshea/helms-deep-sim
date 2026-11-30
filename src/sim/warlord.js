@@ -283,7 +283,8 @@ export const warlordMethods = {
       let line = 0, line0 = 0, res = 0;
       for (const f of wl.forces) { if (f.reserve) res += f.n; else { line += f.n; line0 += f.n0; } }
       const waiting = this.dir ? this.dir.reserveN : 0;
-      if ((dawn > 0 && this.time >= dawn - ALLIN) || (!waiting && res > 0 && line0 > 0 && line < 0.25 * line0)) {
+      // (a quarter of the line troops left, or none there ever were: a horde of warg riders alone has nothing to wait for)
+      if ((dawn > 0 && this.time >= dawn - ALLIN) || (!waiting && res > 0 && (!line0 || line < 0.25 * line0))) {
         wl.allIn = true;
         for (let g = 0; g < this.ng; g++) if (this.gTeam[g] === ORC) { this.gOrder[g] = 0; if (this.gWaitT[g] > this.time + 3) this.gWaitT[g] = this.time + 3; }
         for (const f of wl.forces) { f.state = 0; if (f.pend) f.pend.t = this.time; }
