@@ -105,10 +105,6 @@ function runPositions(map, def, g) {
 const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8))));
 
 /**
- * Positions for every unit of a group: rows of `spacing` laid along the group's line.
- * `strict`: attackers are not stood on ground they could never walk off.
- */
-/**
  * A belt of wire, or a row of anti-vehicle obstacles: one piece in every 4 m cell the drawn line passes through, and where
  * the line steps across a corner between two cells, one in a cell beside the corner too. Nothing on foot or on wheels
  * can slip between two pieces. (With a width it fills the whole width; without, `count` pieces in a row.)
@@ -133,6 +129,10 @@ function obstacleRow(map, def, g) {
   return out;
 }
 
+/**
+ * Positions for every unit of a group: rows of `spacing` laid along the group's line.
+ * `strict`: attackers are not stood on ground they could never walk off.
+ */
 export function groupPositions(map, g, strict = false) {
   const def = UNITS[U[g.type]];
   if (def.cls === C.OBST && (def.ob === 'wire' || def.ob === 'av')) return obstacleRow(map, def, g);
