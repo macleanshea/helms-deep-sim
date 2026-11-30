@@ -88,7 +88,8 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
    Hornburg. The owner asked to leave it; the score's "Wall held" carries the cost.
 3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
    garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
-   changing their cost.
+   changing their cost. Part of that lead was the old figure's rounding: since 85112c6 the lab divides by the
+   points fielded (4 tanks are 1,360 pts, counted before as 1,200), and the fixer read 1.59 for the same duels.
 4. **The room check** (`npm run checks lanes`, "room for everyone") fails by one since f31bf77: 6 defenders standing
    in one 2 m cell (limit 5) in the Hornburg Garrison, seed 2, stand-in commander. It is that battle re-rolled
    (f31bf77 changes what the guns answer in the first seconds), not a new jam: at 1018 s five riflemen of one auto
@@ -236,6 +237,9 @@ Part 6 (review and fixes) is in progress; its steps come first. The three older 
   811c363, 61493a6); the reviewers' twenty-seed and twelve-battle comparisons read these as re-rolls with no lean
   (garrison stand-in: mean 171 to 167 of 497 left, wins 16/20 to 19/20), but the keep check's nights show holding
   the wall on The Flood going from 3/3 to 1/3, so the matrix is what decides (Next, step 4).
+- `tools/lab.js`: from 85112c6 the Worth table divides the threat points stopped by the requisition points
+  fielded, both measured, so a new table is not comparable with those recorded in `docs/lab/*.md` (tank, the fixer's
+  figures on the same duels: 1.75, 1.75, 1.70, 1.64 before; 1.55, 1.55, 1.50, 1.59 after).
 - The sim team's reviewers: no regression found in 88 commits (22 fuzzed battles with random orders and support
   calls: no exception; step time no slower); every confirmed finding matched to a commit or an allowed skip, with
   five small leftovers given to the last pass. `npm run checks` on the branch: 23 of 25, "lanes: room for
