@@ -426,8 +426,8 @@ export function buildMap() {
   }
 
   return {
-    type, seg, segments, hm, gz, cz, portal, wallAt, wallLen, keepSlots, stairs, alongStair, tierAt, tier, bastions, flanks, posternHead: rear[2], causeway: cause, rear, causeHalf: CAUSE_HALF, rearHalf: REAR_HALF,
-    GATE, POSTERN, DOOR, CULVERT: culvertSeg, wallTop: Tp, wallJoin: J, streamY, rampZ, causeZ, rearZ,
+    type, seg, segments, hm, gz, cz, portal, wallAt, wallLen, keepSlots, stairs, alongStair, tierAt, tier, bastions, flanks, causeway: cause, rear, causeHalf: CAUSE_HALF, rearHalf: REAR_HALF,
+    GATE, POSTERN, DOOR, CULVERT: culvertSeg, wallTop: Tp, wallJoin: J, streamY, causeZ, rearZ,
     layout: L,
     labels: [
       { x: culv.x + L.labels.wall[0], y: culv.y + L.labels.wall[1], text: 'DEEPING WALL' },
