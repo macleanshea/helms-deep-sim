@@ -35,3 +35,5 @@
 - maplint: 8 of 8 passed.
 - checks stuck lanes intel yoyo (new tree): 8 of 9; FAIL lanes 'room for everyone' 6 in a 2 m cell (limit 5). Base tree 5e3f954 gives the identical FAIL and identical numbers in every lanes line: pre-existing, not this change. (scratchpad/three/wallpost/checks.txt, checks-base-lanes.txt)
 - Next: golden (no --update).
+- golden (no --update): all 13 identical (scratchpad/three/wallpost/golden.txt).
+- Committed measurement record as an empty commit. DONE. Open: return almost never fires in real battles; walk along a crowded wall stops men short (shifts too); ground rule's clock (task 2 counter-attack) still runs during the march (not changed, out of scope).

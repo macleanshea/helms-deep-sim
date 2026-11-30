@@ -43,3 +43,24 @@ Next: cmp.mjs H,A,base when the chain finishes.
 - B in real battles: A counted 55 ladder carrier-ticks off the engine's level (flood 14: 16, three-hundred 1: 39), H 0. H "d2<20 but off level" ladder 25, ram 126 (gate roadedge; men under the causeway by the gate).
 - Road side crossings by in-place men: max 1.22 m (H, flood s20 ladder), 1.24 (A); none over 1.6 in either. wall/cliff/>STEP: 0 in both.
 - Ladders raised (16 battles) H: 14,22,21,29,24,38,23,29,29,18,11,24,41,22,17,13 ; A: 15,20,21,17,24,38,14,29,26,17,10,11,41,27,13,13. Flood mean H 23.50, A 20.17.
+## Step 6: base traces (16 battles) and B on three battles; survey; golden diffs
+- base (cb4870c), Flood 12 seeds: ram in place 8.00 at 1-8 s and 10-25 s, min 8 in every seed; gate 648.6-648.8 s in 7 seeds (684.5 s14, 670.9 s17: slower runs), pace 2.44-2.69.
+  base counts men off the engine's level heavily (ladder 7388, ram 4343 carrier-ticks) and moves men across walls/cliffs/>STEP (1512) and road sides up to 11.67 m (1496 >1.6): no guard.
+- Ladders raised, 16 battles: H 375, base 371, A 344 (Flood mean H 23.50, base 21.33, A 20.17). Not lower than base.
+- Ladder sheds >3 s at road/roadedge (causeway foot): base 1, A 5, B 4 (in 300 s1), H 0. Kept at H; C (the slide) finishes what A began.
+- B alone (flood 22, 14, 300 none 1): hashes 8dda3609 (= A, as claimed), 59203558 (s14 differs from A, as claimed), c496046d (= golden-B line). Counted off level 0 (A: 16, 39).
+  Problem 3 still present at B (ram sheds >3 s at road edge 1, 1, 5; ram still-refused 586/555/953). So B is not the cure of 3; C is.
+- B side effect: three-hundred none 1, H, t802: ladder hand m1726 at cell (242,116) z 3.90 (ground), 0.9 m from his place in plan at (243,116) z 0.11 (3.79 m below, over STEP):
+  not counted (A would count him from the ledge), _move refused, stood 31.3 s holding a slot (ladder 6 assigned, 5 in place) until released. Correct per B's intent; a stuck hand, rare (1 episode in 16 battles).
+- B exposes the old draft fault: men drafted from the ground under the causeway by the gate (300 s1, H, 803 s: m1117 0.7 m from place in plan, 11 m below the ram) are now not counted (A would count them); they hold slots.
+  base had the same "assigned not in place" seconds (s14 33.8 s, 300 27-34 s), so the draft fault is old.
+- Survey (survey.mjs, 4-neighbor road/ground pairs, both elev 0, not cliff): 29 pairs over 0.9 m up to 3.3 m; 11 up to 1.6 m (max 1.56), all at gx 192-197 gy 148-151 (front mouth) and gx 266-269 gy 154-156 (rear ramp).
+  A's comment "only the first cells of the roadway's two mouths are that low" holds (plan's 81/30 counted differently, likely diagonals too).
+- Golden: golden-A = golden-1 (c6134b6) line for line; A->B moves garrison none 1 and 300 none 1; B->C moves 5 (first-night none 1, garrison none 1, garrison auto 1, 300 none 1, 300 auto 2). Messages match.
+## Conclusions
+- A 9b9360f: cures 1 (synth 4->0, 7->0; real crossings max 1.22-1.24 m, none >1.6); 2 and 4 cured in message and comments. No battle moves. Sound.
+- B 47059d8: cures 5 (synth crewPts 3->0, 2->0; real battles counted off level A 55 -> 0). Does not touch 3. Side: rare stuck hand on a ledge; exposes old draft fault. Sound.
+- C 2c8afc2: cures 3 for the right reason (still-refused ram ticks on road 8686 -> 0, replaced by 4084 slides; ram sheds >3 s 21 -> 0; crew 8/8 min 8 to the gate at 648.6-649.3 s vs base 648.6-648.8, A 649.6-652.6).
+  Flaws: its message speaks only of the causeway, but the slide also changes ladder hands at the wall foot (A: 5419 still ticks; H: 6235 slides at cliff end/keep end/center/Hornburg foot, 5 at the culvert); census there clean.
+  Its "the other three are crews shot down" is not the whole story for Flood s11: 3 of 6 assigned were replacements stuck under the causeway (old draft fault), ram crawled with 3 in place.
+- Merge up to 2c8afc2.
