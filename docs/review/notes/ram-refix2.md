@@ -58,3 +58,8 @@ Next: checks crews on tree-C; then commit B (engines.js from tree-B), golden; co
 - Worktree: engines.js with B+C saved to ram/refix2/engines-C.js; tree-B's engines.js put back for commit B.
 - COMMIT B = 47059d8 (golden-B.txt: moves garrison none 1 -> 04979c7c loss 1124 s, three-hundred none 1 -> c496046d loss 821.5 s; map/mesh same). engines-C.js back in the worktree for C.
 - COMMIT C = 2c8afc2 (golden-C.txt = head; 6 of 13 differ from baseline; vs B moves first-night none, garrison none/auto, three-hundred none 1 and auto 2 (win -> loss at 833 s; baseline was a loss at 824.5 s)).
+## Step 12: head 2c8afc2 checks
+- headless --preset garrison --max 300 --policy auto --verify --quiet: deterministic, hash 5e753be5 reproduced (head-verify.txt).
+- maplint 8 of 8 passed. checks crews 2 of 2 (8 s, 0/488, 14%, 51 s, 0 a minute) = tree-C's.
+- smoke (scratchpad/smoke.js, port 5480) -> ram/smoke2/: no page errors; 3-battle.png looked at: battle at 02:00, wave 1 ladder assault, HUD, minimap, command bar drawn normally.
+- Running now: Flood 1-30 on tree-B (the before for C's message, which used A's numbers), then seeds 1, 11, 22 at the head path to confirm = out-C.

@@ -23,3 +23,6 @@
 - Committed 2b71a21 (code + docs).
 - new1.jsonl (24 battles, 4 presets x none/auto x seeds 1-3): 0 returns. Shifts 147 total-ish; platoons that shift keep finding fire; when quiet 30 s after arrival the stay reason was almost always 'inRange' (horde massed within 210 m). Many shifts end by fall-back (gTask cleared by _toKeep) or re-arm.
 - So the real presets barely exercise the return: added a small-horde set (probe arg hordeN, as headless --horde): runsmall.sh, garrison + first-night vs 800 and 1500, none/auto, seeds 1-3, 1500 s max.
+- base1.jsonl vs new1.jsonl (24 battles each): identical in every battle (result, time, defenders, attackers, 142 shifts, 50 arrivals, 0 returns, 46 given up (fall back / re-arm)). The return never fired in the real presets, so no battle moved. stay reasons (new): inRange 81 looks, none 1.
+- Small hordes (800-4000 vs garrison/first-night): almost no shifts (garrison holds; battle ends when the horde is beaten), dropped (runsmall.sh stopped).
+- Experiment NOINRANGE=1 (probe overrides _wallHome on the instance without the 'massed within weapon range' guard) on the 24-battle set -> noir1.jsonl, to see what that guard holds back and whether leaving-in-range then happens.
