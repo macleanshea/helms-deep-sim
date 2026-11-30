@@ -32,3 +32,6 @@
 - clearN.jsonl / clearN.summary (CLEAR=1 synthetic pocket, new tree, 24 battles): shifts 111, arrivals 39, returns 16 (14 home walks finished), arrival->return min 31.7 s (all >= 31.7; one 30.0-idle case had arrival 133.5 s before), ping-pong 0, leaving with attackers in weapon range 0, with ladders 0, men off the wall walk 0, 'stuck' (>6 m from their place when the walk ended) 33 men of the home walks.
 - Stuck looked at (three-hundred none 1, DBG): 14 men idle on the walk 6-27 m short of their places at y~363 where the walk narrows to 2 cells; the move timed out (S_MOVE aux) after 122 s. The shift walks in the same battle: 27 of 100 men short on arrival, walks 125-188 s. So stopping short on a crowded walk is the walk's general behavior (pre-existing for shifts), the return does no worse (14 of 91). Not fixed here; reported.
 - Next: checks stuck lanes intel yoyo; maplint; golden (no --update).
+- maplint: 8 of 8 passed.
+- checks stuck lanes intel yoyo (new tree): 8 of 9; FAIL lanes 'room for everyone' 6 in a 2 m cell (limit 5). Base tree 5e3f954 gives the identical FAIL and identical numbers in every lanes line: pre-existing, not this change. (scratchpad/three/wallpost/checks.txt, checks-base-lanes.txt)
+- Next: golden (no --update).

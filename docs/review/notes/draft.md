@@ -21,3 +21,9 @@ only if worse. No re-tune. golden without --update at end.
 - running 24-battle base: three/draft/runall.sh base -> base.jsonl
 - commit 93ff723: fix (span from DRAFT_R & OCS, tie -> lower index). waiting for base run.
 - base runner died after 9 battles (nohup killed?); resumed with skip=9 via run_in_background. probe gained 'long' list (additive only) from battle 10 on.
+- base 24 done -> base.jsonl. running fix1 (93ff723 snapshot) -> fix1.jsonl
+- BASE 24 battles (node sum.mjs base.jsonl): calls 137852, unseen3 42715, mismatch 25355, wantFail 22448, drafted 29693,
+  cross (straight walk refused by canEnter) 190, neverArrived 3705 (died 2687, released 654, engineGone 334, engineDone 30), neverCross 79,
+  holdingAtEnd 91 (0 cross), never-hold max 359.7 s (siege-train 6), shortNeed 154123 engine-s, shortMin 111845, ladders up 266/773,
+  towers 5/24, rams at gate 12/24, cats firing 65/66. wins 16/24.
+  'inside' (COURT/tier) metric is always 0: through-wall cases show as CROSS (e.g. flood 3 man z4.9 vs ladder z1.1; flood 4 man on way=1).
