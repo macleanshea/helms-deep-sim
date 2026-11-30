@@ -83,3 +83,17 @@ defenders/horde/at-wall curves, gate hits); check every run against its matrix r
   all uruks within 45 m, defenders alive); fellAt (attackers killed per minute by distance band from the works; sim.kill wrapped on the instance as
   tools/headless.js itself does); attackers within 150 m by their company's mode. Hash at 150 s re-checked: after d3981f27, before 92a58b5c.
 - batch.sh now stops between battles if measure/STOP exists. Batch restarted on all 30 seeds (same order). pkill pattern that works: pkill -f batch.sh.
+
+## Step 6. Looked at single arrivals with many men far behind (seeds 1 9 14 22, v3 outputs)
+- Company g88 (uruk, 12 men, wave 2) "arrives" (anchor 53 m from its aim) with ALL its men 140-270 m behind in every run, BEFORE AND AFTER alike,
+  roll-call lag 0 and nobody on the roll. So it is not made by the commit. (Likely the ram's own hands: the ram enters with wave 2. Its men are crew, off the roll,
+  and the empty box marches on alone. Old oddity, worth a note to the owner, not part of this question.)
+- Men "far behind by the box" include uruks drafted to carry ladders (engines.js _draft takes uruks from companies within 45 m): they stay in the group
+  but are off the roll (after s9 g115: 6 men 380 m back since the forming-up line, roll n20 = 0). So box counts overstate stragglers; the roll counts
+  (wrapper) are the measure. aggregate.mjs now has a section that takes each arrival's roll from the 10 s mark before it.
+- Real difference seen after the commit, crossbow companies: after s9 g125 halts at volley range (81 m) with 16 of 67 men over 60 m behind by the box,
+  roll at 490 s: 3 men over 60 m, uncapped roll 5.5 (old rule: slowed to a crawl / on the stall clock), capped 1.2. after s9 g126: uncapped 15.8 with 3 of 25 men behind.
+  after s14 g126: uncapped 10.6, 6 of 76 over 20 m. Under the old rule these companies would have been halted or dissolved short of volley range.
+  The company then STANDS at volley range and the tail walks up to it (episodes closed "released:stand").
+- The ram (seed 1 9 14 22): inside ~120 m of the gate (the causeway) there are no uruks within 45 m to draft, in either tree; the crew that is on it at 125 m
+  is what it has. Before s9, s22: crew falls 8 -> 4 at ~600 s and dies out 47-78 m short. After: reaches the gate in all four. 4 seeds only: wait for 30.
