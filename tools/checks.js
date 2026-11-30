@@ -14,6 +14,7 @@ import { Sim, S_WAIT, S_MOVE, S_DONE, FINE_W, FINE_H } from '../src/sim/sim.js';
 import { DEF, ORC, UNITS, U, C, T } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
+import { SEC_POST, SEC_RING } from '../src/sim/warlord.js'; // (after sim.js: the sim's modules load only through it)
 
 const AP = LAYOUT.approach;
 const map = buildMap();
@@ -92,7 +93,7 @@ function play(setup, opts = {}) {
     const t = sim.time;
     P.shotLog.push(P.sectorShots.slice());
     // forces sent round to the postern while the Deeping Wall is still manned (there should be none)
-    if (!sim.wl.abandoned && sim.wl.forces.some((f) => f.sector === 4 || f.sector === 5)) P.postWrong = (P.postWrong || 0) + 1; // (or up the ring by lashed ladders)
+    if (!sim.wl.abandoned && sim.wl.forces.some((f) => f.sector === SEC_POST || f.sector === SEC_RING)) P.postWrong = (P.postWrong || 0) + 1; // (or up the ring by lashed ladders)
     // --- engines and their crews
     for (const e of sim.engines) {
       if (!sim.alive[e]) continue;
