@@ -105,7 +105,8 @@ export const LAYOUT = {
   },
 
   /**
-   * Places the garrison uses, as [x, y]. `court` is where reinforcements land and troops muster inside the Hornburg;
+   * Places the garrison uses, as [x, y]. `court` is the point in the outer court the fall-back's path leads to (and where the stand-in
+   * commander lands reinforcements), `courtMuster` is where the men muster;
    * the rest are where the presets stand guns, vehicles and the reserve below the wall.
    */
   posts: {
