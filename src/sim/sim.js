@@ -259,6 +259,8 @@ export class Sim {
   _per(d) { return (d.crew ? 0 : 1) + (d.carry || 0); }
 
   maxAmmo(i) { const d = UNITS[this.type[i]]; return d.pool ? d.pool : Math.ceil((d.ammo || 0) * Math.min(this.opt.ammoMult, 50)); }
+  /** The strength the garrison's head count is set against: the opening garrison and every man landed since. (`initial[0]` stays the opening strength: the tools and the stand-in commander read it as that.) */
+  get defTotal() { return this.initial[0] + (this.stats.reinforced || 0); }
 
   /** Which sector a wall segment belongs to. */
   segSector(k) { return k >= N_WALL ? 3 : Math.min(2, Math.floor((k * 3) / N_WALL)); }
