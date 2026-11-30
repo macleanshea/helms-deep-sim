@@ -468,7 +468,7 @@ assault; rallying as a body) and the crossbow volleys. Also in this part:
 
 **Checks after part 5** (`npm run checks`): 25 of 25 pass. The keep check passes only because the Siege Train's
 fall-back lost one night of three this run (it kept 88% the other two, against 58% holding the wall): that
-fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit); catapults at
+fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit then; it is 6 since part 6); catapults at
 38%; throw-down 6 of 161.
 
 **Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
