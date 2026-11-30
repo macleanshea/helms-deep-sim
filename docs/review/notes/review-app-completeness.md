@@ -1,0 +1,12 @@
+# review-app-completeness (lens: completeness) — worktree /home/user/hd-wt/app, branch part6-app
+Step 1: read git log cb4870c..HEAD (55 commits, HEAD 4ba8c2e), worktree clean. Next: print fixlist for main-1, main-2, ui, html-css, xcut-uitext, xcut-sim-contract; read fix-<area>.md notes; map finding ids to commits.
+Step 2: main-1 (8 findings): 7 fixed in e51129d 8aff383 dad4da0 31c3137 20b8bf2 9190186; fallback-button-tooltip skipped (owner's choice, allowed). Diffs read: each matches the checker's plan. Nothing missing so far. To check later: editGroup's fitCount on a phase>0 group (setTypeCount skips those, editGroup does not).
+Step 3: main-2 (17 findings): 12 commits da9bc46..32ae4ae + 4 covered by main-1 commits + ui-fallback skipped. Diffs read: all match the checker's plans. 32ae4ae edits README.md (tools team's file) - merge note only.
+Step 4: ui (16 findings): reading commits 99ae256..5f34482. ui-strength-duplicate only partly done (comment only, 430e844).
+Step 5: ui (16): 13 commits read, all match plans. ui-arty-panel-summary covered by 6c751ce. ui-fallback skipped (owner). ui-strength-duplicate: PARTIAL (430e844 comment only; strengthOf not shared; candidate to report, low).
+Step 6: html-css (12): 10 commits ef3b358..c923851 read + 4 covered earlier. All match checker plans. "Got it" left (checker: accepted exception).
+Step 7: xcut-uitext (20): 10 commits ca94700..be37bb8 + 7 covered earlier. UT-11 text is the ui checker's wording, not UT-11 checker's ("rout the horde: it routs ..."), candidate low.
+Step 8: xcut-sim-contract (20): 3 commits here (8c0dd86 c010665 4ba8c2e); 9 covered earlier; 8 said to be fixed on other branches (part6-sim/render/tools) - TO VERIFY on those branches. Left: platoon.js repeat zeroing; checks.js role !== 1 and occ >= 4.
+Next: show 8c0dd86 c010665 4ba8c2e; git branch -a / worktree list; verify the other-branch commits; then grep HEAD for leftovers; then run a few reproductions in the browser.
+Step 9: other-branch claims verified (9b374db sim, a9d2dd5/5d0980d/48fe9be/7e96d37/fd85d87 tools, 0a988c4/d720326 render are on their branch HEADs). Leftovers there: tools/checks.js:129 role !== 1 and :170 occ >= 4 (tools-enum-literals); docs/engine-redesign.md:54 still says 1,470 (lab-base-garrison-cost-doc).
+Step 10: queued reruns of the fix agents' repro scripts at HEAD 4ba8c2e, background, outputs in /tmp/claude-0/-home-user-helms-deep-sim/1c15f35f-ac51-5be0-924d-0d69082c7305/scratchpad/rev-app/compl/{m1,m2,m2E,ui,hc,xsc}.out (ports 5346-5348, each under /tmp/hd-browser.lock).

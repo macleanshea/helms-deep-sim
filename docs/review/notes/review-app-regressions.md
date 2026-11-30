@@ -13,3 +13,9 @@ Read and found no regression (checked callers by grep/reading):
 SUSPECT to test in browser:
 - 95252d2 bindTip focus/blur: (1) Tab to inspector "?" shows tip; then [ ] or Del rebuilds/hides the inspector (refreshInspector sets innerHTML) -> focused node removed -> no blur -> #tooltip left showing with nothing under it. (2) click on a .cmd button: focus->show, then b.blur() in the click handler -> hide while the mouse is still over the button (before: tip stayed while hovering).
 Next: read ad00566 f9a0dad d846a8b 3ad6abb c923851 ca94700 59e2dcf 8d478af 2fda826 b16bc1b 53379de 7e9631e 708e9c8 e15f04a be37bb8 8c0dd86 c010665 4ba8c2e 4d0a225; then golden --quick, node checks, browser.
+
+## Pass 1 finished (all 55 commits read)
+Also read with no regression found: ad00566 f9a0dad d846a8b 3ad6abb c923851 4d0a225 ca94700 59e2dcf 8d478af 2fda826 b16bc1b 53379de 7e9631e 708e9c8 e15f04a be37bb8 8c0dd86 c010665 4ba8c2e.
+Greps: no reader left of stats.startDef / pinnedDef / support[k].max / sectors[].name / waveInfo eta, lullS, next.name, next.note; no tool reads the changed strings; 'incoming' sound has no user; ids brushTip/oobSec/btnSkip and class rotate have no user.
+Golden: `node tools/golden.js --quick` -> all 6 identical. Full `flock /tmp/hd-cpu.lock node tools/golden.js` -> all 13 identical (output in notes/golden-review-app-regressions.txt). No line differs, and no commit says it meant one to.
+Browser: scratchpad/rev-app/t1.js (port 5350) written; waits on /tmp/hd-browser.lock (another agent's uicheck holds it).

@@ -27,3 +27,14 @@ Next: D4 (spr in config.js: expected skip, belongs to part6-sim), D11 (owner's c
 - The code at HEAD selects the six strongest by rad * life/max (211d050), plus L1's Float64Array from this stage. No battle plays differently; it is how battles are lit. The finding's fix is "put it to the owner"; rule 3 says owner's choices are skipped and reported.
 - For the owner: pictures scratchpad/fr/before/2-lights.png and scratchpad/fr/after/2-lights.png. To undo by hand in src/render/renderer.js: restore `const ls = fx.lights; let k = 0; for (let i = ls.length - 1; i >= 0 && k < 6; i--) { ... k++; }`, drop `this._ltop` and `this._ltopS` (now a Float64Array, commit e963e49) from the constructor line keeping the note on uLPos[6]/uLCol[6], comment `// the newest six flashes become real lights`.
 Next: smoke (assets, then assets=0), uicheck.
+
+## Browser checks (rule 7) at HEAD aa13f55
+- smoke with packs (scratchpad/rfr/smoke1.txt, pictures scratchpad/smoke-render): {"started":true,"t":120.3,"def":501,"orc":16766}, "no page errors". Setup and battle pictures looked at: fortress, labels, horde, HUD all drawn.
+- smoke assets=0 (scratchpad/rfr/smoke2.txt, pictures scratchpad/smoke-render-a0): same line, "no page errors"; built-in fortress drawn.
+- tools/uicheck.js (scratchpad/rfr/uicheck.txt): 9 PASS, 0 FAIL, "no errors on the page".
+- golden --quick: 2 of 6 differ, the two fortress-mesh lines at the values earlier commits 7d58142 + cf05af1 give (147090 403a8ef8a4ba8348, 151596 087fff598f12025f). Nothing moved by this stage (no structures/mesh/map/layout/sim file touched; full golden not required).
+- Worktree clean. Commits of this stage: e963e49 (L1), aa13f55 (L2 + render-no-context-loss-handling).
+
+## Result
+Fixed: L1, L2, render-no-context-loss-handling. Skipped: D4 (belongs to part6-sim, still open there), D11 (owner's visual choice).
+DONE.

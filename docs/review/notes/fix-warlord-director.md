@@ -22,3 +22,11 @@ Step 8: wl-captain-tot-plan-kind. tot and plan.kind removed; scan/use share ok(h
 Step 9: dir-weaksector-magic-16. LOSS_* half already in 3e1884d (director.js imports LOSS_CELL/W/H as OCS/OW/OH). Sector codes: warlord.js exports SEC_GATE = 3, SEC_POST = 4 beside SEC_RING; used in warlord.js, sim.js, company.js (company.js now imports from warlord.js, used inside functions only). tools/checks.js:95 left (tools team). verify 96a7c00f. COMMIT ffa5592.
 Step 10: wl-comments-out-of-step. 'seven looks running' in warlord.js (COMMIT after ffa5592); waveInfo doc done in 47321df.
 Next: golden run 1 (must be identical to golden-last.txt = platoon-posts-morale-9), then battle-changing: wl-plan-stale-after-wall-retaken, wl-late-wheel-marked-before-check, wl-plan-ram-center-one-force.
+Step 11: golden run 1 (after the neutral batch, HEAD 3a7d59a): IDENTICAL to platoon-posts-morale-9. golden-last.txt = golden-warlord-director-1.txt.
+Step 12: wl-plan-stale-after-wall-retaken. warlord.js _wlAim: mirror case `else if ((f.sector === SEC_POST || f.sector === SEC_RING) && !this.wl.abandoned) f.sector = NATURAL[f.lane];`.
+ fwl/v1.mjs: before (before-v1.txt) forces #9, #10 created at t=187 with sector 5 and 4, wall manned, 24 wrong samples to t=420; after (after-v1.txt, after-v1-15.txt) sectors 1 and 2, 0 wrong samples. verify 96a7c00f. golden run 2 IDENTICAL to run 1 (no golden battle takes the wall back). COMMITTED; golden-last.txt = run 2.
+Next: wl-plan-ram-center-one-force (_wlPlan), then wl-late-wheel-marked-before-check (_wlTier2).
+Step 13: wl-plan-ram-center-one-force. warlord.js _wlPlan: `ram` computed once; with own === 1 the number is still drawn, and lane 0 joins the center when the wave has a ram and the gate stands.
+ fwl/t7.mjs: before main 1 -> [1,1,3] 194, [2,1,3] 206; after [1,1,3] 400 (main 0 and 2 unchanged). verify 96a7c00f.
+ golden run 3 v run 2: garrison none s1 loss 990 s v 8070 -> loss 1069.5 s v 7910; three-hundred none s1 loss 840 s v 6501 -> loss 831.5 s v 6425; benchmark 400 s v 23660 -> v 23317. fwl/plans.mjs (plans-after-ram.txt) shows the [1,1,3] plan in each: garrison wave 2 t=376, three-hundred wave 2 t=487, benchmark wave 1 t=51. No flips. COMMITTED; golden-last.txt = run 3.
+Next: wl-late-wheel-marked-before-check (_wlTier2: swap the two lines), fwl/plans.mjs logs who enters the band and each look.
