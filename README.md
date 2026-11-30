@@ -370,7 +370,7 @@ a careful commander (resupplies dry sectors, strikes siege engines before they r
 shells the thickest of the press) within the Command Point budget; `none` gives no orders.
 `--opt key=value` overrides any battle option (`sandbox=true` switches to per-kind support uses),
 `--json` prints one summary line including the score, and `--verify` runs twice and checks the
-state hashes match. Each run also reports how the siege went: ladders raised and thrown down,
+two fingerprints match. Each run also reports how the siege went: ladders raised and thrown down,
 engines dropped and picked up again, when the first attacker reached the wall and when the first
 foothold was won, how far from the works each kind of attacker fell, and the cost of the dearest
 ten steps. `tools/matrix.js` runs the lot in parallel and summarizes wins, end time
@@ -420,8 +420,8 @@ node tools/headless.js --preset siege-train --garrison rifles --policy auto   # 
 **Guarding a change.** Three quicker tools say whether a change did what it meant to and nothing
 else: `npm run maplint` stands every preset's armies on the map and solves the paths the battle
 needs (a ram to the gate, the horde to the wall, the garrison between court, walls and the Deep),
-then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and whole
-battles against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
+then prints the map's measurements; `npm run golden` hashes the map, the fortress mesh and how whole
+battles end against `docs/baseline/golden.json`, so a refactor can prove it changed nothing (a change
 meant to alter the map or the rules re-records them with `-- --update`); and `npm run shots` takes
 fixed-camera screenshots with Playwright on the software rasterizer and can compare them with an
 earlier set (`-- --out /tmp/after --compare /tmp/before`). A fourth, `npm run uicheck`, checks in
