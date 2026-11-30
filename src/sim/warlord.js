@@ -26,7 +26,9 @@ const OBSERVE = 450;             // how far off the horde can count heads on a w
 const F_CULVERT = 3, F_HUNT = 4, F_GATE = 9; // field slots (0-2 are the three sectors); F_GATE is the ram's own field
 export const F_POST = 5, F_POSTG = 6; // to the back doors: for those who can climb a ladder, and for those who cannot
 export const F_RING = 7;       // to the feet of the rock below the ring, for ladders to be lashed (lashed.js)
-export const SEC_RING = 5;     // a force's objective: the valley side of the Hornburg's ring, by lashed ladders
+// a force's objective past the three sectors of the Deeping Wall (0-2): the gate, the back doors by way of the Deep, and
+// the valley side of the Hornburg's ring by lashed ladders
+export const SEC_GATE = 3, SEC_POST = 4, SEC_RING = 5;
 const FORM_OFF = 470;            // the forming-up line lies this far short of the works (m): beyond the machine guns' reach
 const FORM_X = LAYOUT.wall.span[0] + 20 - FORM_OFF;
 const SHIELD_FAR = 430;          // shields are locked this far out to begin with (m from the works)
@@ -81,7 +83,7 @@ export const warlordMethods = {
     for (const gid of f.groups) this._wlField(gid, f);
   },
 
-  _wlField(gid, f) { this.aimDirty = true; this.gField[gid] = f.reserve || f.sector < 0 ? 0 : f.sector < 3 ? f.sector + 1 : f.sector === 4 ? F_POST + 1 : f.sector === SEC_RING ? F_RING + 1 : F_GATE; },
+  _wlField(gid, f) { this.aimDirty = true; this.gField[gid] = f.reserve || f.sector < 0 ? 0 : f.sector < 3 ? f.sector + 1 : f.sector === SEC_POST ? F_POST + 1 : f.sector === SEC_RING ? F_RING + 1 : F_GATE; },
 
   /**
    * Send a force on the field a new objective. It is not obeyed at once: a horn call and a captain's shouting take a
@@ -96,8 +98,8 @@ export const warlordMethods = {
 
   /** Where a force is going. */
   _wlObj(f) {
-    if (f.sector === 3) { const g = this.segs[this.map.GATE]; return g; }
-    if (f.sector === 4) return this._postFoot();
+    if (f.sector === SEC_GATE) return this.segs[this.map.GATE];
+    if (f.sector === SEC_POST) return this._postFoot();
     if (f.sector === SEC_RING) return this._ringMid();
     return this.sectors[f.sector >= 0 ? f.sector : 1];
   },
@@ -115,7 +117,7 @@ export const warlordMethods = {
       main = this._weakSector();
       const own = 2 - main;
       sec[own === 1 ? (this.rand2() < 0.5 ? 0 : 2) : 1] = main;
-      if (hasRam && !this.segs[this.map.GATE].breached && main !== 0) sec[2] = 3;
+      if (hasRam && !this.segs[this.map.GATE].breached && main !== 0) sec[2] = SEC_GATE;
     }
     if (wl.abandoned) { const ks = this._keepSecs(); sec[0] = ks[0]; sec[1] = ks[1]; sec[2] = ks[2]; main = -1; } // nobody on the wall: everything goes for the keep
     this._wlPosture();
@@ -131,11 +133,11 @@ export const warlordMethods = {
    */
   _keepSecs() {
     const P = this.segs[this.map.POSTERN], G = this.segs[this.map.GATE];
-    if (G.breached) return [3, 3, 3];
-    if (P.breached) return [4, 4, 4];
+    if (G.breached) return [SEC_GATE, SEC_GATE, SEC_GATE];
+    if (P.breached) return [SEC_POST, SEC_POST, SEC_POST];
     // the northern force over the empty Deeping Wall and through the Deep for the back doors, the middle one up the
     // valley side of the ring with lashed ladders, the southern one (with the ram) at the gate: three ways in at once
-    return [4, SEC_RING, 3];
+    return [SEC_POST, SEC_RING, SEC_GATE];
   },
 
   /** Make `main` the sector the catapults pin and the trolls batter. */
@@ -163,7 +165,7 @@ export const warlordMethods = {
   _forceAimY(g) {
     const f = this.wl.forces[this.gForce[g]];
     if (!f || f.sector < 0) return -1;
-    return this.sectors[f.sector >= 3 ? 0 : f.sector].y;
+    return this.sectors[f.sector > 2 ? 0 : f.sector].y;
   },
 
   /** The wall segment a troll of company g should batter, or -1. */
@@ -446,12 +448,12 @@ export const warlordMethods = {
         }
         let any = false;
         const ks = this._keepSecs();
-        for (const f of wl.forces) { if (f.reserve || f.sector < 0 || this._wlSec(f) >= 3) continue; this._wlSend(f, ks[f.lane]); any = true; }
-        const round = ks[0] === 4, at = round ? this._postFoot() : { x: this.segs[this.map.GATE].ox, y: this.segs[this.map.GATE].oy };
+        for (const f of wl.forces) { if (f.reserve || f.sector < 0 || this._wlSec(f) > 2) continue; this._wlSend(f, ks[f.lane]); any = true; }
+        const round = ks[0] === SEC_POST, at = round ? this._postFoot() : { x: this.segs[this.map.GATE].ox, y: this.segs[this.map.GATE].oy };
         if (any && !this.segs[this.map.GATE].breached) this._alert(null, 0, round ? 'Horde heading for the postern' : 'Horde turning on the Hornburg', 'bad', at.x, at.y, true);
       } else {
         // men back on the wall: those coming round for the postern turn on the wall in front of them again
-        for (const f of wl.forces) { const q = this._wlSec(f); if (q !== 4 && q !== SEC_RING) continue; this._wlSend(f, NATURAL[f.lane]); }
+        for (const f of wl.forces) { const q = this._wlSec(f); if (q !== SEC_POST && q !== SEC_RING) continue; this._wlSend(f, NATURAL[f.lane]); }
       }
     }
     // what the horde has seen of each sector's wall: a head-count whenever enough of it is close enough to look

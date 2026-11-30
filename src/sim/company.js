@@ -25,6 +25,7 @@ import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../
 import { N_WALL } from '../map.js';
 import { MAXG } from './morale.js';
 import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+import { SEC_GATE, SEC_RING } from './warlord.js'; // (inside functions only, too: warlord.js imports sim.js)
 
 export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
 const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
@@ -236,8 +237,8 @@ export const companyMethods = {
         const u = this.gAimU[g] >= 0 ? this.gAimU[g] : 0.5, n3 = N_WALL / 3;
         const s = this.segs[Math.min(N_WALL - 1, Math.floor(f.sector * n3 + u * n3))];
         ax = s.ox; ay = s.oy;
-      } else if (f.sector === 3) { const s = this.segs[this.map.GATE]; ax = s.ox; ay = s.oy; }
-      else if (f.sector === 5) {
+      } else if (f.sector === SEC_GATE) { const s = this.segs[this.map.GATE]; ax = s.ox; ay = s.oy; }
+      else if (f.sector === SEC_RING) {
         // up the ring by lashed ladders: a foot of the rock each, the crossbows halting closer to cover the climb
         const q = this._ringAim(g) || this._ringMid(); ax = q.x; ay = q.y; stand = volley ? 80 : 0; // (inside a Hold to 75 m garrison's reserve)
       } else { const q = this._postFoot(); ax = q.x; ay = q.y; stand = 0; }
