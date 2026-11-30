@@ -103,15 +103,15 @@ the force and rushed over the last stretch.
 objective: a third of the Deeping Wall, or the gate. Two forces of three go in against whichever
 sector looks weakest *from what the horde has seen* (heads counted on the wall once it is close
 enough to look, and how hard each sector has been firing), so troops kept below the wall are a
-surprise. A force steps off together, with slow engines given a
-head start. Warg riders are held out of range until there is a breach, a fallen gate, or infantry
-caught outside the walls. A force that is spent before it has closed pulls back and comes on again
-with the next wave. A foothold on the wall, or a sector whose fire dies away, draws in whoever has
-not yet committed. Orders are not instant: a force hears of a change of plan through its captains
-some seconds later, and a force that has lost its captains hears of it late. The horde learns, too:
-where shellfire has done most of the killing, the next wave comes on in open order and locks shields
-only once it is close; a stretch of wall it has seen wired is less likely to be the main effort.
-Shortly before dawn everything left comes on at once.
+surprise. A force steps off together, with slow engines given a head start. Warg riders are held out
+of range until there is a breach, a fallen gate, or infantry caught outside the walls. A force that
+is spent before it has closed pulls back and comes on again with the next wave. A foothold on the
+wall, or a sector whose fire dies away, draws in whoever has not yet committed. Orders are not
+instant: a force hears of a change of plan through its captains some seconds later, and a force that
+has lost its captains hears of it late. The horde learns, too: where shellfire has done most of the
+killing, the next wave comes on in open order and locks shields only once it is close; a stretch of
+wall it has seen wired is less likely to be the main effort. Shortly before dawn everything left
+comes on at once.
 
 **Your platoons.** Formations you put down side by side on the same level are one platoon (ten
 riflemen placed one by one along a wall are a section, not ten men); a platoon shares its morale and
