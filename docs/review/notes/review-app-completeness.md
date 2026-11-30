@@ -32,3 +32,8 @@ Step 15: reruns at HEAD 4ba8c2e:
  hc.out (fixhc/check.mjs): title, welcome role, loading visibility hidden, brand, feed polite, card .nm color, 0 unnamed controls x3, aria-expanded false/true/false/false, info tip on focus: all pass. The last section (Sound then Enter) threw a Playwright timeout in page.click('#btnSound') "waiting for scheduled navigations to finish" (click action done; 2 s frames here): a harness timeout, not a page error. Re-queued that part as compl/sound.mjs (page.mouse.click) -> compl/sound.out.
  xsc.out: still running.
 Next: read sound.out and xsc.out, then final report (StructuredOutput).
+Step 16: last reruns at HEAD: xsc.out (start check): cache+uruk, rifle+catapult, rifle+ladder, wire+uruk stay in setup with the toast; rifle+tower, rifle+uruk start; no page errors. sound.out: after Sound click focus BODY, Enter starts the battle and the sound stays off; Help, Esc, Enter: battle, no dialog; errors []. All background jobs finished (ALLDONE, SOUNDDONE); nothing left running.
+Commit messages: all 55 carry the two trailer lines and a finding id or a body naming the finding.
+FINAL: 93 confirmed findings in the six areas. Fixed in this worktree: 81 (some by an earlier area's commit). Skipped as owner's choice: the Fall Back button (3 ids). On other branches: 8 (2 with leftovers). Partial here: ui-strength-duplicate, sim-fields (platoon.js:54).
+Reported issues: UT-15 (owner's call decided by 24fd358, medium); ui-strength-duplicate (low); sim-fields platoon.js:54 (low); tools-enum-literals leftovers (low); lab-base-garrison-cost-doc docs line (low); css-card-span dead 13px (low); UT-11 wording (low).
+Nothing was changed in the worktree by this review.
