@@ -119,7 +119,7 @@ export const engineMethods = {
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place. A roadway's walled side no
+      // (a place inside a wall face, or over a rock edge, is not taken: he keeps beside it, sliding along it as below, and still counts as in place. A roadway's walled side no
       // higher than 1.6 m is waived when he steps to a cell of the engine's kind, road or ground (raw 2): the engine is tested at its middle alone, and
       // where that goes onto the causeway by the last level cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there,
       // four of a ram's eight dropped off and stayed off, and ladders carried along the causeway's foot shed men the same way. A higher side is still refused)
