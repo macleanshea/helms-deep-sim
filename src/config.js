@@ -183,6 +183,7 @@ export const BOUNTY = { chief: 4, tower: 4, ram: 3, catapult: 2, troll: 1 };
 export const CAPTAIN_REACH = 1.3; // an Uruk captain's presence carries this much further than his `aura`
 export const BOUNTY_SHARE = 0.35; // size of the pool, as a fraction of the trickle income up to dawn
 export const SHIELD_PACE = 0.7; // a company with shields locked marches at this share of its pace, and the ladders carried among it keep to that
+export const CAP_PACE = 3.3;   // the pace of crossbows and berserkers who have come up with the shield wall (m/s): a little under the wall's own, SHIELD_PACE of an Uruk's 4.8
 export const NIGHT = 1200;     // seconds from the first shot to dawn, and the length reckoned with where a battle has no dawn
 
 export const DEFAULT_OPTIONS = {

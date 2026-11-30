@@ -21,7 +21,7 @@
 // into a single file within a hundred meters. That is not how a host crosses a field, and it makes
 // the horde a far better target than it should be.
 
-import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
+import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H, SHIELD_PACE, CAP_PACE } from '../config.js';
 import { N_WALL } from '../map.js';
 import { MAXG } from './morale.js';
 import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
@@ -451,7 +451,7 @@ export const companyMethods = {
       const pin = this.gPin[g];
       if (pin) v *= d.cav ? (pin === 2 ? 0.6 : 0.85) : this.gShield[g] ? (pin === 2 ? 0.75 : 0.9) : pin === 2 ? 0.3 : 0.65;
       if (this.gConf[g] > this.time) v *= 0.3;
-      if (this.gShield[g]) v *= 0.7; else if (this.gAx[g] > this.gCapX[g] && v > 3.3) v = 3.3;
+      if (this.gShield[g]) v *= SHIELD_PACE; else if (this.gAx[g] > this.gCapX[g] && v > CAP_PACE) v = CAP_PACE;
       if (toLine > 0 && this.gCol[g]) v *= 0.85; // (the approach march: a pace the rear of a column can keep up with)
       if (toLine < 0) this.gCol[g] = 0; // (deployed: it stays in line)
       v *= this.gPace[g] * this.gDress[g] * turn;
