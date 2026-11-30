@@ -16,3 +16,11 @@ Found: real. docs/worklog.md line 59-60 (Next/open item 7) still says assets/sup
 
 ## room-check-at-limit (tools/checks.js)
 Found: observation, correct as stated (owner-apply notes: 6 of 6 on Hornburg Garrison seed 2). No change; the owner chose 6. A later 7 is a real change in crowding.
+
+## Checks after the mends (HEAD bc9d6a3)
+- golden --quick: worktree and /home/user/helms-deep-sim both "all 6 identical", exit 0.
+- maplint: 8 of 8 passed, exit 0.
+- uicheck (under flock): all PASS through "no errors on the page: none", exit 0.
+- smoke (port 5490, out scratchpad/owner/smoke-mend): "no page errors", started t=120.2 def 501 orc 16871, exit 0; screenshots 1-welcome, 3-battle read: page loads, Fall Back button present, no broken art.
+- golden full: 13 old lines "same"; escalade 8e641c2f win 720 s 18/146 v 3013/7508, siege-train 8ccdd055 win 900 s 33/157 v 3853/9140, flood 0c613808 loss 765.5 s 0/206 v 6658/11574, each "DIFFERENT was undefined"; "3 of 16 differ", exit 1; real 6m14s (user 7m05s) under load from other sessions. Hashes equal the apply step's --verify hashes.
+- checks lanes: started after the full golden; not finished when this step had to report (output empty, tail-buffered). Not rerun to completion here; my commits touch no code (comments and docs only). Apply step's run on 12e1ad1: 5 of 5 passed, room 6 (limit 6), exit 0.

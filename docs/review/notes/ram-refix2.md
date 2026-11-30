@@ -46,3 +46,9 @@ Next: B (in-place test on the engine's level) in _crewStep.
 - eps (episodes over 3 s): ram shed on the causeway (lastRef step, engine and man on road): after 33 eps / 201 s in 15 battles (+1 way 10 s); B 22 / 125 s in 13 (+1 3.6 s); C none of that kind; C's ram sheds: 1 of 32.7 s and 1 of 3.5 s, both three-hundred s1 near the gate (40 m, 24 m). Ladder sheds: after 11 eps (26 battles), B 5, C 4 (35, 30, 29 s, all three-hundred s1).
 - ram approach blocked:step (drafted man who cannot reach his place, old): after 2 eps 25 s; B 1 / 26 s; C 2 / 107 s (longest 59.8 s, Flood s29, under the causeway at (785,628)).
 - turns of rams on the causeway's bends (mean in place 1-8 s after; worst sample): after (780,620) 7.79/6, (800,620) 7.60/6, (860,680) 7.88/7; C 8.00/8 at every bend.
+## Step 10: The Flood 1-30 on C (out-C-s*.json; node ../w1/summary.mjs . C; lad.mjs)
+- C: wins 15/30; ram at the gate 25/30; gate breached 11/30; carriers at their places before / 1-8 s / 10-25 s after the turn 8.00 / 8.00 / 7.89; 29/30 with 7 or more; mean time at the gate 648.88 s (base 648.7, A 651.0).
+  A (= c6134b6 out-after): 15, 27, 13, 8.00 / 8.00 / 7.46, 651.02 s. 27 of the 30 C battles are 8.00 exactly at 10-25 s; the other three (s6 7.60, s11 5.40, s29 7.60) are crews shot down on the causeway (escort counts in ramNear fall 447 -> 0 at 600-628 s in s11; ramLog empty), as A's s6, s12, s20 (A had none at 8.00 exactly).
+- laddersUp, The Flood 30: before 21.93 (least 13), A 22.53 (least 10), C 22.93 (least 11). Per battle C vs A is chaotic both ways; the mean is not lower. Single-battle drops in garrison 1 auto (27 -> 22) and flood 22 (15 -> 14) read as chaos (same seeds' Flood: s22 15 -> 14 in the 30 too).
+- C2 dropped as unneeded (its Flood 30 cancelled): C does the job and is the plan's change.
+Next: checks crews on tree-C; then commit B (engines.js from tree-B), golden; commit C, golden; final checks.

@@ -23,3 +23,25 @@ Worktree /home/user/hd-wt/ladderpick, branch part6-ladderpick from 5e3f954. Scri
 ## Fix (uncommitted at this line)
 - both draws `rand()*this.map.GATE` -> `rand()*N_WALL` (N_WALL already imported in sim.js); comment says why. Kind test kept (harmless guard).
 - No doc describes the pick (grep docs/*.md README): nothing to bring in step.
+
+## Before (5e3f954), `batch.sh before before.jsonl`, `node sum.mjs before.jsonl`
+```
+escalade/auto n=8 wins=8 laddersUp=31 picks=240 (+0 sapper)
+  loop1 draws 1440: not-wall 494 (34.3%), other reject 449, ok 497
+  loop1 empty -> fallback 27/240 (11.3%); fallback draws 39, not-wall 11 (28.2%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 31/0/0/0 (2+ share 0.0%); section-seconds 1/2/3/4+: 794/0/0/0 (2+ share 0.0%); battles by peak 0/1/2/3/4+: 2/6/0/0/0
+all n=24 wins=14 laddersUp=292 picks=866 (+0 sapper)
+  loop1 draws 5196: not-wall 1738 (33.4%), other reject 1935, ok 1523
+  loop1 empty -> fallback 194/866 (22.4%); fallback draws 317, not-wall 99 (31.2%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 274/20/4/0 (2+ share 8.1%); section-seconds 1/2/3/4+: 19664/1377/544/0 (2+ share 8.9%); battles by peak 0/1/2/3/4+: 2/16/3/3/0
+flood/auto n=8 wins=2 laddersUp=170 picks=513 (+0 sapper)
+  loop1 draws 3078: not-wall 1043 (33.9%), other reject 1341, ok 694
+  loop1 empty -> fallback 164/513 (32.0%); fallback draws 272, not-wall 86 (31.6%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 152/20/4/0 (2+ share 13.6%); section-seconds 1/2/3/4+: 12710/1377/544/0 (2+ share 13.1%); battles by peak 0/1/2/3/4+: 0/2/3/3/0
+first-night/none n=8 wins=4 laddersUp=91 picks=113 (+0 sapper)
+  loop1 draws 678: not-wall 201 (29.6%), other reject 145, ok 332
+  loop1 empty -> fallback 3/113 (2.7%); fallback draws 6, not-wall 2 (33.3%); fallback fail k=-1 0 (0.0%); sapper fail 0/0
+  raises leaving 1/2/3/4+ on section: 91/0/0/0 (2+ share 0.0%); section-seconds 1/2/3/4+: 6160/0/0/0 (2+ share 0.0%); battles by peak 0/1/2/3/4+: 0/8/0/0/0
+```
+- sapper calls (any=true) never happened in these 24 battles (sappers go for the culvert first).
+- After batch started on the worktree at 64eddda (after.jsonl).
