@@ -40,3 +40,18 @@ Next: the three after-merge items (def: 4 / ?? .def, drag: true, centre -> cente
 - Checked on merged (patched) against merged0: scratchpad/refix-sim/alerts.mjs garrison 500 s: 29 alerts, texts and places identical line for line (alerts-merged0.txt / alerts-merged.txt), the valley-middle ones at y 480, none without a finite place, hash 2ddc4cee both; sim.support tables identical in challenge and sandbox (left 4 each). maplint 8 of 8. hud.mjs: defTotal 91 before any call (no NaN), 121 after a Reinforce.
 - STILL TO DO: full golden on merged (patched) when the cpu lock is free -> scratchpad/refix-sim/golden-merged-patched.txt; must equal this branch's own golden line for line.
 Next (while the checks run holds the cpu lock): director/company load order, F11 facts, lanes heap, worklog entry.
+
+## The coordinator's branch (found while looking at docs/worklog.md)
+- claude/optimistic-keller-wghi42 (bb8124c) already holds part6-app 47682eb, part6-tools 37bdfd7 and part6-render aa13f55; part6-sim is the last to merge. Its worklog Next 0.7 lists "left for after the sim merge": checks.js:95 sector names, SUPPORT drag/def, centre -> center, ui.js HUD strength, the MATE_WAIT doc text. Three of those are now commits here (60e7edf, b4f7d0a, 5fadd11); the other three are the patches A and B.
+- From here on every trial merge is against that branch: git merge-tree --write-tree --name-only <tree> claude/optimistic-keller-wghi42. At 5fadd11: clean (tree 93a3fd3), exported to scratchpad/refix-sim/co; its src is identical to my four-way trial merge; patches A, B, C apply to it (applied there now: co = merge + A + B + C, for the golden run).
+
+## director-company-not-loadable-first: real, no change (as the reviewer says)
+- node -e "import('./src/sim/X.js')": director, company, warlord, platoon, lashed, engines, posts throw "Cannot access 'XMethods' before initialization"; morale, flow, support load alone. At cb4870c director and company loaded alone (scratchpad/refix-sim/base).
+- Importers in the merged tree: sim.js and its own sub-modules, and now tools/checks.js line 17 (my b4f7d0a: SEC_POST, SEC_RING from warlord.js), which comes after the sim.js import and says so in its comment; import('./tools/checks.js') loads and the full checks run below went through it. The lasting cure (shared constants in a leaf module) is a refactor across sim.js's exports and the tools' imports; not made.
+
+## checks-lanes-room-fails-after-reroll: real; recorded, commit 56f0c56
+- Full checks at b4f7d0a: "FAIL lanes: room for everyone: most standing defenders in one 2 m cell: 6 (limit 5)".
+- scratchpad/refix-sim/room.mjs (garrison seed 2, stand-in, as checks.js plays it): win at 1200 s, 121/497 left, most in a cell 6 at t=1018, (952,633) el 1: one rifleman of g51, five of g53.
+- scratchpad/refix-sim/room2.mjs: both platoons are AUTO, on task 3 (gone back for ammo), their last moves their own (t=769 and 785, auto=true), standing 164-169 m short. The six last from 1018 to 1020 s only: stats.reformed goes 1 -> 2 and both platoons move again at 1021 / 1035. So the stranded-platoon rule did fire here; the reviewer's "re-forms only after its own move, not after an order" is true of the code (gMoveT > 0) but is not what this instance shows. It is a 2 s transient across a limit the check sat on.
+- Nothing taken out of f31bf77. Recorded as item 4 of Next in docs/worklog.md (the Part 6 entry at the end of the file is the coordinator's and it appends there: an append here would conflict; item 4 merges clean with bb8124c, checked). What to do with the check or the limit: owner.
+Next: F11 experiment (running: scratchpad/refix-sim/f11.txt), rest of the checks run (keep), golden on this branch and on co, smoke + uicheck + maplint.
