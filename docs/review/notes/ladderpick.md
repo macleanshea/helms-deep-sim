@@ -78,3 +78,7 @@ first-night/none n=8 wins=4 laddersUp=106 picks=115 (+0 sapper)
 - Checks started: `node tools/checks.js throwdown crews deep intel` -> three/ladderpick/checks.txt
 - checks throwdown crews deep intel: 5 of 6 passed, keep OPEN (known, marked open; run by deep), exit 0. throw-down 3/90.
 - maplint 8 of 8 passed. Golden started -> three/ladderpick/golden.txt
+- golden (no --update): 7 of 13 differ; map grids/terrain/lines/functions and both fortress meshes same; all 7 battle lines moved (see golden.txt). Expected: rand stream changes.
+## Open
+- Bunching not reduced at n=24; escalade raises 31 -> 8 unexplained (maybe picks now sit closer to the aimed stretch, more draws accepted -> tighter |s.y-aim|; not measured).
+- Done; no further commits.
