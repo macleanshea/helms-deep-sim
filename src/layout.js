@@ -30,8 +30,8 @@ const keep = {
 
 export const LAYOUT = {
   keep,
-  /** The ring wall's sections, and which of them hold the gate, the postern and the door from the Deeping Wall's walk. */
   /**
+   * The ring wall's sections, and which of them hold the gate, the postern and the door from the Deeping Wall's walk.
    * `bastions`: open platforms that swell out of the ring wall at these bearings, level with its walk (part of the
    * walk: men stand on them, nothing passes through them), `out` beyond the wall's center line and `r` across.
    * `gatehouse`: the two platforms that flank the gate, standing `deep` out from the wall's face and `wide` along it.
