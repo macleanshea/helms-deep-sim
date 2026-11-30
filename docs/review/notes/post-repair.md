@@ -33,3 +33,12 @@ Next meanwhile: docs items (README docs-1, ui.js docs-2 + text-1, engine-redesig
 - docs-10 da56d8b layout.js posts comment.
 Still uncommitted: src/sim/sim.js (focus reach), waiting for captains runs (the stuck check is still playing its battles under the cpu lock).
 Next: attackers-killed (ui.js), command bar (css), CLAUDE.md clause, mg pack rebuild, support-refused verify (6a1c76c), worklog item (report only).
+
+## attackers-killed-counted-by-two-rules: fixed, 9b6c11d
+- ui.js showEnd: `const totalK = sim.initial[ORC] - sim.count[ORC] - st.fled;` (the Losses overlay's and the score's rule; rows by weapon unchanged, they also count engines destroyed). Only ui.js. TO SEE in the browser (report stat against sim values).
+## command-bar-covers-minimap-and-selection-panel: css/style.css edited, NOT YET COMMITTED
+- Measured first run (scratchpad/post-repair/page.js -> page.txt): the bar is 888 px wide with 70 px buttons, 988 with 80; 112 px tall (106 at <= 1100), top at vh - 126. Minimap right edge 288, selinfo left edge vw - 262.
+- Change: the `.cmd { width: 70px } .cmd .name { font-size: 10px }` pair moved from the 1500 px query to a new 1580 px one (so the bar fits between the panels from 1480 px up: gaps 8 / 34 px at 1480 and 9 / 34 at 1581); new `@media (max-width: 1479px) { #minimap, #selinfo { bottom: 136px; } #grpbar { bottom: 330px; } }` (the panels stand above the bar; 330 = 136 + the minimap's 188 + 6, as 206 = 12 + 188 + 6).
+- First try used bottom 118 (I took the bar for 94 px tall): 8 px vertical overlap left; corrected to 136. Rerun the page script to confirm, then look at layout-*.png and commit.
+- docs-2 tooltip in the page: 300 px wide, title + 2 lines at 1280; at 1024 the tooltip is squeezed to 201 px at the right edge and takes 3 lines (to compare with the old string: next run).
+- text-1 Help rows: each one line (18 px) at 1280 and 1024.
