@@ -50,3 +50,7 @@ Next: read results; timing (benchmark first 400 s, both trees, alternating); ori
 - chain3.sh queued: fuzz before (12) -> fuzz-before.txt; timing benchmark --max 400 x3 each tree alternating -> timing.txt; ramtrace base/final/ram seed 22 -> ramtrace-<tree>-s22.txt.
 - chain4.sh queued: EXPERIMENT in a scratch copy ram/reg/tree-cap (= the fixed tree's src with the waiver capped: `(raw !== 2 || dz > 1.6 || dz < -1.6)` in canEnter): synth (a),(b) -> synth-cap.txt;
   cens flood 22 auto, three-hundred 1 none, garrison 1 none -> cens-cap-*.txt (expect the same hashes as after: 8dda3609, 5b81727f, 1d493163, since no real move exceeded 1.07 m).
+## Step 7: determinism, maplint, checks crews (after tree, run from /home/user/hd-wt/ram; outputs in ram/reg/)
+- headless --preset flood --seed 22 --policy auto --verify: "deterministic: hash 8dda3609 reproduced" (= my cens run and the fixer's out-after-s22). verify-flood.txt
+- headless --preset siege-train --seed 1 --policy none --max 700 --verify: "deterministic: hash 0595788a reproduced". verify-siege.txt
+- node tools/maplint.js: 8 of 8 passed (maplint-after.txt). node tools/checks.js crews: 2 of 2 passed: edge 8 s (limit 45), 0 of 488 never crewed, median set down 12%; stranded 44 s (limit 120), 0 (checks-crews-after.txt). Same as the commit says.
