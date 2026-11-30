@@ -118,9 +118,11 @@ export const warlordMethods = {
     let main = -1;
     if (kind !== 'probe') {
       main = this._weakSector();
-      const own = 2 - main;
-      sec[own === 1 ? (this.rand2() < 0.5 ? 0 : 2) : 1] = main;
-      if (hasRam && !this.segs[this.map.GATE].breached && main !== 0) sec[2] = SEC_GATE;
+      const own = 2 - main, ram = hasRam && !this.segs[this.map.GATE].breached;
+      // (with the center as the main effort either neighbor may join it; but the southern lane covers a ram, so then it is
+      // the northern one. The number is drawn all the same, so that every later draw of rand2 falls as it did.)
+      if (own === 1) { const r = this.rand2(); sec[ram || r < 0.5 ? 0 : 2] = main; } else sec[1] = main;
+      if (ram && main !== 0) sec[2] = SEC_GATE;
     }
     if (wl.abandoned) { const ks = this._keepSecs(); sec[0] = ks[0]; sec[1] = ks[1]; sec[2] = ks[2]; main = -1; } // nobody on the wall: everything goes for the keep
     this._wlPosture();
