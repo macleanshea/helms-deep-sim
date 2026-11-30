@@ -127,3 +127,20 @@ Mean per battle ± s.e., before -> after:
   seconds set down for want of crew 117 -> 32.
 - defenders lost to melee 106 -> 120, to crossbows 60 -> 60.
 Next: finish the batch (30 pairs), run measure/ram.mjs on seeds 9 16 22 26 in both trees, run measure/sym.mjs (one-sided cap check).
+
+## Step 9. Batch complete: 30 seeds x 2 trees. measure/agg-30.txt
+- All 60 instrumented runs equal their matrix rows (result, end, defenders, horde left, gate time, ladders raised, thrown, foothold time). Wins 21/30 before, 13/30 after: reproduced.
+
+## Step 10. Why the ram gets to the gate after the commit (probes measure/ram.mjs and measure/crew.mjs, seeds 9 and 22, both trees)
+- ram.mjs: the ram's 8 hands are drafted at 546 s from company g141 (uruk, 8 men: the ram's own party) in every run. Nobody of the crew is killed before ~655 s.
+  The fall "crew 8 -> 4" at 596-600 s is NOT losses: 8 men stay assigned, only 4 are at their places.
+- crew.mjs (seed 22): at 594-596 s, 140 m from the gate at about (772, 596), the ram turns 45 degrees onto the causeway (rot 0 -> 0.8). The four men on its
+  left side (slots 0 2 4 6) are refused by map cells of type 5 (logged "Bt5": _move returns a blocked cell with mtype 5) and drop behind.
+  BEFORE s22: they never get back (10-17 m off, 7-10 m to the left of the ram's line, blocked at type-5 cells for the next minute); the ram crawls at half pace
+  (1.4 m/s) with 4 carriers, is on the causeway 60 s longer inside the reach of ~110 defenders, and its crew is shot out at 665-678 s 47 m short (rifle, grenade launcher).
+  AFTER s22: three of the four are back in place by 602 s and the fourth by 616 s; pace 2.4-2.7 m/s; at the gate at 654 s with no man lost.
+  In AFTER there were 11-25 other attackers within 10 m of the ram at 592-598 s (BEFORE: 0-2): the men who dropped off stayed closer to the ram's line.
+- So the gate's fall goes: ram's left-hand carriers thrown off at the turn onto the causeway (an old fault of the crew/terrain, in both trees) -> whether they get
+  back seems to turn on who is around the ram at that second -> after the commit a body of uruks is about the ram at the turn more often.
+- Seed 9: before, crew at places 4 from 600 s, set down at 83 m, crew shot out 655-664 s (grenade launcher, rifle, mg) at 78 m. After: 5 at places, at the gate 684 s.
+Next: which companies are about the ram at 586-602 s in each tree and why (probe near.mjs), then sym.mjs.
