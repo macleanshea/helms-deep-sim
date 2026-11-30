@@ -5,3 +5,18 @@
 
 ## Log
 - Read src/sim/platoon.js 1-60, 240-501: wall branch at ~399-419 returns before the go-home rule (455).
+- Read: orderMove (sim.js ~1907-1945): a player's order (auto=false) clears gTask and gHomeX, so the ground rule never marches an ordered platoon home; setAuto(off) and _toKeep (fall back) clear them too. Remnants join another platoon's ids and take on its post/task.
+- orderMove's path field (_orderField, navDef) may go down stairs and across the ground: a walk-only return needs its own check.
+- Shift score (wall branch): attackers at the section's outer foot (loss grid) + ladders*20, over 1+0.5*defenders within 12 m on walls, minus 0.05*distance; threshold 12; candidates 25-110 m from centroid.
+- Design:
+  * gArrT[g]: time the shift ended (first look with none of the platoon in S_MOVE); -1 while on the way; reset by every auto move.
+  * home clock = time - max(gFireT, gArrT) > 30 (the existing 30 s).
+  * stay while: attackers massed within weapon range (_orcMassNear, the flank rule's measure), any section within 25 m of centroid has ladders, or scores > 12 by the shift's own score (shared helper) taken from the post with this platoon's men not counted (so the shift from the post would not send it back).
+  * way home: BFS over cells with elevD === group+1 (8-neighbor) from anchor to post; cut -> where it stands becomes its post (gTask 0, gHomeX -1), as _goHome does with no path.
+  * player orders: as ground rule, orderMove(!auto) clears gTask/gHomeX -> no return.
+- Code written in platoon.js (gArrT, _pressed shared by shift and return, _wallHome, _walkLinks; PRESSED=12 and HOME_T=30 name the existing numbers).
+- Probe: scratchpad/three/wallpost/probe.mjs <tree> <preset> <policy> <seed>; runall.sh <tree> <out> (4 presets x none/auto x seeds 1-3). Base tree = git archive 5e3f954 in scratchpad/three/wallpost/base.
+- first-night none 1 (new): 12 shifts, 6 arrivals, 0 returns; 3 'given up' at ticks not on the look tick = fall-back (_toKeep clears gTask), not my code.
+- Docs brought in step (uncommitted until the probe batch is in): docs/engine-redesign.md Auto list, README.md platoon paragraph, platoon.js header. ui.js help (M key line) does not mention returns at all; left as is (still true, two-line limit).
+- Checks to run after the probe: node tools/checks.js stuck lanes intel yoyo; npm run maplint; node tools/golden.js (no --update).
+- Batch running: runall.sh new tree -> new1.jsonl, then base -> base1.jsonl (background).
