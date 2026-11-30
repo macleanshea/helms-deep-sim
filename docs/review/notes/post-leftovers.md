@@ -53,3 +53,14 @@ Next: item 10 (lint).
   - tools/checks.js BATTLES (def 191; read in battles() 188): battles() is called from inside checks, which run from the main block at the end of the file.
 - No commit for this item.
 Next: item 11 (open-apprender.json: ui-strength-duplicate-and-stale-comment, layout-magic-numbers-js-css).
+
+## Item 11: the two "partly fixed" findings: nothing left that is small and safe; no commit
+- ui-strength-duplicate-and-stale-comment: finished on the merged tree by a219a2a (data-tables: strengthOf in config.js, used by ui.js hordeSize and the roster total, main.js startBattle, Sim._per, waveSummary). ui.js has no local `strength` and no "with crewed engines on" comment left. Already done.
+- layout-magic-numbers-js-css: main.js part done by the app team (TOP_H, LEFT_W, RIGHT_W at main.js:76, used in insets(), the select-all test, the minimap outline); no other bare 54 / 316 / 336 of that meaning in main.js, ui.js or perf.js. What is left is the CSS half (css/style.css: #topbar 54px, #left 292px, #right 312px, .mode-setup #feed right 338px, .mode-setup #perf left 328px, #grpbar bottom 206px as CSS variables). The checker's fix plan says leave it (338 = 12 + 312 + 14, 328 = 304 + 24, 206 = the minimap's height: not plain sums, a few pixels' shift if one derived value is off, little gained, and main.js would still mirror the CSS by hand). Left; reported.
+Next: wait for checks stuck (background), then golden -> notes/golden-post-leftovers-1.txt, compare with notes/golden-post.txt; headless verify; then browser: fsem2/page.js on 5441 for the Reinforce toast, smoke.js on 5440, uicheck, maplint.
+
+## Checks so far (HEAD a0c8bff, tree clean)
+- `node tools/checks.js stuck` (item 3; scratchpad/post-lo/checks-stuck.txt): "PASS stuck ... 0 across the battles (limit 150); the longest 50 s (limit 120)", "PASS routs get through ... 90%", "2 of 2 passed", exit 0.
+- Item 5 in the page (scratchpad/fsem2/page.js on 5441 -> scratchpad/post-lo/page.txt, screenshots scratchpad/post-lo/page/): Reinforce on the cliffs (1139, 154), 0 of 30 can land: cp 10 -> 10, no cooldown, no aircraft, tool still armed, toasts ["Can't land here"]. Reinforce on open ground: cp 10 -> 6, "Reinforcements inbound". Resupply off the world (-10, 506): cp stays 10, tool armed, toasts ["Can't drop here"]. No page errors. Screenshots reinforce-the-cliffs.png and supply-off-the-world.png looked at: one-line toast top right, hint bar still up.
+- Items 5 and 7 wrapping (scratchpad/post-lo/toasts.js on 5442 -> toasts.txt, toasts-1280.png, toasts-1024.png): every changed text is one line (29 px high) at 1280 x 720 and 1024 x 640; widest new one 237 px ("Siege tower abandoned · keep end") against 238 px for the existing "Siege tower approaching · cliff end".
+- Running: golden -> notes/golden-post-leftovers-1.txt (background, cpu lock). Then headless verify, smoke.js on 5440, uicheck, maplint.
