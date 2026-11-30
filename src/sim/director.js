@@ -9,7 +9,7 @@
 // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
 // own "advance after" delay exactly as before.
 
-import { DEF, ORC, UNITS, U } from '../config.js';
+import { DEF, ORC, UNITS, U, NIGHT } from '../config.js';
 import { LAYOUT } from '../layout.js';
 import { groupBounds, waveSummary } from '../scenarios.js';
 import { G_ROUT } from './morale.js';
@@ -37,7 +37,7 @@ export const directorMethods = {
     if (!reserve.length) return;
     const sum = waveSummary(groups);
     const W = sum.length;
-    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : 1200;
+    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : NIGHT;
     // the last wave steps off well before dawn and the middle ones are brought forward:
     // an assault needs time at the wall, not only time to walk to it
     const span = Math.max(0, dawnEff - Math.max(TAIL, Math.min(520, dawnEff * 0.42)));

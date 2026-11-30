@@ -2,7 +2,7 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, DEFAULT_OPTIONS } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, NIGHT, DEFAULT_OPTIONS } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
@@ -182,7 +182,7 @@ export class Sim {
     if (!sb) {
       let w = 0;
       for (const k in BOUNTY) w += BOUNTY[k] * (this.stats.startOrc[k] || 0);
-      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : 1200)) / w : 0;
+      this.bountyUnit = w > 0 ? (BOUNTY_SHARE * this.opt.cpRate * (this.opt.dawn > 0 ? this.opt.dawn : NIGHT)) / w : 0;
     }
     this._startMorale();
   }
@@ -953,7 +953,7 @@ export class Sim {
     // with them. Towers, rams and catapults roll on: they are the slow ones the rest are waiting for.
     if (!el && st === S_MOVE && !this.gForm[g] && x >= this.wl.formX - (i % 5) * 3 && x < this.wl.formX + 50 && this._forming(g) && d.role !== R.TOWER && d.role !== R.RAM && d.role !== R.CATAPULT && !d.cmd && !d.cav) { this.vx[i] *= 0.5; this.vy[i] *= 0.5; return; }
     const shut = this.gShield[g] !== 0 || this.time < this.gShieldT[g]; // shields locked, or still coming down
-    if (this.gShield[g]) speed *= 0.7;
+    if (this.gShield[g]) speed *= SHIELD_PACE;
     else if (x > this.gCapX[g] && speed > 3.3) speed = 3.3; // keeping behind the shield wall
     if (d.cmd && !el && this._captain(i, d, g, x, y, speed)) return;
     // (on a wall walk the fight there leads, except for those coming round to the postern: they go down into the Deep)

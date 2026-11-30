@@ -9,7 +9,7 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { CELL, GW, DT, ORC, UNITS, U, R, C, T } from '../config.js';
+import { CELL, GW, DT, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
 import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
@@ -45,7 +45,7 @@ export const engineMethods = {
     let v = speed * Math.min(1, pts / cr.need);
     // carried among locked shields, it keeps to their pace; the ladders make a run for it over the last stretch
     const rush = d.role === R.LADDER && this._fortDist(this.x[i], this.y[i]) < 250;
-    if (this.stuck[i]) { this.stuck[i]--; if (v > 3.36 && !rush) v = 3.36; }
+    if (this.stuck[i]) { this.stuck[i]--; const pace = UNITS[U.uruk].speed * SHIELD_PACE; if (v > pace && !rush) v = pace; }
     return v;
   },
 

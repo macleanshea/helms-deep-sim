@@ -1,6 +1,6 @@
 // Scoring for challenge battles. Pure: used by the end-of-battle report and the headless harness.
 
-import { ORC } from './config.js';
+import { ORC, NIGHT } from './config.js';
 
 const MEDALS = [
   { key: 'gold', name: 'Gold', min: 850 },
@@ -17,7 +17,7 @@ export function scoreBattle(sim, req) {
   if (!r) return null;
   const lines = [];
   const add = (label, pts, detail) => { lines.push([label, Math.round(pts), detail]); };
-  const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : 1200;
+  const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : NIGHT;
   if (r.win) {
     const all = sim.initial[0] + (st.reinforced || 0);
     const surv = all > 0 ? Math.min(1, sim.defCombat / all) : 0;
