@@ -8,3 +8,6 @@
 - _pressed own-subtraction: def can go negative in theory -> denominator <=0. Low.
 - walkLinks false for any reason (anchor on stair/odd cell) -> post permanently given up.
 - golden (my run, no --update): all 13 identical
+- rp.mjs (my probe, observes arrays only). special.jsonl: breach case (300 none 1, FN none 1): stays, task 0, home cleared, no move  OK.
+  order case flag was global (bug in my probe) -> fixed to per-group retG; rerun three-hundred none 1 order after batch.
+  fewin: the kept attackers get shot, so it does not exercise 1-5-in-range; guard is >=6 in a box by code reading.

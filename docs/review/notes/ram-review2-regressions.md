@@ -53,3 +53,11 @@ Next: write mycens.mjs (census: into wall/cliff/door/over STEP/way side over cap
 - Against the before tree (seed 1): C 217 vs 222. Not lower than before.
 - Mechanism check: share of ladder carrier-ticks NOT counted (in place): B 3.95% / 4.22% (s1/s2), C 3.87% / 4.25%: unchanged; ram 1.78/2.27 -> 1.78/1.63. C does not shed ladder hands more. The drop vs B is in which battles happen (refix2's Flood 30: 22.53 -> 22.93, no drop).
 - chain7 started: garrison, three-hundred, siege-train auto, seeds 3-6, B and C (24 battles) to widen the ladders sample off The Flood.
+## Step 12: wider ladder sample (chain7: garrison, three-hundred, siege-train auto, seeds 3-6, B vs C)
+- laddersUp sum B 222 -> C 290; C more in 7, fewer in 5. With step 11: 36 battles B 675, C 671. The seed 1-2 drop was the battles' chaos. No ladder regression.
+- These 12 C battles: census clean (no cliff/door/block/step/wayOver, lvl 0, still60 0, no NaN, no exception; wallInW 1-4 walking branch).
+## Verdict
+- 9b9360f (A): sound, small message flaw ("1.25 m" is 1.244 m; my count of opened pairs 76 vs "81", the 30 and 1.56 m hold). Moves no battle: 13 battles hash-identical to c6134b6. Constructed cases 0/0.
+- 47059d8 (B): sound, small message flaw: names only the three-hundred ladder hand as the real-battle case; garrison 1 none has a ram hand counted 37 ticks from 10.37 m under the causeway in A (the problem-5 case), one of the two golden battles B moves. Census/lvl/checks crews reproduce.
+- 2c8afc2 (C): sound, small message flaw: the trace figures (33 ram sheds in 26 battles, bends 7.79/7.60/7.88) are c6134b6's, not B's (22 in 21; 7.78/7.58/7.89); C still has 2 ram sheds near the gate in three-hundred s1 (32.7 s, 3.5 s). "none over 1.07 m" holds for its five named battles; head reaches 1.22 m in garrison 1 none and 300 2 auto (under the 1.6 m cap). In-place comment "he stays beside it" is now a slide.
+- Merge up to 2c8afc2.
