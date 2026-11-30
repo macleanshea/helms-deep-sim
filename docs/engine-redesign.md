@@ -51,7 +51,7 @@ giving orders.
 - **Sets**:
   - `duel`: 1,200 pts of one defender type against one kind of attack, light and heavy (1x and 2.5x),
     in every setting (1,080 experiments at 3 seeds).
-  - `marginal`: a balanced 1,470 pt garrison on the wall, plus 400 pts of one thing.
+  - `marginal`: a balanced 1,430 pt garrison on the wall, plus 400 pts of one thing.
   - `scale`: 1 to 250 of one type, as a block or a line, against 1.5 times their worth.
   - `threat`: the balanced garrison against equal "threat points" of each kind of attack.
 - **Threat points** (`TP` in the file) give each attacker a rough worth so unlike hordes can be compared;
