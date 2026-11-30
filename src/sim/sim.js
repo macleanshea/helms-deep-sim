@@ -2067,7 +2067,7 @@ export class Sim {
       const k = (names.get(label) || 0) + 1; names.set(label, k);
       if (k > 1) label += ` ${k}`;
       this.arty.push({ g: a.g, key: a.key, w: a.w, label, n: 0, cx, cy, ammo: 1 });
-      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0 };
+      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0, t: -1e9 };
     }
     this.updateArtillery();
   }
@@ -2110,9 +2110,11 @@ export class Sim {
       if (!a.n || !this.artyReach(a, x, y)) continue; // a battery out of range keeps the orders it had
       reach++;
       const o = this.artyOrd[a.g];
+      // reset the reload so the first rounds go out promptly on a new mission: not again within one reload of the last,
+      // or a mission issued over and over would fire far faster than the guns can load
+      const fresh = o.mode !== 'target' || !(this.time - o.t < a.w.reload);
       o.mode = 'target'; o.x = x; o.y = y; o.r = r;
-      // reset the reload so the first rounds go out promptly on the new target
-      for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2;
+      if (fresh) { o.t = this.time; for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2; }
     }
     return reach;
   }
