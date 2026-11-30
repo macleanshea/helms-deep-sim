@@ -78,3 +78,15 @@ Next: when the before batch ends: guard.mjs on base / before / worktree for thre
 - guard.mjs worktree three-hundred s1: the 1 man "released on the walk" is the stair route again (walking branch, (241,119) stair -> (240,119) walk, ladder #703).
 - guard chain queued: siege-train 1 none, flood 22 auto, escalade 1 none, garrison 1 auto, each on tree-before then tree-after -> ram/w1/guard-more.txt.
 Next: summary after/base; then golden, headless verify, maplint, checks crews (before: on tree-before; after: worktree), smoke; commit.
+
+## Step 8. Guard chain (ram/w1/guard-more.txt) and golden-1 (ram/golden-1.txt) on the code of Step 5
+- guard.mjs, tree-before -> tree-after, every kind of engine (ladder, catapult, tower, ram): in-place moves into standing-wall cells 0 -> 0, over a rock edge (> STEP, cliff, door) 0 -> 0,
+  carrier-ticks in cliff cells 0 -> 0 in siege-train s1 none, flood s22 auto, escalade s1 none (garrison s1 auto: before 0/0/0, after pending). Across a roadway's side (> WAY_STEP):
+  0 -> ladder 2-7, ram 4-7 moves a battle, largest 1.07 m (the mouth). Wall-cell ticks / released on the walk only by the stair route (flood s22 after: ladder #168, 3 men from stair (241,119)).
+- golden-1: 6 of 13 differ; the four map lines, two mesh lines and the benchmark's first 400 s are the same.
+  first-night, no orders, seed 1: win at 600 s, 19/91 v 2268/4165 -> win at 600 s, 10/91 v 2248/4165
+  first-night, stand-in commander, seed 1: win at 600 s, 80/91 v 1415/4165 -> win at 600 s, 86/91 v 1498/4165
+  garrison, no orders, seed 1: loss at 1056.5 s, 0/497 v 7944/18106 -> loss at 1130.5 s, 0/497 v 8031/18106
+  garrison, stand-in commander, seed 1: win at 1200 s, 211/497 v 3885/18106 -> win at 1200 s, 218/497 v 3292/18106
+  three-hundred, no orders, seed 1: loss at 840 s, 0/309 v 6391/10098 -> loss at 829.5 s, 0/309 v 6335/10098
+  three-hundred, stand-in commander, seed 2: loss at 824.5 s, 0/309 v 5605/10098 -> win at 900 s, 151/309 v 4130/10098
