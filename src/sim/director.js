@@ -2,9 +2,10 @@
 //
 // A horde built by scenarios.horde() comes on in waves. Only the first is on the field when
 // the battle opens; the rest wait beyond the valley mouth and march on when their time comes.
-// Releases are spread over the hours of darkness so that the last and heaviest assault lands
-// shortly before dawn. A wave that is cut to pieces quickly earns the garrison a lull, though
-// the next wave may step off a little early to keep the pressure on.
+// Releases are spread over the night so that the last and heaviest wave steps off well before
+// dawn (TAIL at the least, up to 520 s on a long night) and has time to fight at the wall. A wave
+// that is cut to pieces quickly earns the garrison a lull, though the next wave may step off up
+// to a minute early to keep the pressure on.
 //
 // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
 // own "advance after" delay exactly as before.
@@ -15,7 +16,7 @@ import { groupBounds, waveSummary } from '../scenarios.js';
 import { G_ROUT } from './morale.js';
 import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 
-const TAIL = 330;        // the final wave steps off this long before dawn (s)
+const TAIL = 330;        // the final wave steps off at least this long before dawn (s)
 const MARCH = 3.2;       // pace at which a wave's ranks come over the map edge (m/s)
 const AP = LAYOUT.approach;
 const EDGE = AP.edge;    // where they appear (m from the west edge)
