@@ -54,3 +54,6 @@ Next: smoke.js (5340), look at screenshots, uicheck, read the two golden outputs
 - smoke.js (5340, 7 min 24 s): {"started":true,"t":120.2,"def":501,"orc":16766}, "no page errors", rc 0 (refix-app/smoke.txt). Screenshots scratchpad/smoke-app/2-setup.png and 3-battle.png looked at: setup with cards, coach and map labels; battle at 02:00 with the command bar. Sane.
   refix-app/after-help.png: tabs Basics Controls Tips Enemy; Victory row on two lines.
 - uicheck: started (browser lock) -> refix-app/uicheck.txt. Then StructuredOutput.
+
+## uicheck at HEAD 47682eb: 9 PASS, 0 FAIL, "no errors on the page: none", rc 0 (refix-app/uicheck.txt).
+## DONE. Commits: 18807f3 (REG-APP-1), af9680c (UT-15), 3b601f3 (UT-11), b0387a8 (css), a219a2a (strengthOf), 47682eb (REG-APP-2). Skipped: platoon.js:54, tools-enum-literals, lab-base-garrison-cost-doc (other branches / merge). Worktree clean. Final answer through StructuredOutput.

@@ -58,3 +58,10 @@ Next: full golden (must equal golden-last.txt), headless verify, then repro chec
 - supply-stale-cache-slot (4604b6b): fsem2/cache.mjs. Original checkout: rifleman takes the dead cache's slot 392, is drained and killed, "Ammo cache empty". This worktree: he gets slot 4278, alive with 60 rounds, _supply sees 0 live non-cache entries. No type guard added (not needed).
 
 Next: smoke.js on 5420, screenshots, uicheck, maplint; a page check of the Reinforce refusal if cheap.
+
+## Browser checks (HEAD 36deac9)
+- smoke.js /home/user/hd-wt/sim 5420: {"started":true,"t":120.3,"def":501,"orc":16778}, no page errors (fsem2/smoke.txt). Screenshots 2-setup.png and 3-battle.png looked at: setup panels, wave list, battle HUD (Command 10, +2 / min, support buttons with costs) all normal.
+- uicheck: 9 PASS, 0 FAIL (fsem2/uicheck.txt). maplint: 8 of 8 passed.
+- Page check of the refusals: fsem2/page.js <checkout> <port> <out> (arms the tool via app.armSupport, clicks the map; 5 min limit). Base commit extracted to fsem2/base (git archive cb4870c). First version (110 mouse moves at zoom 1.4) ran over 10 min holding the browser lock: stopped, rewritten to a few clicks.
+  Before (fsem2/page-before.txt, older variant of the script): reinforce/supply on open ground work (cp 10 -> 6, toast "Reinforcements inbound"/"Resupply inbound"); the cliff and off-world clicks did not reach the map (mouse off the overlay), so no before figure for those from the page yet.
+  After: queued behind another agent's smoke+uicheck on the lock (01:49).
