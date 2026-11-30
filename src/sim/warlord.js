@@ -509,8 +509,8 @@ export const warlordMethods = {
     for (const f of wl.forces) {
       if (f.reserve || f.state || f.wheel || f.sector < 0 || f.sector > 2 || f.far > 470 || f.far < 330) continue;
       const plan = wl.plans[f.wave];
+      if (!plan || plan.main < 0 || f.sector !== plan.main) continue; // (a supporting force coming up first does not spend the wave's one look)
       for (const q of wl.forces) if (q.wave === f.wave) q.wheel = true;
-      if (!plan || plan.main < 0 || f.sector !== plan.main) continue;
       const ws = this._weakSector();
       if (ws === plan.main) continue;
       const old = plan.main;
