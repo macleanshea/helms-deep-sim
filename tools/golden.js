@@ -9,9 +9,10 @@
 // and a fingerprint of whole battles as they end (Sim.hash(): the tick, the head counts and each living
 // unit's position and health, beside the result, the end time and both sides' survivors; the three
 // laid-out challenges with and without the stand-in commander, the three Build challenges with their
-// suggested garrison and the stand-in commander, and the opening of the benchmark). The simulation is deterministic, so identical lines mean the
-// battle ended in the same place; ammo, wall hit points and morale are not in the fingerprint. A change
-// that is meant to alter the map or the rules must re-record them.
+// suggested garrison and the stand-in commander, and the opening of the benchmark). The simulation is
+// deterministic, so identical lines mean the battle ended in the same place; ammo, wall hit points and
+// morale are not in the fingerprint. A change that is meant to alter the map or the rules must
+// re-record them.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
