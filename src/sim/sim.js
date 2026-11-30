@@ -2143,7 +2143,7 @@ export class Sim {
   }
 
   // ------------------------------------------------------------- queries
-  /** Cheap fingerprint of the whole battle state, for checking that runs are reproducible. */
+  /** Cheap fingerprint of the battle (tick, head counts, and each living unit's position and health), for checking that runs are reproducible: ammo, wall hp, projectiles, morale and the RNG are not in it. */
   hash() {
     let h = 0x811c9dc5;
     const mix = (v) => { h = Math.imul(h ^ (v | 0), 0x01000193); };
