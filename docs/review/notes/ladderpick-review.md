@@ -11,3 +11,4 @@
 - golden --quick: 6 map/mesh lines same. The 7 battle lines run one at a time with headless --verify --json: all deterministic, hashes equal the agent's "now" values (f5aa6abb fd4a2f34 e6885a95 6c137968 4abdbfe4 b7428c0c 8f04da85).
 - edge.mjs: direct calls on a fresh garrison sim, both trees: never returns a ring index; any path fine (no -1 on fresh wall after fix, 4/2000 before); 2 sections left / all breached behave; all breached -> -1.
 - running checks throwdown crews deep intel door + maplint.
+- checks throwdown crews deep intel door: 6 of 7 pass, keep OPEN (known). maplint see output. Verdict: sound; low items only (commit msg promise, comment wording, agent's escalade 31->8 is seed noise).

@@ -11,3 +11,5 @@
 - rp.mjs (my probe, observes arrays only). special.jsonl: breach case (300 none 1, FN none 1): stays, task 0, home cleared, no move  OK.
   order case flag was global (bug in my probe) -> fixed to per-group retG; rerun three-hundred none 1 order after batch.
   fewin: the kept attackers get shot, so it does not exercise 1-5-in-range; guard is >=6 in a box by code reading.
+- special: garrison none 1 (fewin and breach): pocket platoon g51 returns 1 s after arrival (my arrival = all members not S_MOVE), fireToRet 116 s. SUSPECT: ground branch (ids[0] el=0) uses old rule time-gFireT>30 -> immediate turn-round, march not along walk. Debug after real-new batch.
+- breach cases otherwise: stays (task 0, home -1, no move). order cases: no return (g-specific flag) in garrison/flood/FN.
