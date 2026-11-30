@@ -1,7 +1,7 @@
 From 30dff5b4a816b12d7241736efd27db216414db98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:22 +0000
-Subject: [PATCH 01/32] SUPPORT's rows lose def and drag, which nothing read: a
+Subject: [PATCH 01/33] SUPPORT's rows lose def and drag, which nothing read: a
  sandbox battle's uses come from support in DEFAULT_OPTIONS, which Sim always
  merges in, and the air strike's drag is main.js's own
 
@@ -56,7 +56,7 @@ index 556ce2a..7edbd88 100644
 From 8d2d221b2c4f3d7edf10626d7aa9501b363924a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:35:49 +0000
-Subject: [PATCH 02/32] LAYOUT.approach's key centre becomes center, with its
+Subject: [PATCH 02/33] LAYOUT.approach's key centre becomes center, with its
  seven readers in director.js and warlord.js: the last British spelling in src
 
 X2, layout-centre-key-doc
@@ -169,7 +169,7 @@ index 27ef197..6562954 100644
 From 8cdee6b2165c342da864d0b44788d428b663734c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:01 +0000
-Subject: [PATCH 03/32] score.js reads the garrison's strength from
+Subject: [PATCH 03/33] score.js reads the garrison's strength from
  sim.defTotal, and the getter drops its || 0: the stats literal always holds
  reinforced
 
@@ -213,7 +213,7 @@ index 7edbd88..d9702ca 100644
 From 0a28363a1bc23c1e6bdd66b57b64c2ba0e4b6728 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:30 +0000
-Subject: [PATCH 04/32] _initPlatoons no longer zeroes stats.autoMoves and
+Subject: [PATCH 04/33] _initPlatoons no longer zeroes stats.autoMoves and
  stats.ladderParties a second time: the stats literal in Sim's constructor is
  the one place
 
@@ -244,7 +244,7 @@ index 0d0a78a..801bb84 100644
 From 9f252f50b3e449cc5e3774dfe9bd6b376ffd4642 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:36:53 +0000
-Subject: [PATCH 05/32] tools/checks.js names the archer's role and a full fine
+Subject: [PATCH 05/33] tools/checks.js names the archer's role and a full fine
  cell by config.js's R.ARCHER and sim.js's CAP, where it wrote 1 and 4
 
 tools-enum-literals
@@ -295,7 +295,7 @@ index 6e493eb..7c89289 100644
 From a0b8a1addf5c9faf5c2fa36a7aeb47778eb1ddb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:15 +0000
-Subject: [PATCH 06/32] sim.js and scenarios.js each import from config.js in
+Subject: [PATCH 06/33] sim.js and scenarios.js each import from config.js in
  one statement, where a second line had been added for strengthOf and for the
  grid constants
 
@@ -350,7 +350,7 @@ index d9702ca..89ad1fc 100644
 From 6a1c76c7e418cb81c47ab80201bf2eefb84edb29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:37:54 +0000
-Subject: [PATCH 07/32] A support call refused for its place says so: Reinforce
+Subject: [PATCH 07/33] A support call refused for its place says so: Reinforce
  aimed where no platoon can stand toasts "Can't land here", Resupply aimed off
  the map "Can't drop here"; there was only the deny sound
 
@@ -386,7 +386,7 @@ index 5b60920..a757031 100644
 From de4cecd20223e09334aaaaf636ddc319f6c658a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:38:07 +0000
-Subject: [PATCH 08/32] docs/engine-redesign.md: a company's standing mode is
+Subject: [PATCH 08/33] docs/engine-redesign.md: a company's standing mode is
  also the halt at its wave's forming-up line, as company.js's header says; the
  doc gave it to crossbows at volley range only
 
@@ -421,7 +421,7 @@ index 939f20f..207db59 100644
 From a0c8bff2002aa43920f827c945db5e40ddc81835 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 05:39:13 +0000
-Subject: [PATCH 09/32] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
+Subject: [PATCH 09/33] =?UTF-8?q?The=20alerts=20for=20a=20siege=20tower=20?=
  =?UTF-8?q?abandoned=20or=20stuck=20name=20the=20sector=20it=20was=20bound?=
  =?UTF-8?q?=20for,=20as=20the=20other=20tower=20alerts=20do:=20"Siege=20to?=
  =?UTF-8?q?wer=20stuck=20=C2=B7=20center",=20where=20the=20second=20part?=
@@ -463,7 +463,7 @@ index 89ad1fc..5b788cb 100644
 From 174cc73115e0e6197822d676ace578660e6776c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 10/32] lashed.js: the comment on giving up a mate says what
+Subject: [PATCH 10/33] lashed.js: the comment on giving up a mate says what
  the test measures (not at the foot MATE_WAIT after the pair was made), not
  that the mate is "not closing", which nothing measures
 
@@ -495,7 +495,7 @@ index 13e07dc..383e9fa 100644
 From 5157bf1d432fd93a9d95a52548968d3407cdc3a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 11/32] The transport helicopter's tries counter starts at 0 in
+Subject: [PATCH 11/33] The transport helicopter's tries counter starts at 0 in
  its literal, beside dropped, where it was made on first use
 
 transport-tries-first-use
@@ -535,7 +535,7 @@ index 8712629..e8c694b 100644
 From 77087371eac43f20c2037ab066b57008c8150edd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 12/32] loadUnitPacks returns the number of unit packs
+Subject: [PATCH 12/33] loadUnitPacks returns the number of unit packs
  attempted, as its comment says: the count advanced only when a progress
  callback was passed, and the page passes none
 
@@ -567,7 +567,7 @@ index 011cb18..55a555c 100644
 From 46c9f5221f40472beb8c036816a7f007a81fd435 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:27:04 +0000
-Subject: [PATCH 13/32] tools/checks.js tests a routed platoon by morale.js's
+Subject: [PATCH 13/33] tools/checks.js tests a routed platoon by morale.js's
  G_ROUT, where it wrote 2
 
 tools-enum-literals-g-rout (tools-enum-literals)
@@ -613,7 +613,7 @@ index 7c89289..4213ab3 100644
 From 384329d7442e40e813ea6979fe530983360a4386 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:39 +0000
-Subject: [PATCH 14/32] README: a challenge opens with a first assault, not a
+Subject: [PATCH 14/33] README: a challenge opens with a first assault, not a
  vanguard (only the hidden benchmark has a Vanguard wave), and the list of
  waves names the main assaults; the README already said the first wave is no
  probe
@@ -657,7 +657,7 @@ index b046a74..7a9fb4e 100644
 From f566a713821c4251231bc456d8194891458dc6b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:40 +0000
-Subject: [PATCH 15/32] The Dawn after tooltip says the whole horde attacks
+Subject: [PATCH 15/33] The Dawn after tooltip says the whole horde attacks
  shortly before dawn, as Help does: the final wave steps off about halfway
  through the night, and it is the all-in that comes 240 s before dawn
 
@@ -689,7 +689,7 @@ index abf2410..53489d0 100644
 From 69c6dd1f7d596cafec5584651800d8f689e3aeaa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:28:49 +0000
-Subject: [PATCH 16/32] Help's Controls: the three rows that are two clauses
+Subject: [PATCH 16/33] Help's Controls: the three rows that are two clauses
  (call support, Focus Fire, jump to the latest alert) end with a period, as
  the other sentence rows do since 59e2dcf
 
@@ -733,7 +733,7 @@ index 53489d0..f7c1c38 100644
 From 751ea55365ff7c60be6e39860b3c860dabf150c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 17/32] docs/engine-redesign.md: Still open no longer lists the
+Subject: [PATCH 17/33] docs/engine-redesign.md: Still open no longer lists the
  crossbows' volley timing, done in part 5 and described in section 3
 
 docs-3
@@ -762,7 +762,7 @@ index 207db59..1d9f921 100644
 From 8d7a3fd84be9379d8a3a5c4dfb6368675a4e5558 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 18/32] director.js's header says the last wave steps off well
+Subject: [PATCH 18/33] director.js's header says the last wave steps off well
  before dawn, as the schedule beneath it does on purpose (330 to 520 s
  before), where it said the assault lands shortly before dawn; TAIL is the
  least
@@ -809,7 +809,7 @@ index dbae92f..687b3ec 100644
 From c130fa5a898b12d34b8979e6e89a3935ec118879 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 19/32] golden.js, headless.js and the README call the battle
+Subject: [PATCH 19/33] golden.js, headless.js and the README call the battle
  hash what Sim.hash() is, a fingerprint of how the battle ended (tick, head
  counts, living units' places and health): they said the state of whole
  battles, identical tick for tick
@@ -889,7 +889,7 @@ index ba41e8e..a2fc7cf 100644
 From 7f52640f3f7594cccf76c499926541fc2e8037dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 20/32] docs/roadmap.md brought into line with the code in four
+Subject: [PATCH 20/33] docs/roadmap.md brought into line with the code in four
  places: the newest 2,500 dead stay models; the models are 17 MB; the wire
  paragraph marks its two superseded figures; the list of KEEP.r tests names
  _outsideKeep and platoon.js, not morale.js
@@ -959,7 +959,7 @@ index 23a97ef..ff97ca1 100644
 From da56d8bdf89cb0c3ae01c4ad7f8773f0adc0ee33 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:29:30 +0000
-Subject: [PATCH 21/32] layout.js: posts.court is where the fall-back's path
+Subject: [PATCH 21/33] layout.js: posts.court is where the fall-back's path
  leads and where the stand-in commander lands reinforcements; the men muster
  at courtMuster, and reinforcements land where the player clicks
 
@@ -992,7 +992,7 @@ index 1681039..ed1975d 100644
 From 9b6c11db4460f8b78d1588c37b21da66f3f02cd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:30:17 +0000
-Subject: [PATCH 22/32] The report's Attackers killed is the head count the
+Subject: [PATCH 22/33] The report's Attackers killed is the head count the
  Losses overlay and the score show under the same label: it was the sum of
  kills by weapon, which also counts each engine destroyed
 
@@ -1024,7 +1024,7 @@ index f7c1c38..057d876 100644
 From 72f9d53a1af7fb29024affd91f7d5b7eda21e0aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:51:06 +0000
-Subject: [PATCH 23/32] The command bar no longer lies over the minimap and the
+Subject: [PATCH 23/33] The command bar no longer lies over the minimap and the
  selection panel in a window under 1,600 px: its buttons narrow from 1,580 px
  down so that it fits between them, and under 1,480 px, where it cannot, the
  two panels and the control groups stand above it (at 1280 x 720 it covered 92
@@ -1071,7 +1071,7 @@ index b4c9095..b177667 100644
 From 3ad3d555f95b16325a0d8f4c31c95f3822658ed2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:52:15 +0000
-Subject: [PATCH 24/32] A focus-fire order lifts a man's fire mode only if he
+Subject: [PATCH 24/33] A focus-fire order lifts a man's fire mode only if he
  can reach the circle by the wall's own range rule (wallReach: 1.12 on the
  Deeping Wall, 1.2 on the Hornburg's), where _fire reckoned 1.2 for any wall:
  a rifleman on the Deeping Wall had his Hold fire lifted for a circle up to 17
@@ -1110,7 +1110,7 @@ index 5b788cb..c051d03 100644
 From 40ad766bd74cf24caf8fef95c35f269588f147c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 06:57:36 +0000
-Subject: [PATCH 25/32] The machine gunner's shipped pack and texture are
+Subject: [PATCH 25/33] The machine gunner's shipped pack and texture are
  rebuilt with the build as it now stands (node tools/assets/build.js mg): the
  wrap fix of c3daea0 had not reached the files that ship, so mg was the one
  unit whose committed files the build did not reproduce
@@ -4470,7 +4470,7 @@ HcmV?d00001
 From cc222da288ffe2a00dbaa7b39979649929a74d35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 07:59:51 +0000
-Subject: [PATCH 26/32] map.js's comment on the court search says what
+Subject: [PATCH 26/33] map.js's comment on the court search says what
  posts.court is, the point the fall-back's path leads to, as layout.js does
  since da56d8b: it still said troops muster there (they muster at
  courtMuster); layout.js names the search among the point's uses
@@ -4519,7 +4519,7 @@ index 2ccdbfd..95904df 100644
 From 924e87a246bef0f187087b02b3a9cfd71b16b195 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:13 +0000
-Subject: [PATCH 27/32] app.keepCentre becomes app.keepCenter (set in main.js,
+Subject: [PATCH 27/33] app.keepCentre becomes app.keepCenter (set in main.js,
  read by the perf overlay's heatmap): 8d2d221's search for British spellings
  in src was case-sensitive and missed it
 
@@ -4565,7 +4565,7 @@ index 6eb15ad..96ff806 100644
 From a334ba2568b37e7f96c8e653aceb4f3047549d0d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:13 +0000
-Subject: [PATCH 28/32] The Losses overlay's Attackers killed reads
+Subject: [PATCH 28/33] The Losses overlay's Attackers killed reads
  sim.initial[ORC], as the report and the score do for the same count, where it
  wrote the side as 1
 
@@ -4597,7 +4597,7 @@ index d8cdc62..c654a81 100644
 From 858749233ba9b5e359958f8281d92a14d5f03f1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:29 +0000
-Subject: [PATCH 29/32] The top bar's Attackers count reads sim.initial[ORC] in
+Subject: [PATCH 29/33] The top bar's Attackers count reads sim.initial[ORC] in
  its two places, beside sim.count[ORC], where it wrote the side as 1
 
 losses-overlay-literal-1
@@ -4632,7 +4632,7 @@ index 057d876..0f38d0a 100644
 From 41baace43ac188ddbdfac56b5000d0a85dd3a849 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:00:55 +0000
-Subject: [PATCH 30/32] The morale state is tested by morale.js's names in src
+Subject: [PATCH 30/33] The morale state is tested by morale.js's names in src
  too (G_SHAKEN, G_ROUT, G_GONE in company.js, warlord.js, engines.js, sim.js
  and the map's company flags in main.js), where it was 1, 2 and 3;
  tools/checks.js went over in 46c9f52
@@ -4821,7 +4821,7 @@ index 6562954..ec9d408 100644
 From ae4d382f778cdb2ae99cb9b0482132625ae1d41b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:01:07 +0000
-Subject: [PATCH 31/32] README: the paragraph on the horde's plan is reflowed
+Subject: [PATCH 31/33] README: the paragraph on the horde's plan is reflowed
  to the file's 100 columns: 384329d took words out of one line and left it
  short
 
@@ -4869,7 +4869,7 @@ index eedb430..0687431 100644
 From 6a46234afa02c0f78d930491e855fc10c6262936 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 08:04:15 +0000
-Subject: [PATCH 32/32] The asset tools spell their names the American way
+Subject: [PATCH 32/33] The asset tools spell their names the American way
  (color, colorOf, neighbors), where they wrote colour, colourOf and
  neighbours; the stored file stays colour.jpg, and source.js says the file
  keeps its old spelling, as prop.js does for the recipe key centre
@@ -5076,6 +5076,69 @@ index 7ab808d..79a97ea 100644
 +  const color = path.join(d, 'colour.jpg');
 +  return { mesh, clips, fps: j.fps, color: fs.existsSync(color) ? color : null };
  }
+-- 
+2.43.0
+
+
+From c3a5168798742fe87fccfc3b239001da3c026142 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 08:47:49 +0000
+Subject: [PATCH 33/33] The left HUD no longer lies over the control groups and
+ the minimap in a short window: it ends 8 px above them, the artillery panel
+ scrolling first (down to its head and the All batteries row) and then the
+ overlay's key. Since 72f9d53 stood the minimap and the control groups above
+ the command bar under 1,480 px, the artillery panel and the Weapon Range key
+ together covered the control groups and 111 px of the minimap at 1280 x 720,
+ and the panel alone covered the control groups under 703 px of height; in a
+ wider window the two covered 17 px of the control groups at 1480 x 720 before
+ and after
+
+lifted-panels-under-left-hud, cmdbar-lift-overlaps-arty-panel
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ css/style.css | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index b177667..892f57c 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -217,9 +217,14 @@ button.mini.open .chev { transform: rotate(90deg); }
+ .cg-btns { display: flex; gap: 6px; }
+ 
+ /* artillery panel and overlay key (battle, left column) */
+-#leftHud { position: absolute; left: 12px; top: 66px; width: 300px; display: flex; flex-direction: column; gap: 8px; z-index: 4; pointer-events: none; }
++/* the left HUD ends 8 px above the minimap (274 = its top, 66, and the minimap's top edge, 200 from the bottom, and the gap),
++   or above the control groups while there are any (30 px more), where it would lie over them and take their clicks: in a
++   short window the artillery panel scrolls, giving way first, down to its head and the All batteries row (96 px), and then
++   the overlay's key scrolls */
++#leftHud { position: absolute; left: 12px; top: 66px; width: 300px; max-height: calc(100vh - 274px - var(--grp, 0px)); display: flex; flex-direction: column; gap: 8px; z-index: 4; pointer-events: none; }
++#leftHud:has(~ #grpbar:not([hidden])) { --grp: 30px; }
+ #leftHud .panel { position: static; pointer-events: auto; }
+-#artyPanel { padding: 10px 12px; }
++#artyPanel { padding: 10px 12px; flex-shrink: 99999; min-height: 96px; overflow-y: auto; }
+ .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+ .ap-head b { font-size: 13px; letter-spacing: 0.04em; }
+ .ap-head .x { padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
+@@ -240,7 +245,7 @@ button.mini.open .chev { transform: rotate(90deg); }
+ .mseg button[data-mode="hold"].active { background: rgba(232, 87, 61, 0.2); color: #ffb4a3; border-color: rgba(232, 87, 61, 0.6); }
+ .mseg button:disabled { pointer-events: none; }
+ #artyPanel .tip { margin-top: 6px; }
+-#overlayKey { padding: 8px 12px; }
++#overlayKey { padding: 8px 12px; min-height: 0; overflow-y: auto; }
+ .ok-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 1px 0; }
+ .ok-row i { width: 10px; height: 10px; border-radius: 3px; }
+ .ok-row b { font-variant-numeric: tabular-nums; color: var(--dim); font-weight: 600; }
+@@ -380,6 +385,7 @@ button.mini.open .chev { transform: rotate(90deg); }
+ @media (max-width: 1479px) {
+   #minimap, #selinfo { bottom: 136px; }
+   #grpbar { bottom: 330px; }
++  #leftHud { max-height: calc(100vh - 398px - var(--grp, 0px)); } /* (the minimap's top edge is 324 from the bottom here) */
+ }
+ @media (max-width: 1280px) {
+   .force { min-width: 92px; }
 -- 
 2.43.0
 
