@@ -16,7 +16,7 @@ import { LASHED_GAP } from './lashed.js';
 import { G_ROUT } from './morale.js';
 
 // Hands are drawn from within 45 m of the engine, all round. The scan covers every attacker cell the circle touches (worked out from the
-// radius and the cell size, so it stays right if either changes) and then keeps only the men inside the circle.
+// radius and the cell size, so it stays right if either changes) and then keeps only the men inside the circle who can walk straight to it.
 const DRAFT_R = 45, DRAFT_R2 = DRAFT_R * DRAFT_R;
 
 export const engineMethods = {
@@ -73,6 +73,9 @@ export const engineMethods = {
         if (this.gState[gj] >= G_ROUT || this.gOrder[gj] === 2) continue;
         const dx = this.x[j] - x, dy = this.y[j] - y, d2 = dx * dx + dy * dy;
         if (d2 > DRAFT_R2) continue;
+        // a man is called over only if he can walk straight to it, as he will (_crewStep): not through the wall from the far side of it,
+        // nor up the causeway's walled side from under it
+        if (!this._walkClear(this.x[j], this.y[j], x, y, UNITS[ty].sz)) continue;
         const sc = ty === troll ? d2 * 0.15 : d2; // a troll is worth several pairs of hands
         avail += ty === troll ? cr.troll : 1;
         if (sc < s1 || (sc === s1 && j < b1)) { b2 = b1; s2 = s1; b1 = j; s1 = sc; } else if (sc < s2 || (sc === s2 && j < b2)) { b2 = j; s2 = sc; }
@@ -96,6 +99,19 @@ export const engineMethods = {
       // a replacement has to run in and take hold: the engine waits for him
       if (this.eEver[e] & 4) this.eHalt[e] = Math.max(this.eHalt[e], this.time + (d.role === R.LADDER && this._fortDist(x, y) < 250 ? 1.2 : 2.5));
     }
+  },
+
+  /** Can an attacker of size sz walk the straight line from (x0, y0) to (x1, y1)? Only the lie of the ground counts (walls, rock, a roadway's sides), not wire. */
+  _walkClear(x0, y0, x1, y1, sz) {
+    const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL / 2)); // (steps of half a cell: none can skip past a cell)
+    let c0 = ((y0 / CELL) | 0) * GW + ((x0 / CELL) | 0);
+    for (let k = 1; k <= n; k++) {
+      const c1 = (((y0 + dy * k / n) / CELL) | 0) * GW + (((x0 + dx * k / n) / CELL) | 0);
+      if (c1 === c0) continue;
+      if (!this.canEnter(c0, c1, sz, true, true)) return false;
+      c0 = c1;
+    }
+    return true;
   },
 
   /** A soldier on an engine's crew. Returns false once he has left it (and should act for himself again). */
