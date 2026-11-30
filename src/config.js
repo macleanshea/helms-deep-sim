@@ -165,12 +165,14 @@ UNITS.forEach((u, i) => {
   if (u.team === DEF) u.armor = u.cls === C.INF ? A.INF : u.cls === C.VEH ? A.VEH : A.GUN;
   u.sz = u.heavy ? 2 : u.big ? 1 : 0; // 0 foot, 1 big (stairs but no ladders), 2 heavy (also stopped by obstacles)
 });
+/** What one unit of this kind counts for in its side's strength: a crewed engine is timber, not troops, and a carrier counts for those it carries. (One rule for the battle's head-counts, the waves' sizes, the roster and Begin battle: they must agree.) */
+export const strengthOf = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
 
 // Player-called support. In a challenge battle every call is paid for from one shared pool of
 // Command Points (`cost`, with the short `cpCd` between calls of the same kind); in the sandbox
 // each kind has its own number of uses (`def`) and the longer `cd`.
 export const SUPPORT = {
-  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Click a target, or drag to set the direction. Also hits your own troops.' },
+  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Also hits your own troops.' },
   gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, def: 4, desc: 'Three attack helicopters circle the target for 40 s.' },
   supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, def: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
   reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, def: 4, desc: 'A helicopter lands a fresh platoon at the target.' },

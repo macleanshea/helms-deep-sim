@@ -51,7 +51,7 @@ h3 { margin: 0 0 8px; }
 /* ---------- top bar ---------- */
 #topbar { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: linear-gradient(rgba(10, 13, 16, 0.95), rgba(10, 13, 16, 0.78)); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); z-index: 5; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
-.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; color: var(--text); line-height: 1.1; }
+.brand b { display: block; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); line-height: 1.1; }
 .brand small { display: block; }
 .tb-group { display: flex; align-items: center; gap: 8px; }
 .spacer { flex: 1; }
@@ -89,7 +89,6 @@ h3 { margin: 0 0 8px; }
 .pips i.now { background: var(--orc); }
 .pips i.soon { background: var(--accent); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
-#btnSkip { color: var(--accent); border-color: rgba(240, 179, 74, 0.5); }
 .wrow { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; font-size: 11.5px; padding: 2px 0; align-items: baseline; }
 .wrow i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
 .wrow span { color: var(--dim); display: block; font-size: 10.5px; line-height: 1.25; }
@@ -112,8 +111,8 @@ h3 { margin: 0 0 8px; }
 .card.active { border-color: var(--accent); background: rgba(240, 179, 74, 0.12); }
 .card .ico { flex: none; width: 44px; height: 44px; border-radius: 7px; background: radial-gradient(circle at 50% 38%, #56636d, #222a30); display: grid; place-items: center; overflow: hidden; }
 .card.orc .ico { background: radial-gradient(circle at 50% 38%, #6a5148, #2a1c18); }
-.card b { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; }
-.card b .nm { min-width: 0; }
+.card b { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.card b .nm { min-width: 0; color: var(--text); } /* (the name is a span since it shares its row: .card span below would dim it like the description) */
 .card b .meta { display: flex; gap: 6px; flex: none; align-items: baseline; }
 .card b em { font-style: normal; font-weight: 600; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .card b .rng { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 600; font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -186,7 +185,7 @@ button.mini:hover { color: var(--text); }
 button.mini.open { color: var(--accent); border-color: rgba(240, 179, 74, 0.5); }
 button.mini .chev { display: inline-block; margin-left: 3px; transition: transform 0.15s; }
 button.mini.open .chev { transform: rotate(90deg); }
-/* Advanced (a challenge's order of battle): outlined in the accent color, filled with it while open */
+/* Edit garrison (a challenge's order of battle): outlined in the accent color, filled with it while open */
 #btnAdvanced { color: var(--accent); border-color: var(--accent); }
 #btnAdvanced:hover { color: var(--accent); background: rgba(240, 179, 74, 0.12); }
 #btnAdvanced.open { background: var(--accent); border-color: var(--accent); color: #1b1407; }
@@ -223,7 +222,6 @@ button.mini.open .chev { transform: rotate(90deg); }
 #artyPanel { padding: 10px 12px; }
 .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ap-head b { font-size: 13px; letter-spacing: 0.04em; }
-.ap-head .dim { color: var(--dim); font-size: 11px; flex: 1; }
 .ap-head .x { padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
 .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .ap-row.all { border-top: 0; }
@@ -337,9 +335,9 @@ button.mini.open .chev { transform: rotate(90deg); }
    The painting is pinned to the bottom-left and sized by its height (--P), so it is never cropped. Its outer edges fade into
    the gradient behind it, which carries the night sky on across wider or taller windows; the gradient stops are sampled from the
    picture (assets/splash/loading-*.webp) and must change with it. --u is 1% of the visible height. */
-#loading { --u: 1vh; --P: calc(100 * var(--u)); position: absolute; inset: 0; z-index: 50; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d1017; color: #f2f4f5; transition: opacity 0.5s; }
+#loading { --u: 1vh; --P: calc(100 * var(--u)); position: absolute; inset: 0; z-index: 50; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d1017; color: #f2f4f5; transition: opacity 0.5s, visibility 0s 0.5s; }
 @supports (height: 1dvh) { #loading { --u: 1dvh; } }
-#loading.done { opacity: 0; pointer-events: none; }
+#loading.done { opacity: 0; visibility: hidden; pointer-events: none; } /* (hidden once faded: an invisible layer still reads out its heading and "100%") */
 #loading > span { position: relative; max-width: 80vw; text-align: center; letter-spacing: 0.08em; } /* the "needs WebGL2" message */
 .ld-art { position: absolute; left: 0; right: 0; bottom: 0; height: var(--P); background: linear-gradient(#1a2736 0%, #1e2c3c 14%, #223142 28%, #263648 42%, #2a3a4d 54%, #2b3a4d 64%, #2e3c4f 73%, #2d3b4e 82%, #2d3c4e 91%, #2b394b 100%); }
 .ld-art img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; opacity: 0; transition: opacity 0.6s; }
@@ -400,7 +398,7 @@ button.mini.open .chev { transform: rotate(90deg); }
 /* ---------- settings menu ---------- */
 #settingsMenu { position: absolute; width: 330px; padding: 12px 14px 14px; z-index: 25; }
 #settingsMenu[hidden] { display: none; }
-/* developer menu (temporary): one switch per siege rule */
+/* rows of the settings menu */
 .set-row { display: flex; flex-direction: column; gap: 9px; }
 .set-row b { display: block; font-size: 13px; }
 .set-row span { display: block; color: var(--dim); font-size: 11.5px; line-height: 1.4; margin-top: 2px; }

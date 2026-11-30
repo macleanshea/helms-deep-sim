@@ -243,8 +243,9 @@ Orders can be given while paused. The battle waits while a dialog is open.
 Ultra. Each level sets both how the picture is drawn (its resolution, anti-aliasing, glow and HDR, rain
 in the scene) and how far out soldiers are drawn in full detail. **Auto**, the default, starts where it
 last settled and moves by the frame rate: one level down when a third of recent frames run under about
-50 fps (frames the battle's own arithmetic made long are not counted, and a 30 Hz screen is not taken
-for a slow machine), one level back up after twenty clean seconds. A level that fails is not tried
+50 fps (frames the battle's own arithmetic made long are not counted, and a screen that refreshes at
+only 30 Hz is recognized within about 8 s, after one step down at most), one level back up after twenty
+clean seconds. A level that fails is not tried
 again for a minute, and for twice as long each time it fails again. The choice is kept in the browser.
 Add `?q=low`, `?q=medium` or `?q=high` to the URL to hold the rendering quality for a test.
 `?hdr=0` turns HDR off at every level.

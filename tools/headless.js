@@ -79,7 +79,7 @@ export function runBattle(cfg = {}) {
     if (sim.time >= next) {
       next += 60;
       const am = sim.ammoLevel(); if (am < ammoMin) ammoMin = am;
-      if (log) log(`t=${sim.time.toFixed(0)}s def=${sim.defCombat} orc=${sim.count[ORC]} fled=${sim.stats.fled} routs=${sim.stats.routs}/${sim.stats.routsDef || 0} ammo=${(am * 100).toFixed(0)}% avg=${(total / sim.tick).toFixed(2)}ms worst=${worst.toFixed(1)}ms`);
+      if (log) log(`t=${sim.time.toFixed(0)}s def=${sim.defCombat} orc=${sim.count[ORC]} fled=${sim.stats.fled} routs=${sim.stats.routs}/${sim.stats.routsDef} ammo=${(am * 100).toFixed(0)}% avg=${(total / sim.tick).toFixed(2)}ms worst=${worst.toFixed(1)}ms`);
     }
   }
   const r = sim.result || { win: null, reason: 'time limit', time: sim.time };

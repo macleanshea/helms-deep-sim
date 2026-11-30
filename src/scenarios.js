@@ -1,6 +1,6 @@
 // Formation layout and preset orders of battle.
 
-import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP } from './config.js';
+import { WORLD_W, WORLD_H, T, UNITS, U, DEF, ORC, C, DEFAULT_OPTIONS, WAY_STEP, strengthOf } from './config.js';
 import { KEEP, N_WALL, WALL_HALF } from './map.js';
 import { LAYOUT } from './layout.js';
 import { mulberry } from './rng.js';
@@ -328,7 +328,7 @@ export function waveSummary(groups, crews = false) {
   for (const g of groups) {
     if (g.team !== ORC || g.phase == null) continue;
     const w = waves[g.phase] || (waves[g.phase] = { k: g.phase, kind: g.kind, name: (WAVE_KINDS[g.kind] || WAVE_KINDS.assault).name, size: 0, by: {} });
-    w.size += g.count * ((crews && UNITS[U[g.type]].crew ? 0 : 1) + (UNITS[U[g.type]].carry || 0)); // (crews: an engine is timber, not troops)
+    const d = UNITS[U[g.type]]; w.size += g.count * (crews ? strengthOf(d) : 1 + (d.carry || 0)); // (crews: an engine is timber, not troops)
     w.by[g.type] = (w.by[g.type] || 0) + g.count;
   }
   for (let k = 0; k < waves.length; k++) {

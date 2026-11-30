@@ -17,6 +17,7 @@ import { companyMethods } from './company.js';
 import { platoonMethods } from './platoon.js';
 import { lashedMethods, LASHED_GAP, LASHED_HANDS, FOOT_DEAD, LASHED_SLIP } from './lashed.js';
 import { LAYOUT } from '../layout.js';
+import { strengthOf } from '../config.js';
 
 const AP = LAYOUT.approach, PO = LAYOUT.posts; // the horde's lines and the garrison's places on this map
 const FAR_X = LAYOUT.wall.span[0] - 200;       // west of this an attacker is beyond effective rifle range of the wall
@@ -35,6 +36,8 @@ export const LADDER_TIME = 4, TOWER_TIME = 5, LASHED_TIME = 10; // seconds to cl
 export const WIRE_COST = 70; // what a section of standing wire adds to the cost of a path through its cell (open ground is 10)
 // direction index for a (dy+1)*3+(dx+1) neighbor offset
 const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
+/** How much further a man on a wall walk reaches, by the height of its top: more from the Hornburg's higher walls. */
+export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);
 
 const NOFX = new Proxy({}, { get: () => () => {} });
 let sharedSolver = null;
@@ -136,11 +139,11 @@ export class Sim {
     this.hvt = []; this.caches = []; this.heavy = []; this.cmds = [[], []];
     this.count = [0, 0]; this.initial = [0, 0]; this.defCombat = 0;
     this.result = null; this.routing = false; this.routT = 0;
-    this.stats = { kills: {}, lostDef: {}, lostOrc: {}, defLostBy: {}, shots: 0, startDef: {}, startOrc: {}, breaches: 0, fled: 0, routs: 0,
-      laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, pinnedDef: 0, rallied: 0, reposts: 0 };
+    this.stats = { kills: {}, lostDef: {}, lostOrc: {}, defLostBy: {}, shots: 0, startOrc: {}, breaches: 0, fled: 0, routs: 0, routsDef: 0,
+      laddersUp: 0, towersUp: 0, wallGivenT: -1, lashedUp: 0, lashThrown: 0, lashBroke: 0, lashClimbed: 0, lashArrived: 0, lashFell: 0, ringLodged: 0, thrown: 0, dropped: 0, recovered: 0, footholdT: -1, blocked: 0, rallied: 0, reposts: 0, reinforced: 0, reformed: 0, autoMoves: 0, ladderParties: 0 };
     this.support = {};
     const sb = !!this.opt.sandbox;
-    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, max: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
+    for (const k in SUPPORT) this.support[k] = { left: this.opt.support[k] ?? SUPPORT[k].def, ready: 0, cd: sb ? SUPPORT[k].cd : SUPPORT[k].cpCd, cost: SUPPORT[k].cost };
     this.cp = sb ? 0 : this.opt.cpStart;
     this.cpStats = { earned: this.cp, bounty: 0, spent: 0, calls: 0 };
     this.bountyUnit = 0;
@@ -154,10 +157,10 @@ export class Sim {
     this.miscGroup = [this.newGroup(DEF, true), this.newGroup(ORC, true)];
     // the defense is reported on by sector: three stretches of the Deeping Wall and the Hornburg
     // named by landmark rather than compass point, so the names hold whichever way the map is drawn
-    this.sectors = [['the wall by the keep', 'keep end'], ['the center of the wall', 'center'], ['the cliff end of the wall', 'cliff end'], ['the Hornburg', 'Hornburg']].map(([name, short], k) => {
-      if (k === 3) return { name, short, x: PO.hornburgFront[0], y: PO.hornburgFront[1] };
+    this.sectors = ['keep end', 'center', 'cliff end', 'Hornburg'].map((short, k) => {
+      if (k === 3) return { short, x: PO.hornburgFront[0], y: PO.hornburgFront[1] };
       const sg = this.segs[Math.floor(((k + 0.5) * N_WALL) / 3)];
-      return { name, short, x: sg.x, y: sg.y };
+      return { short, x: sg.x, y: sg.y };
     });
     this._alertT = new Map();
     this._initWarlord();
@@ -165,7 +168,7 @@ export class Sim {
     // later waves of the horde wait beyond the valley mouth until the director brings them on
     const reserve = [];
     for (const g of setup.groups) { if (g.team === ORC && g.phase > 0) reserve.push(g); else this._spawnGroup(g); }
-    for (let i = 0; i < this.n; i++) { const d = UNITS[this.type[i]]; const b = d.team === DEF ? this.stats.startDef : this.stats.startOrc; b[d.key] = (b[d.key] || 0) + 1; }
+    for (let i = 0; i < this.n; i++) { const d = UNITS[this.type[i]]; if (d.team === ORC) this.stats.startOrc[d.key] = (this.stats.startOrc[d.key] || 0) + 1; }
     this._buildGrids();
     this._platoonsStart();
     this._initDirector(setup.groups, reserve);
@@ -247,8 +250,8 @@ export class Sim {
     return i;
   }
 
-  /** How many a unit of this kind counts for in its side's strength. A crewed engine is timber, not troops. */
-  _per(d) { return (d.crew ? 0 : 1) + (d.carry || 0); }
+  /** How many a unit of this kind counts for in its side's strength (config.js holds the rule). */
+  _per(d) { return strengthOf(d); }
 
   maxAmmo(i) { const d = UNITS[this.type[i]]; return d.pool ? d.pool : Math.ceil((d.ammo || 0) * Math.min(this.opt.ammoMult, 50)); }
 
@@ -1124,7 +1127,7 @@ export class Sim {
           else if (this.time - this.linkT[i] > (crewed ? 40 : 9)) {
             if (crewed && speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, 'Siege tower abandoned', 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
             else {
-              this._alert(null, 0, 'Siege tower stuck · its troops are dismounting', 'good', x, y);
+              this._alert(null, 0, 'Siege tower stuck · troops dismounting', 'good', x, y);
               this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
               this.kill(i, null, true);
             }
@@ -1481,7 +1484,7 @@ export class Sim {
       return;
     }
     const tA = slot ? this.target2 : this.target;
-    const range = el ? w.range * (this.segTop[this.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
+    const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;
     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
     let t = tA[i], dx = 0, dy = 0, d2 = 0, ok = false;
@@ -2086,7 +2089,7 @@ export class Sim {
       this.routing = true; this.routT = this.time;
       this._dropReserves();
       for (let i = 0; i < this.n; i++) if (this.alive[i] && this.team[i] === ORC && this.state[i] !== S_DONE && this.state[i] !== S_CLIMB) this.state[i] = S_FLEE;
-      this.events.push({ type: 'banner', text: 'The horde is routing', cls: 'good' });
+      this.events.push({ type: 'banner', text: 'Horde routing', cls: 'good' });
       return;
     }
     if (this.opt.dawn > 0 && this.time >= this.opt.dawn) this._finish(true, 'You held until dawn.');

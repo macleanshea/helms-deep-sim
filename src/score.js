@@ -19,17 +19,17 @@ export function scoreBattle(sim, req) {
   const add = (label, pts, detail) => { lines.push([label, Math.round(pts), detail]); };
   const dawn = sim.opt.dawn > 0 ? sim.opt.dawn : 1200;
   if (r.win) {
-    const all = sim.initial[0] + (st.reinforced || 0);
+    const all = sim.initial[0] + st.reinforced;
     const surv = all > 0 ? Math.min(1, sim.defCombat / all) : 0;
     add('Victory', 400, '');
     add('Defenders alive', 300 * surv, `${Math.round(surv * 100)}% of the garrison`);
     const gate = !sim.segs[sim.map.GATE].breached;
     add('Gate intact', gate ? 100 : 0, gate ? '' : 'breached');
     // the Deeping Wall: held all night and never breached, or held for part of the night before it was given up
-    const wall = !sim.segs.some((s) => s.kind === 'wall' && s.breached), gaveT = st.wallGivenT ?? -1;
+    const wallBr = sim.segs.filter((s) => s.kind === 'wall' && s.breached).length, wall = !wallBr, gaveT = st.wallGivenT ?? -1;
     const held = gaveT < 0 ? 1 : Math.min(1, gaveT / Math.max(1, Math.min(dawn, r.time)));
-    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-    add('Wall held', wall ? 100 * held : 0, !wall ? `${st.breaches} section${st.breaches === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
+    const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    add('Wall held', wall ? 100 * held : 0, !wall ? `${wallBr} section${wallBr === 1 ? '' : 's'} breached` : gaveT >= 0 ? `given up at ${mmss(gaveT)}` : '');
     if (req && req.budget > 0) {
       const un = Math.max(0, 1 - req.spent / req.budget);
       add('Requisition unspent', 100 * Math.min(1, un / 0.25), `${Math.round(un * 100)}% of the budget`);

@@ -76,7 +76,7 @@ export const moraleMethods = {
         let pin = lvl >= 1.0 ? 2 : lvl >= 0.4 ? 1 : 0;
         // men pinned flat for the best part of a minute get their heads up again for a while, whatever is coming over
         if (pin === 2) { if (++this.gPinRun[g] > 90) { pin = 1; if (this.gPinRun[g] > 140) this.gPinRun[g] = 0; } } else if (this.gPinRun[g] > 0) this.gPinRun[g]--;
-        if (pin === 2) { this.stats.pinnedDef += cnt * 0.5; if (this.gPin[g] < 2) this._alert('pinD' + this.sectorAt(cx, cy), 60, `Platoon pinned · ${this.sectors[this.sectorAt(cx, cy)].short}`, 'warn', cx, cy); }
+        if (pin === 2 && this.gPin[g] < 2) this._alert('pinD' + this.sectorAt(cx, cy), 60, `Platoon pinned · ${this.sectors[this.sectorAt(cx, cy)].short}`, 'warn', cx, cy);
         this.gPin[g] = pin;
         if (this.gSup[g] > 9 * Math.max(6, cnt)) this.gSup[g] = 9 * Math.max(6, cnt);
       }
@@ -111,7 +111,7 @@ export const moraleMethods = {
 
   _break(g, cnt) {
     const team = this.gTeam[g];
-    this.gBreaks[g]++; this.gRoutT[g] = this.time; if (team === ORC) this.stats.routs++; else this.stats.routsDef = (this.stats.routsDef || 0) + 1;
+    this.gBreaks[g]++; this.gRoutT[g] = this.time; if (team === ORC) this.stats.routs++; else this.stats.routsDef++;
     if (team === ORC) {
       this.gState[g] = this.gBreaks[g] >= 3 || cnt < 0.25 * this.gN0[g] ? G_GONE : G_ROUT;
       // fear spreads to the companies alongside

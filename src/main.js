@@ -1,11 +1,11 @@
 // Application glue: state machine (setup -> battle -> debrief), the camera, input,
 // the frame loop and the 2D overlay (selection, cursors, markers, losses, minimap).
 
-import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP } from './config.js';
+import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP, strengthOf } from './config.js';
 import { buildMap, KEEP, WALL_HALF } from './map.js';
 import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
 import { scoreBattle } from './score.js';
-import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H } from './sim/sim.js';
+import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
 import { drawAtlas } from './render/atlas.js';
 import { Renderer, HERO_SCALE_DEFAULT } from './render/renderer.js';
@@ -60,6 +60,7 @@ const app = {
   speed: 1, paused: false, tool: null, brushCount: 50,
   selGroup: null, hoverGroup: null, selection: [], markers: [],
   previewDirty: false, clock: 0, acc: 0, slowT: 0, showLosses: false,
+  halted: false, // the battle is paused or a dialog is up: the frame loop sets it, and the clocks kept outside the sim (markers, rain, slow motion) stop with it
   overlay: { zones: false, ranges: false }, artyPanel: false,
   env: { amb: MOOD.setup[0].slice(), sun: MOOD.setup[1].slice(), fog: MOOD.setup[2].slice(), lift: 0.03, flash: 0, shadows: true },
   bolt: -1, nextBolt: 14,
@@ -72,6 +73,7 @@ let ui;
 let dpr = 1, vw = 1, vh = 1;
 const T2 = [0, 0, 0], T3 = [0, 0, 0], T4 = [0, 0, 0], RP = [0, 0, 0, 0];
 const MAX_ZOOM = 90; // closest view (px per meter at the middle of the screen): a soldier stands a fifth of the screen high
+const TOP_H = 54, LEFT_W = 316, RIGHT_W = 336; // mirror css/style.css: #topbar's height; #left and #right (offset + width + a 12 px gap)
 
 // ------------------------------------------------------------------ camera
 const heightAt = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim ? app.sim.surfZ(x, y) : map.groundZ(x, y));
@@ -84,7 +86,7 @@ const flatAt = (x, y, z) => { const q = camState(app.cam, vw, vh); return Math.m
 const riseOf = (x, y, z, r) => { const a = S(x, y, z)[1], yaw = app.cam.yaw; return a - toScreen(app.cam, vw, vh, x + Math.sin(yaw) * r, y - Math.cos(yaw) * r, z, T4)[1]; };
 const labXY = new Float32Array(160);
 function pickAt(sx, sy) { const p = pick(app.cam, vw, vh, sx, sy, heightAt, T3); return { x: p[0], y: p[1], z: p[2] }; }
-function insets() { return app.mode === 'setup' ? { l: 316, r: 336, t: 54, b: 0 } : { l: 0, r: 0, t: 54, b: 120 }; }
+function insets() { return app.mode === 'setup' ? { l: LEFT_W, r: RIGHT_W, t: TOP_H, b: 0 } : { l: 0, r: 0, t: TOP_H, b: 120 }; }
 let fitKey = '', fitVal = 1;
 /** The zoom at which the whole valley just fits between the panels at the present heading. */
 function fitZoom() {
@@ -146,6 +148,11 @@ function groupsChanged(roster = true) {
   if (roster) ui.refreshRoster();
   ui.refreshInspector();
 }
+/**
+ * Cut a formation to the men who will stand there in the battle. The Sim spawns min(count, room), and a smaller count
+ * is drawn up as a smaller block that may hold fewer still, so cut until it settles. Returns the count (0: no room).
+ */
+function fitCount(g) { for (;;) { const n = groupPositions(map, g, true).length / 2; if (n >= g.count) return g.count; g.count = n; } }
 /** Sandbox or challenge, read off the setup being edited. */
 app.isSandbox = () => !!(app.setup && app.setup.options.sandbox);
 /**
@@ -203,6 +210,9 @@ app.setTypeCount = (type, n) => {
   else {
     let acc = 0, done = 0;
     for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; }
+    // (later waves wait off the map and are brought on elsewhere: they are not fitted to where they are stored)
+    let got = 0; for (const g of gs) { if (g.count > 0 && !(g.phase > 0)) fitCount(g); got += g.count; }
+    if (got < n) ui.toast(`Room for only ${fmt(got)} of ${fmt(n)}`, 'warn');
     app.setup.groups = app.setup.groups.filter((g) => g.count > 0);
   }
   if (app.selGroup && !app.setup.groups.includes(app.selGroup)) app.selGroup = null;
@@ -211,13 +221,17 @@ app.setTypeCount = (type, n) => {
 /** A design challenge: replace the garrison with the one the challenge was measured with. */
 app.useSuggested = () => {
   const ref = buildPreset(map, app.presetKey, false, 'ref').groups.filter((g) => g.team === DEF);
-  let id = 0; for (const g of app.setup.groups) if (g.id > id) id = g.id;
-  for (const g of ref) g.id = ++id; // (a fresh build numbers its groups from 1 again)
+  // (the groups keep the ids the build gave them: an id seeds its formation's scatter, and the challenge was measured with these)
   app.setup.groups = app.setup.groups.filter((g) => g.team !== DEF).concat(ref);
   app.selGroup = null; groupsChanged(); ui.refreshPalette();
 };
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
-app.editGroup = (g, patch) => { Object.assign(g, patch); if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2; groupsChanged(); };
+app.editGroup = (g, patch) => {
+  Object.assign(g, patch);
+  if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
+  if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }
+  groupsChanged();
+};
 app.removeGroup = (g) => { app.setup.groups = app.setup.groups.filter((q) => q !== g); if (app.selGroup === g) app.selGroup = null; groupsChanged(); };
 
 /** The band of wall walk a group posted along a wall takes up: its length, and how far out and in from the wall's center line it reaches. */
@@ -236,7 +250,7 @@ function groupExtent(g) {
   const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.spread || 1},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
   let e = extents.get(g);
   if (e && e.key === key) return e;
-  const d = UNITS[U[g.type]], pos = groupPositions(map, g), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
+  const d = UNITS[U[g.type]], pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
   let a0 = 1e9, a1 = -1e9, p0 = 1e9, p1 = -1e9;
   for (let k = 0; k < n; k++) { const dx = pos[k * 2] - g.x, dy = pos[k * 2 + 1] - g.y, a = dx * ux + dy * uy, q = -dx * uy + dy * ux; if (a < a0) a0 = a; if (a > a1) a1 = a; if (q < p0) p0 = q; if (q > p1) p1 = q; }
   if (!n) { const b = groupBounds(g); a0 = -b.hw; a1 = b.hw; p0 = -b.hd; p1 = b.hd; } else { const pad = Math.max(1.2, Math.min(d.spacing * 0.5, 5), (d.rad || 0) + 0.8); a0 -= pad; a1 += pad; p0 -= pad; p1 += pad; }
@@ -269,8 +283,9 @@ function groupAt(wx, wy) {
 // ------------------------------------------------------------ battle state
 app.startBattle = () => {
   audio.unlock();
-  const real = (g, team) => g.team === team && UNITS[U[g.type]].cls !== C.OBST;
-  if (!app.setup.groups.some((g) => real(g, DEF)) || !app.setup.groups.some((g) => real(g, ORC))) { ui.toast('Place at least one defender and one attacker', 'warn'); audio.play('deny'); return; }
+  // each side needs something the sim counts as strength (Sim.spawn, strengthOf): an Ammo Cache is not a defender and a crewed engine is not an attacker, and a battle without one ends on its first check
+  const ud = (g) => UNITS[U[g.type]], hasDef = app.setup.groups.some((g) => g.team === DEF && ud(g).cls !== C.OBST && ud(g).cls !== C.CACHE), hasOrc = app.setup.groups.some((g) => g.team === ORC && strengthOf(ud(g)) > 0);
+  if (!hasDef || !hasOrc) { ui.toast('Place at least one defender and one attacker', 'warn'); audio.play('deny'); return; }
   const spent = forceCost(app.setup.groups);
   if (!app.isSandbox() && spent > app.setup.budget) { ui.toast(`Over budget by ${fmt(spent - app.setup.budget)} pts`, 'warn'); audio.play('deny'); return; }
   app.battleSpent = spent; app.lastScore = null;
@@ -278,12 +293,13 @@ app.startBattle = () => {
   // the sandbox rolls its dice from the seed in Settings; a challenge keeps its own
   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
   app.fxq.clear();
+  app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
   app.sim = new Sim(map, app.isSandbox() ? { ...app.setup, options: { ...app.setup.options, seed: Math.max(1, +app.settings.seed | 0 || 1) } } : app.setup, app.fxq);
   fx.groundFn = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim.surfZ(x, y));
   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
   app.overlay.zones = false; app.overlay.ranges = false; app.artyPanel = false; rangeCache.t = -1; rangeCache.keyStr = ''; ui.setOverlayKey(null);
   app.tool = null; app.selGroup = null; app.selection = []; app.markers = []; app.drag = null; app.bolt = -1; app.nextBolt = 10;
-  app.alerts = []; app.alertIdx = 0; app.groups = {};
+  app.alerts = []; app.alertIdx = 0; app.groups = {}; app.reportFor = null;
   ui.setMode('battle'); ui.clearFeed(); ui.hint(null); ui.hideModal();
   fitCamera();
   ui.banner(app.sim.opt.dawn > 0 ? 'Hold until dawn' : app.sim.opt.rout > 0 ? 'Rout the horde' : 'Destroy the horde', 'warn');
@@ -292,7 +308,7 @@ app.startBattle = () => {
   ui.updateHud();
 };
 app.backToSetup = () => {
-  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false;
+  app.mode = 'setup'; app.tool = null; app.selection = []; app.markers = []; app.drag = null; app.showLosses = false; app.reportFor = null;
   app.artyPanel = false; rangeCache.keyStr = ''; ui.setOverlayKey(null); ui.refreshArty();
   fx.reset(); renderer.clearDecals(); audio.setRoar(0);
   ui.setMode('setup'); ui.clearFeed(); ui.hint(null); ui.hideModal();
@@ -306,7 +322,7 @@ app.armSupport = (k) => {
   if (app.mode !== 'battle' || app.sim.result) return;
   const s = app.sim.support[k];
   if (app.tool && app.tool.kind === 'support' && app.tool.name === k) { app.tool = null; ui.hint(null); return; }
-  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name}: none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
+  if (!app.sim.affordSupport(k)) { ui.toast(app.sim.opt.sandbox ? `${SUPPORT[k].name} · none left` : `${SUPPORT[k].name} costs ${s.cost} command points (you have ${Math.floor(app.sim.cp)})`, 'warn'); audio.play('deny'); return; }
   if (app.sim.time < s.ready) { ui.toast(`${SUPPORT[k].name} ready in ${Math.ceil(s.ready - app.sim.time)} s`, 'warn'); audio.play('deny'); return; }
   app.tool = { kind: 'support', name: k };
   audio.play('click');
@@ -360,7 +376,7 @@ app.retreat = (selected) => {
     return;
   }
   const n = app.sim.orderRetreat();
-  if (!n) ui.toast('Everyone is already in the Hornburg');
+  if (!n) ui.toast('Everyone already in the Hornburg');
   else { audio.horn(); app.markers.push({ x: KEEP.cx, y: KEEP.cy, z: 12, r: KEEP.r + 8, t: 0, dur: 6, col: '94,200,242', label: 'Fall Back' }); }
 };
 // ---- fire discipline and control groups
@@ -371,7 +387,7 @@ app.cycleStance = () => {
   const cur = app.sim.holdR[app.selection[0]];
   const nx = STANCES[(STANCES.findIndex((q) => q[0] === cur) + 1) % STANCES.length];
   app.sim.setStance(app.selection, nx[0]);
-  audio.play('click'); ui.toast(`Fire mode: ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
+  audio.play('click'); ui.toast(`Fire mode · ${nx[1].toLowerCase()}`, nx[0] ? 'warn' : 'good');
   ui.updateHud();
 };
 /** Auto or manual for the selected platoons: the opposite of what most of them are now. */
@@ -406,11 +422,11 @@ app.recallGroup = (key) => {
 
 // ---- alerts: anything the sim reports with a position can be pinged and jumped to
 app.jumpTo = (x, y) => { app.cam.x = x; app.cam.y = y; clampCam(); };
-function noteAlert(e) {
-  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls || '', text: e.text });
+function noteAlert(e) { // (e.cls is 'bad' or 'warn': the frame loop, the only caller, passes nothing else)
+  app.alerts.push({ x: e.x, y: e.y, t: app.clock, cls: e.cls, text: e.text });
   if (app.alerts.length > 20) app.alerts.shift();
   app.alertIdx = 0;
-  if (e.cls === 'bad' || e.cls === 'warn') { audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74'); }
+  audio.play('alert', e.cls === 'bad' ? 1 : 0.55, 0); marker(e.x, e.y, 14, 5, e.cls === 'bad' ? '255,110,90' : '240,179,74');
 }
 /** Jump to the latest alert; pressing again soon after steps back through earlier ones. */
 app.jumpAlert = () => {
@@ -420,6 +436,7 @@ app.jumpAlert = () => {
   app.alertKeyT = app.clock;
   const a = app.alerts[n - 1 - app.alertIdx];
   app.jumpTo(a.x, a.y);
+  if (app.tool) return; // (the hint bar is the armed tool's: nothing would put its text back)
   ui.hint(`<b>${a.text}</b>${n > 1 ? ' · <b>G</b> for the previous alert' : ''}`);
   clearTimeout(app._alertHint); app._alertHint = setTimeout(() => { if (!app.tool) ui.hint(null); }, 2600);
 };
@@ -523,7 +540,7 @@ overlay.addEventListener('pointerdown', (e) => {
   if (app.mode === 'setup') {
     if (app.tool) {
       const def = UNITS[U[app.tool.type]], c = map.cellOf(m.wx, m.wy), wall = map.seg[c] >= 0 && !!app.sim.elev[c];
-      app.drag = { kind: 'place', x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
+      app.drag = { kind: 'place', tool: app.tool, x0: m.wx, y0: m.wy, z0: m.wz, lock: lockable(def) && !e.altKey ? wallNear(m.sx, m.sy) : null, lv: { wall, tier: map.tier[c] } };
       return;
     }
     const g = groupAt(m.wx, m.wy);
@@ -531,7 +548,7 @@ overlay.addEventListener('pointerdown', (e) => {
     else { if (app.selGroup) { app.selGroup = null; ui.refreshInspector(); } app.drag = panDrag(m, 0, true); }
   } else {
     if (app.sim.result) { app.drag = panDrag(m, 0, true); return; }
-    if (app.tool) app.drag = { kind: 'tool', x0: m.wx, y0: m.wy };
+    if (app.tool) app.drag = { kind: 'tool', tool: app.tool, x0: m.wx, y0: m.wy };
     else app.drag = { kind: 'box', sx: m.sx, sy: m.sy, add: e.shiftKey };
   }
 });
@@ -587,12 +604,13 @@ overlay.addEventListener('pointerup', (e) => {
       if (app.sim.orderMove(app.selection, m.wx, m.wy)) { marker(m.wx, m.wy, 5, 1.2, '94,200,242'); audio.play('confirm'); } else audio.play('deny');
     }
   } else if (d.kind === 'place') {
+    if (app.tool !== d.tool) return; // the tool was put away or changed while the button was down (Escape, a hotkey): the drag is off
     const def = UNITS[U[app.tool.type]], q = placement(d);
     const g = makeGroup(def.key, app.brushCount, q.x, q.y, q.ang, q.w, q.extra);
     if (q.line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4; // a drawn line of wire/obstacles is always filled end to end
-    const n = groupPositions(map, g).length / 2;
-    if (!n) { ui.toast(`${def.name} can't be placed there`, 'warn'); audio.play('deny'); return; }
-    if (n < g.count) { if (def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(g.count)}`, 'warn'); g.count = n; }
+    const want = g.count, n = fitCount(g);
+    if (!n) { ui.toast("Can't place here", 'warn'); audio.play('deny'); return; }
+    if (n < want && def.cls !== C.OBST) ui.toast(`Room for only ${fmt(n)} of ${fmt(want)}`, 'warn');
     app.setup.groups.push(g);
     audio.play('click');
     // (adding to a challenge's garrison opens its order of battle: what was added, and what it costs, is there to see)
@@ -602,7 +620,7 @@ overlay.addEventListener('pointerup', (e) => {
   } else if (d.kind === 'moveGroup') {
     if (d.moved) groupsChanged(false);
   } else if (d.kind === 'tool') {
-    fireTool(d.x0, d.y0, m.wx, m.wy);
+    if (app.tool === d.tool) fireTool(d.x0, d.y0, m.wx, m.wy);
   } else if (d.kind === 'box') {
     const sim = app.sim, ids = [];
     const click = Math.abs(m.sx - d.sx) + Math.abs(m.sy - d.sy) < 6;
@@ -621,7 +639,7 @@ overlay.addEventListener('pointerup', (e) => {
         for (let i = 0; i < sim.n; i++) {
           if (!sim.alive[i] || sim.team[i] !== DEF || sim.type[i] !== ty) continue;
           const p = S(sim.x[i], sim.y[i], sim.unitZ(i) + 1);
-          if (p[0] >= 0 && p[1] >= 54 && p[0] <= vw && p[1] <= vh) ids.push(i);
+          if (p[0] >= 0 && p[1] >= TOP_H && p[0] <= vw && p[1] <= vh) ids.push(i);
         }
       } else {
         // a click picks out the man's whole platoon (a vehicle, gun or lone specialist is its own)
@@ -636,6 +654,8 @@ overlay.addEventListener('pointerup', (e) => {
     ui.updateHud();
   }
 });
+// a pointer the browser takes back (a touch or pen gesture, a system gesture) sends no pointerup: the drag ends there and does nothing
+overlay.addEventListener('pointercancel', () => { const d = app.drag; app.drag = null; if (d && d.kind === 'moveGroup' && d.moved) groupsChanged(false); });
 overlay.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0014)); }, { passive: false });
 
 const mmJump = (e) => { const r = mm.getBoundingClientRect(); app.cam.x = ((e.clientX - r.left) / r.width) * WORLD_W; app.cam.y = ((e.clientY - r.top) / r.height) * WORLD_H; clampCam(); };
@@ -643,6 +663,7 @@ let mmDown = false;
 mm.addEventListener('pointerdown', (e) => { mmDown = true; mm.setPointerCapture(e.pointerId); mmJump(e); });
 mm.addEventListener('pointermove', (e) => { if (mmDown) mmJump(e); });
 mm.addEventListener('pointerup', () => { mmDown = false; });
+mm.addEventListener('pointercancel', () => { mmDown = false; });
 
 window.addEventListener('keydown', (e) => {
   if (!ui) return; // still starting up
@@ -651,7 +672,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (ui.modalOpen()) { if (k === 'escape') ui.hideModal(); return; }
   if (k === 'escape' && ui.closePopups()) return;
-  // control groups live on 6-0 (1-5 call support): Shift+digit assigns, digit recalls, tap twice to look
+  // control groups live on 6-0 (1-4 call support): Shift+digit assigns, digit recalls, tap twice to look
   if (app.mode === 'battle' && !app.sim.result && /^Digit[06-9]$/.test(e.code)) { const key = e.code.slice(5); if (e.shiftKey) app.assignGroup(key); else app.recallGroup(key); return; }
   app.keys.add(k);
   if (k === 'escape') {
@@ -662,7 +683,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === '?' || (k === '/' && e.shiftKey)) { ui.showHelp(); return; }
   if (k === 'f2' || k === '`') { e.preventDefault(); perf.toggle(); return; }
-  if (k === 'home') { app.cam.yaw = DEFAULT_YAW; fitCamera(); return; }
+  if (k === 'home') { app.homeView(); return; }
   if (app.mode === 'battle' && app.sim.result) { if (k === 'enter') ui.showEnd(app.sim); return; }
   if (app.mode === 'setup') {
     if (k === 'enter') app.startBattle();
@@ -727,7 +748,7 @@ function rangeRings(c, def, x, y, alpha) {
   // (a mine's ring is its blast: it has no reach of its own)
   const w = def.wdef || (def.ob === 'claymore' ? WEAPONS.claymore : def.ob === 'mine' ? { range: WEAPONS.mine.aoe } : def.pool ? { range: SUPPLY_R, supply: true } : null);
   if (!w || !w.range) return;
-  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? (heightAt(x, y) > 15 ? 1.2 : 1.12) : 1;
+  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? wallReach(heightAt(x, y)) : 1;
   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
   if (w.range * k < 1500) {
     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
@@ -742,7 +763,7 @@ function rangeRings(c, def, x, y, alpha) {
 }
 // ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
 const rl = document.createElement('canvas'), rctx = rl.getContext('2d');
-const rangeCache = { t: -1, zones: [], ranges: [], key: [] };
+const rangeCache = { t: -1, zones: [], ranges: [], keyStr: '' };
 /** pts: [x, y, z, rOuter, rInner]. Fills the union of the annuli and outlines its edges. */
 function unionArea(c, pts, col, fillA, lineA) {
   if (!pts.length) return;
@@ -781,7 +802,7 @@ function refreshRangeCache() {
     const w = UNITS[sim.type[i]].wdef;
     if (!w || w.arc || !w.range) continue;
     const c = app.map.cellOf(sim.x[i], sim.y[i]), el = sim.elevD[c];
-    const r = el ? w.range * (sim.segTop[sim.mseg[c]] > 15 ? 1.2 : 1.12) : w.range;
+    const r = el ? w.range * wallReach(sim.segTop[sim.mseg[c]]) : w.range;
     (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
   }
   rangeCache.ranges = Object.entries(by).map(([k, pts]) => {
@@ -815,14 +836,13 @@ function drawMissionMarks(c, zones, groups) {
     drawMissionMark(c, a, app.artyColor(zn.k), !seen.has(k));
     seen.set(k, (seen.get(k) || []).concat(a));
   }
-  const z = app.cam.zoom;
   for (const list of seen.values()) {
     const a = list[0], p = S(a.x, a.y, heightAt(a.x, a.y) + 0.3);
     tag(c, p[0], p[1] - riseOf(a.x, a.y, heightAt(a.x, a.y) + 0.3, a.r) - 14, list.length > 1 ? `Artillery · ${list.length} batteries` : `${a.label} · target`, list.length > 1 ? '240,179,74' : app.artyColor(zones.findIndex((q) => q.a === a)));
   }
 }
 function drawMissionMark(c, a, col, first) {
-  const z = app.cam.zoom, h = heightAt(a.x, a.y) + 0.3;
+  const h = heightAt(a.x, a.y) + 0.3;
   const from = S(a.cx, a.cy, heightAt(a.cx, a.cy) + 1), fx = from[0], fy = from[1];
   const to = S(a.x, a.y, h), tx = to[0], ty = to[1];
   c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(fx, fy); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]);
@@ -909,7 +929,7 @@ function drawOverlay(dtReal) {
     for (const g of app.setup.groups) {
       const sel = g === app.selGroup, hov = g === app.hoverGroup && !app.tool;
       if (g.phase > 0 || (!sel && !hov && z < 0.75)) continue;
-      const b = groupBounds(g), col = g.team === DEF ? '94,200,242' : '232,87,61';
+      const col = g.team === DEF ? '94,200,242' : '232,87,61';
       const ux = Math.cos(g.ang), uy = Math.sin(g.ang), gz = heightAt(g.x, g.y) + 0.3;
       c.beginPath();
       let top = 1e9, cxs = 0;
@@ -959,11 +979,12 @@ function drawOverlay(dtReal) {
     }
     // placement ghost
     if (app.tool && m.inside) {
-      const d = app.drag && app.drag.kind === 'place' ? app.drag : null;
+      const d = app.drag && app.drag.kind === 'place' && app.drag.tool === app.tool ? app.drag : null;
       const def = UNITS[U[app.tool.type]], q = placement(d), line = q.line;
       const g = { id: 0, type: def.key, team: def.team, count: app.brushCount, x: q.x, y: q.y, ang: q.ang, w: q.w, ...q.extra };
       if (line && def.cls === C.OBST && def.ob !== 'mine' && def.ob !== 'claymore') g.count = Math.ceil(q.w / 2) + 4;
-      const pos = groupPositions(map, g), n = Math.min(g.count, pos.length / 2);
+      const want = g.count; fitCount(g); // (what the click will put down: see fitCount)
+      const pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2);
       const col = def.team === DEF ? '94,200,242' : '232,87,61';
       c.fillStyle = `rgba(${col},0.8)`;
       const step = Math.max(1, Math.ceil(n / 1500)), rr = Math.max(1.3, def.rad * z);
@@ -981,13 +1002,13 @@ function drawOverlay(dtReal) {
       rangeRings(c, def, g.x, g.y, 0.85);
       c.font = `600 12px ${FONT}`; c.textAlign = 'left';
       c.fillStyle = n ? '#fff' : '#ff8b73';
-      // requisition points are only spelled out once the order of battle is opened up (Advanced)
+      // requisition points are only spelled out once the order of battle is opened up (Edit garrison)
       const cost = def.cost && !app.isSandbox() ? n * def.cost : 0;
       const over = cost && forceCost(app.setup.groups) + cost > app.setup.budget;
       if (over) c.fillStyle = '#ff8b73';
-      const pts = cost && app.oobOpen ? `  ·  ${fmt(cost)} pts` : '';
-      const where = q.lock ? 'On the wall  ·  ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court  ·  ' : 'Inner court  ·  ') : '';
-      c.fillText(n ? `${where}${fmt(n)}${n < g.count && def.cls !== C.OBST ? ' / ' + fmt(g.count) : ''}${pts}${over ? '  ·  over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
+      const pts = cost && app.oobOpen ? ` · ${fmt(cost)} pts` : '';
+      const where = q.lock ? 'On the wall · ' : g.lv && g.lv.tier ? (g.lv.tier === 2 ? 'Upper court · ' : 'Inner court · ') : '';
+      c.fillText(n ? `${where}${fmt(n)}${n < want && def.cls !== C.OBST ? ' / ' + fmt(want) : ''}${pts}${over ? ' · over budget' : ''}` : "Can't place here", m.sx + 16, m.sy - 12);
     }
     return;
   }
@@ -1034,7 +1055,7 @@ function drawOverlay(dtReal) {
     c.font = `700 11px ${FONT}`; c.textAlign = 'left';
     c.fillStyle = 'rgba(10,13,16,0.82)'; c.beginPath(); c.roundRect(vw - 246, 62, 232, 44, 8); c.fill();
     c.fillStyle = '#e8573d'; c.fillText(`● Attackers killed  ${fmt(sim.initial[1] - sim.count[ORC] - sim.stats.fled)}`, vw - 234, 80);
-    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(sim.initial[0] - sim.defCombat < 0 ? 0 : Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
+    c.fillStyle = '#5ec8f2'; c.fillText(`● Defenders lost  ${fmt(Object.values(sim.stats.lostDef).reduce((a, b) => a + b, 0))}`, vw - 234, 96);
   }
   if (app.overlay.ranges) drawRanges(c);
   else if (rangeCache.keyStr) { rangeCache.keyStr = ''; ui.setOverlayKey(null); }
@@ -1044,7 +1065,7 @@ function drawOverlay(dtReal) {
   // support / order markers
   for (let k = app.markers.length - 1; k >= 0; k--) {
     const mk = app.markers[k];
-    mk.t += dtReal * (app.paused ? 0 : app.speed);
+    mk.t += dtReal * (app.halted ? 0 : app.speed);
     if (mk.t > mk.dur) { app.markers.splice(k, 1); continue; }
     const a = Math.min(1, (mk.dur - mk.t) * 2) * (0.55 + 0.25 * Math.sin(t * 6));
     c.strokeStyle = `rgba(${mk.col},${a})`; c.lineWidth = 1.5;
@@ -1185,7 +1206,8 @@ function drawOverlay(dtReal) {
   }
   if (app.tool && m.inside) {
     const k = app.tool.kind === 'support' ? app.tool.name : app.tool.kind;
-    const ax = d && d.kind === 'tool' ? d.x0 : m.wx, ay = d && d.kind === 'tool' ? d.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
+    const td = d && d.kind === 'tool' && d.tool === app.tool ? d : null; // (a drag begun with another tool, or none, is not this one's)
+    const ax = td ? td.x0 : m.wx, ay = td ? td.y0 : m.wy, az = heightAt(ax, ay) + 0.3;
     const col = k === 'focus' ? '255,90,70' : k === 'supply' || k === 'gunship' ? '111,220,154' : k === 'reinforce' ? '94,200,242' : '240,179,74';
     c.strokeStyle = `rgba(${col},0.95)`; c.fillStyle = `rgba(${col},0.1)`; c.lineWidth = 1.6;
     const circle = (r, dash) => { c.setLineDash(dash ? [7, 6] : []); c.beginPath(); ring(c, ax, ay, az, r); c.fill(); c.stroke(); c.setLineDash([]); };
@@ -1196,13 +1218,13 @@ function drawOverlay(dtReal) {
       const p = S(ax, ay, az);
       c.font = `700 11px ${FONT}`; c.textAlign = 'center'; c.fillStyle = ok ? '#f0b34a' : '#ff8b73';
       c.fillText(ok ? `${ok} ${ok > 1 ? 'batteries' : 'battery'} in range` : 'Out of range', p[0], p[1] - riseOf(ax, ay, az, 24) - 12);
-    } else if (k === 'focus') circle(Math.max(28, d ? Math.hypot(m.wx - d.x0, m.wy - d.y0) : 28), true);
+    } else if (k === 'focus') circle(Math.max(28, td ? Math.hypot(m.wx - td.x0, m.wy - td.y0) : 28), true);
     else if (k === 'gunship') { circle(150, true); c.beginPath(); ring(c, ax, ay, az, 85); c.stroke(); }
     else if (k === 'supply') circle(SUPPLY_R, true);
     else if (k === 'reinforce') circle(14, false);
     else if (k === 'air') {
       let dx = 0, dy = -1, L = 230, cx = ax, cy = ay;
-      if (d && Math.hypot(m.wx - d.x0, m.wy - d.y0) >= 20) { const l = Math.hypot(m.wx - d.x0, m.wy - d.y0); dx = (m.wx - d.x0) / l; dy = (m.wy - d.y0) / l; L = Math.max(170, l); cx = (d.x0 + m.wx) / 2; cy = (d.y0 + m.wy) / 2; }
+      if (td && Math.hypot(m.wx - td.x0, m.wy - td.y0) >= 20) { const l = Math.hypot(m.wx - td.x0, m.wy - td.y0); dx = (m.wx - td.x0) / l; dy = (m.wy - td.y0) / l; L = Math.max(170, l); cx = (td.x0 + m.wx) / 2; cy = (td.y0 + m.wy) / 2; }
       // the strip the bombs will fall on, and the direction of the run
       c.beginPath();
       [[-L / 2 - 16, -27], [L / 2 + 16, -27], [L / 2 + 16, 27], [-L / 2 - 16, 27]].forEach(([a, p], n) => { const q = S(cx + dx * a - dy * p, cy + dy * a + dx * p, az); if (n) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
@@ -1216,9 +1238,9 @@ function drawOverlay(dtReal) {
     c.beginPath(); c.moveTo(p[0] - 9, p[1]); c.lineTo(p[0] + 9, p[1]); c.moveTo(p[0], p[1] - 9); c.lineTo(p[0], p[1] + 9); c.stroke();
   }
   // night rain, thinning out as the sky lightens
-  const rainA = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6));
+  const rainA = app.env.wet; // (from the night's own light, not the lit one: a lightning flash must not stop the rain)
   if (rainA > 0.03) {
-    if (!app.paused) app.rainT = (app.rainT || 0) + dtReal;
+    if (!app.halted) app.rainT = (app.rainT || 0) + dtReal;
     const rt = app.rainT || 0;
     c.strokeStyle = `rgba(196,210,232,${0.16 * rainA * (renderer.quality === 'low' ? 1 : 1 - 0.8 * Math.max(0, Math.min(1, (app.cam.zoom - 3.5) / 4.5)))})`; c.lineWidth = 1; // (close in, the rain is in the scene: see fx.rain)
     c.beginPath();
@@ -1261,7 +1283,7 @@ function drawMinimap() {
   // the patch of ground the camera sees
   mctx.strokeStyle = 'rgba(255,255,255,0.9)'; mctx.lineWidth = 1;
   mctx.beginPath();
-  [[0, 54], [vw, 54], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
+  [[0, TOP_H], [vw, TOP_H], [vw, vh], [0, vh]].forEach(([sx, sy], n) => { const g = toGround(app.cam, vw, vh, sx, sy, 0, T2); if (n) mctx.lineTo(g[0] * kx, g[1] * ky); else mctx.moveTo(g[0] * kx, g[1] * ky); });
   mctx.closePath(); mctx.stroke();
   if (sim.focus) { mctx.strokeStyle = '#ff5a46'; mctx.beginPath(); mctx.arc(sim.focus.x * kx, sim.focus.y * ky, Math.max(3, sim.focus.r * kx), 0, 6.2832); mctx.stroke(); }
   for (const a of sim.arty) if (a.n && a.mode === 'target') { mctx.strokeStyle = '#f0b34a'; mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 3, 0, 6.2832); mctx.moveTo(a.x * kx - 5, a.y * ky); mctx.lineTo(a.x * kx + 5, a.y * ky); mctx.moveTo(a.x * kx, a.y * ky - 5); mctx.lineTo(a.x * kx, a.y * ky + 5); mctx.stroke(); }
@@ -1281,7 +1303,7 @@ function drawMinimap() {
   for (const a of app.alerts) {
     const age = app.clock - a.t;
     if (age > 7) continue;
-    const col = a.cls === 'bad' ? '255,110,90' : a.cls === 'warn' ? '240,179,74' : a.cls === 'good' ? '111,220,154' : '230,233,236';
+    const col = a.cls === 'bad' ? '255,110,90' : '240,179,74';
     const u = (age % 1.75) / 1.75;
     mctx.strokeStyle = `rgba(${col},${(1 - u) * Math.min(1, (7 - age) / 2)})`;
     mctx.beginPath(); mctx.arc(a.x * kx, a.y * ky, 2.5 + u * 13, 0, 6.2832); mctx.stroke();
@@ -1292,6 +1314,9 @@ function drawMinimap() {
 
 // -------------------------------------------------------------------- loop
 let last = performance.now(), hudT = 0;
+// the generation of each selected unit, taken when the selection changes: a slot can be refilled by another defender within a
+// frame's ticks (a reinforcement, a crate). app.selection is always replaced, never changed in place, or these go out of step.
+let selGenSrc = null, selGen = [];
 const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1304,8 +1329,9 @@ function frame(now) {
   // level back up after it has run clean for a while. A level that failed is not tried again at once, and waits longer
   // each time it fails.
   const g = app.gfx;
-  if (g.auto && !document.hidden && rdt < 0.25) {
-    // (what a frame costs on this screen at best: a 30 Hz screen is not "slow" at 33 ms)
+  if (g.auto && !document.hidden) {
+    // (what a frame costs on this screen at best, learned over a few seconds: a 30 Hz screen stops being "slow" at 33 ms once it
+    // is known, about 8 s in, which can be one step down too late)
     g.best = Math.min(rdt, g.best + rdt * 0.0005);
     if (now < g.holdUntil) { g.n = g.slow = 0; g.w0 = now; } else {
       g.n++;
@@ -1318,7 +1344,7 @@ function frame(now) {
           g.retryAt = now + g.backoff; g.calm = 0;
           app.applyQuality(GFX_ORDER[at - 1]); g.holdUntil = now + 2500;
         } else if (g.slow <= g.n / 40) {
-          g.calm += now - g.w0;
+          g.calm += Math.min(now - g.w0, 2600); // (a window is at most this long: time away from the tab is not clean running)
           if (now - g.raisedAt > 45000) g.backoff = 60000; // (the last step up has held: start afresh)
           if (g.calm >= 20000 && at < GFX_ORDER.length - 1 && now >= g.retryAt) { /* twenty clean seconds */ g.calm = 0; g.raisedAt = now; app.applyQuality(GFX_ORDER[at + 1]); g.holdUntil = now + 2500; }
         } else g.calm = 0;
@@ -1345,36 +1371,37 @@ function frame(now) {
   }
   // the view looks at whatever stands at its center: a wall walk, the court, the valley floor (eased, so crossing a parapet does not jolt)
   { const tz = Math.max(0, Math.min(30, heightAt(cam.x, cam.y))); cam.z += (tz - cam.z) * Math.min(1, rdt * 6); if (Math.abs(tz - cam.z) < 0.01) cam.z = tz; }
-  if (app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
+  if (app.mode === 'setup' && app.previewDirty && !(app.drag && app.drag.kind === 'moveGroup')) rebuildPreview();
 
   const sim = app.sim;
+  if (selGenSrc !== app.selection) { selGenSrc = app.selection; selGen = app.selection.map((i) => sim.gen[i]); }
   fx.view.x = cam.x; fx.view.y = cam.y; fx.view.zoom = cam.zoom; fx.view.cy = Math.cos(cam.yaw); fx.view.sy = Math.sin(cam.yaw);
   // how far round the point of interest effects are worth their particles: what the screen shows at that depth, and more when the view lies low
   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
 
-  let alpha = 1, simDt = 0, simMs = 0;
-  const halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
+  let alpha = 1, simMs = 0;
+  const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
   if (app.mode === 'battle') {
     // a breath of slow motion when something momentous happens
     let scale = 1;
-    if (app.slowT > 0) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
+    if (app.slowT > 0 && !halted) { app.slowT -= rdt; scale = app.slowT > 0.6 ? 0.2 : 0.2 + 0.8 * (1 - Math.max(0, app.slowT) / 0.6); }
     fx.frame(app.speed);
     if (!halted && !sim.result) {
       app.acc += rdt * app.speed * scale;
       const t0 = performance.now();
       let ticks = 0;
       while (app.acc >= DT && ticks < 10) {
-        sim.step(); app.acc -= DT; ticks++; simDt += DT;
+        sim.step(); app.acc -= DT; ticks++;
         if (performance.now() - t0 > 15) break;
       }
       fx.now = sim.time;
       app.fxq.replay(fx);
-      simMs = performance.now() - t0; app.simMs = simMs;
+      simMs = performance.now() - t0;
       if (app.acc > DT * 2) app.acc = DT; // can't keep up: drop the backlog rather than spiral
       alpha = Math.min(1, app.acc / DT);
       const fdt = Math.min(0.25, rdt * app.speed * scale);
       // rain in the scene itself where the view is close enough to see it fall (further out, the streaks over the picture carry it)
-      const rainNow = Math.max(0, Math.min(1, (0.44 - app.env.amb[0]) * 6)), nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
+      const rainNow = app.env.wet, nearK = Math.max(0, Math.min(1, (cam.zoom - 3.5) / 4.5));
       if (rainNow * nearK > 0.03 && renderer.quality !== 'low') fx.rain(cam.x, cam.y, heightAt, Math.max(18, Math.min(95, (0.62 * Math.max(innerWidth, innerHeight)) / cam.zoom)), rainNow * nearK, fdt);
       fx.update(fdt);
     } else if (sim.result) fx.update(rdt * 0.6);
@@ -1393,11 +1420,12 @@ function frame(now) {
           if (!old || sc.total > old.score) { sc.newBest = true; best[app.presetKey] = { score: sc.total, medal: sc.medal ? sc.medal.key : null }; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch { /* private mode */ } ui.refreshPresets(best); }
         }
         app.lastScore = sc;
-        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle') ui.showEnd(sim); }, 2600); ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
+        audio.horn(); setTimeout(() => { if (app.sim === sim && app.mode === 'battle' && app.reportFor !== sim) ui.showEnd(sim); }, 2600); /* (not again, if Result or Enter has shown it already) */ ui.banner(e.win ? 'Victory' : 'Defeat', e.win ? 'good' : 'bad'); app.tool = null; ui.hint(null);
       }
     }
     sim.events.length = 0;
   }
+  app.simMs = simMs; // (0 on a frame that stepped nothing: Auto must not go on reading a heavy tick through a pause, a dialog or setup)
 
   // light: a stormy night that grays toward dawn, with the odd flash of lightning
   let mood = MOOD.setup;
@@ -1425,13 +1453,14 @@ function frame(now) {
   const rcam = { x: cam.x + Math.sin(app.clock * 71) * shk, y: cam.y + Math.cos(app.clock * 83) * shk, z: cam.z, zoom: cam.zoom * dpr, yaw: cam.yaw, tilt: cam.tilt, dpr, ground: map.terrZ };
   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
   // drop the fallen from the selection (a fresh array only when someone actually fell)
-  if (app.selection.length && app.selection.some((i) => !sim.alive[i] || sim.team[i] !== DEF)) app.selection = app.selection.filter((i) => sim.alive[i] && sim.team[i] === DEF);
+  if (app.selection.length && app.selection.some((i, q) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== selGen[q])) app.selection = app.selection.filter((i, q) => sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === selGen[q]);
   drawOverlay(rdt);
   perf.frame(real, simMs);
 
   hudT += rdt;
   if (hudT > 0.12) {
     hudT = 0;
+    if (app.mode === 'battle') sim.updateArtillery(); // (the artillery panel, the T button and "No artillery left" read these counts: nothing else refreshes them unless an overlay is drawn)
     ui.updateHud();
     if (app.mode === 'battle') audio.setRoar(halted || sim.result ? 0 : Math.min(0.14, (sim.onField() / 9000) * 0.1 * Math.min(1, 0.4 + cam.zoom / 4)));
   }
