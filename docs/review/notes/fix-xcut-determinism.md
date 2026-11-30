@@ -49,3 +49,12 @@ Next: F10 (spawn resets tx/ty), repro, verify, golden run 3; then browser checks
 - headless first-night auto --verify: hash 96a7c00f reproduced (same hash as before the fix).
 - golden run 3 (golden-xcut-determinism-3.txt): identical to the run before; copied to golden-last.txt.
 Next: browser checks: smoke.js on port 5420, uicheck, maplint; then the final report.
+
+## Step 6: browser checks (done, all pass)
+- node tools/maplint.js: 8 of 8 passed.
+- smoke.js /home/user/hd-wt/sim 5420: {"started":true,"t":120.2,"def":501,"orc":16778}, "no page errors"; screenshots smoke-sim/2-setup.png and 3-battle.png looked at: setup panels and map labels drawn, battle HUD, shield walls and the horde on the field, nothing blank.
+- tools/uicheck.js: exit 0, every line PASS, "no errors on the page: none" (output in scratchpad/xd/uicheck.out).
+
+## Final state
+Commits (2ef827f..HEAD): 72658d7 X3, a2e8191 X4, a97d2a6 F11, a4fd217 F9, a87cb89 F10. Worktree clean. golden-last.txt = golden run 3 (unchanged from the run before my work: no golden line moved).
+Not done, for the coordinator: X2 rename centre -> center after the merge (commands in fix-data-tables.md:62); X1 comes with part6-app e15f04a; F3 is the owner's.
