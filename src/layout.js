@@ -89,7 +89,10 @@ export const LAYOUT = {
    *   front     west of this is "in the open, in front of the wall"; `rout` is the same line for a broken company
    *   bled      the stretch of the approach where losses are counted against a sector
    *   lanes     the six lanes a wave is drawn up in, each `laneWidth` wide; `split` divides them into the three sectors
-   *   center    the valley's middle, where alerts with no better place are pinned
+   *   centre    the y of the valley's middle, where alerts with no better place are pinned; `alertX` is the x for those about a
+   *             wave coming on or the whole horde
+   *   open      a point in the open valley: an attacker is only stood on ground that can be walked to from here
+   *   captainY  the span of y a captain is kept within
    *   sapper    the lane sappers come up (the culvert's); `vanguard` is how far onto the field the first wave is set
    */
   approach: {
