@@ -556,7 +556,7 @@ export const warlordMethods = {
         const q = d.waves[k], keep = [];
         for (const g of q.groups) {
           if (g.type !== 'warg') { keep.push(g); continue; }
-          w.groups.push({ ...g, phase: w.k }); moved += g.count; q.left -= g.count; w.left += g.count;
+          w.groups.push({ ...g, phase: w.k }); moved += g.count;
         }
         q.groups = keep;
       }

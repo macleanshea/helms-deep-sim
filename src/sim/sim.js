@@ -1126,7 +1126,7 @@ export class Sim {
           } else {
             // most crews of a wave make for the stretch of wall it has been aimed at
             const fy = this._forceAimY(g);
-            const aim = fy >= 0 ? (i % 5 < 4 ? fy : y) : this.dir && this.dir.aimY >= 0 && i % 5 < 3 ? this.dir.aimY : y;
+            const aim = fy >= 0 && i % 5 < 4 ? fy : y;
             k = this._pickLadderSeg(aim); this.aux2[i] = k; if (k >= 0) this.segs[k].claimed++;
           }
         }
