@@ -15,3 +15,9 @@ Step 1: saved fixlist to notes/fixlist-sim-def-fire.txt; reading findings.
   Golden run 3 queued (behind checks.js which holds the cpu lock).
   checks.js (full, ~30 min) partial: FAIL catapults (share 53%, limit 50%). Not from this area's commits: no tool path sets a focus
   in the catapult check (setFocus only at checks.js captains), and with focus null the code path is identical (golden identical). Earlier agents' battle changes moved it.
+  golden-sim-def-fire-3 identical; checks.js full: 23 of 25, failed catapults (earlier agents) and keep (known); captains PASS 15 of 23. Committed arty-refused (git log).
+- arty-reissue-reload-cut: setArtyTarget resets cd only when fresh (mode was not target, or a reload has passed since o.t); artyOrd entries get t: -1e9.
+  arty.mjs reissue 165 -> 71 rounds, once 59 -> 59. verify 96a7c00f reproduced. golden-4 identical. Committed.
+- ordermove-blockmove-keeps-task: orderMove clears gTask/gHomeX after the inf if/else when !auto && any (removed from slot loop).
+  block2.mjs: block-move order gTask 3/gHomeX 1000 -> 0/-1. verify reproduced, golden-5 identical. Committed.
+Next: keep-sectors-stale (battle-changing), then counterbattery-unfired-catapults (battle-changing), then browser checks.

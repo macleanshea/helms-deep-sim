@@ -1,7 +1,7 @@
 From 1581522abac4cf9ee6b20d36ece9c0e3f3566b61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:02 +0000
-Subject: [PATCH 01/83] WIRE_HP comment: a man on foot cuts 1 on two ticks in
+Subject: [PATCH 01/86] WIRE_HP comment: a man on foot cuts 1 on two ticks in
  five, and nothing while pinned flat (it said 1 a tick)
 
 config-wire-cut-rate-comment-stale
@@ -35,7 +35,7 @@ index f5e1063..6b97b85 100644
 From cb86dbda9377b0e97641334d92d0269cedc53fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:20 +0000
-Subject: [PATCH 02/83] orderSeq removed (never read); _nearDef loses its
+Subject: [PATCH 02/86] orderSeq removed (never read); _nearDef loses its
  unused first parameter, at its two callers and in tools/checks.js
 
 sim-dead-orderseq-and-neardef-param
@@ -112,7 +112,7 @@ index 4138844..8d3e81a 100644
 From 0fc71d1e833aceea0ff5974265ca70b85c051841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:29:35 +0000
-Subject: [PATCH 03/83] Wire and an obstacle in one cell each keep their own
+Subject: [PATCH 03/86] Wire and an obstacle in one cell each keep their own
  prop: cutting the one no longer retires the other's
 
 propAt holds two slots a cell (wire, obstacle); it held one, so whichever was laid second took the slot.
@@ -168,7 +168,7 @@ index e034004..4d78cf3 100644
 From 9b374db9905656124f7610264d38fe978336f361 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:30:05 +0000
-Subject: [PATCH 04/83] A mine that has gone off is taken off the map: its prop
+Subject: [PATCH 04/86] A mine that has gone off is taken off the map: its prop
  is retired with it, as a claymore's is
 
 sim-mine-props-never-retired
@@ -215,7 +215,7 @@ index 4d78cf3..7229617 100644
 From 3e1884d147ef247616c0670832399a21d5afde09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:32:19 +0000
-Subject: [PATCH 05/83] The defender grid, the wire path cost, the fine-cell
+Subject: [PATCH 05/86] The defender grid, the wire path cost, the fine-cell
  capacity and the state numbers are imported from sim.js where modules had
  copied them as literals
 
@@ -496,7 +496,7 @@ index 4e00bf0..cdfd77a 100644
 From c042db4d8006893f5fb915aaa6b97c00b9576f0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:38:48 +0000
-Subject: [PATCH 06/83] _move no longer puts a man into a cell canEnter
+Subject: [PATCH 06/86] _move no longer puts a man into a cell canEnter
  refused: crowd slides, the corner step and float32 rounding
 
 A slide along the press is allowed only into a cell he may enter; the step for the corner of a boxed-in cell closes
@@ -567,7 +567,7 @@ index 33ef084..ff76a73 100644
 From ca0c33f9ab70336222365aba5f0f1155ac91a11b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:14:33 +0000
-Subject: [PATCH 07/83] A carrier in his place on an engine is no longer set
+Subject: [PATCH 07/86] A carrier in his place on an engine is no longer set
  down inside a wall face: he stays beside a cell he may not enter
 
 The front places on a ladder waiting at the wall lie 0.6 m inside its face, and the men in them were put there
@@ -623,7 +623,7 @@ index 0bb7ba5..1c6e356 100644
 From 3a859a8c8e6a76af7b2e4c7344b6bb0a881f39a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:18:13 +0000
-Subject: [PATCH 08/83] A ladder's head on the Deeping Wall is found in the
+Subject: [PATCH 08/86] A ladder's head on the Deeping Wall is found in the
  stretch's own cells, as on the ring: ladders on stretches 7, 10 and 23 can be
  climbed
 
@@ -745,7 +745,7 @@ index ff76a73..52b28f7 100644
 From d0ea24ac4c7e3aea38b590d0fb2399516b0bff94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:20:23 +0000
-Subject: [PATCH 09/83] When the ladder registered at a head is lost, another
+Subject: [PATCH 09/86] When the ladder registered at a head is lost, another
  still standing there is registered in its place
 
 A head cell holds one ladder (the last raised). _unlink cleared the cell without looking for a second ladder or a
@@ -789,7 +789,7 @@ index 52b28f7..e6cc56a 100644
 From c5a300e8bd804ed6dee85f80774e58c22d813da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:22:29 +0000
-Subject: [PATCH 10/83] A man stepping onto a lashed ladder that gives way
+Subject: [PATCH 10/86] A man stepping onto a lashed ladder that gives way
  under him does not start the climb
 
 _lashedLoad's result was dropped: he was sent up a ladder already gone, counted as a climber, and took a fall of
@@ -825,7 +825,7 @@ index e6cc56a..441a36c 100644
 From 4604b6b17e983781a3f72dea9780793449ada360 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 19:37:54 +0000
-Subject: [PATCH 11/83] A dead unit's slot is not given out again until the
+Subject: [PATCH 11/86] A dead unit's slot is not given out again until the
  unit lists and grids have been rebuilt
 
 kill pushed the slot straight onto the free list, so a tower unloading or a wave arriving in the same tick took
@@ -890,7 +890,7 @@ index 441a36c..c124273 100644
 From a006cbe8989f0947b200c701387750039542c87f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:13 +0000
-Subject: [PATCH 12/83] The arms of _orc for an engine without a crew are
+Subject: [PATCH 12/86] The arms of _orc for an engine without a crew are
  removed: every engine has one, so they never ran
 
 The ram's eight Uruk-hai after 12 s off the road and its linkT bookkeeping, the 9 s tower timer, the uncrewed reload
@@ -1043,7 +1043,7 @@ index c124273..da3bec6 100644
 From 4d29197f95b9a5926f426cb1e96b70b2755bb234 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:40:32 +0000
-Subject: [PATCH 13/83] _orc: a store to `t` that is never read and a test for
+Subject: [PATCH 13/86] _orc: a store to `t` that is never read and a test for
  a raised ladder in a rout that can never be true are removed
 
 Only ladders and towers are ever S_DONE; their groups are exempt from morale, the general rout leaves S_DONE alone,
@@ -1085,7 +1085,7 @@ index da3bec6..cd1b85a 100644
 From b56d2693030f56e3b1ea52905badc80f00f2a72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:41:07 +0000
-Subject: [PATCH 14/83] The ladder case of _orc names the ring objective by
+Subject: [PATCH 14/86] The ladder case of _orc names the ring objective by
  warlord.js's SEC_RING, now exported, in place of a bare 5
 
 sim-ladder-sec-ring-magic
@@ -1139,7 +1139,7 @@ index cdfd77a..58b1b51 100644
 From 430e88540f46f9255413cb7055895f4a606b690e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:54:04 +0000
-Subject: [PATCH 15/83] The survivors of a siege tower destroyed or stuck on
+Subject: [PATCH 15/86] The survivors of a siege tower destroyed or stuck on
  its way form a company of their own, not part of the misc group
 
 kill put them in miscGroup[ORC], which is exempt: they could not be pinned or routed for the rest of the battle,
@@ -1182,7 +1182,7 @@ index db66d1c..31b0bc1 100644
 From 12707c3f6847ada724ab1be8132a1f1c1b16362a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 20:57:11 +0000
-Subject: [PATCH 16/83] A siege tower left without a crew at the foot of the
+Subject: [PATCH 16/86] A siege tower left without a crew at the foot of the
  wall lets its company out after 40 s, as one left short of it does
 
 The wait at the foot returned before the tower's "cannot get forward" check, the only place its company is let
@@ -1223,7 +1223,7 @@ index 31b0bc1..238ea69 100644
 From bfe820f768327534dc4a74101739d978076e2d5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:49:58 +0000
-Subject: [PATCH 17/83] The price of a shut door in a path is DOOR_COST,
+Subject: [PATCH 17/86] The price of a shut door in a path is DOOR_COST,
  exported from sim.js, in warlord.js's field solve too (it wrote 310)
 
 cfl-f1
@@ -1285,7 +1285,7 @@ index 58b1b51..049793a 100644
 From 0ee1ae0afb7f88035429e9dbf4866c1c70b5bc8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:50:52 +0000
-Subject: [PATCH 18/83] The field slots F_RING and F_POSTG are defined once, in
+Subject: [PATCH 18/86] The field slots F_RING and F_POSTG are defined once, in
  warlord.js, and lashed.js imports them; sim.js tests a field past the back
  doors as > F_POST, not >= 6
 
@@ -1365,7 +1365,7 @@ index 049793a..58e23f1 100644
 From 5e55c69fb9822f7e2e6bd5d54194e55f60f6da61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:08 +0000
-Subject: [PATCH 19/83] sim.js names the company modes F_MARCH, F_LOOSE and
+Subject: [PATCH 19/86] sim.js names the company modes F_MARCH, F_LOOSE and
  F_STAND, imported from company.js, where it compared gForm with 1, 2 and 3
 
 The state numbers in company.js and lashed.js were named by 3e1884d.
@@ -1435,7 +1435,7 @@ index 089eb3f..3b5dcc5 100644
 From 1ce38d33155012817e060922d57c33ec8a55d031 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:16 +0000
-Subject: [PATCH 20/83] DX and DY in flow.js and LASHED_COST in lashed.js are
+Subject: [PATCH 20/86] DX and DY in flow.js and LASHED_COST in lashed.js are
  no longer exported: no other file uses them
 
 company.js keeps F_MARCH, F_LOOSE and F_STAND exported, as sim.js now imports them.
@@ -1481,7 +1481,7 @@ index fa66b4c..b6c4442 100644
 From 6465220a28b2da685f9ab745edc2be2b083fa656 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:38 +0000
-Subject: [PATCH 21/83] Dead code in company.js removed: an unused tg kept
+Subject: [PATCH 21/86] Dead code in company.js removed: an unused tg kept
  quiet with void, a min that never bit, a test that was always true, a branch
  whose result was overwritten, _gapSeek's unread return value and
  _groundDefNear's unread _ndx/_ndy
@@ -1579,7 +1579,7 @@ index 84f7a7d..e1eaedd 100644
 From 93ded57ad76f52a65a88beae45381f88c6138e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:51:47 +0000
-Subject: [PATCH 22/83] Comments corrected: mode 3 is also the halt at the
+Subject: [PATCH 22/86] Comments corrected: mode 3 is also the halt at the
  forming-up line; _gapSeek takes any open cell beside the wire; MATE_WAIT
  counts from when the pair was made, not from when the mate stopped closing
 
@@ -1636,7 +1636,7 @@ index b6c4442..b62a2c7 100644
 From eeba74da4f2749c80eaefcb00e049a6d47e642c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:02 +0000
-Subject: [PATCH 23/83] navGround is built once in the constructor beside
+Subject: [PATCH 23/86] navGround is built once in the constructor beside
  navOrc, not lazily by the same expression in lashed.js and warlord.js
 
 cfl-f11
@@ -1694,7 +1694,7 @@ index 58e23f1..c4c5d06 100644
 From 9fd165a73b8601d864b3868db09c0e652238e443 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:08 +0000
-Subject: [PATCH 24/83] _ringHeadAt tests mseg once: it is map.seg, so the
+Subject: [PATCH 24/86] _ringHeadAt tests mseg once: it is map.seg, so the
  second test was the same one
 
 cfl-f5
@@ -1725,7 +1725,7 @@ index 4c0d931..eed1a96 100644
 From fcff4e33fc4be585c1c3f95ac8aad677d3e6f8ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:12 +0000
-Subject: [PATCH 25/83] lashed.js reads a ladder crew's least from the unit
+Subject: [PATCH 25/86] lashed.js reads a ladder crew's least from the unit
  table, as sim.js and company.js do, in place of a literal 2
 
 cfl-f12
@@ -1774,7 +1774,7 @@ index eed1a96..a48dba5 100644
 From 1bebc373ad6e6301915cefeeca7b919e34fb547e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:19 +0000
-Subject: [PATCH 26/83] FlowSolver ignores a source on an impassable cell:
+Subject: [PATCH 26/86] FlowSolver ignores a source on an impassable cell:
  seeded, its neighbors came out 8192 too far and the field led away from it
 
 cfl-f13
@@ -1815,7 +1815,7 @@ index 61342e8..18dc9d3 100644
 From 1f07b4b7eabb32b964fc507fbe2b6a1f97c9d441 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:52:34 +0000
-Subject: [PATCH 27/83] MAXG is defined once, in morale.js, which hands out the
+Subject: [PATCH 27/86] MAXG is defined once, in morale.js, which hands out the
  group numbers; company.js and platoon.js import it
 
 The defender-grid part of the finding was done in 3e1884d.
@@ -1879,7 +1879,7 @@ index f3e0f02..38bfb39 100644
 From 811c3632f01833fcf6266fe24dfdb68919151e89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 21:58:11 +0000
-Subject: [PATCH 28/83] One man counts for at most 20 m in his company's
+Subject: [PATCH 28/86] One man counts for at most 20 m in his company's
  roll-call, so that one or two stragglers far behind no longer halt the whole
  company and dissolve it
 
@@ -1953,7 +1953,7 @@ index 592c65f..f5551e0 100644
 From cf87d876f33e49cebf8c63e9a654a5defa31b8dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:03:05 +0000
-Subject: [PATCH 29/83] A man in a rock cell may step off it only onto open
+Subject: [PATCH 29/86] A man in a rock cell may step off it only onto open
  ground level with it or below: no longer up the Hornburg's rock to the shelf
  under the ring wall
 
@@ -1991,7 +1991,7 @@ index c8bf355..4eb8f68 100644
 From 25300008215ec2e2211e95718ea02091ecd87777 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:05:01 +0000
-Subject: [PATCH 30/83] A company's trail point is dropped where the front rank
+Subject: [PATCH 30/86] A company's trail point is dropped where the front rank
  crossed the 1.5 m mark, not a step past it, so a marching company is as deep
  as gDepth says
 
@@ -2041,7 +2041,7 @@ index f5551e0..2723ddd 100644
 From eb3f361e175e9dabcb14d69cbb491ee2cfb4f8fe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:11:26 +0000
-Subject: [PATCH 31/83] A company's stall clock is cleared while it stands
+Subject: [PATCH 31/86] A company's stall clock is cleared while it stands
  halted or loose, so it no longer dissolves the tick it steps off after a halt
 
 Count of company-ticks holding a stale stall clock while not marching: garrison stand-in commander 16586 -> 0, three-hundred 10071 -> 0.
@@ -2077,7 +2077,7 @@ index 2723ddd..021d9cb 100644
 From abc0e871912a5d368c40315d55b46dfe300599b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:18:01 +0000
-Subject: [PATCH 32/83] A company that re-forms from loose order asks for a
+Subject: [PATCH 32/86] A company that re-forms from loose order asks for a
  fresh share-out of the frontage, in place of keeping a slot from one it took
  no part in
 
@@ -2118,7 +2118,7 @@ index 021d9cb..11c532a 100644
 From 20d7bff9802fab23f1bf03857c6e9ac745a5e640 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:20:01 +0000
-Subject: [PATCH 33/83] _headTarget's prefilter lets through a ladder head up
+Subject: [PATCH 33/86] _headTarget's prefilter lets through a ladder head up
  to range + 10 m away, as the 10 m look round the head allows; bd + 400 was a
  margin of about 2 m
 
@@ -2155,7 +2155,7 @@ index a48dba5..13e07dc 100644
 From 153ca0df442fa6c29646147cc566d818084b659f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:47:57 +0000
-Subject: [PATCH 34/83] platoon.js no longer tests a defender group for a rout
+Subject: [PATCH 34/86] platoon.js no longer tests a defender group for a rout
  state it can never hold: morale.js gives the garrison's groups G_OK or
  G_SHAKEN only; _orcMassNear's fallback range inside `if (w)` is dropped
 
@@ -2216,7 +2216,7 @@ index 38bfb39..c5a2cb2 100644
 From 07108662af5beca9d13ef36cd4418ce478bd0a3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:08 +0000
-Subject: [PATCH 35/83] platoon.js comments corrected: a platoon looks round
+Subject: [PATCH 35/86] platoon.js comments corrected: a platoon looks round
  every 2 s, not twice a second; the remnant rule applies to manual platoons
  too; a party's record also holds k, lx, ly
 
@@ -2282,7 +2282,7 @@ index c5a2cb2..2de7f86 100644
 From 39e88c0b7292027f8c8a81eb08c1dc673609f7e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:25 +0000
-Subject: [PATCH 36/83] A platoon's morale is kept at 0 or above when its cap
+Subject: [PATCH 36/86] A platoon's morale is kept at 0 or above when its cap
  goes below it: six breaks stored -8, shown as "Morale -8%"
 
 The two ends of the clamp are tested one after the other, not as either-or. The cap itself is unchanged.
@@ -2317,7 +2317,7 @@ index afb5156..25140b2 100644
 From 958d347ec1c6456aea8e0221dc112109473f7410 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:31 +0000
-Subject: [PATCH 37/83] isPlatoon removed from platoon.js: nothing imports it,
+Subject: [PATCH 37/86] isPlatoon removed from platoon.js: nothing imports it,
  and main.js makes the same test where it selects a platoon
 
 isplatoon-unused
@@ -2347,7 +2347,7 @@ index 2de7f86..43ec13a 100644
 From 927e0383b75811673cfb57bc429a95cdc3727190 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:48:47 +0000
-Subject: [PATCH 38/83] docs/engine-redesign.md: the return to post after 30 s
+Subject: [PATCH 38/86] docs/engine-redesign.md: the return to post after 30 s
  is a ground reserve's; a platoon shifted along its wall stays where it went,
  as the code has it
 
@@ -2386,7 +2386,7 @@ index 1a721d2..66b70c3 100644
 From 61493a6b6b7701f8780d24ea821536c3df54ed6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:55:44 +0000
-Subject: [PATCH 39/83] A platoon gone back for ammo leaves the re-arming task
+Subject: [PATCH 39/86] A platoon gone back for ammo leaves the re-arming task
  when there is nothing left to draw, and a return to post that could not start
  no longer wipes the post
 
@@ -2457,7 +2457,7 @@ index 43ec13a..7deb6ff 100644
 From 60edeaaca74616775b2ebc8bcb2137586d918f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 22:58:21 +0000
-Subject: [PATCH 40/83] A platoon sent to the Hornburg, by a fall-back or a
+Subject: [PATCH 40/86] A platoon sent to the Hornburg, by a fall-back or a
  rout, gives up its auto task and its remembered post: it no longer walks back
  out
 
@@ -2496,7 +2496,7 @@ index 4eb8f68..98e58fb 100644
 From b5a51d89798521c2b86f0a07e3afaeee2b862323 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:08:38 +0000
-Subject: [PATCH 41/83] A ladder party's recall takes only the men still posted
+Subject: [PATCH 41/86] A ladder party's recall takes only the men still posted
  at that ladder: one ordered elsewhere since keeps his new place
 
 The recall sent every living party man to the party's old post, whatever had been ordered since: a move by the
@@ -2541,7 +2541,7 @@ index 7deb6ff..94e4fe9 100644
 From 88e417298a2c5926573d9b9b919dd172e7a20cca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:11:14 +0000
-Subject: [PATCH 42/83] A platoon joined from small formations is exempt or not
+Subject: [PATCH 42/86] A platoon joined from small formations is exempt or not
  by its size once joined, not by the first formation's
 
 A formation of fewer than five men is placed as an exempt group (no morale, no pinning, no moves of its own, not
@@ -2586,7 +2586,7 @@ index 94e4fe9..2338895 100644
 From b693eaedd26b8b1d8bb67efdd313421381bfde63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:14:12 +0000
-Subject: [PATCH 43/83] An auto platoon's post is where the man nearest its
+Subject: [PATCH 43/86] An auto platoon's post is where the man nearest its
  centroid stands, not the centroid, which for a platoon along a bowed wall is
  off the walk
 
@@ -2676,7 +2676,7 @@ index 2338895..090159a 100644
 From bc38b50b398c0ff74c0eac31d06f85407928a864 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:16:26 +0000
-Subject: [PATCH 44/83] The search for the nearest man to send to a ladder
+Subject: [PATCH 44/86] The search for the nearest man to send to a ladder
  passes over mortar gunners: a battery nearest the ladder gave no party at all
 
 A battery of six or more mortars on a wall walk is an auto group like a platoon, so its gunner could be the nearest
@@ -2713,7 +2713,7 @@ index 090159a..0093262 100644
 From be6ac0a0d0773e411125d34313a31262f3206244 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:18:39 +0000
-Subject: [PATCH 45/83] The rout and the ordered fall-back share one test for a
+Subject: [PATCH 45/86] The rout and the ordered fall-back share one test for a
  man outside the Hornburg: a platoon that breaks on a bastion of the ring
  stays on it
 
@@ -2795,7 +2795,7 @@ index 98e58fb..fc9f145 100644
 From 7144cf45fc71474857c5d04fc08684ce5df83c14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 23:20:46 +0000
-Subject: [PATCH 46/83] A remnant joins a platoon in its own court of the
+Subject: [PATCH 46/86] A remnant joins a platoon in its own court of the
  Hornburg only, as formations are joined when the battle opens
 
 _remnant matched on the level alone, which cannot tell the courts apart: a remnant in the outer court joined a
@@ -2854,7 +2854,7 @@ index 0093262..e4e1624 100644
 From 706c0a70ebbea9b177ea27da465011af262f5858 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:00:40 +0000
-Subject: [PATCH 47/83] A horde with no line troops goes in at once: warg
+Subject: [PATCH 47/86] A horde with no line troops goes in at once: warg
  riders alone were held in reserve for a breach nothing on the field could
  make, and loosed to hunt they halted at the forming-up line for good
 
@@ -2887,7 +2887,7 @@ index c4c5d06..affa930 100644
 From 65054826038dc0df79a90ce4d230711bb585ea03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:01:22 +0000
-Subject: [PATCH 48/83] A wave all on the field whose line troops are dead
+Subject: [PATCH 48/86] A wave all on the field whose line troops are dead
  before it stepped off counts as gone in: its warg riders, loosed at a breach
  or to hunt, were halted at the forming-up line while other waves still waited
 
@@ -2947,7 +2947,7 @@ index affa930..6a40fec 100644
 From 3fb1db8c092f1e8553e8f1f77af39850b70a5875 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:16 +0000
-Subject: [PATCH 49/83] Uruk captains put down together are a group each, and
+Subject: [PATCH 49/86] Uruk captains put down together are a group each, and
  the warlord lends a captain only where that narrows the gap: a formation of
  two went back and forth between forces every 31 s
 
@@ -3002,7 +3002,7 @@ index 6a40fec..08c2f8b 100644
 From f568054962bf33cb83248d022471e9bea6ecaf18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:40 +0000
-Subject: [PATCH 50/83] The note that the warg riders are waiting for a breach
+Subject: [PATCH 50/86] The note that the warg riders are waiting for a breach
  is held back while they are out hunting
 
 wl-waiting-note-while-hunting
@@ -3033,7 +3033,7 @@ index 08c2f8b..aadc0e3 100644
 From 462db8d4bc5e7f8305f1de99ab5c6d50ddcf1c0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:02:47 +0000
-Subject: [PATCH 51/83] At a rout the waves still waiting are dropped from the
+Subject: [PATCH 51/86] At a rout the waves still waiting are dropped from the
  director's list, so the HUD no longer counts down to one that has melted away
 
 dir-next-wave-after-rout
@@ -3063,7 +3063,7 @@ index 49defdc..5933b95 100644
 From b62eecc03d73bea13466a94680425ae307b11f56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:03:49 +0000
-Subject: [PATCH 52/83] Leftovers of per-formation step-off timing removed from
+Subject: [PATCH 52/86] Leftovers of per-formation step-off timing removed from
  warlord.js: travel(), wl.gdef and the loop in _wlStart that set again the
  waits _spawnGroup had set; the comments now say a wave halts at the
  forming-up line
@@ -3178,7 +3178,7 @@ index aadc0e3..66ef928 100644
 From 47321df88c5bfa2e7bdc49bd94b2d36aaa1f4a6d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:04:34 +0000
-Subject: [PATCH 53/83] Director state that was written and never read is
+Subject: [PATCH 53/86] Director state that was written and never read is
  removed: a wave's left and depth, dir.aimY and its fallback in the ladder
  aim, waveInfo's eta, lullS and next.note, and the import of C; waveInfo's
  comment lists what it returns
@@ -3328,7 +3328,7 @@ index 66ef928..f0b8a1a 100644
 From 7d7dab090c2a4c14183340f22d6bfde3ccbfbf95 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:01 +0000
-Subject: [PATCH 54/83] _captain no longer sums a total it never reads, and
+Subject: [PATCH 54/86] _captain no longer sums a total it never reads, and
  tests a company once for both passes; a wave's plan no longer stores its
  kind, which nothing read
 
@@ -3382,7 +3382,7 @@ index f0b8a1a..239bce6 100644
 From ffa5592841291b34bb7b3a5811c24bb5879c492c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:35 +0000
-Subject: [PATCH 55/83] The gate and the back doors as a force's objective are
+Subject: [PATCH 55/86] The gate and the back doors as a force's objective are
  SEC_GATE and SEC_POST, beside SEC_RING in warlord.js, where warlord.js,
  sim.js and company.js wrote 3, 4 and 5
 
@@ -3532,7 +3532,7 @@ index 239bce6..0e8bf82 100644
 From 3a7d59a640f508a19dee33cc36b9fbf223a2a15e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:05:53 +0000
-Subject: [PATCH 56/83] warlord.js comment corrected: a sector must be quiet
+Subject: [PATCH 56/86] warlord.js comment corrected: a sector must be quiet
  for seven looks running before the horde surges at it, not two
 
 wl-comments-out-of-step
@@ -3563,7 +3563,7 @@ index 0e8bf82..6b36931 100644
 From 8d59d339066855fd42252728b30f50dc706b0173 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:10:03 +0000
-Subject: [PATCH 57/83] A wave planned for the Hornburg's back doors and ring
+Subject: [PATCH 57/86] A wave planned for the Hornburg's back doors and ring
  while the Deeping Wall was given up turns on the wall when it comes on after
  the wall is manned again, as the forces already on the field do
 
@@ -3598,7 +3598,7 @@ index 6b36931..840e63c 100644
 From e50f01fb24180826888f0396d5bab1f361bfd2a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:13:53 +0000
-Subject: [PATCH 58/83] A wave with a ram aimed at the center puts its northern
+Subject: [PATCH 58/86] A wave with a ram aimed at the center puts its northern
  force on the center with the middle one: half the time the southern force was
  picked, and then sent to cover the ram, leaving one force on the main effort
 
@@ -3642,7 +3642,7 @@ index 840e63c..f545e6b 100644
 From 762accc71f5da03f236eeb4f4469f78aa5ecc521 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 00:19:22 +0000
-Subject: [PATCH 59/83] The late wheel is spent by a force of the main effort
+Subject: [PATCH 59/86] The late wheel is spent by a force of the main effort
  only: a supporting force first within sight of the wall used up the wave's
  one look without looking
 
@@ -3679,7 +3679,7 @@ index f545e6b..b41c6a7 100644
 From e67efe8d2c20e4b14c8cfe8fb8f82a968d946575 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:01:09 +0000
-Subject: [PATCH 60/83] Reinforce aimed where nobody can stand is refused, not
+Subject: [PATCH 60/86] Reinforce aimed where nobody can stand is refused, not
  charged: the call took its 4 command points and its cooldown, the helicopter
  came and went, and no one got off
 
@@ -3725,7 +3725,7 @@ index 6aad196..9114ae9 100644
 From 60150016795457bc3ac04f4793b78df39c095162 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:02 +0000
-Subject: [PATCH 61/83] A crate with no spot to stand on comes down at the drop
+Subject: [PATCH 61/86] A crate with no spot to stand on comes down at the drop
  point, inside the world: it went to a twelfth point 28 m off that was never
  tested, and Resupply called beyond the map's edge is refused
 
@@ -3777,7 +3777,7 @@ index 9114ae9..270e39c 100644
 From 270b55bfa2b14d4d5ab900ea5bca443692f0b2ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:35 +0000
-Subject: [PATCH 62/83] A bounty counts and shows only what the pool had room
+Subject: [PATCH 62/86] A bounty counts and shows only what the pool had room
  for: with command points at the cap it was added to cpStats and drawn as "+N
  CP" on the map though nothing was banked
 
@@ -3819,7 +3819,7 @@ index b381d80..9092231 100644
 From 21a4647dec05183a6b8fd151e62f506f59d0eeb2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:35 +0000
-Subject: [PATCH 63/83] engines.js says how far the crew draft reaches: the 3 x
+Subject: [PATCH 63/86] engines.js says how far the crew draft reaches: the 3 x
  3 block of 16 m cells round the engine, 16 to 32 m each way, where DRAFT_R2
  read as 45 m all round
 
@@ -3863,7 +3863,7 @@ index 1c6e356..a6472b7 100644
 From 3f4bb77dcd08a7dab51afc2a6c803db429a9da8c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:57 +0000
-Subject: [PATCH 64/83] Fields written and never read are removed: the
+Subject: [PATCH 64/86] Fields written and never read are removed: the
  transport helicopter's `until`, cpStats.calls and the `win` in scoreBattle's
  result
 
@@ -3944,7 +3944,7 @@ index 270e39c..b7012ac 100644
 From 754eadb7bb445a54469258839016baf354a53cba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:02:58 +0000
-Subject: [PATCH 65/83] FX_CALLS and MEDALS are no longer exported: each is
+Subject: [PATCH 65/86] FX_CALLS and MEDALS are no longer exported: each is
  used only in its own file
 
 fxqueue-score-unneeded-exports
@@ -3989,7 +3989,7 @@ index f053323..a3cbd31 100644
 From 36deac948304600abf1ab51b2c9480ba656d9144 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:03:40 +0000
-Subject: [PATCH 66/83] The pace under locked shields and the length of the
+Subject: [PATCH 66/86] The pace under locked shields and the length of the
  night are named once in config.js: SHIELD_PACE (0.7) and NIGHT (1200), where
  engines.js wrote their product with the Uruk-hai's speed as 3.36 and three
  files repeated 1200
@@ -4136,7 +4136,7 @@ index fb70cd7..6d99b6e 100644
 From 8554a9f3b4f8bb9c0429dc2d8dc589cb7aff522b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:57:36 +0000
-Subject: [PATCH 67/83] The unit table no longer carries spr and turret: they
+Subject: [PATCH 67/86] The unit table no longer carries spr and turret: they
  were cells of a sprite sheet, and nothing reads them (the renderer picks a
  turret by the unit's key)
 
@@ -4260,7 +4260,7 @@ index f629681..42c85e6 100644
 From 3bd26794d456c4c58a0a4d27e9d1f9797ad143f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:58:17 +0000
-Subject: [PATCH 68/83] The armor class WOOD and its column of ARMOR_MULT are
+Subject: [PATCH 68/86] The armor class WOOD and its column of ARMOR_MULT are
  gone, with the armor of the four crewed engines: an engine takes the ENGINE
  column by its crew, so neither was ever looked up (HE read as x1.5 against
  timber; it is x1)
@@ -4343,7 +4343,7 @@ index 42c85e6..48d74c4 100644
 From 88e9a7acf79d9c499c571f34c08e23d3ca9b0c94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 01:59:51 +0000
-Subject: [PATCH 69/83] The fans of captains and sappers in a wave stay between
+Subject: [PATCH 69/86] The fans of captains and sappers in a wave stay between
  the outer lanes: past the 18th captain and the 13th sapper they ran onto the
  cliffs and off the map, and those figures were left out of the battle (2 of
  the Hornburg Garrison's 20 sappers in the sandbox, 26 of 44 in a horde of
@@ -4394,7 +4394,7 @@ index 59b255e..1153637 100644
 From 080877c4ea72cb08248e9630bea88ac8c3013527 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:00:15 +0000
-Subject: [PATCH 70/83] Leftover options are removed from scenarios.js:
+Subject: [PATCH 70/86] Leftover options are removed from scenarios.js:
  g.spread, which nothing ever set, alongRing's radius, which every caller left
  at the ring's, and the bare block in horde() that was once one arm of a
  choice of layouts
@@ -4500,7 +4500,7 @@ index 1153637..63fe75d 100644
 From 3e7d750f606e25eafa77628189d74f95a20a11fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:00:15 +0000
-Subject: [PATCH 71/83] main.js no longer reads g.spread for a wall run's depth
+Subject: [PATCH 71/86] main.js no longer reads g.spread for a wall run's depth
  and the preview's cache key: scenarios.js has stopped reading it, and nothing
  ever set it
 
@@ -4541,7 +4541,7 @@ index a26f1e5..ff1267d 100644
 From e6b50f7376b6b80a3e1db20c81be2b0b417ddbba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:01:00 +0000
-Subject: [PATCH 72/83] scenarios.js, map.js and layout.js take the cell size,
+Subject: [PATCH 72/86] scenarios.js, map.js and layout.js take the cell size,
  the grid, the walkable step and the plateau's height from config.js, where
  they wrote 4, WORLD_W / 4, 3.3 and 12 again
 
@@ -4655,7 +4655,7 @@ index 63fe75d..0c88b6c 100644
 From e998a46232d2128856ee018931143f05b072fd15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:01:14 +0000
-Subject: [PATCH 73/83] groupPositions' doc comment stands above
+Subject: [PATCH 73/86] groupPositions' doc comment stands above
  groupPositions: it had been left above obstacleRow, which has its own
 
 orphaned-grouppositions-doc
@@ -4699,7 +4699,7 @@ index 0c88b6c..f8ab182 100644
 From 7822934c1eaab684de00da6bcc8b5f723572d94a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:01:22 +0000
-Subject: [PATCH 74/83] buildMap no longer returns posternHead and rampZ:
+Subject: [PATCH 74/86] buildMap no longer returns posternHead and rampZ:
  nothing reads either (causeZ and rearZ are the ramp heights in use)
 
 map-return-dead-fields
@@ -4732,7 +4732,7 @@ index d130b1d..6f04bff 100644
 From 48cd76ec8201b361f58df2ea150bcb9a3b7a1090 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:01:46 +0000
-Subject: [PATCH 75/83] The search for court that can be walked to starts from
+Subject: [PATCH 75/86] The search for court that can be walked to starts from
  the court's muster point, with the first court cell in the grid as the
  fallback: started on a boxed-in scrap it would have kept the scrap and turned
  the court to rock
@@ -4769,7 +4769,7 @@ index 6f04bff..2ccdbfd 100644
 From 2ef827f104d5dccacf459cf36d9d5e61a0b4edd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:02:47 +0000
-Subject: [PATCH 76/83] layout.js documents the approach's keys as they are:
+Subject: [PATCH 76/86] layout.js documents the approach's keys as they are:
  the valley's middle is `centre` (the comment said `center`, which is not a
  key), and alertX, open and captainY are listed
 
@@ -4806,7 +4806,7 @@ index 45666d5..4bedf09 100644
 From 72658d77534b622297fa16dd601d268fd301d113 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:21:30 +0000
-Subject: [PATCH 77/83] layout.js: the two doc blocks above `ring` are one
+Subject: [PATCH 77/86] layout.js: the two doc blocks above `ring` are one
 
 X3 (xcut-determinism)
 
@@ -4837,7 +4837,7 @@ index 4bedf09..fea712c 100644
 From a2e81915cfb3d3100981748c499224f1b17e8431 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:21:47 +0000
-Subject: [PATCH 78/83] The pace of crossbows and berserkers held behind the
+Subject: [PATCH 78/86] The pace of crossbows and berserkers held behind the
  shield wall is CAP_PACE (3.3), in config.js, where company.js and sim.js each
  wrote 3.3; company.js takes the shield wall's share from SHIELD_PACE, where
  it wrote 0.7
@@ -4915,7 +4915,7 @@ index 6d99b6e..1c8644d 100644
 From a97d2a67f947aa11b1308165c5647c8ac07c379b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:21:47 +0000
-Subject: [PATCH 79/83] A siege tower's company off the ramp is given its type,
+Subject: [PATCH 79/86] A siege tower's company off the ramp is given its type,
  Uruk-hai, as the company of an abandoned tower is: newGroup sets none, and it
  stood as 0, a rifleman
 
@@ -4947,7 +4947,7 @@ index 1c8644d..2c2f8f2 100644
 From a4fd21787d0eeb560aec40b702f86ebf8b29e09c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:25:13 +0000
-Subject: [PATCH 80/83] A man killed earlier in the tick no longer counts
+Subject: [PATCH 80/86] A man killed earlier in the tick no longer counts
  toward setting a claymore off, nor as a defender at a ladder's head: both
  read the tick's grids, which still chain him, without asking whether he lives
 
@@ -5005,7 +5005,7 @@ index 2c2f8f2..c900450 100644
 From a87cb89bfa67476de4467df4290a76f5f9bb21de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:27:52 +0000
-Subject: [PATCH 81/83] spawn clears tx and ty: a unit given a dead one's slot
+Subject: [PATCH 81/86] spawn clears tx and ty: a unit given a dead one's slot
  started with its destination, and an Uruk captain, who reads tx 0 as "no
  place worked out yet", walked toward it for up to nine ticks
 
@@ -5056,7 +5056,7 @@ index b41c6a7..0ed0d57 100644
 From 39f050687113248b101f889c0cacf43687d4722e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:39:16 +0000
-Subject: [PATCH 82/83] hash() is described as what it mixes, the tick, the
+Subject: [PATCH 82/86] hash() is described as what it mixes, the tick, the
  head counts and each living unit's position and health, not the whole battle
  state
 
@@ -5088,7 +5088,7 @@ index a127761..0f33120 100644
 From 828dcc2aca4511d90506a2dd1a2c4c78bc495dd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 02:55:32 +0000
-Subject: [PATCH 83/83] A focus-fire order lifts the fire mode only for a man
+Subject: [PATCH 83/86] A focus-fire order lifts the fire mode only for a man
  who can reach the circle, and only for what stands inside it: it took every
  defender on the field off Hold fire and his ammo-saving hold, out of reach of
  the circle or not
@@ -5164,6 +5164,133 @@ index 0f33120..e04999e 100644
      if (w.pref) {
        let best = -1, bs = 1e18;
        const hv = this.hvt;
+-- 
+2.43.0
+
+
+From 4c8916f6789946ae44db9e804126262c35a88b9b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 03:14:43 +0000
+Subject: [PATCH 84/86] A fire mission changes only the batteries that can
+ reach the point: one out of range was put on 'target' all the same and its
+ reloads cut, so a refused mission took a battery off Hold and it fired at
+ will
+
+Measured with a copy of the checker's arty.mjs (garrison, seed 1, the 5-mortar Hornburg battery, t=60-120): on Hold and given a refused mission at (5,5), 58 rounds before and 0 after, its mode left at Hold; a mission in reach, 59 rounds before and after. No tool calls setArtyTarget: golden unchanged.
+
+arty-refused-mission-overwrites
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index e04999e..9a4036b 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -2107,12 +2107,12 @@ export class Sim {
+     let reach = 0;
+     for (const a of this.arty) {
+       if (groups && !groups.includes(a.g)) continue;
+-      if (!a.n) continue;
++      if (!a.n || !this.artyReach(a, x, y)) continue; // a battery out of range keeps the orders it had
++      reach++;
+       const o = this.artyOrd[a.g];
+       o.mode = 'target'; o.x = x; o.y = y; o.r = r;
+       // reset the reload so the first rounds go out promptly on the new target
+       for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2;
+-      if (this.artyReach(a, x, y)) reach++;
+     }
+     return reach;
+   }
+-- 
+2.43.0
+
+
+From 876c84ef00d19120a06fe5261fc70946cc9353d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 03:16:32 +0000
+Subject: [PATCH 85/86] A fire mission given again within one reload of the
+ last no longer cuts the guns' reload again: issued every 1.5 s the same
+ mission fired almost three times as fast as the guns load
+
+The mission keeps the time of its last reset (t in the battery's order). Measured with a copy of the checker's arty.mjs (garrison, seed 1, the 5-mortar battery, reload 5 s, t=60-120): issued once, 59 rounds before and after; issued every 1.5 s, 165 before and 71 after (a reset once a reload is still allowed). No tool calls setArtyTarget: golden unchanged.
+
+arty-reissue-reload-cut
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 9a4036b..6310572 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -2067,7 +2067,7 @@ export class Sim {
+       const k = (names.get(label) || 0) + 1; names.set(label, k);
+       if (k > 1) label += ` ${k}`;
+       this.arty.push({ g: a.g, key: a.key, w: a.w, label, n: 0, cx, cy, ammo: 1 });
+-      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0 };
++      this.artyOrd[a.g] = { mode: 'free', x: 0, y: 0, r: 0, t: -1e9 };
+     }
+     this.updateArtillery();
+   }
+@@ -2110,9 +2110,11 @@ export class Sim {
+       if (!a.n || !this.artyReach(a, x, y)) continue; // a battery out of range keeps the orders it had
+       reach++;
+       const o = this.artyOrd[a.g];
++      // reset the reload so the first rounds go out promptly on a new mission: not again within one reload of the last,
++      // or a mission issued over and over would fire far faster than the guns can load
++      const fresh = o.mode !== 'target' || !(this.time - o.t < a.w.reload);
+       o.mode = 'target'; o.x = x; o.y = y; o.r = r;
+-      // reset the reload so the first rounds go out promptly on the new target
+-      for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2;
++      if (fresh) { o.t = this.time; for (let i = 0; i < this.n; i++) if (this.alive[i] && this.grp[i] === a.g && this.cd[i] > 1.5) this.cd[i] = 0.5 + this.rand() * 1.2; }
+     }
+     return reach;
+   }
+-- 
+2.43.0
+
+
+From c3127dc84f6d2fb78f53cf6953edb31351bd8300 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 03:18:13 +0000
+Subject: [PATCH 86/86] A move order that falls back to a block move also ends
+ the platoon's own task and forgets its post, as one by slots does: the
+ platoon walked back once it had re-armed, or after 30 s without firing
+
+Measured with a copy of the checker's block2.mjs (garrison, seed 1, a 79-man platoon set on task 3 with a post at x 1000, 192 accepted orders): the one that took the block move, to (940,740), left gTask 3 and gHomeX 1000 before, 0 and -1 after. An order that moved nobody still changes nothing. Platoons' own moves pass auto: golden unchanged.
+
+ordermove-blockmove-keeps-task
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Q1UiTBPiWqijAGw6Wj6WvR
+---
+ src/sim/sim.js | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/sim/sim.js b/src/sim/sim.js
+index 6310572..1884c59 100644
+--- a/src/sim/sim.js
++++ b/src/sim/sim.js
+@@ -1929,9 +1929,11 @@ export class Sim {
+         } else pos = this._lineSlots(x, y, fx, fy, inf.length, tt);
+         if (pos.length / 2 >= inf.length) {
+           this._assignSlots(inf, pos, rx, ry, false, fi);
+-          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; if (!auto) { this.gTask[g] = 0; this.gHomeX[g] = -1; } }
++          for (const i of inf) { const g = this.grp[i]; this.gFaceX[g] = fx; this.gFaceY[g] = fy; }
+           any = true;
+         } else any = this._blockMove(inf, x, y, false, fi, te, tt) || any;
++        // the player's order, by slots or as a block, ends the platoon's own task: it no longer walks back to its old post
++        if (!auto && any) for (const i of inf) { const g = this.grp[i]; this.gTask[g] = 0; this.gHomeX[g] = -1; }
+       }
+     }
+     if (veh.length) { const fi = this._orderField(x, y, true, Math.sqrt(veh.length) * 11 * 0.75 + 10); if (fi >= 0) any = this._blockMove(veh, x, y, true, fi, te, tt) || any; }
 -- 
 2.43.0
 
