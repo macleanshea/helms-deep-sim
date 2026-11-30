@@ -298,7 +298,10 @@ export function horde(total, mix = {}) {
       // By task force. The slow engines stand in front, for they step off first, with the trolls that
       // push them close behind; the ladders are carried inside the body of Uruk-hai; the captains are
       // spread across the whole front behind their own companies; sappers stand well apart; and the
-      // warg riders wait on the rear flanks for a way in.
+      // warg riders wait on the rear flanks for a way in. (The captains and the sappers are fanned out sideways, and
+      // both fans stay between the outer lanes: a lane's fourth to sixth captains fill in round its first three, and the
+      // fourteenth sapper begins again midway between the first thirteen. A fan that kept on outward ended on the
+      // cliffs or off the map, and a figure with nowhere to stand is left out of the battle without a word.)
       const mid = [lanes[1], lanes[2], lanes[3], lanes[4]];
       next(Math.max(column('tower', [lanes[2], lanes[1], lanes[3]], 40), column('ram', [gaps[3] - 4], 30)));
       next(column('troll', mid, 60));
@@ -306,9 +309,9 @@ export function horde(total, mix = {}) {
       next(column('ladder'));
       next(column('uruk', lanes, Wd, -0.4));
       const order = [2, 3, 1, 4, 0, 5];
-      next(Math.max(column('catapult', mid, 60), singles('chief', (k) => [lanes[order[k % 6]] + ((k / 6) | 0) * 38 - 19 * ((k / 6) | 0 ? 1 : 0), 6 + (k % 3) * 16])));
+      next(Math.max(column('catapult', mid, 60), singles('chief', (k) => { const r = (k / 6) | 0; return [lanes[order[k % 6]] + [0, 19, 57, -19, -38, 38][r % 6], 6 + ((k + ((r / 6) | 0)) % 3) * 16]; })));
       next(Math.max(column('archer'), 0));
-      next(Math.max(column('berserker'), singles('sapper', (k) => [AP.sapper + (k & 1 ? -1 : 1) * 46 * Math.ceil(k / 2), 6 + (k % 2) * 12])));
+      next(Math.max(column('berserker'), singles('sapper', (k) => { const j = k % 13, lap = (k / 13) | 0; return [AP.sapper + (j & 1 ? -1 : 1) * 46 * Math.ceil(j / 2) + (lap & 1) * 23, 6 + ((k + (lap >> 1)) % 2) * 12]; })));
       next(column('warg', [lanes[0], lanes[5]], 90));
     }
     if (w === 0) {
