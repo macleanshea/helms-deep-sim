@@ -9,7 +9,7 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { CELL, GW, DT, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
+import { CELL, GW, DT, STEP, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
 import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
@@ -110,16 +110,25 @@ export const engineMethods = {
     const r = this.rot[e], c = Math.cos(r), s = Math.sin(r);
     const sx = this.x[e] + c * sl[0] - s * sl[1], sy = this.y[e] + s * sl[0] + c * sl[1];
     const x = this.x[i], y = this.y[i], dx = sx - x, dy = sy - y, d2 = dx * dx + dy * dy;
+    const c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), ce = ((this.y[e] / CELL) | 0) * GW + ((this.x[e] / CELL) | 0), ez = this.cz[c0] - this.cz[ce];
     this.el[i] = 0;
     if (this.cd[i] > 0) this.cd[i] -= DT;
-    if (d2 < 20) {
+    // (near his place in plan is not enough: he must stand on the engine's level, not on the causeway above it or under its side, or he would be counted from there)
+    if (d2 < 20 && this.elev[c0] === this.elev[ce] && Math.abs(ez) <= (this.way[c0] === this.way[ce] ? STEP : 1.6)) {
       // in his place (or as near as the wall lets him get): he goes where the engine goes
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place)
-      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
-      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, true)) { this.x[i] = qx; this.y[i] = qy; }
+      // (a place inside a wall face, or over a rock edge, is not taken: he keeps beside it, sliding along it as below, and still counts as in place. A roadway's walled side no
+      // higher than 1.6 m is waived when he steps to a cell of the engine's kind, road or ground (raw 2): the engine is tested at its middle alone, and
+      // where that goes onto the causeway by the last level cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there,
+      // four of a ram's eight dropped off and stayed off, and ladders carried along the causeway's foot shed men the same way. A higher side is still refused)
+      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0), we = this.way[ce];
+      const cx = ((y / CELL) | 0) * GW + ((qx / CELL) | 0), cy = ((qy / CELL) | 0) * GW + ((x / CELL) | 0);
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === we ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+      // refused, he takes the part of the step the ground allows, as _move slides: he keeps abreast along the edge instead of standing while the engine goes on
+      else if (cx === c0 || this.canEnter(c0, cx, d.sz, true, this.way[cx] === we ? 2 : 1)) this.x[i] = qx;
+      else if (cy === c0 || this.canEnter(c0, cy, d.sz, true, this.way[cy] === we ? 2 : 1)) this.y[i] = qy;
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }
