@@ -117,9 +117,11 @@ export const engineMethods = {
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place)
+      // (a place inside a wall face, or over a rock edge, is not taken: he stays beside it and still counts as in place. A roadway's walled side is
+      // judged from the engine's cell, not his own: the engine is tested at its middle alone, and where that goes onto the causeway by the last level
+      // cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there, four of a ram's eight dropped off and stayed off)
       const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0);
-      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, true)) { this.x[i] = qx; this.y[i] = qy; }
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === this.way[((this.y[e] / CELL) | 0) * GW + ((this.x[e] / CELL) | 0)] ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }

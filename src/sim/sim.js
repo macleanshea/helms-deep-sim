@@ -389,13 +389,13 @@ export class Sim {
     if (mt === T.CLIFF) return false;
     let et, ef;
     // (standing wire bars the horde, whatever its size, until a way is cut; the garrison knows the paths through its own.
-    // `raw`: the lie of the ground alone, as if the wire were not there)
+    // `raw`: the lie of the ground alone, as if the wire were not there; 2: nor a roadway's sides walled, for a carrier stepping onto it beside his engine: see _crewStep)
     if (orc) { if (this.orcBlock[ct] || (!raw && (this.ob[ct] & OB.WIRE) && !(this.ob[cf] & OB.WIRE))) return false; et = this.elev[ct]; ef = this.elev[cf]; } else { et = this.elevD[ct]; ef = this.elevD[cf]; }
     if (et === ef) {
       if (et) return true;
       const dz = this.cz[ct] - this.cz[cf];
       if (dz > STEP || dz < -STEP) return false;
-      if (this.way[ct] !== this.way[cf] && (dz > WAY_STEP || dz < -WAY_STEP)) return false; // a roadway's walled side
+      if (this.way[ct] !== this.way[cf] && (dz > WAY_STEP || dz < -WAY_STEP) && raw !== 2) return false; // a roadway's walled side
       if (sz === 0) return true;
       if (sz === 2 && (mt === T.STAIR || dz > 1.6 || dz < -1.6 || (this.ob[ct] & OB.AV))) return false;
       return true;
