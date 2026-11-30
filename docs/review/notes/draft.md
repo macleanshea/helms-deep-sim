@@ -20,3 +20,4 @@ only if worse. No re-tune. golden without --update at end.
   ; headless time 28.0 s real.
 - running 24-battle base: three/draft/runall.sh base -> base.jsonl
 - commit 93ff723: fix (span from DRAFT_R & OCS, tie -> lower index). waiting for base run.
+- base runner died after 9 battles (nohup killed?); resumed with skip=9 via run_in_background. probe gained 'long' list (additive only) from battle 10 on.
