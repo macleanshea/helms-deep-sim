@@ -6,13 +6,12 @@ from **Next**.
 
 ## Next
 
-**The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`, pull request
-macleanshea/helms-deep-sim#18)**: all five groups are merged (the last entry below). A preview of ca110d1 (the
-five groups, without the two changes below) was made at the owner's ask: https://helms-deep-r080cnnbv-macleanshea.vercel.app.
-Open: a height-aware line of fire over walls and a stuck siege tower handled like an abandoned one (both with the
-group D worker); then merge, golden, `npm run checks` with time to finish (the last run stopped after 21 of 25:
-19 pass, throw-down and catapults fail as before), the paused note seen clearing at the battle's end and on going
-back to setup, and a new preview.
+**The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
+930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
+Weapon Range overlay draws plain reach circles and ignores line of sight, so it overstates court troops' fire;
+the merlons are not modeled; the help's Controls row for M does not say platoons start on manual; the paused note
+not yet seen clearing at the battle's end and on going back to setup; catapults still fails and keep is open in
+`npm run checks`. The link preview fix (below) is on pull request macleanshea/helms-deep-sim#19 with the log.
 
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
@@ -511,3 +510,41 @@ out and was removed with a death effect. Later the wait became 40 s and the case
 as "abandoned" (company out, empty tower stays); the case with hands that still cannot get forward kept the
 removal. No decision about it is recorded. The owner's word: "make stuck work like abandoned". Given to the group
 D worker after the line of fire, so the golden is re-recorded once for both.
+
+**Group D follow-up (Opus; commits 1e7c69d, cc10694, 974f2b3; merged in 6d4de1e).**
+- *Lines of sight by height* (`_los`, `src/sim/sim.js`). The line runs eye to eye, 1.5 m above where each man
+  stands. One precomputed height per cell (`losH`) says what the cell hides: a standing wall its walk plus
+  `PARAPET_H` 1.1 m (the embrasure sill, now a constant in `src/config.js` shared with the mesh; merlons not
+  modeled), refreshed when a section is breached; the arch through the ring counts as ring height; drums 0.5 m
+  below their top as before; rock only what is below its top (the horn tower's foot up to 90 m), still nothing
+  right next to either man; the mountainsides everything. Under 20 m only a standing wall hides. The two
+  exemptions for men on wall walks are gone at all five call sites, replaced by skipping the run of wall cells
+  under each end, so a man leans over his own parapet and is seen over it. Crossbowmen use the same rule.
+  Benchmark tick 3.6 ms before and after.
+- Measured (floor outside the ring, 25 to 450 m): the upper court sees 18.9% of it, the inner court only from its
+  edge, the outer court none. Dead ground past the ring's foot is about 110 to 180 m from the upper court and 330
+  to 440 m from the inner court (only the MG and tank gun reach that far); bearings toward the southern rock never
+  clear. The ring walk now has dead ground behind the gatehouse and bastions (75 to 93% seen).
+- Dropped: keeping the flat rock rule. The 4 to 10 m rock at the ring's foot then hid the whole valley from the
+  courts, so the owner's ask could not be met.
+- *Stuck siege tower* (`_towerGiveUp`, `src/sim/engines.js`). The alert is unchanged; the company climbs down
+  where it stands, the crew lets go, the empty tower stays and is never drafted again, its section claim is
+  released (unlike abandoned, which can be re-crewed), and it leaves the high-value target list. A forced test
+  held a crewed tower still: given up at 40 s, alert once, battle ran out. In the 18 matrix battles: 0 stuck
+  before, 1 after (Three Hundred Rifles seed 2, at 668 s, caused by the new line of sight).
+- Checks 23 of 25 (was 22): throw-down now passes (25 of 128 ladders thrown down); catapults fails, keep open.
+  Captains hunted 18 of 23 (was 13). Golden re-recorded: all ten battles moved, map and mesh hashes unchanged;
+  on the merged tree all 16 identical. UI check passes.
+- Matrix (`--policies auto --seeds 3`), wins and median survivors before → after: First Night 3/3 → 3/3, 53% →
+  63%; Garrison 3/3 → 3/3, 40% → 47%; Three Hundred 1/3 → 1/3, 0% → 0%; Escalade 2/3 → 3/3, 49% → 41%; Siege
+  Train 3/3 → 3/3, 35% → 32%; Flood 1/3 → 2/3, 0% → 22%. First Night's gate is now breached in seeds 1 and 2
+  (rams at its foot partly in dead ground). Nothing was re-tuned.
+- Left: the Weapon Range overlay ignores line of sight; ground other than rock blocks nothing (the valley floor
+  is within ±2 m).
+
+**Owner, 2026-12-01: the link preview** (sent by text, it showed the wide loading crop with the painted-out
+sky on its right; wanted the standard picture). The page had no Open Graph tags, so Messages took its first large
+image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash/share.jpg`, 1200×800, made from the
+3:2 painting (`assets/splash/loading-source.webp` at a500cda, removed since). The image URL is absolute, on
+helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
+old thread may keep the old picture. `server.js` serves `.jpg`.
