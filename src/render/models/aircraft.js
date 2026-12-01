@@ -95,7 +95,7 @@ export const aircraft = {
         m.extrudeZ([[4.2, 0], [3.4, 19], [1.2, 19], [-1.0, 0]], 1.85, 2.3, J, 0, 0.92);                    // high wing
         for (const y of [5.5, 11]) {
           m.lathe([[0, 2.9], [0.45, 2.5], [0.7, 1.4], [0.7, -1.6], [0.4, -2.4]], 8, JD, 0, [3.0, y, 1.45], 'x');
-          m.withMat(MAT.IRON, () => { m.lathe([[0.16, 0], [0, 0.5]], 6, BLACK, 0, [5.9, y, 1.45], 'x', { capA: false }); for (let k = 0; k < 4; k++) { m.push().translate(5.75, y, 1.45).rotX(k * 0.785 + 0.3); m.box(0, 0, 0, 0.08, 4.1, 0.3, BLACK); m.pop(); if (k === 1) break; } });
+          m.withMat(MAT.IRON, () => { m.lathe([[0.16, 0], [0, 0.5]], 6, BLACK, 0, [5.9, y, 1.45], 'x', { capA: false }); for (let k = 0; k < 2; k++) { m.push().translate(5.75, y, 1.45).rotX(k * 0.785 + 0.3); m.box(0, 0, 0, 0.08, 4.1, 0.3, BLACK); m.pop(); } });
         }
         m.extrudeZ([[-14.6, 0], [-16.2, 6.2], [-17.6, 6.2], [-17.8, 0]], 2.5, 2.75, J);                    // tailplane
         m.cbox(1.0, 2.3, -1.5, 5.0, 0.9, 1.0, 0.2, JD);                                                   // undercarriage fairing

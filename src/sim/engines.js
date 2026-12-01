@@ -9,13 +9,15 @@
 //
 // Also here: defenders throwing a raised ladder back off the wall.
 
-import { WORLD_W, WORLD_H, DT, ORC, UNITS, U, R, C, T } from '../config.js';
-import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
+import { CELL, GW, DT, STEP, ORC, UNITS, U, R, C, T, SHIELD_PACE } from '../config.js';
+import { S_MOVE, S_WAIT, S_DONE, S_FLEE, LADDER_TIME, LASHED_TIME, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } from './sim.js';
 
 import { LASHED_GAP } from './lashed.js';
+import { G_ROUT } from './morale.js';
 
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
-const DRAFT_R2 = 45 * 45;
+// Hands are drawn from within 45 m of the engine, all round. The scan covers every attacker cell the circle touches (worked out from the
+// radius and the cell size, so it stays right if either changes) and then keeps only the men inside the circle who can walk straight to it.
+const DRAFT_R = 45, DRAFT_R2 = DRAFT_R * DRAFT_R;
 
 export const engineMethods = {
   /** Start of a tick: last tick's roll-call becomes each engine's crew strength. */
@@ -44,18 +46,23 @@ export const engineMethods = {
     let v = speed * Math.min(1, pts / cr.need);
     // carried among locked shields, it keeps to their pace; the ladders make a run for it over the last stretch
     const rush = d.role === R.LADDER && this._fortDist(this.x[i], this.y[i]) < 250;
-    if (this.stuck[i]) { this.stuck[i]--; if (v > 3.36 && !rush) v = 3.36; }
+    if (this.stuck[i]) { this.stuck[i]--; const pace = UNITS[U.uruk].speed * SHIELD_PACE; if (v > pace && !rush) v = pace; }
     return v;
   },
 
-  /** Find hands for engine e among the troops standing or marching close by. */
+  /**
+   * Find hands for engine e among the troops standing or marching within DRAFT_R of it. At most two are called over each time: the nearest,
+   * a troll counting as nearer than he stands. Ties go to the lower unit index, so the choice is the same whatever order the cells
+   * and their lists are read in.
+   */
   _draft(e, d) {
     if (this.time < this.eNoDraft[e]) return;
     const cr = d.crew, x = this.x[e], y = this.y[e];
-    const cx = (x / OCS) | 0, cy = (y / OCS) | 0;
+    const x0 = Math.max(0, ((x - DRAFT_R) / OCS) | 0), x1 = Math.min(OW - 1, ((x + DRAFT_R) / OCS) | 0);
+    const y0 = Math.max(0, ((y - DRAFT_R) / OCS) | 0), y1 = Math.min(OH - 1, ((y + DRAFT_R) / OCS) | 0);
     const uruk = U.uruk, troll = U.troll;
     let b1 = -1, s1 = 1e12, b2 = -1, s2 = 1e12, avail = 0;
-    for (let yy = Math.max(0, cy - 1); yy <= Math.min(OH - 1, cy + 1); yy++) for (let xx = Math.max(0, cx - 1); xx <= Math.min(OW - 1, cx + 1); xx++) {
+    for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
       for (let j = this.ocHead[yy * OW + xx]; j >= 0; j = this.cnext[j]) {
         const ty = this.type[j];
         if (ty !== uruk && !(cr.troll && ty === troll)) continue;
@@ -63,12 +70,15 @@ export const engineMethods = {
         const sj = this.state[j];
         if (sj !== S_MOVE && sj !== S_WAIT) continue;
         const gj = this.grp[j];
-        if (this.gState[gj] >= 2 || this.gOrder[gj] === 2) continue;
+        if (this.gState[gj] >= G_ROUT || this.gOrder[gj] === 2) continue;
         const dx = this.x[j] - x, dy = this.y[j] - y, d2 = dx * dx + dy * dy;
         if (d2 > DRAFT_R2) continue;
+        // a man is called over only if he can walk straight to it, as he will (_crewStep): not through the wall from the far side of it,
+        // nor up the causeway's walled side from under it
+        if (!this._walkClear(this.x[j], this.y[j], x, y, UNITS[ty].sz)) continue;
         const sc = ty === troll ? d2 * 0.15 : d2; // a troll is worth several pairs of hands
         avail += ty === troll ? cr.troll : 1;
-        if (sc < s1) { b2 = b1; s2 = s1; b1 = j; s1 = sc; } else if (sc < s2) { b2 = j; s2 = sc; }
+        if (sc < s1 || (sc === s1 && j < b1)) { b2 = b1; s2 = s1; b1 = j; s1 = sc; } else if (sc < s2 || (sc === s2 && j < b2)) { b2 = j; s2 = sc; }
       }
     }
     // nobody is called over unless there are hands enough in reach to shift it
@@ -91,10 +101,27 @@ export const engineMethods = {
     }
   },
 
+  /**
+   * Can an attacker of size sz walk the straight line from (x0, y0) to (x1, y1)? What stands in the way counts (walls, rock, closed doors,
+   * a roadway's sides), not wire. The draft uses it because a drafted man walks straight (_crewStep has no path), so it is stricter than
+   * "can get there": a man with a way round is passed over too (of such men about seven in ten used to arrive, shoved round by the press).
+   */
+  _walkClear(x0, y0, x1, y1, sz) {
+    const dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / (CELL / 2)); // (sampled every half cell; a corner clipped between two samples is not seen)
+    let c0 = ((y0 / CELL) | 0) * GW + ((x0 / CELL) | 0);
+    for (let k = 1; k <= n; k++) {
+      const c1 = (((y0 + dy * k / n) / CELL) | 0) * GW + (((x0 + dx * k / n) / CELL) | 0);
+      if (c1 === c0) continue;
+      if (!this.canEnter(c0, c1, sz, true, true)) return false;
+      c0 = c1;
+    }
+    return true;
+  },
+
   /** A soldier on an engine's crew. Returns false once he has left it (and should act for himself again). */
   _crewStep(i, d) {
     const e = this.crewOf[i], g = this.grp[i];
-    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= 2 || this.gOrder[g] === 2) {
+    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= G_ROUT || this.gOrder[g] === 2) {
       this.crewOf[i] = -1;
       return false;
     }
@@ -108,14 +135,25 @@ export const engineMethods = {
     const r = this.rot[e], c = Math.cos(r), s = Math.sin(r);
     const sx = this.x[e] + c * sl[0] - s * sl[1], sy = this.y[e] + s * sl[0] + c * sl[1];
     const x = this.x[i], y = this.y[i], dx = sx - x, dy = sy - y, d2 = dx * dx + dy * dy;
+    const c0 = ((y / CELL) | 0) * GW + ((x / CELL) | 0), ce = ((this.y[e] / CELL) | 0) * GW + ((this.x[e] / CELL) | 0), ez = this.cz[c0] - this.cz[ce];
     this.el[i] = 0;
     if (this.cd[i] > 0) this.cd[i] -= DT;
-    if (d2 < 20) {
+    // (near his place in plan is not enough: he must stand on the engine's level, not on the causeway above it or under its side, or he would be counted from there)
+    if (d2 < 20 && this.elev[c0] === this.elev[ce] && Math.abs(ez) <= (this.way[c0] === this.way[ce] ? STEP : 1.6)) {
       // in his place (or as near as the wall lets him get): he goes where the engine goes
       this.crewAcc[e] += pts;
       if (this.gShield[g]) this.stuck[e] = 3;
       const f = d2 > 0.04 ? 0.35 : 1;
-      this.x[i] = x + dx * f; this.y[i] = y + dy * f;
+      // (a place inside a wall face, or over a rock edge, is not taken: he keeps beside it, sliding along it as below, and still counts as in place. A roadway's walled side no
+      // higher than 1.6 m is waived when he steps to a cell of the engine's kind, road or ground (raw 2): the engine is tested at its middle alone, and
+      // where that goes onto the causeway by the last level cell of its mouth, the file 0.85 m to one side meets the first walled one. Refused there,
+      // four of a ram's eight dropped off and stayed off, and ladders carried along the causeway's foot shed men the same way. A higher side is still refused)
+      const qx = Math.fround(x + dx * f), qy = Math.fround(y + dy * f), c1 = ((qy / CELL) | 0) * GW + ((qx / CELL) | 0), we = this.way[ce];
+      const cx = ((y / CELL) | 0) * GW + ((qx / CELL) | 0), cy = ((qy / CELL) | 0) * GW + ((x / CELL) | 0);
+      if (c1 === c0 || this.canEnter(c0, c1, d.sz, true, this.way[c1] === we ? 2 : 1)) { this.x[i] = qx; this.y[i] = qy; }
+      // refused, he takes the part of the step the ground allows, as _move slides: he keeps abreast along the edge instead of standing while the engine goes on
+      else if (cx === c0 || this.canEnter(c0, cx, d.sz, true, this.way[cx] === we ? 2 : 1)) this.x[i] = qx;
+      else if (cy === c0 || this.canEnter(c0, cy, d.sz, true, this.way[cy] === we ? 2 : 1)) this.y[i] = qy;
       this.vx[i] = this.vx[e]; this.vy[i] = this.vy[e]; this.rot[i] = r;
       return true;
     }

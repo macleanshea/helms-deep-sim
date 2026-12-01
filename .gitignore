@@ -5,3 +5,5 @@ shots/
 assets-src/
 lab-out/
 .claude/worktrees/
+.env*
+.vercel/

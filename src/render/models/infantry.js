@@ -81,13 +81,13 @@ function soldier(m, o = {}) {
 const mid = (o = {}) => (m) => blockFigure(m, { legs: C.uniDk, torso: o.uni || C.uni, head: o.helm || C.helm, arm: o.uni || C.uni, weapon: { len: 0.6, thick: 0.07, col: C.gun, z: 1.33, y: -0.07, ...(o.weapon || {}) } });
 
 export const infantry = {
-  rifle: { anim: ANIM, mid: mid(), build: (m) => { soldier(m); rifle(m, -0.07, 1.345); } },
+  rifle: { man: true, anim: ANIM, mid: mid(), build: (m) => { soldier(m); rifle(m, -0.07, 1.345); } },
   mg: {
-    anim: ANIM, mid: mid({ weapon: { len: 0.85, thick: 0.1 } }),
+    man: true, anim: ANIM, mid: mid({ weapon: { len: 0.85, thick: 0.1 } }),
     build: (m) => { soldier(m); rifle(m, -0.07, 1.34, { len: 1.12, heavy: true, optic: false }); m.mat = MAT.IRON; for (let k = 0; k < 5; k++) m.box(0.1 - k * 0.03, 0.05 + k * 0.035, 1.3 - k * 0.05, 0.03, 0.05, 0.045, [0.5, 0.4, 0.18]); },   // a belt over the shoulder
   },
   marksman: {
-    anim: ANIM, mid: mid({ uni: C.ghil, helm: C.ghil, weapon: { len: 0.95, thick: 0.06 } }),
+    man: true, anim: ANIM, mid: mid({ uni: C.ghil, helm: C.ghil, weapon: { len: 0.95, thick: 0.06 } }),
     build: (m) => {
       const g = C.ghil;
       soldier(m, { uni: g, vest: dim(g, 0.8), helm: g, hat: 'boonie', pack: false });
@@ -98,7 +98,7 @@ export const infantry = {
     },
   },
   grenadier: {
-    anim: ANIM, mid: mid(),
+    man: true, anim: ANIM, mid: mid(),
     build: (m) => {
       soldier(m); rifle(m, -0.07, 1.345, { launcher: true });
       m.mat = MAT.IRON;
@@ -106,7 +106,7 @@ export const infantry = {
     },
   },
   at: {
-    anim: [0.9, 0.05, 1.4, -0.05, 0.1, 0.5], mid: mid({ weapon: { len: 1.2, thick: 0.15, col: C.vehDk, z: 1.6, y: -0.22 } }),
+    man: true, anim: [0.9, 0.05, 1.4, -0.05, 0.1, 0.5], mid: mid({ weapon: { len: 1.2, thick: 0.15, col: C.vehDk, z: 1.6, y: -0.22 } }),
     build: (m) => {
       soldier(m, { pose: { elbowL: [0.3, 0.14, 1.34], handL: [0.42, -0.1, 1.5], elbowR: [0.12, -0.33, 1.3], handR: [0.22, -0.2, 1.5] } });
       // launch tube on the shoulder, sight unit under it, two spare rounds on the pack
@@ -118,7 +118,7 @@ export const infantry = {
     },
   },
   cmd: {
-    anim: ANIM, mid: (m) => { mid({ helm: [0.25, 0.3, 0.2] })(m); m.beam([-0.3, 0.12, 1.5], [-0.42, 0.12, 3.3], 0.035, C.gun); m.box(-0.62, 0.12, 3.05, 0.42, 0.03, 0.3, [0.35, 0.7, 0.9], PART.BANNER); },
+    man: true, anim: ANIM, mid: (m) => { mid({ helm: [0.25, 0.3, 0.2] })(m); m.beam([-0.3, 0.12, 1.5], [-0.42, 0.12, 3.3], 0.035, C.gun); m.box(-0.62, 0.12, 3.05, 0.42, 0.03, 0.3, [0.35, 0.7, 0.9], PART.BANNER); },
     build: (m) => {
       soldier(m, { helm: [0.36, 0.14, 0.12], hat: 'beret', pack: false });
       rifle(m, -0.07, 1.345, { len: 0.8 });

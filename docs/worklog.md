@@ -6,15 +6,64 @@ from **Next**.
 
 ## Next
 
+Part 6 (review and fixes) is finished and pull request macleanshea/helms-deep-sim#16 is ready for the owner to
+merge. Its record is the Part 6 entry below; what it leaves open comes first here.
+
+0. **Left by part 6**, on the final tree (the ram cure, the owner's decisions and the owner's three fixes merged;
+   golden re-recorded at 16 lines):
+   1. **Two checks fail and one is open** (`npm run checks`, 22 of 25; the figures are also in the
+      Part 6 entry). Neither limit was touched, and nothing was re-tuned (the owner's word).
+      - "throw-down": 0 ladders thrown down of 92 raised in the check's seven battles (it wants more than none).
+        The rule works: the same tree's matrix shows ladders thrown down in other battles (5 in each Three Hundred
+        without orders). With the stand-in commander it was always rare (2 of 140 before these fixes), so the
+        check sat one re-roll from failing. A check that counts over more battles, or without orders, would be
+        steadier: `tools/checks.js`, group `throwdown`.
+      - "catapults": in the Hornburg Garrison on seed 2, 58% of the defenders' losses were to catapult rocks
+        (limit 50%; 140 rocks, where the tree before the three fixes threw 93). The crew draft now reaches a true
+        45 m, so engines find crews sooner; whether catapults now do too much is a balance question for the owner
+        (`node tools/checks.js catapults`; catapult data in `src/config.js`).
+      - "keep" is open as before (item 2 below); the owner's word is to leave it and to note the free fall-back
+        as something to address in future.
+   2. **Difficulty after the three fixes** is measured only by the three-seed matrix (`docs/lab/matrix-part6.txt`;
+      the one on the tree before them is in git at 5a1c44c). With the stand-in commander, wins before and now:
+      First Night 3 and 3 (median garrison left 78% to 53%), Hornburg Garrison 3 and 3 (24% to 51%), Three Hundred
+      2 and 1, Escalade 3 and 2 (seed 2 is the first Escalade the stand-in commander has lost), Siege Train 3 and
+      3, The Flood 1 and 1. Three seeds cannot tell a re-roll from a shift (see the Part 6 entry on The Flood):
+      before trimming anything, run `node tools/matrix.js --policies auto --seeds 10`, and a hundred seeds of
+      The Flood (`--presets flood --policies auto --seeds 100`, about an hour and a half on four cores).
+   3. **Open for the owner**:
+      - The full-size unit paintings in `assets/units` are never loaded (only `atlas.webp` is). `.vercelignore`
+        notes it; deleting them is the owner's call.
+      - Ladders still share sections about as often as before the section pick was fixed: the fallback of
+        `_pickLadderSeg` (`src/sim/sim.js`) stacks them by design. Spreading them means changing the pick.
+      - The wall platoons' return to post works but almost never happens in play (0 times in 24 battles): the
+        horde stays in range until a fall-back or dawn. The guard that holds a platoon (six or more attackers
+        within its weapons' range) may be stricter than wanted: `_wallHome` in `src/sim/platoon.js`.
+      - A shift on the Hornburg's ring can pick a door or a stretch whose middle is on the ground, so the platoon
+        walks off the wall (3 of 50 arrivals in 24 battles; old). `_autoThink`, the wall branch's candidate filter.
+      - The draft takes only men whose straight walk to the engine is clear, so men with a way round are passed
+        over (in 73 of 90,072 draft calls nobody was called though enough of them stood within 45 m). A drafted
+        man who never arrives still holds his place until the engine gives up; a time-out would free it.
+      - Old faults seen in passing, not touched: an all-crew party's box marches on empty; up to a quarter of a
+        platoon stops short where a wall walk narrows to two cells; a berserker can stand jammed among parked
+        wargs for two minutes (Hornburg Garrison seed 2 on the draft branch alone, 140 s).
+   4. **Deployments**: Vercel no longer deploys pushes to `claude/*` branches (`vercel.json`); previews are made
+      on purpose (CLAUDE.md, "Working in sessions"). The preview of this pull request is in its description.
+   5. Housekeeping done: `docs/review/wip/`, the worktrees and the local `part6-*` branches are removed. The
+      reviewers' and fixers' notes stay in `docs/review/notes/`.
+
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
    seed 2 is lost with or without crossbow volleys: the horde's new march brings its companies to the wall together.
    If that is too hard, trim its horde in `src/scenarios.js` (preset `three-hundred`) and rerun
    `node tools/matrix.js --presets three-hundred --policies auto`.
-2. **The Siege Train's fall-back** is free (`npm run checks keep`, open): its towers and trolls cannot touch the
-   Hornburg. The owner asked to leave it; the score's "Wall held" carries the cost.
+2. **The fall-back is free on some challenges** (`npm run checks keep`, open): the Siege Train's towers and trolls
+   cannot touch the Hornburg, and First Night reads free too. The owner asked to leave it and to note it as
+   something to address in future; the score's "Wall held" carries the cost meanwhile.
 3. Tanks read strong in the unit lab (1.64 threat per point on the wall, `docs/lab/after3.md`) but negative in
    garrison searches (`docs/lab/search3.md`, `search4.md`): look at where random garrisons place them before
-   changing their cost.
+   changing their cost. Part of that lead was the old figure's rounding: since 85112c6 the lab divides by the
+   points fielded (4 tanks are 1,360 pts, counted before as 1,200), and the fixer read 1.59 for the same duels.
+4. (Settled.) The room check's limit is 6 by the owner's word; on the final tree the check reads 4.
 
 ## Entries
 
@@ -104,3 +153,143 @@ from **Next**.
   Hundred 1/3 0%, Escalade 3/3 82%, Siege Train 3/3 58%, Flood 3/3 40%. Golden re-recorded; it reproduces.
 - Checks: 25 of 25. Keep passes only because the Siege Train fall-back lost one night of three this run (88% left
   on the other two against 58% holding): it is bimodal and still pays there, as accepted.
+
+### Part 6 (asked by the owner: review the repository, clean up the code, address tech debt, fix bugs found)
+
+- Started from main at 1c548d6 (pull request macleanshea/helms-deep-sim#14 merged). Baseline before any change:
+  `npm run golden` all 13 identical, `npm run maplint` 8 of 8, `npm run checks` 25 of 25 (half an hour with the
+  reviewers running beside it).
+- Review: 24 areas (the simulation in eight, the client in eight, the tools in three, site, docs, and three cross-cutting sweeps:
+  determinism, UI text, the sim's interface to its consumers), each read by one reviewer and each finding then checked
+  by a second. Results as they finish, with each reviewer's running notes: `docs/review/part6-findings.md`,
+  `part6-findings.json`, `docs/review/notes/`. Nothing in the code is changed until the review is in, so its line
+  references hold.
+- Two reviewers (`main-1`, `sim-def-fire`) were stopped by a false positive of the model's safety filter; each was
+  carried on with another model from the stopped thread's history. The owner asked that reviewers keep running notes
+  so a stopped one loses nothing.
+- Fixes: four teams, each in its own worktree and branch, one commit per finding, working down the checked list of
+  its areas; then two reviewers per team read the whole diff (one for regressions, one for findings missed or
+  half done) and a last agent repaired what they found. Tools, site and docs: 68 commits. Renderer: 53 commits
+  (57 confirmed findings; 2 left: the unread `spr:` field belongs to the sim team's files, and the lights choice is
+  the owner's). App and UI: 61 commits (93 confirmed findings; the Fall Back button left for the owner; three
+  small leftovers that need the sim branch, listed in Next).
+- Measured on the merge of those three (8b98eba): golden 11 of 13 identical, the two fortress mesh lines moved on
+  purpose by 7d58142 (the Horn tower was built a twelfth of a turn off its footprint) and cf05af1 (normals of
+  scaled parts); maplint 8 of 8; uicheck 9 of 9; smoke test with packs and with `?assets=0`: battle starts, 120 s
+  fought, no page error. The fortress was looked at before and after (tower from afar, the rock lumps by the hall).
+- Simulation: 92 commits over nine areas (`src/sim`, `src/config.js`, `src/scenarios.js`, `src/layout.js`,
+  `src/score.js`), merged at 3dd3a29. The neutral fixes first, golden identical after each group; then the
+  battle-changing ones, one commit each, each shown to cure its defect by the checker's script and followed by a full
+  golden run, with the moved battles' outcomes in the commit message. Skipped for the owner: `_pickLadderSeg`'s
+  section pick; whether wall platoons return; the crew draft reach.
+- What the simulation fixes repair, in play: a man is no longer put into a cell the map refuses, nor an engine's
+  carrier set down inside a wall face (c042db4, ca0c33f); a dead unit's slot is not reused until the grids are
+  rebuilt (4604b6b); ladders on stretches 7, 10 and 23 of the Deeping Wall can be climbed (3a859a8) and a second
+  ladder at a head is registered when the first is lost (d0ea24a); a siege tower without a crew at the foot lets
+  its company out, and a destroyed tower's survivors form their own company (12707c3, 430e885); one straggler no
+  longer halts and dissolves a company (811c363); platoons leave the re-arming task (61493a6), give up a post they
+  were ordered or routed off (60edeaa, c3127dc), and a ladder party's recall takes only the men still there
+  (b5a51d8); a wave planned for the back doors turns on a wall manned again (8d59d33) and a horde with no line
+  troops goes in (706c0a7); a focus order lifts the fire mode only for men who can reach the circle (828dcc2); a
+  fire mission out of reach no longer takes a battery off Hold (4c8916f) or cuts its reload when repeated
+  (876c84e); the Hornburg's sector paths are rebuilt after a breach (3c20d5b); counter-battery fire answers only
+  catapults that have loosed (f31bf77); Reinforce and Resupply aimed where nobody can stand are refused, not
+  charged (e67efe8, 6015001); a wave's captains and sappers no longer fan out onto the cliffs and off the map
+  (88e9a7a).
+- Golden on the sim branch against the recorded lines (seed 1 unless said): First Night without orders loss at
+  546.5 s to win with 19/91; First Night stand-in win 64/91 to win 80/91; Garrison without orders loss at 1073.5 s
+  to loss at 1056.5 s; Garrison stand-in win 220/497 to win 211/497; Three Hundred without orders loss at 774 s to
+  loss at 840 s; Three Hundred stand-in seed 2 loss at 764 s to loss at 824.5 s; benchmark 23,663 to 23,317
+  attackers left at 400 s. Along the way single commits flipped battles both ways (the largest: c042db4, 430e885,
+  811c363, 61493a6); the reviewers' twenty-seed and twelve-battle comparisons read these as re-rolls with no lean
+  (garrison stand-in: mean 171 to 167 of 497 left, wins 16/20 to 19/20), but the keep check's nights show holding
+  the wall on The Flood going from 3/3 to 1/3, so the matrix is what decides (Next, step 4).
+- `tools/lab.js`: from 85112c6 the Worth table divides the threat points stopped by the requisition points
+  fielded, both measured, so a new table is not comparable with those recorded in `docs/lab/*.md` (tank, the fixer's
+  figures on the same duels: 1.75, 1.75, 1.70, 1.64 before; 1.55, 1.55, 1.50, 1.59 after).
+- The sim team's reviewers: no regression found in 88 commits (22 fuzzed battles with random orders and support
+  calls: no exception; step time no slower); every confirmed finding matched to a commit or an allowed skip, with
+  five small leftovers given to the last pass. `npm run checks` on the branch: 23 of 25, "lanes: room for
+  everyone" failing by one (Next, item 4) and "keep" open.
+- The model's weekly limit was reached once during the fixes; the five agents it stopped were carried on with
+  another model from their notes, as were those the safety filter stopped (`fix:ui`, the sim team's completeness
+  reviewer, and the fire-control area, which is given to the other model from the start).
+- The last pass on the merged tree (33 commits, merged at a1c57dd) moved no golden line; the final checks of that
+  tree (3d03976) are in Next, step 5, and golden was re-recorded there (2153848).
+- The Flood, measured properly (`docs/lab/flood-part6.md`). Ten seeds read 8 wins before the review against 3
+  after, thirty seeds 21 against 14, and a thirty-seed run at each battle-changing commit seemed to put it on one
+  commit (811c363, the roll-call cap). All of that was chance: reverting 811c363 on the final tree gave 7 of 30,
+  and a hundred seeds read 56 before, 48 after, 44 with the revert (two counts of a hundred differ by about 7 from
+  chance). Two skeptics judged 811c363 a sound repair. Lesson for the next session: thirty seeds of The Flood
+  cannot tell 21 from 14; use a hundred or do not conclude. The owner's word: leave The Flood as it is.
+- A fault this review made, found by those runs: ca0c33f (a carrier is moved to his place only if `canEnter`
+  allows the step) also applied the roadway rule, and the battering ram lost its four left-hand carriers at the
+  turn onto the causeway (8.00 of 8 through the turn in 30 Flood battles of 30 before the review, 4.89 after).
+  The measuring agent first called the fault old; the pre-review tree showed it was not. Cured on `part6-ram`,
+  merged at aba976b: c6134b6 (a carrier in his place has the roadway's side judged from the engine's cell),
+  9b9360f (only for a side no higher than 1.6 m: the first cure's reviewers showed it let men step down 3.13 m in
+  a constructed case), 47059d8 (a man counts as in his place only on his engine's level), 2c8afc2 (a refused
+  carrier takes the x or y part of the step, as `_move` slides). Two reviewers with their own traces judged every
+  commit sound: rams that reach the gate keep 8 of 8 and arrive at 648.6 to 649.3 s against 648.6 to 648.8 s
+  before the review; The Flood seeds 1 to 30, ram at the gate 20 on the faulty tree, 25 now, 26 before the
+  review. Corrections to the commits' messages are in the merge's message. Notes: `docs/review/notes/ram-*.md`.
+- The owner's decisions (2026-11-30), applied on `part6-owner` and merged at b8ee51d, reviewed by a second agent,
+  no battle moved: the Fall Back tooltip says what the button does ("All infantry outside the Hornburg fall back
+  into it. With troops selected, R pulls back only those."; every wording that also named Shift+R took three
+  lines, so that stays in Help and the README); the Help tab "Enemy" is "Attackers"; the four support paintings
+  and the loading picture's source are deleted; golden plays the three Build challenges too (escalade,
+  siege-train, flood; suggested garrison, stand-in commander, seed 1; 16 lines, about three minutes); the room
+  check's limit is 6 (the Hornburg Garrison on seed 2 reaches exactly 6, so a later 7 is a real change in
+  crowding); CLAUDE.md's text map names the banners and `STANCES` in `src/main.js`.
+- "Fix all three, and re-run the golden, but don't re-tune" (the owner, 2026-11-30). One agent per fault in its
+  own worktree, then a skeptic with its own probe. Notes: `docs/review/notes/{ladderpick,wallpost,draft}*.md`.
+  - The ladder section pick (64eddda, merged at fcfd125): `_pickLadderSeg` drew from 57 segments of which only
+    the 38 wall sections can take a ladder. It draws from the wall sections now. Fixer and skeptic, 24 battles
+    each way on different seeds: draws rejected for not being a wall section 33% to 0; the looser fallback used
+    in 22% of picks to 15%. Ladders sharing a section did not fall measurably (raises onto an occupied section
+    8% to 9%): in The Flood two thirds of first-loop draws land on a section already taken, and the fallback
+    stacks by design. Spreading them further would be a change to the pick itself, the owner's to ask for.
+  - Wall platoons go back to their post (2b71a21, merged at ce56752): the idle clock for going home counts from
+    the platoon's arrival or its last shot (new `gArrT`), so it no longer turns round on arrival; it stays while
+    six or more attackers are within its weapons' range, ladders are up within 25 m, or the shift's own score
+    (now the shared `_pressed`) would send it back; the way home is a search along the wall walk, and a breach
+    in the way makes the new stretch its post. In 24 real battles the return never fired: a shifted platoon
+    never had 30 quiet seconds, the horde staying in range until a fall-back or dawn. No golden line moves. In
+    a constructed quiet stretch: 16 returns, none under 30 s after arrival, none sent straight back, none
+    leaving attackers in range or ladders up, none off the wall walk. Seen and left: up to a quarter of a
+    platoon stops short where the wall walk narrows to two cells, on shift walks as much as on the way home;
+    the ground platoons' 30 s still runs during a reserve's march.
+  - The crew draft reach (93ff723, 5a7a90f, merged at 7ace05c): `_draft` scans every cell the 45 m circle
+    touches (it scanned 3 x 3 cells of 16 m, a reach of 16 to 32 m); ties go to the lower unit index. The wider
+    reach made an old fault worse (men drafted across a wall, rock or a roadway's side: 190 to 246 in 24
+    battles, 79 to 130 of them never arriving), so the second commit drafts only men whose straight walk to
+    the engine passes `canEnter` (`_walkClear`): 17, of whom 1 never arrived. Over 24 battles: calls that found
+    nobody though enough stood within 45 m 22,448 to 140 (those the rule excludes); engine-seconds short of a
+    full crew 154,123 to 131,712; ladders raised 266 to 298. The cost of the scan is 17 ms a battle.
+- The reviews of the three fixes. Ladder pick: sound; two comment points mended (c899c97). Crew draft: sound; its
+  comments now say the straight-walk rule is stricter than "can get there". Wall platoons: one real fault, mended
+  on the branch after the merge: a shift on the Hornburg's ring can end on the ground, where the old 30 s (run
+  down during the march) still turned the platoon round on arrival; the ground rule now counts from the arrival
+  for a shifted platoon (the reviewer's probe: returns 1 s after and before arrival become none under 30 s). The
+  mend moves no golden line.
+- Final tree, measured: golden re-recorded at 16 lines, 10 moved, no result flipped, each battle's outcome at
+  three stages in the commit's message; a second run reads all 16 identical. maplint 8 of 8; uicheck all pass;
+  lint 0 errors (20 warnings as before); the smoke test with packs and with `?assets=0` fights 120 s with no page
+  error (battle screenshot looked at). `npm run checks` 22 of 25: "throw-down" and "catapults" fail, "keep" is
+  open (Next, item 0.1); "stuck" passes (longest 110 s of 120; on the draft branch alone it failed at 140 s);
+  "room for everyone" reads 4 (limit 6). The matrix is `docs/lab/matrix-part6.txt` (Next, item 0.2). The ten-seed
+  and hundred-seed runs were not repeated on the final tree: the owner asked to wrap up and not to re-tune.
+- How the time went, for the next session: every fix was followed by an independent review and a mend, each
+  measuring over dozens of whole battles on four cores, and only two agents run at once there; the thirty-seed
+  misreading of The Flood cost most of a day. Merge a reviewed branch as soon as its review is in, and mend small
+  review points by hand.
+- Deployments (the owner, 2026-12-01: "we need to avoid vercel creating a new deployment 100+ times, I can't
+  test this build"). This branch was pushed about 250 times in a day and a half (558 commits, 190 of them note
+  snapshots pushed by a timer every 7 minutes); every push made a preview deployment, Vercel's daily limit was
+  reached, and the last three pushes of the pull request got none. Of 232 first-parent commits only 13 changed a
+  file Vercel serves. The owner chose deployments on purpose only: `vercel.json` has `git.deploymentEnabled`
+  false for `claude/**` (24e8da2; `main` and other branches deploy as before), and CLAUDE.md says when and how
+  to create a preview and forbids pushing on a timer. Verified: the push of 24e8da2 made no deployment, and a
+  deployment asked for through the Vercel connector a minute later was accepted and built, so the setting stops
+  the automatic ones only. Not added: an `ignoreCommand` to skip docs-only pushes (a skipped build may still
+  count toward the daily limit; Vercel's docs did not settle it).

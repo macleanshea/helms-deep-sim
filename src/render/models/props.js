@@ -26,13 +26,6 @@ export const props = {
     },
   },
   rockm: { build: (m) => { m.mat = MAT.ROCK; m.sphere([0, 0, 0], [0.95, 0.85, 0.8], C.stone, 0, 7, 5); m.sphere([0.35, 0.3, 0.3], [0.6, 0.55, 0.5], dim(C.stone, 0.85), 0, 5, 3); m.sphere([-0.4, -0.3, -0.2], [0.6, 0.6, 0.55], dim(C.stone, 1.1), 0, 5, 3); } },
-  bolt: {
-    build: (m) => {
-      m.mat = MAT.TIMBER; m.tube([-0.75, 0, 0], [0.6, 0, 0], 0.03, 0.03, 4, [0.16, 0.13, 0.1]);
-      m.mat = MAT.IRON; m.lathe([[0.05, 0.6], [0, 0.8]], 4, C.blade, 0, [0, 0, 0], 'x', { capA: false });
-      m.mat = MAT.PLAIN; for (let k = 0; k < 2; k++) { m.push().rotX(k * 1.5708); m.box(-0.62, 0, 0, 0.22, 0.14, 0.012, [0.7, 0.66, 0.6]); m.pop(); }
-    },
-  },
   // ---- field works
   wire: {
     build: (m) => {

@@ -65,15 +65,15 @@ export function figure(m, o = {}) {
 
 /**
  * The blocky stand-in for a figure: legs, body, head, one arm and whatever it carries, about seventy
- * triangles. o: { legs, torso, head, arm } colors, bulk, tall, weapon: { len, thick, col, z, rise, y }.
+ * triangles. o: { legs, torso, head, arm } colors, bulk, weapon: { len, thick, col, z, rise, y }.
  */
 export function blockFigure(m, o) {
-  const b = o.bulk || 1, t = o.tall || 1;
-  m.box(0, 0.115 * b, 0.45 * t, 0.2 * b, 0.19 * b, 0.9 * t, o.legs, PART.LEG_L);
-  m.box(0, -0.115 * b, 0.45 * t, 0.2 * b, 0.19 * b, 0.9 * t, o.legs, PART.LEG_R);
-  m.box(0.01, 0, 1.2 * t, 0.3 * b, 0.47 * b, 0.62 * t, o.torso);
-  m.box(0.04, 0, 1.65 * t, 0.23 * b, 0.22 * b, 0.27 * t, o.head);
-  m.box(0.2 * b, -0.24 * b, 1.3 * t, 0.4 * b, 0.12 * b, 0.12 * b, o.arm || o.torso, PART.ARM);
+  const b = o.bulk || 1;
+  m.box(0, 0.115 * b, 0.45, 0.2 * b, 0.19 * b, 0.9, o.legs, PART.LEG_L);
+  m.box(0, -0.115 * b, 0.45, 0.2 * b, 0.19 * b, 0.9, o.legs, PART.LEG_R);
+  m.box(0.01, 0, 1.2, 0.3 * b, 0.47 * b, 0.62, o.torso);
+  m.box(0.04, 0, 1.65, 0.23 * b, 0.22 * b, 0.27, o.head);
+  m.box(0.2 * b, -0.24 * b, 1.3, 0.4 * b, 0.12 * b, 0.12 * b, o.arm || o.torso, PART.ARM);
   const w = o.weapon;
-  if (w) m.beam([0.3 * b, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) * t], [0.3 * b + w.len, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) * t + (w.rise || 0)], w.thick || 0.07, w.col, PART.ARM);
+  if (w) m.beam([0.3 * b, w.y == null ? -0.2 * b : w.y, w.z || 1.3], [0.3 * b + w.len, w.y == null ? -0.2 * b : w.y, (w.z || 1.3) + (w.rise || 0)], w.thick || 0.07, w.col, PART.ARM);
 }

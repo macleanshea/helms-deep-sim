@@ -18,7 +18,7 @@ import { rigid } from './rigid.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), root = path.resolve(here, '../..'), FPS = 30;
 /** A model's color texture as a JPEG worth keeping (1024 px at most). */
-function colourOf(g, image) {
+function colorOf(g, image) {
   if (image == null) return null;
   const tmp = path.join(os.tmpdir(), `hd-import-${process.pid}`), out = `${tmp}.jpg`;
   fs.writeFileSync(tmp, g.image(image).bytes);
@@ -35,14 +35,14 @@ for (const name of process.argv.slice(2)) {
   if (recipe.quadruped) {
     // a beast the generator could not rig: its skeleton and clips are made here (see quadruped.js)
     const g = readGlb(src(recipe.quadruped.file)), q = quadruped(g, recipe.quadruped);
-    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, colour: colourOf(g, q.image), note: recipe.source || null });
+    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, color: colorOf(g, q.image), note: recipe.source || null });
     report(name, q.mesh, q.mesh.skin.names.length, q.clips);
     continue;
   }
   if (recipe.rigid) {
     // a machine: a hull, and a turret if the recipe says where it begins (see rigid.js)
     const g = readGlb(src(recipe.rigid.file)), q = rigid(g, recipe.rigid);
-    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, colour: colourOf(g, q.image), note: recipe.source || null });
+    writeSource(name, { mesh: q.mesh, clips: q.clips, fps: q.fps, color: colorOf(g, q.image), note: recipe.source || null });
     report(name, q.mesh, q.mesh.skin.names.length, q.clips);
     continue;
   }
@@ -72,6 +72,6 @@ for (const name of process.argv.slice(2)) {
     rows.forEach((row, f) => row.forEach((M, j) => mats.set(M, (f * nj + j) * 16)));
     clips.push({ name: c.name, loop: !!c.loop, frames: nf, stride, mats });
   }
-  writeSource(name, { mesh: m, clips, fps: FPS, colour: colourOf(g, m.baseColorImage), note: recipe.source || null });
+  writeSource(name, { mesh: m, clips, fps: FPS, color: colorOf(g, m.baseColorImage), note: recipe.source || null });
   report(name, m, nj, clips);
 }

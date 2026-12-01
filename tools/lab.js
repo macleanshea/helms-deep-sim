@@ -4,7 +4,9 @@
 //   node tools/lab.js --sets duel,scale --seeds 2 --tag before
 //   node tools/lab.js --sets duel --filter wall --md docs/lab/duel.md
 //   node tools/lab.js --list                  how many experiments each set holds
-//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir]
+//   node tools/lab.js --search escalade,siege-train --n 40 --seeds 2   random garrisons within a Build challenge's budget (see "garrison search" below)
+//   node tools/lab.js --one '{"setting":"open","def":[["rifle",100]],"orc":[["uruk",400]]}' [--plot dir --every 30 --box x0,y0,x1,y1 --by type|company|state]
+//   --jobs N   worker threads (default: every core)
 //
 // An experiment is a garrison and a horde put down in one of four settings on the real map and
 // fought to a finish (or to a time limit) with nobody giving orders:
@@ -15,11 +17,11 @@
 // Sets:
 //   duel      one kind of defender, a fixed requisition's worth, against one kind of attack, light and heavy
 //   marginal  a balanced garrison on the wall, plus 400 pts of one thing: what does the addition buy?
-//   scale     1 to 250 of one kind against six times their number, drawn up as a block or as a line
+//   scale     1 to 250 of one kind against 1.5 times their worth of Uruk-hai, drawn up as a block or as a line
 //   threat    the balanced garrison against equal "threat points" of each kind of attack
 // The horde is sized in threat points (TP below), a rough worth per attacker, so that unlike attacks can
 // be compared; a defender's worth is its requisition cost.
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -29,14 +31,15 @@ import { groupPositions, buildPreset, makeGroup, PRESETS, forceCost } from '../s
 import { autopilot } from './autopilot.js';
 import { mulberry } from '../src/rng.js';
 import { LAYOUT } from '../src/layout.js';
-import { Sim } from '../src/sim/sim.js';
-import { DEF, ORC, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
+import { Sim, S_FLEE } from '../src/sim/sim.js';
+import { DEF, UNITS, U, C, DEFAULT_OPTIONS } from '../src/config.js';
 
 /** Rough worth of one attacker, for sizing unlike hordes alike. An engine's crew is counted with the Uruk-hai. */
 export const TP = { uruk: 3, archer: 3, berserker: 10, warg: 8, chief: 30, troll: 80, ladder: 6, sapper: 20, catapult: 60, ram: 40, tower: 160 };
 
 const V = Math.PI / 2;
 const BUDGET = 1200;
+const DUEL_K = [1, 2.5], SCALE_N = [1, 5, 25, 100, 250], THREAT_TP = [2000, 4000]; // the steps of each set: experiments() fights them, summarize() lays its columns by them
 const DEF_TYPES = ['rifle', 'mg', 'marksman', 'grenadier', 'at', 'mortar', 'howitzer', 'ifv', 'tank'];
 
 /** Attack packages: shares of the threat points by type (ladders are added to suit in the wall setting). */
@@ -55,7 +58,8 @@ function pack(name, tp) {
   return out;
 }
 
-const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]]; // 1,470 pts
+const BASE = [['rifle', 60], ['mg', 6], ['grenadier', 6], ['marksman', 4], ['at', 4], ['mortar', 3], ['cmd', 1]];
+const BASE_COST = BASE.reduce((a, [t, n]) => a + UNITS[U[t]].cost * n, 0); // (worked out, not written down: the figure went stale each time a cost moved)
 const ADD = ['rifle', 'mg', 'marksman', 'grenadier', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cmd', 'cache', 'wire', 'mine', 'claymore', 'hedgehog'];
 
 /** Every experiment of the named sets. */
@@ -63,7 +67,7 @@ export function experiments(sets, seeds) {
   const out = [];
   const push = (e) => { for (let s = 1; s <= seeds; s++) out.push({ ...e, seed: s }); };
   if (sets.includes('duel')) {
-    for (const setting of ['open', 'wire', 'ramp', 'wall']) for (const d of DEF_TYPES) for (const p of PACKS[setting]) for (const k of [1, 2.5]) {
+    for (const setting of ['open', 'wire', 'ramp', 'wall']) for (const d of DEF_TYPES) for (const p of PACKS[setting]) for (const k of DUEL_K) {
       push({ set: 'duel', setting, def: [[d, Math.max(1, Math.round(BUDGET / UNITS[U[d]].cost))]], orc: pack(p, BUDGET * k), pack: p, k, key: d });
     }
   }
@@ -74,13 +78,13 @@ export function experiments(sets, seeds) {
     }
   }
   if (sets.includes('scale')) {
-    for (const d of ['rifle', 'mg', 'grenadier']) for (const n of [1, 5, 25, 100, 250]) for (const shape of ['block', 'line']) {
+    for (const d of ['rifle', 'mg', 'grenadier']) for (const n of SCALE_N) for (const shape of ['block', 'line']) {
       const tp = n * UNITS[U[d]].cost * 1.5;
       push({ set: 'scale', setting: 'open', def: [[d, n]], shape, orc: pack('uruk', tp), pack: 'uruk', key: `${d} ${shape}`, n });
     }
   }
   if (sets.includes('threat')) {
-    for (const p of PACKS.wall.concat(['uruk', 'berserker', 'troll'])) for (const tp of [2000, 4000]) push({ set: 'threat', setting: 'wall', def: BASE, orc: pack(p, tp), pack: p, key: p, tp });
+    for (const p of PACKS.wall.concat(['uruk', 'berserker', 'troll'])) for (const tp of THREAT_TP) push({ set: 'threat', setting: 'wall', def: BASE, orc: pack(p, tp), pack: p, key: p, tp });
   }
   return out;
 }
@@ -158,7 +162,7 @@ export function runExperiment(e, onSim) {
     if (!sim.alive[i]) continue;
     const d = UNITS[sim.type[i]];
     if (d.team === DEF) { defPts += d.cost || 0; if (d.cls !== C.CACHE) defN++; if (d.ammo) { ammo += Math.min(1, sim.ammo[i] / sim.maxAmmo(i)); ammoN++; } }
-    else if (sim.state[i] !== 4) tp += (TP[d.key] || 0) + (d.carry ? (sim.ammo[i] | 0) * TP.uruk : 0);
+    else if (sim.state[i] !== S_FLEE) tp += (TP[d.key] || 0) + (d.carry ? (sim.ammo[i] | 0) * TP.uruk : 0);
   }
   const st = sim.stats, r = sim.result;
   const out = r.win ? (sim.time >= sim.opt.dawn - 0.5 ? 'H' : 'W') : 'L'; // won outright, held to time, lost
@@ -172,7 +176,6 @@ export function runExperiment(e, onSim) {
 }
 
 // ------------------------------------------------------------------ summaries
-const pad = (s, n) => String(s).padEnd(n);
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const pct = (v) => `${Math.round(v * 100)}`.padStart(3);
 
@@ -190,48 +193,52 @@ export function summarize(rows) {
       const packs = [...new Set(rs.map((r) => r.pack))], types = [...new Set(rs.map((r) => r.key))];
       L.push(`### ${setting}`, '', `| defender | ${packs.join(' | ')} | mean stopped | mean survived |`, `| --- | ${packs.map(() => '---').join(' | ')} | --- | --- |`);
       for (const t of types) {
-        const cells = packs.map((p) => [1, 2.5].map((k) => {
+        const cells = packs.map((p) => DUEL_K.map((k) => {
           const q = rs.filter((r) => r.key === t && r.pack === p && r.k === k);
           if (!q.length) return '—';
           const o = { W: 0, H: 0, L: 0 }; for (const r of q) o[r.out]++;
           const best = Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
           return `${best} ${pct(mean(q.map((r) => r.stop))).trim()}/${pct(mean(q.map((r) => r.surv))).trim()}`;
         }).join(' · '));
-        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => r.stop * r.k)), sv = mean(q.map((r) => r.surv));
+        // worth from what stood on the field, not the nominal sizes: whole units cost from 8% under BUDGET to 13% over,
+        // and a tower's load and the ladders added at the wall make a pack up to 38% larger than BUDGET * k
+        const q = rs.filter((r) => r.key === t), ms = mean(q.map((r) => (r.tp0 - r.tpEnd) / Math.max(1, r.defPts0))), sv = mean(q.map((r) => r.surv));
         (value.get(t) || value.set(t, []).get(t)).push({ setting, ms, sv, win: mean(q.map((r) => (r.out === 'L' ? 0 : 1))) });
         L.push(`| ${t} | ${cells.join(' | ')} | ${ms.toFixed(2)} | ${pct(sv).trim()}% |`);
       }
       L.push('');
     }
-    L.push('### Worth by defender', '', 'Threat points stopped per requisition point (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
+    L.push('### Worth by defender', '', 'Threat points stopped per requisition point, both as fielded (1.00: stopped its own worth), by setting, and how often it was not wiped out.', '', '| defender | open | wire | ramp | wall | not lost |', '| --- | --- | --- | --- | --- | --- |');
     for (const [t, v] of value) { const g = (s) => { const q = v.find((x) => x.setting === s); return q ? q.ms.toFixed(2) : '—'; }; L.push(`| ${t} | ${g('open')} | ${g('wire')} | ${g('ramp')} | ${g('wall')} | ${pct(mean(v.map((x) => x.win))).trim()}% |`); }
     L.push('');
   }
   const marg = rows.filter((r) => r.set === 'marginal');
   if (marg.length) {
-    L.push('## Marginal: a balanced 1,510 pt garrison on the wall, plus 400 pts of one thing', '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
+    L.push(`## Marginal: a balanced ${BASE_COST.toLocaleString('en-US')} pt garrison on the wall, plus 400 pts of one thing`, '', 'Against 5,500 threat points. Change from the garrison alone.', '', '| added | attack | held | stopped | survived | change in stopped | change in survived |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const p of [...new Set(marg.map((r) => r.pack))]) {
       const base = marg.filter((r) => r.pack === p && r.key === 'base'), b0 = mean(base.map((r) => r.stop)), s0 = mean(base.map((r) => r.surv));
+      // (with the base rows filtered out there is nothing to measure a change from: a dash, not the value against zero)
+      const chg = (k, v, v0) => (k === 'base' ? '' : !base.length ? '—' : (v - v0 >= 0 ? '+' : '') + Math.round((v - v0) * 100));
       for (const k of [...new Set(marg.filter((r) => r.pack === p).map((r) => r.key))]) {
         const q = marg.filter((r) => r.pack === p && r.key === k), st = mean(q.map((r) => r.stop)), sv = mean(q.map((r) => r.surv));
-        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${k === 'base' ? '' : (st - b0 >= 0 ? '+' : '') + Math.round((st - b0) * 100)} | ${k === 'base' ? '' : (sv - s0 >= 0 ? '+' : '') + Math.round((sv - s0) * 100)} |`);
+        L.push(`| ${k} | ${p} | ${q.filter((r) => r.out !== 'L').length}/${q.length} | ${pct(st).trim()}% | ${pct(sv).trim()}% | ${chg(k, st, b0)} | ${chg(k, sv, s0)} |`);
       }
     }
     L.push('');
   }
   const scale = rows.filter((r) => r.set === 'scale');
   if (scale.length) {
-    L.push('## Scale: n defenders in the open against 1.5 times their worth of Uruk-hai', '', 'Each cell: `outcome stopped%/survived%`.', '', '| defender, drawn up as | 1 | 5 | 25 | 100 | 250 |', '| --- | --- | --- | --- | --- | --- |');
+    L.push('## Scale: n defenders in the open against 1.5 times their worth of Uruk-hai', '', 'Each cell: `outcome stopped%/survived%`.', '', `| defender, drawn up as | ${SCALE_N.join(' | ')} |`, `| --- | ${SCALE_N.map(() => '---').join(' | ')} |`);
     for (const [k, q] of by((r) => (r.set === 'scale' ? r.key : null))) {
-      L.push(`| ${k} | ${[1, 5, 25, 100, 250].map((n) => { const z = q.filter((r) => r.n === n); if (!z.length) return '—'; const o = { W: 0, H: 0, L: 0 }; for (const r of z) o[r.out]++; return `${Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]} ${pct(mean(z.map((r) => r.stop))).trim()}/${pct(mean(z.map((r) => r.surv))).trim()}`; }).join(' | ')} |`);
+      L.push(`| ${k} | ${SCALE_N.map((n) => { const z = q.filter((r) => r.n === n); if (!z.length) return '—'; const o = { W: 0, H: 0, L: 0 }; for (const r of z) o[r.out]++; return `${Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]} ${pct(mean(z.map((r) => r.stop))).trim()}/${pct(mean(z.map((r) => r.surv))).trim()}`; }).join(' | ')} |`);
     }
     L.push('');
   }
   const threat = rows.filter((r) => r.set === 'threat');
   if (threat.length) {
-    L.push('## Threat: the balanced garrison on the wall against equal threat points of each attack', '', '| attack | 2,000 TP | 4,000 TP |', '| --- | --- | --- |');
+    L.push('## Threat: the balanced garrison on the wall against equal threat points of each attack', '', `| attack | ${THREAT_TP.map((tp) => `${tp.toLocaleString('en-US')} TP`).join(' | ')} |`, `| --- | ${THREAT_TP.map(() => '---').join(' | ')} |`);
     for (const [k, q] of by((r) => (r.set === 'threat' ? r.key : null))) {
-      L.push(`| ${k} | ${[2000, 4000].map((tp) => { const z = q.filter((r) => r.tp === tp); if (!z.length) return '—'; return `held ${z.filter((r) => r.out !== 'L').length}/${z.length}, stopped ${pct(mean(z.map((r) => r.stop))).trim()}%, survived ${pct(mean(z.map((r) => r.surv))).trim()}%`; }).join(' | ')} |`);
+      L.push(`| ${k} | ${THREAT_TP.map((tp) => { const z = q.filter((r) => r.tp === tp); if (!z.length) return '—'; return `held ${z.filter((r) => r.out !== 'L').length}/${z.length}, stopped ${pct(mean(z.map((r) => r.stop))).trim()}%, survived ${pct(mean(z.map((r) => r.surv))).trim()}%`; }).join(' | ')} |`);
     }
     L.push('');
   }
@@ -246,9 +253,9 @@ export function summarize(rows) {
 const SEARCH_TYPES = ['rifle', 'mg', 'grenadier', 'marksman', 'at', 'mortar', 'howitzer', 'ifv', 'tank', 'cache', 'cmd', 'wire', 'mine', 'claymore', 'hedgehog'];
 
 /** A random garrison for a challenge within `budget`: { shares, groups }. */
-export function randomGarrison(key, budget, seed) {
+export function randomGarrison(budget, seed) {
   if (!map) map = buildMap();
-  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts, V = Math.PI / 2;
+  const r = mulberry(seed * 7919 + 17), PO = LAYOUT.posts;
   // weights: riflemen always; each other kind in about half of all garrisons
   const w = {};
   for (const t of SEARCH_TYPES) w[t] = t === 'rifle' ? 1 + r() * 3 : r() < 0.5 ? r() * 1.5 : 0;
@@ -289,8 +296,9 @@ export function randomGarrison(key, budget, seed) {
   // obstacle lines are paid for as laid: trim riflemen if that ran over, and spend what is left on riflemen along the
   // wall (left unspent, points read as a weaker garrison and blur what the search measures)
   let over = forceCost(groups) - budget;
-  for (const g of groups) { if (over <= 0) break; if (g.type !== 'rifle') continue; const cut = Math.min(g.count - 1, Math.ceil(over / 10)); g.count -= cut; over -= cut * 10; }
-  const spare = Math.floor((budget - forceCost(groups)) / UNITS[U.rifle].cost);
+  const rc = UNITS[U.rifle].cost;
+  for (const g of groups) { if (over <= 0) break; if (g.type !== 'rifle') continue; const cut = Math.min(g.count - 1, Math.ceil(over / rc)); g.count -= cut; over -= cut * rc; }
+  const spare = Math.floor((budget - forceCost(groups)) / rc);
   if (spare > 0) run('rifle', spare, 0.5 - spread, 0.5 + spread);
   const spent = forceCost(groups), shares = {};
   for (const g of groups) shares[g.type] = (shares[g.type] || 0) + (UNITS[U[g.type]].cost * g.count) / spent;
@@ -301,7 +309,7 @@ export function randomGarrison(key, budget, seed) {
 export function runSearch(e) {
   if (!map) map = buildMap();
   const setup = buildPreset(map, e.preset, false, 'empty');
-  const gar = randomGarrison(e.preset, setup.budget, e.g);
+  const gar = randomGarrison(setup.budget, e.g);
   setup.groups = setup.groups.concat(gar.groups);
   setup.options.seed = e.seed;
   const sim = new Sim(map, setup, null), pilot = autopilot(sim, 'auto');
@@ -355,27 +363,40 @@ if (!isMainThread) {
     }
     console.log(runExperiment(e, shoot));
   } else {
-    const sets = get('sets', 'duel,marginal,scale,threat').split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
-    const search = get('search', null);
+    const SETS = ['duel', 'marginal', 'scale', 'threat'];
+    const sets = get('sets', SETS.join(',')).split(','), seeds = +get('seeds', 3), tag = get('tag', 'lab'), filter = get('filter', null);
+    const odd = sets.filter((s) => !SETS.includes(s));
+    if (odd.length) { console.error(`tools/lab.js: no set named ${odd.join(', ')} (the sets: ${SETS.join(', ')})`); process.exit(1); }
+    const search = get('search', null), build = PRESETS.filter((p) => p.design).map((p) => p.key);
+    // (any other preset keeps its stock garrison, and the random one would be fielded on top of it)
+    if (search) for (const pk of search.split(',')) if (!build.includes(pk)) { console.error(`tools/lab.js: --search takes Build challenges (${build.join(', ')}), not ${pk}`); process.exit(1); }
     let jobs = search ? [] : experiments(sets, seeds);
     if (search) for (const pk of search.split(',')) for (let g = 1; g <= +get('n', 40); g++) for (let sd = 1; sd <= +get('seeds', 2); sd++) jobs.push({ search: true, preset: pk, g, seed: sd });
     if (filter) jobs = jobs.filter((e) => JSON.stringify(e).includes(filter));
-    if (args.includes('--list')) { const c = {}; for (const e of jobs) c[e.set] = (c[e.set] || 0) + 1; console.log(c, 'total', jobs.length); process.exit(0); }
-    const N = Math.max(1, Math.min(+get('jobs', os.cpus().length), jobs.length)), rows = [], t0 = Date.now();
-    let next = 0, done = 0, failed = 0;
+    if (args.includes('--list')) { const c = {}; for (const e of jobs) { const k = e.set || e.preset; c[k] = (c[k] || 0) + 1; } console.log(c, 'total', jobs.length); process.exit(0); }
+    if (!jobs.length) { console.error('tools/lab.js: no experiments match'); process.exit(1); } // before lab-out/<tag>.json is overwritten with nothing
+    const N = Math.max(1, Math.min(+get('jobs', 0) || os.cpus().length, jobs.length)), rows = [], t0 = Date.now();
+    let next = 0, done = 0, live = N;
     await new Promise((resolve) => {
       for (let w = 0; w < N; w++) {
-        const wk = new Worker(new URL(import.meta.url), { workerData: {} });
-        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else { wk.terminate(); if (done === jobs.length) resolve(); } };
-        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else { failed++; console.error(m.err, JSON.stringify(m.e)); } if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
+        const wk = new Worker(new URL(import.meta.url));
+        const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
+        wk.on('message', (m) => { done++; if (m.ok) rows.push(m.r); else console.error(m.err, JSON.stringify(m.e)); if (done % 50 === 0) process.stderr.write(`${done}/${jobs.length} `); feed(); });
+        // a worker that dies (out of memory, a module that will not load) takes the experiment it held with it and the
+        // others carry on; the run ends when every worker has gone, so what was fought is still written
+        wk.on('error', (err) => console.error(err));
+        wk.on('exit', () => { if (--live === 0) resolve(); });
         feed();
       }
     });
     process.stderr.write('\n');
+    if (!rows.length) { console.error('tools/lab.js: no experiment finished, nothing written'); process.exit(1); }
     rows.sort((a, b) => JSON.stringify([a.set, a.setting, a.key, a.pack, a.k, a.n, a.tp, a.preset, a.g, a.seed]).localeCompare(JSON.stringify([b.set, b.setting, b.key, b.pack, b.k, b.n, b.tp, b.preset, b.g, b.seed])));
     fs.mkdirSync('lab-out', { recursive: true });
     fs.writeFileSync(path.join('lab-out', `${tag}.json`), JSON.stringify(rows));
-    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${failed} failed) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
+    const missing = jobs.length - rows.length;
+    process.exitCode = missing ? 1 : 0;
+    const md = `# Lab results: ${tag}\n\n${rows.length} experiments (${missing} failed or not run) in ${Math.round((Date.now() - t0) / 1000)} s.\n\n${search ? summarizeSearch(rows) : summarize(rows)}`;
     const mdFile = get('md', null);
     if (mdFile) { fs.mkdirSync(path.dirname(mdFile), { recursive: true }); fs.writeFileSync(mdFile, md + '\n'); }
     console.log(md);

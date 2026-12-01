@@ -23,25 +23,27 @@ export const WAY_STEP = 0.9;  // and the largest between a built roadway (the ca
 
 // obstacle flags per nav cell
 export const OB = { WIRE: 1, AV: 2 };
-// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 a tick (ten
-// ticks a second), a troll 14, an engine's crew 40; at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
+// What a 4 m section of wire, or one anti-vehicle obstacle, takes to clear. A man held up at the wire cuts 1 on two ticks in five (ten
+// ticks a second: four minutes a section alone) and nothing while his company is pinned flat, a troll 14 a tick, an engine's crew 40;
+// at an obstacle a troll among it wrenches 30 a tick loose and an engine's crew 6.
 export const WIRE_HP = 1000, AV_HP = 1500;
 
 // armor classes
-export const A = { FLESH: 0, HEAVY: 1, WOOD: 2, INF: 3, VEH: 4, GUN: 5, ENGINE: 6 };
+export const A = { FLESH: 0, HEAVY: 1, INF: 2, VEH: 3, GUN: 4, ENGINE: 5 };
 // damage kinds
 export const K = { BULLET: 0, HEAVY: 1, HE: 2, AP: 3, MELEE: 4, BOLT: 5, ROCK: 6, SMASH: 7 };
 
-// damage multiplier [kind][armor]. ENGINE is a crewed siege engine: small arms cannot hurt the timber, only its carriers.
+// damage multiplier [kind][armor]. ENGINE is a crewed siege engine, which is given no armor of its own in the unit table (sim.js takes
+// this column for anything with a `crew`): small arms cannot hurt the timber, only its carriers.
 export const ARMOR_MULT = [
-  /* bullet */ [1, 0.22, 0.12, 1, 0.3, 0.6, 0],
-  /* heavy  */ [1, 0.7, 0.6, 1, 1, 1, 0.5],
-  /* he     */ [1, 0.75, 1.5, 1, 0.5, 1, 1],
-  /* ap     */ [1, 1.3, 0.45, 1, 1, 1, 0.45],
-  /* melee  */ [1, 1, 1, 1, 0.12, 0.5, 1],
-  /* bolt   */ [1, 1, 1, 1, 0.03, 0.3, 1],
-  /* rock   */ [1, 1, 1, 1, 0.8, 1, 1],
-  /* smash  */ [1, 1, 1, 1, 1, 1, 1],
+  /* bullet */ [1, 0.22, 1, 0.3, 0.6, 0],
+  /* heavy  */ [1, 0.7, 1, 1, 1, 0.5],
+  /* he     */ [1, 0.75, 1, 0.5, 1, 1],
+  /* ap     */ [1, 1.3, 1, 1, 1, 0.45],
+  /* melee  */ [1, 1, 1, 0.12, 0.5, 1],
+  /* bolt   */ [1, 1, 1, 0.03, 0.3, 1],
+  /* rock   */ [1, 1, 1, 0.8, 1, 1],
+  /* smash  */ [1, 1, 1, 1, 1, 1],
 ];
 
 // tracer styles (see fx.js)
@@ -84,73 +86,73 @@ export const C = { INF: 0, VEH: 1, GUN: 2, CACHE: 3, OBST: 4 };
 
 export const UNITS = [
   // ---- defenders (cost: requisition points, a rifleman being 10) -------
-  { key: 'rifle', cost: 10, team: DEF, name: 'Rifleman', cls: C.INF, hp: 100, speed: 3.4, rad: 0.5, size: 3.4, spr: 0, w: 'rifle', ammo: 60, spacing: 2.0, supply: 1,
+  { key: 'rifle', cost: 10, team: DEF, name: 'Rifleman', cls: C.INF, hp: 100, speed: 3.4, rad: 0.5, size: 3.4, w: 'rifle', ammo: 60, spacing: 2.0, supply: 1,
     desc: 'Cheap, reliable line infantry.' },
-  { key: 'mg', cost: 30, team: DEF, name: 'Machine Gunner', cls: C.INF, hp: 110, speed: 2.8, rad: 0.6, size: 3.9, spr: 1, w: 'mg', ammo: 320, spacing: 2.6, supply: 2,
+  { key: 'mg', cost: 30, team: DEF, name: 'Machine Gunner', cls: C.INF, hp: 110, speed: 2.8, rad: 0.6, size: 3.9, w: 'mg', ammo: 320, spacing: 2.6, supply: 2,
     desc: 'Pins attackers: they slow down and stop shooting.' },
-  { key: 'marksman', cost: 30, team: DEF, name: 'Marksman', cls: C.INF, hp: 90, speed: 3.4, rad: 0.5, size: 3.4, spr: 2, w: 'sniper', ammo: 40, spacing: 2.4, supply: 1,
+  { key: 'marksman', cost: 30, team: DEF, name: 'Marksman', cls: C.INF, hp: 90, speed: 3.4, rad: 0.5, size: 3.4, w: 'sniper', ammo: 40, spacing: 2.4, supply: 1,
     desc: 'Picks off captains, sappers and ladder crews.' },
-  { key: 'grenadier', cost: 25, team: DEF, name: 'Grenadier', cls: C.INF, hp: 100, speed: 3.3, rad: 0.5, size: 3.4, spr: 3, w: 'gl', ammo: 30, spacing: 2.2, supply: 2,
+  { key: 'grenadier', cost: 25, team: DEF, name: 'Grenadier', cls: C.INF, hp: 100, speed: 3.3, rad: 0.5, size: 3.4, w: 'gl', ammo: 30, spacing: 2.2, supply: 2,
     desc: 'Hits attackers massed at the foot of the wall.' },
-  { key: 'at', cost: 30, team: DEF, name: 'Anti-Armor Gunner', cls: C.INF, hp: 100, speed: 3.0, rad: 0.55, size: 3.6, spr: 4, w: 'rocket', ammo: 10, spacing: 2.6, supply: 3,
+  { key: 'at', cost: 30, team: DEF, name: 'Anti-Armor Gunner', cls: C.INF, hp: 100, speed: 3.0, rad: 0.55, size: 3.6, w: 'rocket', ammo: 10, spacing: 2.6, supply: 3,
     desc: 'Rockets for trolls and siege engines first, massed attackers when there are none.' },
-  { key: 'mortar', cost: 60, team: DEF, name: 'Mortar Gunner', cls: C.INF, hp: 140, speed: 2.2, rad: 1.0, size: 5.2, spr: 5, w: 'mortar', ammo: 30, spacing: 6, supply: 4,
+  { key: 'mortar', cost: 60, team: DEF, name: 'Mortar Gunner', cls: C.INF, hp: 140, speed: 2.2, rad: 1.0, size: 5.2, w: 'mortar', ammo: 30, spacing: 6, supply: 4,
     desc: 'Fires over walls. Holds fire near your own troops.' },
-  { key: 'howitzer', cost: 220, team: DEF, name: 'Howitzer', cls: C.GUN, hp: 500, speed: 0, rad: 2.4, size: 10, spr: 6, w: 'howitzer', ammo: 24, spacing: 14, supply: 6,
+  { key: 'howitzer', cost: 220, team: DEF, name: 'Howitzer', cls: C.GUN, hp: 500, speed: 0, rad: 2.4, size: 10, w: 'howitzer', ammo: 24, spacing: 14, supply: 6,
     desc: 'Heavy artillery that reaches the whole map. Cannot move.' },
-  { key: 'ifv', cost: 260, team: DEF, name: 'Fighting Vehicle', cls: C.VEH, hp: 1800, speed: 9, rad: 2.4, size: 8.5, spr: 7, turret: 8, w: 'autocannon', ammo: 400, spacing: 10, supply: 5,
+  { key: 'ifv', cost: 260, team: DEF, name: 'Fighting Vehicle', cls: C.VEH, hp: 1800, speed: 9, rad: 2.4, size: 8.5, w: 'autocannon', ammo: 400, spacing: 10, supply: 5,
     desc: 'Fast armored vehicle with a 30 mm autocannon.' },
-  { key: 'tank', cost: 340, team: DEF, name: 'Main Battle Tank', cls: C.VEH, hp: 3600, speed: 8, rad: 2.8, size: 10.5, spr: 9, turret: 10, w: 'tankgun', ammo: 40, w2: 'coax', ammo2: 700, spacing: 12, supply: 6,
+  { key: 'tank', cost: 340, team: DEF, name: 'Main Battle Tank', cls: C.VEH, hp: 3600, speed: 8, rad: 2.8, size: 10.5, w: 'tankgun', ammo: 40, w2: 'coax', ammo2: 700, spacing: 12, supply: 6,
     desc: 'Heavy armor. Its gun kills trolls; blades barely hurt it.' },
-  { key: 'cache', cost: 80, team: DEF, name: 'Ammo Cache', cls: C.CACHE, hp: 300, speed: 0, rad: 1.6, size: 5.5, spr: 11, pool: 150, spacing: 8,
+  { key: 'cache', cost: 80, team: DEF, name: 'Ammo Cache', cls: C.CACHE, hp: 300, speed: 0, rad: 1.6, size: 5.5, pool: 150, spacing: 8,
     desc: 'Re-arms nearby troops until it runs out.' },
-  { key: 'cmd', cost: 80, team: DEF, name: 'Commander', cls: C.INF, hp: 170, speed: 3.2, rad: 0.6, size: 3.8, spr: 13, w: 'rifle', ammo: 60, spacing: 3.2, supply: 1, cmd: true, aura: 110,
+  { key: 'cmd', cost: 80, team: DEF, name: 'Commander', cls: C.INF, hp: 170, speed: 3.2, rad: 0.6, size: 3.8, w: 'rifle', ammo: 60, spacing: 3.2, supply: 1, cmd: true, aura: 110,
     desc: 'Steadies troops within 110 m. Losing one shakes the garrison.' },
-  { key: 'wire', cost: 3, team: DEF, name: 'Barbed Wire', cls: C.OBST, ob: 'wire', hp: 1, speed: 0, rad: 1.6, size: 4.4, spr: 14, spacing: 4,
+  { key: 'wire', cost: 3, team: DEF, name: 'Barbed Wire', cls: C.OBST, ob: 'wire', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
     desc: 'Stops attackers until they cut through it or it is blown apart.' },
-  { key: 'hedgehog', cost: 3, team: DEF, name: 'Anti-Vehicle Obstacle', cls: C.OBST, ob: 'av', hp: 1, speed: 0, rad: 1.6, size: 4.4, spr: 15, spacing: 4,
+  { key: 'hedgehog', cost: 3, team: DEF, name: 'Anti-Vehicle Obstacle', cls: C.OBST, ob: 'av', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
     desc: 'Blocks siege engines until dragged aside. Shields anyone behind it.' },
-  { key: 'mine', cost: 4, team: DEF, name: 'Anti-Personnel Mine', cls: C.OBST, ob: 'mine', hp: 1, speed: 0, rad: 0.5, size: 2.4, spr: 27, spacing: 3,
+  { key: 'mine', cost: 4, team: DEF, name: 'Anti-Personnel Mine', cls: C.OBST, ob: 'mine', hp: 1, speed: 0, rad: 0.5, size: 2.4, spacing: 3,
     desc: 'Hidden from attackers. Explodes once when stepped on.' },
-  { key: 'claymore', cost: 10, team: DEF, name: 'Claymore', cls: C.OBST, ob: 'claymore', hp: 1, speed: 0, rad: 0.5, size: 2.6, spr: 28, spacing: 7,
+  { key: 'claymore', cost: 10, team: DEF, name: 'Claymore', cls: C.OBST, ob: 'claymore', hp: 1, speed: 0, rad: 0.5, size: 2.6, spacing: 7,
     desc: 'Directional mine. Blasts a cone when a group closes in.' },
-  { key: 'crate', team: DEF, name: 'Ammo Crate', cls: C.CACHE, hp: 200, speed: 0, rad: 1.2, size: 4, spr: 12, pool: 60, spacing: 6, hidden: true,
+  { key: 'crate', team: DEF, name: 'Ammo Crate', cls: C.CACHE, hp: 200, speed: 0, rad: 1.2, size: 4, pool: 60, spacing: 6, hidden: true,
     desc: 'Air-dropped ammo.' },
   // ---- attackers -------------------------------------------------------
-  { key: 'uruk', team: ORC, name: 'Uruk-hai', role: R.MELEE, hp: 130, speed: 4.8, rad: 0.5, size: 3.2, spr: 16, mdmg: 24, mreload: 1.0, reach: 1.3, spacing: 1.7, armor: A.FLESH,
+  { key: 'uruk', team: ORC, name: 'Uruk-hai', role: R.MELEE, hp: 130, speed: 4.8, rad: 0.5, size: 3.2, mdmg: 24, mreload: 1.0, reach: 1.3, spacing: 1.7, armor: A.FLESH,
     desc: 'Armored heavy infantry. The bulk of the horde.',
     note: 'Carry and escort the siege engines, lock shields as they close in, and storm the ladders.', counter: 'Explosives, wire and flanking fire break a shield wall. Rifles kill the exposed.' },
-  { key: 'archer', team: ORC, name: 'Crossbow Uruk', role: R.ARCHER, hp: 90, speed: 4.5, rad: 0.5, size: 3.2, spr: 17, w: 'xbow', mdmg: 18, mreload: 1.2, reach: 1.3, spacing: 1.8, armor: A.FLESH,
+  { key: 'archer', team: ORC, name: 'Crossbow Uruk', role: R.ARCHER, hp: 90, speed: 4.5, rad: 0.5, size: 3.2, w: 'xbow', mdmg: 18, mreload: 1.2, reach: 1.3, spacing: 1.8, armor: A.FLESH,
     desc: 'Fires volleys. Weak against troops behind battlements.',
     note: 'Shoot from behind large shields to pin the wall while the ladders go up. They rarely kill.', counter: 'Rifles and marksmen. A commander nearby steadies pinned platoons.' },
-  { key: 'berserker', team: ORC, name: 'Berserker', role: R.MELEE, hp: 320, speed: 6.4, rad: 0.55, size: 3.7, spr: 18, mdmg: 50, mreload: 0.8, reach: 1.5, spacing: 2.2, armor: A.FLESH, hvt: 1, pri: 1.4, fearless: true,
+  { key: 'berserker', team: ORC, name: 'Berserker', role: R.MELEE, hp: 320, speed: 6.4, rad: 0.55, size: 3.7, mdmg: 50, mreload: 0.8, reach: 1.5, spacing: 2.2, armor: A.FLESH, hvt: 1, pri: 1.4, fearless: true,
     desc: 'Fast and very tough. First up the ladders; cannot be pinned.',
     note: 'Wait until the ladders are nearly up, then climb first to hold the top.', counter: 'Marksmen as they charge. Keep troops at the top of every ladder.' },
-  { key: 'warg', team: ORC, name: 'Warg Rider', role: R.MELEE, hp: 240, speed: 10.5, rad: 0.9, size: 5.4, spr: 19, mdmg: 40, mreload: 0.9, reach: 1.8, spacing: 3.2, armor: A.FLESH, cav: true,
+  { key: 'warg', team: ORC, name: 'Warg Rider', role: R.MELEE, hp: 240, speed: 10.5, rad: 0.9, size: 5.4, mdmg: 40, mreload: 0.9, reach: 1.8, spacing: 3.2, armor: A.FLESH, cav: true,
     desc: 'Fast cavalry. Hard to pin.',
     note: 'Wait out of range for a breach, then raid the Deep. They attack troops outside the walls.', counter: 'Keep a reserve inside the wall. Do not leave infantry in the open.' },
-  { key: 'chief', team: ORC, name: 'Uruk Captain', role: R.MELEE, hp: 650, speed: 4.6, rad: 0.65, size: 4.4, spr: 29, mdmg: 60, mreload: 0.9, reach: 1.6, spacing: 7, armor: A.FLESH, hvt: 1, pri: 3, cmd: true, aura: 95,
+  { key: 'chief', team: ORC, name: 'Uruk Captain', role: R.MELEE, hp: 650, speed: 4.6, rad: 0.65, size: 4.4, mdmg: 60, mreload: 0.9, reach: 1.6, spacing: 7, armor: A.FLESH, hvt: 1, pri: 3, cmd: true, aura: 95,
     desc: 'Steadies nearby companies. They waver when the captain dies.',
     note: 'Companies near a captain rarely rout. Nearby troops absorb most shots aimed at the captain.', counter: 'Thin the escort with explosives, then use Focus Fire on the captain.' },
-  { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, spr: 20, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
+  { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
     desc: 'Shrugs off rifle fire. Smashes gates, walls and vehicles.',
     note: 'Pushes siege towers, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
-  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spr: 21, spacing: 9, armor: A.FLESH, big: true, hvt: 1, pri: 1.2,
+  { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, big: true, hvt: 1, pri: 1.2,
     crew: { need: 6, min: 2, troll: 0, hp: 900, box: [5.2, 0.4], slots: [[3.6, 0.7], [3.6, -0.7], [0, 0.7], [0, -0.7], [-3.6, 0.7], [-3.6, -0.7]] },
     desc: 'Raises a ladder so infantry can scale the Deeping Wall. Two lashed together reach the Hornburg.',
     note: 'Six Uruk-hai carry each ladder. Bullets hurt only the carriers, and others replace them.', counter: 'Marksmen on the carriers, explosives on the ladder, and troops on the wall to throw it down.' },
-  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, spr: 23, sdmg: 230, spacing: 10, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+  { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, big: true, heavy: true, hvt: 2,
     crew: { need: 8, min: 3, troll: 0, roof: true, box: [3.0, 1.2], slots: [[1.9, 0.85], [1.9, -0.85], [0, 0.85], [0, -0.85], [-1.9, 0.85], [-1.9, -0.85], [-3.7, 0.6], [-3.7, -0.6]] },
     desc: 'Climbs the causeway to breach the Hornburg gate.',
     note: 'Eight Uruk-hai push it under a roof that shields them from the wall. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
-  { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spr: 24, spacing: 4, armor: A.FLESH, hvt: 1,
+  { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spacing: 4, armor: A.FLESH, hvt: 1,
     desc: 'Carries a charge to the culvert to breach the wall.',
     note: 'Hides in the ranks and sprints for the culvert at the last moment.', counter: 'Marksmen as it sprints. Mines and wire in front of the culvert.' },
-  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, spr: 25, w: 'rock', spacing: 12, armor: A.WOOD, big: true, heavy: true, hvt: 2,
+  { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, big: true, heavy: true, hvt: 2,
     crew: { need: 6, min: 2, troll: 0, box: [2.6, 2.0], slots: [[-3.4, 1.6], [-3.4, -1.6], [-1.2, 3.0], [-1.2, -3.0], [1.2, 3.0], [1.2, -3.0]] },
     desc: 'Hurls rocks at defenders from a distance.',
     note: 'Hunt mortars that stay put, batter the wall where trolls attack, or pin a sector.', counter: 'Howitzers, mortars and air strikes. Move mortars they are targeting, or hold their fire.' },
-  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spr: 30, spacing: 18, armor: A.WOOD, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
+  { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
     desc: 'Rolls to the wall and unloads 50 Uruk-hai onto it.',
     note: 'Trolls push it ahead of its wave to reach the wall with the ladders. Small arms cannot stop it.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
@@ -165,21 +167,26 @@ UNITS.forEach((u, i) => {
   if (u.team === DEF) u.armor = u.cls === C.INF ? A.INF : u.cls === C.VEH ? A.VEH : A.GUN;
   u.sz = u.heavy ? 2 : u.big ? 1 : 0; // 0 foot, 1 big (stairs but no ladders), 2 heavy (also stopped by obstacles)
 });
+/** What one unit of this kind counts for in its side's strength: a crewed engine is timber, not troops, and a carrier counts for those it carries. (One rule for the battle's head-counts, the waves' sizes, the roster and Begin battle: they must agree.) */
+export const strengthOf = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
 
 // Player-called support. In a challenge battle every call is paid for from one shared pool of
 // Command Points (`cost`, with the short `cpCd` between calls of the same kind); in the sandbox
-// each kind has its own number of uses (`def`) and the longer `cd`.
+// each kind has its own number of uses (`support` in DEFAULT_OPTIONS) and the longer `cd`.
 export const SUPPORT = {
-  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, def: 4, drag: true,  desc: 'Two jets bomb a line. Click a target, or drag to set the direction. Also hits your own troops.' },
-  gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, def: 4, desc: 'Three attack helicopters circle the target for 40 s.' },
-  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, def: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
-  reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, def: 4, desc: 'A helicopter lands a fresh platoon at the target.' },
+  air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, desc: 'Two jets bomb a line. Also hits your own troops.' },
+  gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, desc: 'Three attack helicopters circle the target for 40 s.' },
+  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
+  reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, desc: 'A helicopter lands a fresh platoon at the target.' },
 };
 // Command Points paid out for destroying what the horde can least afford to lose. The bounty is a
 // fixed pool shared over everything on this list in the attacker's order of battle.
 export const BOUNTY = { chief: 4, tower: 4, ram: 3, catapult: 2, troll: 1 };
 export const CAPTAIN_REACH = 1.3; // an Uruk captain's presence carries this much further than his `aura`
 export const BOUNTY_SHARE = 0.35; // size of the pool, as a fraction of the trickle income up to dawn
+export const SHIELD_PACE = 0.7; // a company with shields locked marches at this share of its pace, and the ladders carried among it keep to that
+export const CAP_PACE = 3.3;   // the pace of crossbows and berserkers who have come up with the shield wall (m/s): a little under the wall's own, SHIELD_PACE of an Uruk's 4.8
+export const NIGHT = 1200;     // seconds from the first shot to dawn, and the length reckoned with where a battle has no dawn
 
 export const DEFAULT_OPTIONS = {
   ammoMult: 1,
@@ -188,7 +195,7 @@ export const DEFAULT_OPTIONS = {
   cpRate: 2 / 60, // Command Points gained per second (a whole number a minute)
   cpCap: 20,      // most that can be banked
   support: { air: 4, gunship: 4, supply: 4, reinforce: 4 },
-  dawn: 1200, // seconds until relief arrives (0 = never)
+  dawn: NIGHT, // seconds until relief arrives (0 = never)
   rout: 0.08, // horde breaks when this fraction remains (0 = fights to the last)
   morale: true, // companies waver, break and rally
   seed: 1,

@@ -8,9 +8,8 @@
 // company around him.
 
 import { ORC, UNITS, C, CAPTAIN_REACH } from '../config.js';
-import { KEEP } from '../map.js';
 
-const MAXG = 4096;
+export const MAXG = 4096; // most groups: the size of every per-group array (company.js and platoon.js size theirs by it too)
 export const G_OK = 0, G_SHAKEN = 1, G_ROUT = 2, G_GONE = 3;
 const HALF_LIFE = 0.5 ** (0.5 / 12); // per 0.5 s update
 const SUP_FADE = 0.5 ** (0.5 / 4);   // suppression halves every 4 s
@@ -76,7 +75,7 @@ export const moraleMethods = {
         let pin = lvl >= 1.0 ? 2 : lvl >= 0.4 ? 1 : 0;
         // men pinned flat for the best part of a minute get their heads up again for a while, whatever is coming over
         if (pin === 2) { if (++this.gPinRun[g] > 90) { pin = 1; if (this.gPinRun[g] > 140) this.gPinRun[g] = 0; } } else if (this.gPinRun[g] > 0) this.gPinRun[g]--;
-        if (pin === 2) { this.stats.pinnedDef += cnt * 0.5; if (this.gPin[g] < 2) this._alert('pinD' + this.sectorAt(cx, cy), 60, `Platoon pinned · ${this.sectors[this.sectorAt(cx, cy)].short}`, 'warn', cx, cy); }
+        if (pin === 2 && this.gPin[g] < 2) this._alert('pinD' + this.sectorAt(cx, cy), 60, `Platoon pinned · ${this.sectors[this.sectorAt(cx, cy)].short}`, 'warn', cx, cy);
         this.gPin[g] = pin;
         if (this.gSup[g] > 9 * Math.max(6, cnt)) this.gSup[g] = 9 * Math.max(6, cnt);
       }
@@ -96,7 +95,8 @@ export const moraleMethods = {
       if (st >= G_ROUT) regen += 2;
       const cap = 100 - 18 * this.gBreaks[g];
       let m = this.gMorale[g] + (regen - pressure * (team === ORC ? 13 : 30) - 6 * Math.min(1.5, sup)) * 0.5;
-      if (m > cap) m = cap; else if (m < 0) m = 0;
+      if (m > cap) m = cap;
+      if (m < 0) m = 0; // (a defending platoon's cap goes below 0 at its sixth break)
       if (team === ORC && insp && m < 30 && pressure < 1.4) m = 30; // under his eye a company stands, short of a massacre
       this.gMorale[g] = m;
       if (st <= G_SHAKEN) {
@@ -111,7 +111,7 @@ export const moraleMethods = {
 
   _break(g, cnt) {
     const team = this.gTeam[g];
-    this.gBreaks[g]++; this.gRoutT[g] = this.time; if (team === ORC) this.stats.routs++; else this.stats.routsDef = (this.stats.routsDef || 0) + 1;
+    this.gBreaks[g]++; this.gRoutT[g] = this.time; if (team === ORC) this.stats.routs++; else this.stats.routsDef++;
     if (team === ORC) {
       this.gState[g] = this.gBreaks[g] >= 3 || cnt < 0.25 * this.gN0[g] ? G_GONE : G_ROUT;
       // fear spreads to the companies alongside
@@ -133,8 +133,8 @@ export const moraleMethods = {
         if (!this.alive[i] || this.grp[i] !== g) continue;
         const d = UNITS[this.type[i]];
         if (d.cls !== C.INF || !d.speed) continue;
-        const dk = Math.hypot(this.x[i] - KEEP.cx, this.y[i] - KEEP.cy);
-        if (dk > KEEP.r + 6) list.push([dk, i]);
+        const dk = this._outsideKeep(i); // (the same test as the ordered fall-back's)
+        if (dk) list.push([dk, i]);
       }
       if (list.length) {
         this._toKeep(list);

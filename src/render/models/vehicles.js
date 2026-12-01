@@ -11,13 +11,13 @@ const A = PART.ARM;
 const G = C.veh, GD = C.vehDk, GL = [0.4, 0.43, 0.27], BLACK = [0.07, 0.07, 0.07], RUBBER = [0.09, 0.09, 0.085], STEEL = [0.32, 0.33, 0.34], GLASS = [0.1, 0.16, 0.2];
 
 /** Road wheel or tire lying across the hull: rim, rounded shoulders and a recessed hub. */
-function wheel(m, x, y, z, r, w, tyre = RUBBER, hub = GD, n = 12) {
+function wheel(m, x, y, z, r, w, tire = RUBBER, hub = GD, n = 12) {
   const h = w / 2;
-  m.withMat(MAT.PLAIN, () => m.lathe([[r * 0.55, -h], [r * 0.9, -h], [r, -h * 0.6], [r, h * 0.6], [r * 0.9, h], [r * 0.55, h]], n, tyre, 0, [x, y, z], 'y', { capA: false, capB: false }));
+  m.withMat(MAT.PLAIN, () => m.lathe([[r * 0.55, -h], [r * 0.9, -h], [r, -h * 0.6], [r, h * 0.6], [r * 0.9, h], [r * 0.55, h]], n, tire, 0, [x, y, z], 'y', { capA: false, capB: false }));
   m.withMat(MAT.PAINT, () => m.lathe([[r * 0.56, h * 0.9], [r * 0.5, h * 0.55], [r * 0.2, h * 0.5], [r * 0.2, h * 0.8], [0, h * 0.8]], n, hub, 0, [x, y, z], 'y', { capA: false }));
 }
 /** A hatch: a low disc with a raised rim and a handle. */
-function hatch(m, x, y, z, r, col = GD) { m.lathe([[r, 0], [r, 0.05], [r * 0.86, 0.07], [0, 0.07]], 10, col, 0, [x, y, z]); m.box(x, y, z + 0.09, r * 0.5, 0.03, 0.03, BLACK); }
+function hatch(m, x, y, z, r) { m.lathe([[r, 0], [r, 0.05], [r * 0.86, 0.07], [0, 0.07]], 10, GD, 0, [x, y, z]); m.box(x, y, z + 0.09, r * 0.5, 0.03, 0.03, BLACK); }
 function antenna(m, x, y, z, h) { m.withMat(MAT.IRON, () => { m.tube([x, y, z], [x, y, z + 0.12], 0.03, 0.025, 5, BLACK); m.tube([x, y, z + 0.12], [x - h * 0.08, y, z + h], 0.012, 0.005, 4, BLACK); }); }
 /** A crewman kneeling on one knee (for the gun crews). */
 function kneeler(m, x, y, yaw, o = {}) {

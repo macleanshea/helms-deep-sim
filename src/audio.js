@@ -24,7 +24,6 @@ const DEFS = {
   ladder:     { n: ['bandpass', 900, 500, 3],     d: 0.18, g: 0.4, gap: 0.3 },
   catapult:   { n: ['bandpass', 400, 1400, 2],    d: 0.4, g: 0.35, gap: 0.3, slow: true },
   fuse:       { n: ['highpass', 4000, 6000, 1],   d: 1.4, g: 0.15, gap: 0.5 },
-  incoming:   { t: ['sine', 1900, 500],           d: 0.6, g: 0.1, gap: 0.2 },
   jet:        { n: ['bandpass', 300, 2600, 0.9],  d: 3.6, g: 0.8, gap: 1, slow: true, swell: true },
   cargo:      { n: ['lowpass', 260, 180, 1],      t: ['sawtooth', 70, 62], d: 7, g: 0.4, gap: 2, swell: true },
   helo:       { n: ['lowpass', 320, 260, 1],      d: 6, g: 0.6, gap: 2, chop: 13, swell: true },

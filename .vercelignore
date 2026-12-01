@@ -4,3 +4,5 @@ tools
 README.md
 docs
 CLAUDE.md
+# The full-size paintings in assets/units are not loaded, only atlas.webp. They stay on the deployment, reachable by URL,
+# until the owner says otherwise.

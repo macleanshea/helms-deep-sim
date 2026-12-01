@@ -13,23 +13,23 @@
 //                 sent onto a wall walk, it lines the parapet nearest the point clicked.
 //   Auto          (the default) A platoon left to itself: turns its line to face attackers who have come
 //                 round its flank, shifts along its wall to a stretch under attack when its own has gone
-//                 quiet, goes up against a foothold or into the face of a breach if it is in reserve and
-//                 idle, walks back to the nearest ammo when its pouches are nearly empty and returns to
-//                 its post after. The remnant of a platoon that has lost three men in four joins the
-//                 nearest platoon beside it.
+//                 quiet (and back to its post when that stretch has been quiet 30 s), goes up against a
+//                 foothold or into the face of a breach if it is in reserve and idle, walks back to the
+//                 nearest ammo when its pouches are nearly empty and returns to its post after.
 //                 A ladder going up against a stretch of wall nobody is standing on, within 35 m along the walk,
 //                 draws three men from the nearest auto platoon not itself firing to heave it off; they go back to their post
 //                 once it is down (or after 40 s).
 //   Manual        Holds the ground it was given and fires at what it can see; moves only when ordered.
 //
+// Auto or manual, the remnant of a platoon that has lost three men in four joins the nearest platoon beside it.
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
-import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H } from '../config.js';
-import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H } from './sim.js';
+import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H, GW, GH } from '../config.js';
+import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';
+import { MAXG } from './morale.js';
 
-const MAXG = 4096;
 const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
 const RANK = 1.7;          // between ranks
 const JOIN = 4;            // formations this close (between the nearest men) on one level are one platoon
@@ -37,22 +37,21 @@ const PLATOON_MAX = 80;    // ... unless that would make a platoon bigger than t
 const THINK = 20;          // ticks between a platoon's looks round (2 s)
 const IDLE = 10;           // seconds without a shot before a platoon counts as idle
 const MOVE_GAP = 15;       // seconds between one platoon's moves on its own account
+const PRESSED = 12;        // how hard a wall section must be pressed (see _pressed) to draw a platoon along the wall to it
+const HOME_T = 30;         // seconds with nothing to shoot before a platoon away from its post goes back to it
 const PARTY_R = 35;        // a ladder going up unwatched this close along the wall draws a party from an auto platoon (m)
 const PARTY_N = 3;         // men in it: enough to heave a ladder off
 const PARTY_T = 40;        // seconds before a party gives it up and goes back to its post
-
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
-const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS; // the attacker grid
 
 export const platoonMethods = {
   _initPlatoons() {
     this.gAuto = new Uint8Array(MAXG).fill(1); this.gFaceX = new Float32Array(MAXG).fill(-1); this.gFaceY = new Float32Array(MAXG);
     this.gMoveT = new Float32Array(MAXG).fill(-100); this.gHomeX = new Float32Array(MAXG).fill(-1); this.gHomeY = new Float32Array(MAXG);
     this.gTask = new Uint8Array(MAXG); // 0 at its post, 1 shifted along a wall, 2 counter-attacking, 3 re-arming
+    this.gArrT = new Float32Array(MAXG).fill(-1); // when a platoon shifted along a wall got there (-1 while on the way)
     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
     this._autoSolves = 0; this._autoSolveT = 0;
-    this.stats.autoMoves = 0; this.stats.ladderParties = 0;
-    this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, ids: [unit, gen], hx, hy, t }
+    this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
   },
 
   /** Is this unit a soldier of a platoon (direct-fire foot)? Mortars stay in their batteries, commanders alone. */
@@ -99,6 +98,9 @@ export const platoonMethods = {
       for (const i of a.ids) { this.grp[i] = r.g; this.gAlive[a.g]--; this.gN0[a.g]--; this.gAlive[r.g]++; this.gN0[r.g]++; }
       r.ids.push(...a.ids); a.ids = [];
     }
+    // a platoon is judged by its size once joined, as a formation is when placed: ten riflemen put down one by one are not ten
+    // lone specialists (without morale, pinning or moves of their own), and a small party beside a big one does not make it so
+    for (const a of list) if (a.ids.length) this.gExempt[a.g] = a.ids.length < 5 ? 1 : 0;
     // the line faces the horde as it stands on the field (or up the valley, toward its mouth, if none is in sight yet);
     // the ground taken by everyone who is not drawn up in a line (on the walls, the guns) is taken already
     const lined = new Set();
@@ -249,7 +251,7 @@ export const platoonMethods = {
   /** Auto or manual, for the given defenders' platoons. */
   setAuto(ids, on) { for (const i of ids) if (this.alive[i] && this.team[i] === DEF) { const g = this.grp[i]; this.gAuto[g] = on ? 1 : 0; if (!on) { this.gTask[g] = 0; this.gHomeX[g] = -1; this.gHoldA[g] = 0; } } },
 
-  /** Twice a second or so, each platoon looks round (auto platoons act on what they see). */
+  /** Every 2 s each platoon looks round (auto platoons act on what they see). */
   _platoons() {
     if (this.tick % THINK !== 11) return;
     if (this.time - this._autoSolveT > 1) { this._autoSolveT = this.time; this._autoSolves = 0; }
@@ -263,7 +265,7 @@ export const platoonMethods = {
       if (!this.gAuto[g]) { this.gHoldA[g] = 0; continue; }
       // fire discipline: with pouches getting light, an auto platoon lets them come closer, where shots tell
       { let am = 0, mx = 0; for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); } const fr = mx ? am / mx : 1; this.gHoldA[g] = fr < 0.3 ? 75 : fr < 0.6 ? 150 : 0; }
-      if (this.gState[g] >= 2 || !this.gAlive[g]) continue;
+      if (!this.gAlive[g]) continue; // (the remnant just joined another platoon)
       // a move that could not get through (a door held, a jam on a stair) leaves its men standing where they stopped,
       // in a heap: after a move of its own, five or more of a platoon stopped short in one 2 m square re-form round it
       if (this.gMoveT[g] > 0 && this._autoSolves < 2) {
@@ -278,7 +280,7 @@ export const platoonMethods = {
           // (with the men stopped short close round it)
           const hx = this.x[heap[0]], hy = this.y[heap[0]], grp = ids.filter((i) => this.state[i] === S_IDLE && (this.x[i] - hx) ** 2 + (this.y[i] - hy) ** 2 < 100);
           this._autoSolves++;
-          if (this.orderMove(grp, hx, hy, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.stats.reformed = (this.stats.reformed || 0) + 1; }
+          if (this.orderMove(grp, hx, hy, this.gFaceX[g], this.gFaceY[g], true)) { this.gMoveT[g] = this.time; this.stats.reformed++; }
           continue;
         }
       }
@@ -302,7 +304,8 @@ export const platoonMethods = {
       let lost = false;
       if (on && this._attAt(p.lx, p.ly) >= 2) { lost = true; for (const [i, gn] of p.ids) if (this.alive[i] && this.gen[i] === gn && (this.x[i] - p.lx) ** 2 + (this.y[i] - p.ly) ** 2 < 64) { lost = false; break; } }
       if (on && !lost && this.time - p.t < PARTY_T) continue;
-      const live = p.ids.filter(([i, gn]) => this.alive[i] && this.gen[i] === gn && this.team[i] === DEF).map(([i]) => i);
+      // (only the men still posted at that ladder go back: one ordered elsewhere since, by the player, a fall-back or a rout, has a new place)
+      const live = p.ids.filter(([i, gn]) => this.alive[i] && this.gen[i] === gn && this.team[i] === DEF && (this.ax[i] - p.lx) ** 2 + (this.ay[i] - p.ly) ** 2 < 400).map(([i]) => i);
       if (live.length && this._autoSolves >= 2) continue; // (no path to spare this second: next look)
       if (live.length) { this._autoSolves++; this.orderMove(live, p.hx, p.hy, null, null, true); }
       P.delete(L);
@@ -316,14 +319,14 @@ export const platoonMethods = {
       if (this.state[L] !== S_DONE && this.state[L] !== S_ACT) continue;
       const sg = this.segs[k], ring = sg.group === 1, f = ring ? this.ringFoot[k] : null;
       if (ring && !f) continue;
-      const hx = ring ? f.hx : sg.x + sg.nx * (sg.half - 1.6), hy = ring ? f.hy : sg.y + sg.ny * (sg.half - 1.6), wg = sg.group;
+      const h = ring ? null : this._wallHead(k), hx = ring ? f.hx : h.x, hy = ring ? f.hy : h.y, wg = sg.group;
       if (this._defNear(hx, hy, 6, 1) || this._attAt(hx, hy) >= 2) continue; // (someone is at its head already: his own men, or its climbers)
       // the nearest man of an auto platoon on that wall, standing at his post
       let bi = -1, bd = PARTY_R * PARTY_R;
       for (let j = 0; j < this.n; j++) {
-        if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE) continue;
+        if (!this.alive[j] || this.team[j] !== DEF || !this.el[j] || this.state[j] === S_MOVE || !this._platoonable(UNITS[this.type[j]])) continue; // (a mortar battery sends no party)
         const g = this.grp[j];
-        if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gState[g] >= 2 || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
+        if (!this.gAuto[g] || this.gExempt[g] || g === this.miscGroup[DEF] || this.gTask[g] === 3 || this.gAlive[g] < PARTY_N * 2) continue;
         if (this.time - this.gFireT[g] < IDLE) continue; // (men busy holding their own stretch are not sent away from it)
         const d2 = (this.x[j] - hx) ** 2 + (this.y[j] - hy) ** 2;
         if (d2 >= bd) continue;
@@ -354,13 +357,13 @@ export const platoonMethods = {
     return n;
   },
 
-  /** A platoon reduced to a remnant joins the nearest platoon on its level within 30 m. */
+  /** A platoon reduced to a remnant joins the nearest platoon on its level, and in its court of the Hornburg, within 30 m. */
   _remnant(g, ids, mem) {
     if (this.gAlive[g] >= Math.max(4, this.gN0[g] * 0.25) || this.gN0[g] < 8) return;
-    const i0 = ids[0], lv = this.el[i0], cx = this.gCx[g], cy = this.gCy[g];
+    const i0 = ids[0], lv = this.el[i0], tr = this.tier[this.map.cellOf(this.x[i0], this.y[i0])], cx = this.gCx[g], cy = this.gCy[g];
     let best = -1, bd = 900;
     for (const [h, hs] of mem) {
-      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || !this._platoonable(UNITS[this.type[hs[0]]]) || this.gState[h] >= 2) continue;
+      if (h === g || h === this.miscGroup[DEF] || this.gExempt[h] || !hs.length || this.el[hs[0]] !== lv || this.tier[this.map.cellOf(this.x[hs[0]], this.y[hs[0]])] !== tr || !this._platoonable(UNITS[this.type[hs[0]]])) continue; // (as at the opening join)
       const d2 = (this.gCx[h] - cx) ** 2 + (this.gCy[h] - cy) ** 2;
       if (d2 < bd) { bd = d2; best = h; }
     }
@@ -372,12 +375,19 @@ export const platoonMethods = {
   /** What an idle platoon in auto mode does. */
   _autoThink(g, ids) {
     const cx = this.gCx[g], cy = this.gCy[g], i0 = ids[0], lv = this.el[i0], idle = this.time - this.gFireT[g] > IDLE;
+    // a shift along the wall ends when none of the platoon is still on the way: only then can its new stretch go quiet
+    if (this.gTask[g] === 1 && this.gArrT[g] < 0 && !ids.some((i) => this.state[i] === S_MOVE)) this.gArrT[g] = this.time;
     // --- ammo: nearly out, and a cache within reach
     let am = 0, mx = 0;
     for (const i of ids) { am += Math.min(this.ammo[i], this.maxAmmo(i)); mx += this.maxAmmo(i); }
     const frac = mx ? am / mx : 1;
     if (this.gTask[g] === 3) {
-      if (frac > 0.8 && this.gHomeX[g] >= 0) { this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0); this.gHomeX[g] = -1; }
+      // re-arming ends when the pouches are full or there is nothing left to draw: the cache has run dry or been lost, or
+      // nobody is low enough to be handed more (a cache re-arms a man at or below 40% of his load)
+      let fed = false, low = false;
+      for (const c of this.caches) if (this.alive[c] && this.ammo[c] > 0 && (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2 < SUPPLY_R * SUPPLY_R) { fed = true; break; }
+      for (const i of ids) { const m = this.maxAmmo(i); if (m && this.ammo[i] <= m * 0.4) { low = true; break; } }
+      if (frac > 0.8 || !fed || !low) { if (this.gHomeX[g] >= 0) this._goHome(g, ids); else this.gTask[g] = 0; }
       return;
     }
     if (frac < 0.15) {
@@ -385,7 +395,7 @@ export const platoonMethods = {
       for (const c of this.caches) { if (!this.alive[c] || this.ammo[c] < 5) continue; const d2 = (this.x[c] - cx) ** 2 + (this.y[c] - cy) ** 2; if (d2 < bd) { bd = d2; best = c; } }
       if (best >= 0 && bd > (SUPPLY_R - 10) ** 2) {
         const dx = cx - this.x[best], dy = cy - this.y[best], l = Math.sqrt(dx * dx + dy * dy) || 1;
-        if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; }
+        this._markPost(g, ids);
         if (this._autoMove(g, ids, this.x[best] + (dx / l) * 18, this.y[best] + (dy / l) * 18, 3)) this._alert('rearm' + g, 60, 'Platoon going back for ammo', '', cx, cy);
         return;
       }
@@ -393,24 +403,21 @@ export const platoonMethods = {
     if (!idle) return;
     if (lv) {
       // --- on a wall: shift along it to a stretch under attack nearby
-      const c0 = this.map.cellOf(cx, cy), k0 = this.mseg[c0];
+      const a0 = this._anchor(g, ids), c0 = this.map.cellOf(this.x[a0], this.y[a0]), k0 = this.mseg[c0];
       if (k0 < 0) return;
       const wg = this.segs[k0].group;
-      let best = -1, bs = 12;
+      let best = -1, bs = PRESSED;
       for (let k = 0; k < this.segs.length; k++) {
         const s = this.segs[k];
         if (s.group !== wg || s.breached || s.kind !== 'wall' && wg === 0) continue;
         const d = Math.hypot(s.x - cx, s.y - cy);
         if (d < 25 || d > 110) continue;
-        const ox = (s.ox / OCS) | 0, oy = (s.oy / OCS) | 0;
-        let n = 0;
-        for (let yy = Math.max(0, oy - 1); yy <= Math.min(OH - 1, oy + 1); yy++) for (let xx = Math.max(0, ox - 2); xx <= Math.min(OW - 1, ox + 1); xx++) n += this.ocCount[yy * OW + xx];
-        n += s.ladders * 20;
-        const def = this._defNear(s.x, s.y, 12, 1);
-        const sc = n / (1 + def * 0.5) - d * 0.05;
+        const sc = this._pressed(k, cx, cy, null);
         if (sc > bs) { bs = sc; best = k; }
       }
-      if (best >= 0) { const s = this.segs[best]; if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; } this._autoMove(g, ids, s.x, s.y, 1); }
+      if (best >= 0) { const s = this.segs[best]; this._markPost(g, ids); this._autoMove(g, ids, s.x, s.y, 1); return; }
+      // --- shifted along it, and the stretch it went to has gone quiet: back along the walk to its post
+      if (this.gTask[g] === 1 && this.gHomeX[g] >= 0) this._wallHome(g, ids, wg, a0);
       return;
     }
     // --- on the ground: attackers inside the works (on a wall walk, or come through into the Deep or a court) within 250 m
@@ -435,7 +442,7 @@ export const platoonMethods = {
         // reverse; the way there jams on the stairs)
         const inK = (px, py) => (px - KEEP.cx) ** 2 + (py - KEEP.cy) ** 2 < (KEEP.r + 10) ** 2;
         if (inK(cx, cy) !== inK(tx, ty)) return;
-        if (this._groundOk(tx, ty, tier)) { if (this.gHomeX[g] < 0) { this.gHomeX[g] = cx; this.gHomeY[g] = cy; } if (this._autoMove(g, ids, tx, ty, 2, -dx / l, -dy / l)) this._alert('counter' + g, 60, 'Reserve moving to engage', '', tx, ty); }
+        if (this._groundOk(tx, ty, tier)) { this._markPost(g, ids); if (this._autoMove(g, ids, tx, ty, 2, -dx / l, -dy / l)) this._alert('counter' + g, 60, 'Reserve moving to engage', '', tx, ty); }
         return;
       }
     }
@@ -443,11 +450,89 @@ export const platoonMethods = {
     const w = UNITS[this.type[ids[0]]].wdef;
     if (w) {
       const f = this._threatDir(ids);
-      const near = this._orcMassNear(cx, cy, w ? w.range : 200);
+      const near = this._orcMassNear(cx, cy, w.range);
       if (near && f[0] * this.gFaceX[g] + f[1] * this.gFaceY[g] < 0.5) { this._deploy(g, ids, f[0], f[1], null, null, false); this.gMoveT[g] = this.time; }
     }
     // --- nothing doing, and away from its post: go back to it
-    if (this.gTask[g] && this.gHomeX[g] >= 0 && this.time - this.gFireT[g] > 30) { this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0); this.gHomeX[g] = -1; }
+    // (a shift along the Hornburg's ring can end at a door or a stretch whose middle is on the ground: the platoon then stands here, not on
+    // the walk, and its 30 s count from its arrival as they do there, or the march would use them up and turn it round as it got in)
+    const t1 = this.gTask[g] === 1;
+    if (this.gTask[g] && this.gHomeX[g] >= 0 && (!t1 || this.gArrT[g] >= 0) && this.time - Math.max(this.gFireT[g], t1 ? this.gArrT[g] : -1) > HOME_T) this._goHome(g, ids);
+  },
+
+  /**
+   * How hard wall section k is pressed, as the shift along a wall weighs it from (x, y): attackers at its outer foot and
+   * ladders up against it, over the defenders already on it, less a little for the walk there. The men listed in `own`
+   * are not counted among its defenders (the platoon asking whether it may leave).
+   */
+  _pressed(k, x, y, own) {
+    const s = this.segs[k], ox = (s.ox / OCS) | 0, oy = (s.oy / OCS) | 0;
+    let n = 0;
+    for (let yy = Math.max(0, oy - 1); yy <= Math.min(OH - 1, oy + 1); yy++) for (let xx = Math.max(0, ox - 2); xx <= Math.min(OW - 1, ox + 1); xx++) n += this.ocCount[yy * OW + xx];
+    n += s.ladders * 20;
+    let def = this._defNear(s.x, s.y, 12, 1);
+    if (own) for (const i of own) if (this.alive[i] && this.el[i] && (this.x[i] - s.x) ** 2 + (this.y[i] - s.y) ** 2 < 144) def--;
+    if (def < 0) def = 0; // (the grid _defNear counts from is rebuilt at intervals; the men's places are of this moment)
+    return n / (1 + def * 0.5) - Math.hypot(s.x - x, s.y - y) * 0.05;
+  },
+
+  /**
+   * A platoon shifted along wall group wg goes back to its post after 30 s with nothing to shoot, counted from when it got
+   * to its new stretch, not from when it set out (the march would use the 30 s up and turn it round as it arrived). It
+   * stays while six or more attackers are within its reach, while ladders are up against its stretch, or while the shift
+   * would send it straight back from its post (its stretch weighed from there without its own men on it), so that the two
+   * rules cannot send it to and fro. It goes back along the walk only: with no unbroken walk between it and its post (a
+   * breach, or either end off the walk), where it stands is its post now.
+   */
+  _wallHome(g, ids, wg, a0) {
+    if (this.gArrT[g] < 0 || this.time - Math.max(this.gFireT[g], this.gArrT[g]) <= HOME_T) return;
+    const cx = this.gCx[g], cy = this.gCy[g], hx = this.gHomeX[g], hy = this.gHomeY[g];
+    const w = UNITS[this.type[ids[0]]].wdef;
+    if (w && this._orcMassNear(cx, cy, w.range)) return; // (as the turn to face a flank judges it)
+    for (let k = 0; k < this.segs.length; k++) {
+      const s = this.segs[k];
+      if (s.group !== wg || s.breached || (s.x - cx) ** 2 + (s.y - cy) ** 2 >= 625) continue;
+      if (s.ladders || this._pressed(k, hx, hy, ids) > PRESSED) return;
+    }
+    if (!this._walkLinks(this.map.cellOf(this.x[a0], this.y[a0]), this.map.cellOf(hx, hy), wg + 1)) { this.gTask[g] = 0; this.gHomeX[g] = -1; return; }
+    this._goHome(g, ids);
+  },
+
+  /** Is there a way from cell a to cell b along the wall walk at elevation e, standing and unbroken? */
+  _walkLinks(a, b, e) {
+    const el = this.elevD;
+    if (el[a] !== e || el[b] !== e) return false;
+    const seen = this._walkSeen || (this._walkSeen = new Uint8Array(GW * GH));
+    seen.fill(0); seen[a] = 1;
+    const q = [a];
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h];
+      if (c === b) return true;
+      const x = c % GW, y = (c / GW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy, n = ny * GW + nx;
+        if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || seen[n] || el[n] !== e) continue;
+        seen[n] = 1; q.push(n);
+      }
+    }
+    return false;
+  },
+
+  /** The man who stands for his platoon's place: the one nearest its centroid, which for a platoon along a bowed wall is off the walk. */
+  _anchor(g, ids) {
+    const cx = this.gCx[g], cy = this.gCy[g];
+    let b = ids[0], bd = 1e12;
+    for (const i of ids) { const d2 = (this.x[i] - cx) ** 2 + (this.y[i] - cy) ** 2; if (d2 < bd) { bd = d2; b = i; } }
+    return b;
+  },
+  /** Remember where the platoon stands as its post, unless it is away from one already. */
+  _markPost(g, ids) { if (this.gHomeX[g] >= 0) return; const a = this._anchor(g, ids); this.gHomeX[g] = this.x[a]; this.gHomeY[g] = this.y[a]; },
+
+  /** Back to the post it left. With no path to spare this look it tries at the next; with no way there, where it stands is its post. */
+  _goHome(g, ids) {
+    if (this._autoSolves >= 2) return;
+    if (!this._autoMove(g, ids, this.gHomeX[g], this.gHomeY[g], 0)) this.gTask[g] = 0;
+    this.gHomeX[g] = -1;
   },
 
   /** Are there attackers within r of a point (a quick look at the coarse grid)? */
@@ -458,26 +543,22 @@ export const platoonMethods = {
     return n >= 6;
   },
 
-  /** Defenders on level lv within r of a point. */
+  /** Defenders on level lv within r of a point (the living: a man killed this tick is still in its grid). */
   _defNear(x, y, r, lv) {
     const cx = (x / DCS) | 0, cy = (y / DCS) | 0, m = Math.ceil(r / DCS);
     let n = 0;
     for (let yy = Math.max(0, cy - m); yy <= Math.min(DH - 1, cy + m); yy++) for (let xx = Math.max(0, cx - m); xx <= Math.min(DW - 1, cx + m); xx++) {
-      for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) if (this.el[j] === lv && (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2 < r * r) n++;
+      for (let j = this.dcHead[yy * DW + xx]; j >= 0; j = this.cnext[j]) if (this.alive[j] && this.el[j] === lv && (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2 < r * r) n++;
     }
     return n;
   },
 
-  /** A move a platoon makes on its own account. Path fields cost a few milliseconds: no more than two a second for the whole garrison. */
+  /** A move a platoon makes on its own account. Path fields cost a few milliseconds: no more than two a look (2 s) for the whole garrison. */
   _autoMove(g, ids, x, y, task, fx, fy) {
     if (this._autoSolves >= 2) return false;
     this._autoSolves++;
     const ok = this.orderMove(ids, x, y, fx, fy, true);
-    if (ok) { this.gMoveT[g] = this.time; this.gTask[g] = task; this.stats.autoMoves++; }
+    if (ok) { this.gMoveT[g] = this.time; this.gTask[g] = task; this.gArrT[g] = -1; this.stats.autoMoves++; }
     return ok;
   },
 };
-
-/** Exported for the UI: is this group a platoon of the garrison? */
-export const isPlatoon = (sim, g) => sim.gTeam[g] === DEF && !sim.gExempt[g] && g !== sim.miscGroup[DEF];
-

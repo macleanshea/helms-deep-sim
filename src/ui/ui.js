@@ -1,6 +1,6 @@
 // DOM user interface: setup panels, battle HUD, toasts and dialogs.
 
-import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R } from '../config.js';
+import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../config.js';
 import { SUPPLY_R } from '../sim/support.js';
 import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
 
@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 /** How far a unit reaches, as shown on its card and in battle: weapon range, blast radius, or re-arming radius. */
-export function reachOf(d) {
+function reachOf(d) {
   const w = d.wdef || (d.ob === 'claymore' ? WEAPONS.claymore : null);
   // indirect fire is shown with its minimum: it cannot land rounds any closer
   const mn = w && w.arc && w.min;
@@ -18,6 +18,8 @@ export function reachOf(d) {
   return null;
 }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// what command points are, said the same way in the setup options, on the purse in battle, and in Help
+const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
 
 const RANGE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="6" cy="6" r="1.3" fill="currentColor"/></svg>';
 const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -36,8 +38,6 @@ const ICONS = {
 
 /** `portraits`: { unit key: { img, x, y, size } }, tiles of the painted atlas (see portraits.js). It may fill in after the UI is built. */
 export function buildUI(app, portraits) {
-  /** What one unit counts for in its side's strength: with crewed engines on, an engine is timber, not troops. */
-  const strength = (d) => (d.crew ? 0 : 1) + (d.carry || 0); // an engine is timber, not troops
   const ui = {};
   const icon = (d, px) => {
     const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), src = portraits[d.key];
@@ -57,7 +57,7 @@ export function buildUI(app, portraits) {
   // ------------------------------------------------------------ tooltips
   const tip = $('tooltip');
   function bindTip(node, title, body) {
-    node.addEventListener('mouseenter', () => {
+    const show = () => {
       tip.innerHTML = `<b>${title}</b><span>${typeof body === 'function' ? body() : body}</span>`; // body may depend on the moment
       tip.hidden = false;
       const r = node.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -65,8 +65,10 @@ export function buildUI(app, portraits) {
       if (y < 60) { y = r.top; x = r.right + 10; if (x + tw > innerWidth - 8) x = r.left - tw - 10; }
       tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px';
       tip.style.top = Math.max(8, y) + 'px';
-    });
-    node.addEventListener('mouseleave', () => { tip.hidden = true; });
+    }, hide = () => { tip.hidden = true; };
+    // (on keyboard focus as well as hover: the inspector's "?" is reached with Tab. A click focuses a button too, and most then blur themselves: that must not take the tip from under the pointer)
+    node.addEventListener('mouseenter', show); node.addEventListener('focus', () => { if (node.matches(':focus-visible')) show(); });
+    node.addEventListener('mouseleave', hide); node.addEventListener('blur', () => { if (!node.matches(':hover')) hide(); });
   }
 
   // ------------------------------------------------------------- top bar
@@ -88,13 +90,13 @@ export function buildUI(app, portraits) {
     }
     preset.value = cur;
     ui.showBest();
-    preset.title = sb ? 'Replaces both armies on the map' : '';
+    preset.title = sb ? 'Replaces both armies on the map.' : '';
     for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && (b.dataset.mode === 'sandbox') === sb);
   };
   /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
   ui.showBest = () => {
     const b = !app.isSandbox() && bestScores[preset.value], out = $('presetBest');
-    out.textContent = b ? `Best ${b.score}${b.medal ? ' ★' : ''}` : '';
+    out.textContent = b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '';
     out.hidden = !b;
   };
   ui.refreshPresets = (best) => { bestScores = best; ui.refreshPresetList(); };
@@ -117,14 +119,18 @@ export function buildUI(app, portraits) {
   };
   const btnBack = $('btnBack');
   btnBack.addEventListener('click', () => app.backToSetup());
-  $('btnResult').addEventListener('click', () => { if (app.sim && app.sim.result) ui.showEnd(app.sim); });
-  $('btnHelp').addEventListener('click', () => { ui.closePopups(); ui.showHelp(); });
+  // (these blur like the rest: Enter is a hotkey, and on a focused button it would also click it again)
+  $('btnResult').addEventListener('click', (e) => { e.currentTarget.blur(); if (app.sim && app.sim.result) ui.showEnd(app.sim); });
+  $('btnHelp').addEventListener('click', (e) => { e.currentTarget.blur(); ui.closePopups(); ui.showHelp(); });
   $('btnSettings').addEventListener('click', (e) => { e.stopPropagation(); ui.toggleSettings(); $('btnSettings').blur(); });
-  $('btnSound').addEventListener('click', () => { const m = app.toggleMute(); $('btnSound').classList.toggle('off', m); });
+  $('btnSound').addEventListener('click', (e) => { e.currentTarget.blur(); const m = app.toggleMute(); $('btnSound').classList.toggle('off', m); });
   for (const b of document.querySelectorAll('#speedCtl .seg')) b.addEventListener('click', () => { app.setSpeed(+b.dataset.speed); b.blur(); });
 
   // ---------------------------------------------------- palette & brush
   const palette = $('palette');
+  // the generated horde's size, as the Raise box last showed it: the roster re-renders the palette when it moves
+  const hordeSize = () => app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strengthOf(UNITS[U[g.type]]), 0);
+  let raiseCur = -1;
   function renderPalette() {
     palette.innerHTML = '';
     const sandbox = !app.setup || app.isSandbox();
@@ -154,10 +160,10 @@ export function buildUI(app, portraits) {
       section('Obstacles and supply', mine.filter((d) => d.cls === C.OBST || d.cls === C.CACHE));
     } else {
       // a whole host in waves, without laying out each one by hand
-      const cur = app.setup.groups.filter((g) => g.team === ORC && g.phase != null).reduce((a, g) => a + g.count * strength(UNITS[U[g.type]]), 0);
+      const cur = raiseCur = hordeSize();
       const box = el('div', 'raise', `<b>Raise a horde</b><span>Fills the valley with a mixed horde of this size.${cur ? ` Replaces the current ${fmt(cur)}.` : ''}</span>`);
       const row = el('div', 'row'), inp = el('input'), go = el('button', 'primary', cur ? 'Replace' : 'Raise');
-      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000;
+      inp.type = 'number'; inp.min = 100; inp.max = 40000; inp.step = 500; inp.value = cur ? Math.round(cur / 500) * 500 || 500 : 8000; inp.setAttribute('aria-label', 'Horde size');
       go.addEventListener('click', () => { app.raiseHorde(Math.max(100, Math.min(40000, +inp.value | 0))); go.blur(); });
       row.append(inp, go); box.append(row); palette.append(box);
       // siege engines are the attackers' vehicles; everything on foot (or paw) is troops
@@ -185,12 +191,13 @@ export function buildUI(app, portraits) {
   ui.refreshRoster = () => {
     const sandbox = app.isSandbox(), open = sandbox || app.oobOpen;
     ui.refreshBegin();
+    if (tab === ORC && sandbox && hordeSize() !== raiseCur) renderPalette(); // (only when it moved: a re-render rebuilds every card and drops a size typed into the box)
     // a challenge's order of attack: what comes when (below the order of battle)
     const ws = sandbox ? [] : waveSummary(app.setup.groups, true).filter((w) => w.size > 0);
     attackSec.hidden = ws.length < 2;
     attackList.innerHTML = '';
     for (const w of ws) attackList.append(el('div', 'wrow', `<i>${w.k + 1}</i><div>${w.name}${w.k === 0 ? ' · on the field' : ''}<span>${w.note || 'infantry only'}</span></div><b>${fmt(w.size)}</b>`));
-    // in a challenge the order of battle folds away behind Advanced: the garrison is issued ready to fight
+    // in a challenge the order of battle folds away behind Edit garrison: the garrison is issued ready to fight
     btnAdv.hidden = sandbox;
     btnAdv.setAttribute('aria-expanded', String(open));
     btnAdv.classList.toggle('open', open);
@@ -200,7 +207,7 @@ export function buildUI(app, portraits) {
     for (const team of [DEF, ORC]) {
       const byType = new Map();
       for (const g of app.setup.groups) if (g.team === team) byType.set(g.type, (byType.get(g.type) || 0) + g.count);
-      let total = 0; for (const [k, v] of byType) if (UNITS[U[k]].cls !== C.OBST) total += v * strength(UNITS[U[k]]);
+      let total = 0; for (const [k, v] of byType) { const d = UNITS[U[k]]; if (d.cls !== C.OBST && d.cls !== C.CACHE) total += v * strengthOf(d); } // (as the sim's defCombat: caches are not troops)
       const locked = team === ORC && !sandbox;
       const head = el('div', 'side-head ' + (team === DEF ? 'def' : 'orc'), `<div>${team === DEF ? 'Defenders' : 'Attackers'} <span>· ${fmt(total)}</span></div>`);
       const clr = el('button', null, 'Clear'); clr.addEventListener('click', () => app.clearTeam(team));
@@ -224,8 +231,8 @@ export function buildUI(app, portraits) {
         if (!byType.has(d.key)) continue;
         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
         const ic = el('div', 'ico'); ic.append(icon(d, 26));
-        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key);
-        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, +inp.value | 0)));
+        const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key); inp.setAttribute('aria-label', d.name);
+        inp.addEventListener('change', () => app.setTypeCount(d.key, Math.max(0, Math.min(60000, Math.round(+inp.value) || 0))));
         const x = el('button', 'x', '✕'); x.title = 'Remove all'; x.addEventListener('click', () => app.setTypeCount(d.key, 0));
         if (locked) { inp.disabled = true; x.style.visibility = 'hidden'; }
         row.append(ic, el('div', null, d.name), inp, x);
@@ -242,14 +249,14 @@ export function buildUI(app, portraits) {
     const d = UNITS[U[g.type]];
     insp.innerHTML = `<div class="sec-head"><h3>Formation</h3><i class="info" tabindex="0">?</i></div><div style="font-weight:700;margin-bottom:6px">${d.name}</div>`;
     bindTip(insp.querySelector('.info'), 'Formation', 'Drag on the map to move. <b>[</b> <b>]</b> rotate, <b>Del</b> deletes.');
-    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
+    const addNum = (label, val, min, max, fn) => { const r = el('div', 'opt'); const i = el('input'); i.type = 'number'; i.min = min; i.max = max; i.value = val; i.setAttribute('aria-label', label); i.addEventListener('change', () => fn(Math.max(min, Math.min(max, +i.value || 0)))); r.append(el('span', null, label), i); insp.append(r); };
     addNum('Count', g.count, 1, 20000, (v) => app.editGroup(g, { count: v | 0 }));
     if (d.cost && !app.isSandbox() && app.oobOpen) insp.append(el('div', 'opt', `<span>Cost</span><b>${fmt(d.cost * g.count)} pts</b>`));
     if (g.team === ORC) addNum('Advance after (s)', g.delay || 0, 0, 3600, (v) => app.editGroup(g, { delay: v }));
     const btns = el('div', 'btns');
     const mk = (t, fn, cls, title) => { const b = el('button', cls, t); b.title = title; b.addEventListener('click', fn); btns.append(b); };
-    mk('<span class="rot">⟲</span>Rotate', () => app.editGroup(g, { ang: g.ang - Math.PI / 12 }), 'rotate', 'Rotate left ([)');
-    mk('Rotate<span class="rot">⟳</span>', () => app.editGroup(g, { ang: g.ang + Math.PI / 12 }), 'rotate', 'Rotate right (])');
+    mk('<span class="rot">⟲</span>Rotate', () => app.editGroup(g, { ang: g.ang - Math.PI / 12 }), null, 'Rotate left ([)');
+    mk('Rotate<span class="rot">⟳</span>', () => app.editGroup(g, { ang: g.ang + Math.PI / 12 }), null, 'Rotate right (])');
     mk('Delete', () => app.removeGroup(g), 'danger', 'Delete formation (Del)');
     insp.append(btns);
   };
@@ -260,8 +267,10 @@ export function buildUI(app, portraits) {
     const o = app.setup.options, sb = !!o.sandbox;
     options.innerHTML = supportOpts.innerHTML = winOpts.innerHTML = '';
     // a challenge's options are part of the scenario and shown for reference; the sandbox's are the player's
+    // (a control's name is an aria-label, not a <label>: a click on a label would focus the control, and a focused control keeps the hotkeys)
     const sel = (box, label, cur, list, fn, tipText) => {
       const r = el('div', 'opt'), s = el('select');
+      s.setAttribute('aria-label', label);
       for (const [v, t] of list) { const op = el('option', null, t); op.value = v; s.append(op); }
       if (!list.some(([v]) => v === cur)) { const op = el('option', null, String(cur)); op.value = cur; s.append(op); }
       s.value = cur; s.disabled = !sb; s.addEventListener('change', () => { fn(+s.value); s.blur(); app.optionsChanged(); });
@@ -270,7 +279,7 @@ export function buildUI(app, portraits) {
     };
     const num = (box, label, val, min, max, fn, tipText) => {
       const r = el('div', 'opt'), i = el('input');
-      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb;
+      i.type = 'number'; i.min = min; i.max = max; i.value = val; i.disabled = !sb; i.setAttribute('aria-label', label);
       i.addEventListener('change', () => { const v = Math.max(min, Math.min(max, +i.value | 0)); i.value = v; fn(v); app.optionsChanged(); });
       r.append(el('span', null, label), i); box.append(r);
       if (tipText) bindTip(r, label, tipText);
@@ -282,14 +291,13 @@ export function buildUI(app, portraits) {
     if (sb) for (const k in SUPPORT) num(supportOpts, SUPPORT[k].name, o.support[k], 0, 99, (v) => { o.support[k] = v; }, SUPPORT[k].desc);
     else {
       // the same rows as the sandbox, read-only: the pool, then what each call costs from it
-      const cpTip = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
-      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, cpTip);
-      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, cpTip);
-      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, `${SUPPORT[k].desc} Costs ${SUPPORT[k].cost} command points.`);
+      num(supportOpts, 'Command points at start', o.cpStart, 0, 99, () => {}, CP_TIP);
+      num(supportOpts, 'Command points per min', Math.round(o.cpRate * 60), 0, 99, () => {}, CP_TIP);
+      for (const k in SUPPORT) num(supportOpts, `${SUPPORT[k].name} cost`, SUPPORT[k].cost, 0, 99, () => {}, SUPPORT[k].desc);
     }
     // win conditions: the defenders win if either is met; they lose if the garrison is wiped out
     sel(winOpts, 'Dawn after', o.dawn, [[0, 'Never'], [480, '8 min'], [600, '10 min'], [720, '12 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']], (v) => { o.dawn = v; },
-      `Hold out this long to win.${sb ? '' : ' The final wave attacks shortly before dawn.'}`);
+      `Hold out this long to win.${sb ? '' : ' The whole horde attacks shortly before dawn.'}`);
     sel(winOpts, 'Horde routs at', o.rout, [[0, 'Never'], [0.01, '1% strength'], [0.05, '5% strength'], [0.08, '8% strength'], [0.15, '15% strength'], [0.25, '25% strength']], (v) => { o.rout = v; }, 'You win when the horde falls to this share of its starting strength. The white mark on the attackers bar shows it.');
   };
 
@@ -303,34 +311,34 @@ export function buildUI(app, portraits) {
     group = el('div', 'cg-btns'); g.append(group);
     cmdbar.append(g);
   };
-  const addCmd = (id, name, key, svg, title, body, fn) => {
+  const addCmd = (id, name, key, svg, body, fn) => {
     const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${svg}<span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
-    bindTip(b, `${title} <kbd>${key}</kbd>`, body);
+    bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
     cmds[id] = { b, uses: b.querySelector('.uses'), cool: b.querySelector('.cool') };
   };
   // the purse every challenge support call is paid from (the sandbox counts uses instead)
   const cpBox = el('div', 'cpbox', '<small>Command</small><b id="cpVal">0</b><div class="bar"><i id="cpBar"></i></div><small id="cpRate"></small>');
-  bindTip(cpBox, 'Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.');
+  bindTip(cpBox, 'Command points', CP_TIP);
   cmdbar.append(cpBox);
   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
-  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], SUPPORT[k].name, supTip(k), () => app.armSupport(k));
+  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
   addGroup('Fire');
   sup('air'); sup('gunship');
-  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Target Artillery', 'Aim your mortars and howitzers. Click the map to fire every battery in range. Free.', () => app.toggleFireMission());
-  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Focus Fire', 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
+  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. <i class="cost">Free</i>', () => app.toggleFireMission());
+  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Fall Back', 'Infantry outside the Hornburg retreat into it. With troops selected, only they retreat; <b>Shift+R</b> always sends everyone.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
   addGroup('Overlays');
-  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Artillery Range', 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Weapon Range', 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
-  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Losses', 'Shows where troops on both sides have died.', () => app.toggleLosses());
+  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
+  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
+  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
 
   // ------------------------------------------------------ artillery panel
   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');
-  let artyRows = null, artyKey = '';
+  let artyRows = null, artyList = null; // (rows hold the battle's battery objects: rebuilt per Sim, since group ids repeat when the same setup is fought again)
   const MODES = [['free', 'Auto'], ['target', 'Target'], ['hold', 'Hold']];
   const modeSeg = (onPick) => {
     const seg = el('div', 'mseg');
@@ -359,8 +367,7 @@ export function buildUI(app, portraits) {
     const sim = app.sim;
     if (!sim || app.mode !== 'battle' || !app.artyPanel) { artyPanel.hidden = true; return; }
     const list = sim.arty;
-    const key = list.map((a) => a.g).join(',');
-    if (key !== artyKey || !artyRows) { artyKey = key; buildArty(list); }
+    if (list !== artyList) { artyList = list; buildArty(list); }
     artyPanel.hidden = false;
     const armed = app.tool && app.tool.kind === 'fire' ? app.tool.groups : undefined;
     // what each section is doing, as one choice: a section armed to fire counts as Target
@@ -368,7 +375,7 @@ export function buildUI(app, portraits) {
     for (const r of artyRows) {
       const a = r.a, dead = !a.n;
       r.row.classList.toggle('dead', dead);
-      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${a.key === 'howitzer' ? 'map-wide' : a.w.range + ' m'}`;
+      r.info.textContent = dead ? 'Destroyed' : `${a.n} ${a.n === 1 ? 'gun' : 'guns'} · ${Math.round(a.ammo * 100)}% ammo · ${reachOf(UNITS[U[a.key]]).text.toLowerCase()}`;
       for (const b of r.seg.children) {
         const m = b.dataset.mode;
         b.classList.toggle('active', !dead && modeOf(a) === m);
@@ -416,19 +423,19 @@ export function buildUI(app, portraits) {
     if (!sim) return;
     if (app.mode === 'setup') {
       defCount.textContent = fmt(sim.defCombat); orcCount.textContent = fmt(sim.count[ORC]);
-      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers';
+      defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';
       return;
     }
-    defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.initial[0])}`;
-    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[1])}`;
-    defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.initial[0])) + '%';
+    defCount.textContent = `${fmt(sim.defCombat)} / ${fmt(sim.defTotal)}`;
+    orcCount.textContent = `${fmt(sim.count[ORC])} / ${fmt(sim.initial[ORC])}`;
+    defBar.style.width = (100 * sim.defCombat / Math.max(1, sim.defTotal)) + '%';
     // the horde bar shows what is on the field, what is still to come, and the point at which it breaks
-    const o0 = Math.max(1, sim.initial[1]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
+    const o0 = Math.max(1, sim.initial[ORC]), wi = sim.waveInfo(), res = wi ? wi.reserve : 0;
     orcBar.style.width = (100 * (sim.count[ORC] - res) / o0) + '%';
     orcRes.style.width = (100 * res / o0) + '%';
     orcRout.hidden = !(sim.opt.rout > 0); orcRout.style.left = (100 * sim.opt.rout) + '%';
     orcLbl.textContent = res > 0 ? `Attackers · ${fmt(res)} to come` : 'Attackers';
-    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark)` : '';
+    orcForce.title = sim.opt.rout > 0 ? `The horde routs at ${Math.round(sim.opt.rout * 100)}% strength (white mark).` : '';
     waveBox.hidden = !wi || !!sim.result;
     if (wi) {
       if (wavePips.children.length !== wi.W) { wavePips.innerHTML = ''; for (let k = 0; k < wi.W; k++) wavePips.append(el('i')); }
@@ -519,50 +526,50 @@ export function buildUI(app, portraits) {
         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
       ])}
       <h4>Winning</h4>${rows([
-        ['Victory', 'Hold until dawn, or rout the horde: it flees when its bar drops to the white mark.'],
+        ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
         ['Defeat', 'The garrison is wiped out.'],
       ])}
       <h4>Challenges</h4>${rows([
         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
-        ['Command points', 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.'],
+        ['Command points', CP_TIP],
         ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
-        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range'],
-        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely`],
-        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete`],
+        [k('Click'), 'Place a block of the chosen unit. The dashed ring shows its range.'],
+        [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely.`],
+        [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete.`],
         [k('Enter'), 'Begin the battle'],
       ])}
       <h4>Orders</h4>${rows([
         [`${k('Click')} · ${k('Drag')} · ${k('Double-click')}`, 'Select a platoon · select troops · select every unit of that type in view'],
         [`${k('Right-click')} · ${k('X')}`, 'Move · halt'],
-        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo'],
-        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo'],
+        [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo.'],
+        [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo.'],
         [`${k('R')} · ${k('Shift+R')}`, 'Selected troops fall back to the Hornburg · everyone falls back'],
-        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it'],
+        [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
       ])}
       <h4>Support</h4>${rows([
-        [`${k('1')}–${k('4')}`, 'Call support, then click a target'],
+        [`${k('1')}–${k('4')}`, 'Call support, then click a target.'],
         [k('T'), 'Target Artillery: aim your mortars and howitzers'],
-        [k('F'), 'Focus Fire: drag a circle; every weapon in range fires there'],
+        [k('F'), 'Focus Fire: drag a circle. Every weapon in range fires there.'],
         [`${k('Z')} · ${k('V')} · ${k('L')}`, 'Overlays: artillery range · weapon range · losses'],
       ])}
       <h4>Time and camera</h4>${rows([
         [`${k('Space')} ${k('−')} ${k('+')}`, 'Pause · slower · faster'],
         [k('Scroll'), 'Zoom'],
         [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
-        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt`],
+        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
         [k('Home'), 'Reset the view'],
-        [k('G'), 'Jump to the latest alert; press again for earlier ones'],
+        [k('G'), 'Jump to the latest alert. Press again for earlier ones.'],
         [k('F2'), 'Performance overlay'],
       ])}`],
     ['tips', 'Tips', `${rows([
-        ['Ammo', 'Troops re-arm within 60 m of an ammo cache or crate. An amber pip marks a soldier with no ammo.'],
+        ['Ammo', `Troops re-arm within ${SUPPLY_R} m of an ammo cache or crate. An amber pip marks a soldier with no ammo.`],
         ['Lines of fire', 'Only two ranks can fire from a wall, three on open ground. Spread troops out instead of packing them in.'],
         ['Dead ground', 'Troops on a wall can barely hit attackers at its foot. Grenades and guns on the Hornburg can.'],
-        ['The postern', 'The gate behind the Hornburg is weak. If the Deeping Wall falls, the horde reaches it through the Deep.'],
-        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can break it down.'],
+        ['The postern', 'The gate behind the Hornburg is weak. Once the Deeping Wall is given up, the horde reaches it through the Deep.'],
+        ['The wall door', 'Where the wall joins the Hornburg, a door leads into the court. Attackers holding that end of the wall can breach it.'],
         ['Lashed ladders', 'Once the wall is given up, attackers lash two ladders together to scale the Hornburg. Slow to raise and to climb, and they can collapse.'],
         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
         ['Shield wall ▣', 'Within small-arms range, Uruk-hai lock shields that stop most bullets from the front. Use explosives or flanking fire.'],
@@ -570,7 +577,7 @@ export function buildUI(app, portraits) {
         ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
-    ['enemy', 'Enemy', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+    ['attackers', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
   ];
   let helpTab = 'basics';
   ui.showHelp = () => {
@@ -595,7 +602,7 @@ export function buildUI(app, portraits) {
   ui.showWelcome = () => {
     modal.dataset.dismiss = '0';
     modal.hidden = false;
-    modal.innerHTML = `<div class="dialog welcome">
+    modal.innerHTML = `<div class="dialog welcome" role="dialog" aria-label="Helm’s Deep">
       <div class="wl-brand"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg><div><h1>Helm’s Deep</h1><small>Modern Defense Simulator</small></div></div>
       <p class="lead">A modern garrison defends the Hornburg and the Deeping Wall against a horde of Uruk-hai. Place your troops, then command the defense in real time.</p>
       <div class="wl-modes">
@@ -641,7 +648,7 @@ export function buildUI(app, portraits) {
 
   // --------------------------------------------------------------- settings
   const menu = $('settingsMenu'), btnSettings = $('btnSettings');
-  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest. No anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
+  const QUALITY = [['auto', 'Auto', ''], ['low', 'Low', 'Fastest · no anti-aliasing, glow or HDR'], ['medium', 'Medium', 'Light anti-aliasing, glow and HDR'],
     ['high', 'High', 'Full anti-aliasing and resolution'], ['ultra', 'Ultra', 'High, with detailed soldiers at any distance']];
   const renderSettings = () => {
     const cur = app.settings.quality, now = app.gfx.level, fixed = !app.gfx.auto && cur === 'auto'; // (fixed: a test address is holding the quality)
@@ -658,7 +665,7 @@ export function buildUI(app, portraits) {
     r.append(lab, seg); menu.append(r);
     // the sandbox's dice; a challenge always plays with its own
     const r2 = el('div', 'set-row set-inline'), inp = el('input');
-    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed;
+    inp.type = 'number'; inp.min = 1; inp.max = 9999; inp.value = app.settings.seed; inp.setAttribute('aria-label', 'Random seed');
     inp.addEventListener('change', () => { const v = Math.max(1, Math.min(9999, +inp.value | 0 || 1)); inp.value = v; app.setSetting('seed', v); });
     r2.append(el('div', null, '<b>Random seed</b><span>Sandbox only. The same seed, setup and orders replay the same battle.</span>'), inp);
     menu.append(r2);
@@ -666,6 +673,7 @@ export function buildUI(app, portraits) {
   /** Auto has moved to another level: show it, if the menu is open. */
   ui.refreshSettings = () => { if (!menu.hidden) renderSettings(); };
   ui.toggleSettings = (on = menu.hidden) => {
+    btnSettings.setAttribute('aria-expanded', String(on));
     if (!on) { menu.hidden = true; btnSettings.classList.remove('open'); return; }
     renderSettings();
     menu.hidden = false; btnSettings.classList.add('open');
@@ -679,11 +687,12 @@ export function buildUI(app, portraits) {
   ui.closePopups = () => { const was = !menu.hidden || !coach.hidden; ui.toggleSettings(false); ui.hideCoach(); return was; };
 
   ui.showEnd = (sim) => {
+    app.reportFor = sim; // (seen: the loop's delayed opening of it stands down)
     const r = sim.result, st = sim.stats;
     onModalClose = null;
     modal.dataset.dismiss = '0';
     const kills = Object.entries(st.kills).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]);
-    const totalK = kills.reduce((a, b) => a + b[1], 0) + (st.kills.other || 0);
+    const totalK = sim.initial[ORC] - sim.count[ORC] - st.fled; // heads, as the Losses overlay and the score count them (the rows by weapon also count engines destroyed)
     const maxK = Math.max(1, ...kills.map((k) => k[1]));
     const lost = Object.entries(st.lostDef).sort((a, b) => b[1] - a[1]);
     const totalL = lost.reduce((a, b) => a + b[1], 0);
@@ -694,7 +703,7 @@ export function buildUI(app, portraits) {
         <div class="total"><small>Score</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
         <div class="lines">${sc.lines.map(([l, p, dt]) => `<div class="${p ? '' : 'zero'}"><span>${l}${dt ? ` <i>${dt}</i>` : ''}</span><b>${p ? '+' + fmt(p) : '—'}</b></div>`).join('')}</div></div>`;
     modal.hidden = false;
-    modal.innerHTML = `<div class="dialog">
+    modal.innerHTML = `<div class="dialog" role="dialog" aria-label="Battle report">
       <h1 class="${r.win ? 'win' : 'lose'}">${r.win ? 'Victory' : 'Defeat'}</h1>
       <p class="sub">${r.reason}</p>
       ${scoreHtml}
@@ -702,12 +711,12 @@ export function buildUI(app, portraits) {
         <div class="stat"><small>Duration</small><b>${mmss(r.time)}</b></div>
         <div class="stat"><small>Attackers killed</small><b>${fmt(totalK)}</b></div>
         <div class="stat"><small>Attackers routed</small><b>${fmt(st.fled)}</b></div>
-        <div class="stat"><small>Defenders lost</small><b>${fmt(totalL)} <span style="font-size:12px;color:var(--dim)">/ ${fmt(sim.initial[0])}</span></b></div>
+        <div class="stat"><small>Defenders lost</small><b>${fmt(totalL)} <span style="font-size:12px;color:var(--dim)">/ ${fmt(sim.defTotal)}</span></b></div>
       </div>
       <div class="cols">
         <div><h3>Kills by weapon</h3>${kills.slice(0, 11).map(([k, v]) => `<div class="krow"><span>${wname(k)}</span><div class="kb"><i style="width:${(100 * v) / maxK}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}</div>
         <div><h3>Defender losses</h3>${lost.slice(0, 9).map(([k, v]) => `<div class="krow loss"><span>${UNITS[U[k]].name}</span><div class="kb"><i style="width:${(100 * v) / maxL}%"></i></div><span>${fmt(v)}</span></div>`).join('') || '<div class="empty">None</div>'}
-        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${st.breaches}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Rounds fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
+        <h3 style="margin-top:14px">Battle</h3><div class="krow"><span>Wall breaches</span><div></div><span>${sim.segs.filter((s) => s.kind === 'wall' && s.breached).length}</span></div><div class="krow"><span>Companies routed</span><div></div><span>${st.routs}</span></div><div class="krow"><span>Shots fired</span><div></div><span>${fmt(st.shots)}</span></div><div class="krow"><span>Kill ratio</span><div></div><span>${totalL ? (totalK / totalL).toFixed(1) + ' : 1' : '—'}</span></div></div>
       </div>
       <div class="actions"><button id="mView">View battlefield</button><button id="mEdit">Back to setup</button><button class="primary" id="mAgain">Fight again</button></div></div>`;
     $('mView').addEventListener('click', () => { ui.hideModal(); app.showLosses = true; });

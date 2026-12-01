@@ -2,19 +2,21 @@
 //
 // A horde built by scenarios.horde() comes on in waves. Only the first is on the field when
 // the battle opens; the rest wait beyond the valley mouth and march on when their time comes.
-// Releases are spread over the hours of darkness so that the last and heaviest assault lands
-// shortly before dawn. A wave that is cut to pieces quickly earns the garrison a lull, though
-// the next wave may step off a little early to keep the pressure on.
+// Releases are spread over the night so that the last and heaviest wave steps off well before
+// dawn (TAIL at the least, up to 520 s on a long night) and has time to fight at the wall. A wave
+// that is cut to pieces quickly earns the garrison a lull, though the next wave may step off up
+// to a minute early to keep the pressure on.
 //
 // Attacker formations placed by hand carry no wave tag and are left alone: they follow their
 // own "advance after" delay exactly as before.
 
-import { WORLD_W, WORLD_H, DEF, ORC, UNITS, U, C } from '../config.js';
+import { DEF, ORC, UNITS, U, NIGHT } from '../config.js';
 import { LAYOUT } from '../layout.js';
 import { groupBounds, waveSummary } from '../scenarios.js';
 import { G_ROUT } from './morale.js';
+import { LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
 
-const TAIL = 330;        // the final wave steps off this long before dawn (s)
+const TAIL = 330;        // the final wave steps off at least this long before dawn (s)
 const MARCH = 3.2;       // pace at which a wave's ranks come over the map edge (m/s)
 const AP = LAYOUT.approach;
 const EDGE = AP.edge;    // where they appear (m from the west edge)
@@ -26,7 +28,8 @@ const SPENT = 0.25;      // a wave is spent when this fraction of it is still in
 const APPROACH = 4.6;    // typical pace up the valley, for contact estimates (m/s)
 
 // wave states
-const PENDING = 0, FORMING = 1, ARRIVING = 2, COMMITTED = 3;
+const PENDING = 0, FORMING = 1, ARRIVING = 2;
+export const COMMITTED = 3; // (all of it on the field: warlord.js asks)
 
 export const directorMethods = {
   /** `reserve`: the wave-tagged attacker groups that are not on the field at the start. */
@@ -35,17 +38,15 @@ export const directorMethods = {
     if (!reserve.length) return;
     const sum = waveSummary(groups);
     const W = sum.length;
-    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : 1200;
+    const dawnEff = this.opt.dawn > 0 ? this.opt.dawn : NIGHT;
     // the last wave steps off well before dawn and the middle ones are brought forward:
     // an assault needs time at the wall, not only time to walk to it
     const span = Math.max(0, dawnEff - Math.max(TAIL, Math.min(520, dawnEff * 0.42)));
-    const waves = sum.map((s, k) => ({ ...s, sector: -1, rel: W > 1 ? (k / (W - 1)) ** 1.3 * span : 0, relT: 0, state: k === 0 ? COMMITTED : PENDING, groups: [], pend: [], contactT: 0, left: 0, depth: 0 }));
+    const waves = sum.map((s, k) => ({ ...s, sector: -1, rel: W > 1 ? (k / (W - 1)) ** 1.3 * span : 0, relT: 0, state: k === 0 ? COMMITTED : PENDING, groups: [], pend: [], contactT: 0 }));
     let reserveN = 0, cmdReserve = 0;
     for (const g of reserve) {
       const d = UNITS[U[g.type]], n = g.count * this._per(d);
       waves[g.phase].groups.push(g);
-      waves[g.phase].depth = Math.max(waves[g.phase].depth, -(g.x - (g.hd || 0)));
-      waves[g.phase].left += n;
       reserveN += n;
       if (d.cmd) cmdReserve += g.count;
       this.count[ORC] += n;
@@ -55,7 +56,7 @@ export const directorMethods = {
     let front = 0;
     for (const g of groups) if (g.team === ORC && g.phase === 0 && g.x > front) front = g.x;
     waves[0].contactT = Math.max(0, (this.map.wallJoin.x - 250 - front) / APPROACH);
-    this.dir = { W, waves, cur: 0, reserveN, cmdReserve, lull: false, lullS: 0, contact: false, aimY: -1, lossMark: null };
+    this.dir = { W, waves, cur: 0, reserveN, cmdReserve, lull: false, lullS: 0, contact: false, lossMark: null };
   },
 
   _director() {
@@ -67,7 +68,7 @@ export const directorMethods = {
       const w = d.waves[k];
       if (w.state !== ARRIVING) continue;
       const p = w.pend;
-      while (p.length && p[p.length - 1].t <= this.time) this._arrive(w, p.pop().g);
+      while (p.length && p[p.length - 1].t <= this.time) this._arrive(p.pop().g);
       if (!p.length) w.state = COMMITTED;
     }
     // how much of what is on the field is still fighting
@@ -93,31 +94,29 @@ export const directorMethods = {
         next.sector = plan.main;
         const note = this._wlAdapt(next);
         const where = next.sector >= 0 ? ` · ${this.sectors[next.sector].short}` : '';
-        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.centre, true);
+        this._alert(null, 0, `${next.name} forming${where}${note}`, 'warn', AP.alertX, next.sector >= 0 ? this.sectors[next.sector].y : AP.center, true);
       }
     } else if (next.state === FORMING && this.time >= next.relT) {
       next.state = ARRIVING; next.relT = this.time; d.cur++;
-      d.aimY = next.sector >= 0 ? this.sectors[next.sector].y : -1;
       d.lossMark = this.loss[ORC].slice();
       const groups = this._wlEscorts(next.groups);
-      // each rank comes over the edge when it would have marched that far; the warlord also holds the
-      // quicker formations back so that the wave reaches the wall together
+      // each rank comes over the edge when it would have marched that far
       // (the wave closes up again at its forming-up line and goes in from there together: warlord.js _wlForm)
       next.pend = groups.map((g) => ({ g, t: this.time + Math.max(0, -(g.x + (g.hd || 0))) / MARCH })).sort((a, b) => b.t - a.t);
       next.contactT = this.time + Math.max(20, (this.defBox[0] - 240 - EDGE) / APPROACH) + (allIn ? 0 : 30);
-      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.centre, true);
+      this._alert(null, 0, `Wave ${next.k + 1} of ${d.W} · ${next.name}`, 'bad', AP.alertX, AP.center, true);
     }
   },
 
   /** Bring one reserve formation onto the field at the valley mouth. */
-  _arrive(w, g) {
+  _arrive(g) {
     const d = this.dir, def = UNITS[U[g.type]], per = this._per(def);
     const got = g.count > 0 ? this._spawnGroup(g, EDGE + groupBounds(g).hd, true) : 0;
     // anything that found no room to form up never arrives
     const short = (g.count - got) * per;
     if (short > 0) { this.count[ORC] -= short; this.initial[ORC] -= short; }
     this.count[ORC] -= got * per; // spawn() counted them again
-    d.reserveN -= g.count * per; w.left -= g.count * per;
+    d.reserveN -= g.count * per;
     if (def.cmd) d.cmdReserve -= g.count;
   },
 
@@ -148,13 +147,13 @@ export const directorMethods = {
       }
     }
     const y0 = this.map.wallJoin.y, y1 = this.map.wallTop.y, lo = this.loss, mark = d ? d.lossMark : null;
-    const cw = WORLD_W / 16, ch = WORLD_H / 16;
+    const cw = OW, ch = OH; // (the grid losses are counted on)
     for (let cy = 0; cy < ch; cy++) {
-      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * 16 - y0) / (y1 - y0)) * 3)));
-      for (let cx = (AP.bled[0] / 16) | 0; cx < cw; cx++) {
+      const q = Math.max(0, Math.min(2, Math.floor((((cy + 0.5) * OCS - y0) / (y1 - y0)) * 3)));
+      for (let cx = (AP.bled[0] / OCS) | 0; cx < cw; cx++) {
         const c = cy * cw + cx;
         fell[q] += lo[DEF][c];
-        if (cx * 16 < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
+        if (cx * OCS < AP.bled[1]) bled[q] += lo[ORC][c] - (mark ? mark[c] : 0);
       }
     }
     const mx = (a) => Math.max(1, a[0], a[1], a[2]);
@@ -173,7 +172,8 @@ export const directorMethods = {
     if (!d || d.reserveN <= 0) return;
     this.stats.fled += d.reserveN; this.count[ORC] -= d.reserveN;
     d.reserveN = 0; d.cmdReserve = 0;
-    for (const w of d.waves) { w.groups = []; w.pend = []; w.left = 0; if (w.state !== COMMITTED) w.state = COMMITTED; }
+    for (const w of d.waves) { w.groups = []; w.pend = []; if (w.state !== COMMITTED) w.state = COMMITTED; }
+    d.waves.length = d.cur + 1; // (the waves that will not come now: waveInfo has no next one to count down to. d.W keeps the HUD's pips)
   },
 
   /** Attackers actually on the field. */
@@ -181,7 +181,8 @@ export const directorMethods = {
 
   /**
    * What the HUD needs to know about the assault:
-   *   { W, k, name, phase: 'approach'|'engaged'|'lull'|'last', eta, reserve, next: { name, note, in, forming } | null }
+   *   { W, k, name, phase: 'approach'|'engaged'|'lull'|'last', reserve, sector, next: { name, in, forming, sector } | null }
+   * (`sector` is the sector record the wave's main effort is aimed at, or null; `in` is seconds until the next wave steps off.)
    */
   waveInfo() {
     const d = this.dir;
@@ -190,9 +191,9 @@ export const directorMethods = {
     const approaching = this.time < w.contactT && (w.k > 0 || !d.contact); // stragglers of the last wave do not count as contact
     const phase = approaching ? 'approach' : d.lull ? 'lull' : !nx && w.state === COMMITTED && !d.contact ? 'last' : 'engaged';
     return {
-      W: d.W, k: w.k, name: w.name, phase, eta: Math.max(0, w.contactT - this.time), reserve: d.reserveN, lullS: d.lullS,
+      W: d.W, k: w.k, name: w.name, phase, reserve: d.reserveN,
       sector: w.sector >= 0 ? this.sectors[w.sector] : null,
-      next: nx ? { name: nx.name, note: nx.note, forming: nx.state === FORMING, sector: nx.sector >= 0 ? this.sectors[nx.sector] : null, in: Math.max(0, (nx.state === FORMING ? nx.relT : nx.rel) - this.time) } : null,
+      next: nx ? { name: nx.name, forming: nx.state === FORMING, sector: nx.sector >= 0 ? this.sectors[nx.sector] : null, in: Math.max(0, (nx.state === FORMING ? nx.relT : nx.rel) - this.time) } : null,
     };
   },
 };

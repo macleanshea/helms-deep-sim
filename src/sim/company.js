@@ -15,21 +15,23 @@
 // fights for himself (the press at a ladder's foot is a crowd, as it should be).
 //
 // Modes: 0 no formation (singles, engines, trolls, captains), 1 marching, 2 loose (every man for
-// himself), 3 standing (halted in ranks at a stand-off: crossbows at volley range).
+// himself), 3 standing (halted in ranks: crossbows at volley range, or any company held at its wave's forming-up line).
 //
 // Why: a path field sends every man down the one cheapest path, and a company following it collapses
 // into a single file within a hundred meters. That is not how a host crosses a field, and it makes
 // the horde a far better target than it should be.
 
-import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H } from '../config.js';
+import { CELL, GW, GH, DT, ORC, T, OB, UNITS, U, R, WORLD_W, WORLD_H, SHIELD_PACE, CAP_PACE } from '../config.js';
 import { N_WALL } from '../map.js';
+import { MAXG, G_ROUT } from './morale.js';
+import { S_MOVE, S_ACT, S_DONE, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH } from './sim.js'; // (sim.js imports this module: use these inside functions only)
+import { SEC_GATE, SEC_RING } from './warlord.js'; // (inside functions only, too: warlord.js imports sim.js)
 
-const MAXG = 4096;
 export const F_NONE = 0, F_MARCH = 1, F_LOOSE = 2, F_STAND = 3;
 const LOOSE_AT = 55;        // a company breaks ranks this far from its aim (m)
+const ROLL_MAX = 20;        // the most one man counts for in the roll-call, however far behind his place he is (m)
 const VOLLEY_AT = 84;       // crossbows halt this far from what they mean to shoot at
 const SIGHT = 420;          // how far off a company makes out troops standing in the open
-const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS; // the defender grid (must match sim.js)
 const TR = 128, TS = 1.5;   // (TR a power of two) the trail the front rank leaves: up to TR points, one every TS meters walked (192 m)
 const COLUMN = 4;           // on the approach march a company is this many files either side of its middle (eight abreast)
 const DEPLOY = 120;         // it deploys from column into line over the last this many meters before its forming-up line
@@ -42,7 +44,8 @@ export const companyMethods = {
     this.gHalfW = f(); this.gHalfW0 = f(); this.gDepth = f(); this.gDepth0 = f(); this.gWLim = f().fill(1e9); this.gShift = f();
     this.gAimX = f().fill(-1); this.gAimY = f(); this.gAimU = f().fill(-1); this.gStand = f(); this.gSpd = f(); this.gPace = f().fill(1); this.gDress = f().fill(1); this.gSeenD = f().fill(1e9);
     this.gWaitT = f(); this.gFormT = f(); this.gFireT = f(); this.gSeenT = f().fill(-100); this.gHold = new Uint8Array(MAXG); this.gStallT = f().fill(-1);
-    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick)
+    // roll-call of the men in ranks: how far behind their places they are, on average (this tick / last tick); one man's
+    // share is at most ROLL_MAX, so that a straggler far behind (boxed in, or cut off) does not halt his whole company
     this.fAcc = f(); this.fN = new Int32Array(MAXG); this.fAccF = f(); this.fNF = new Int32Array(MAXG); this.gLag = f();
     this.fu = new Float32Array(this.alive.length); this.fv = new Float32Array(this.alive.length);
     this.gapX = new Float32Array(this.alive.length); this.gapY = new Float32Array(this.alive.length); this.gapT = new Float32Array(this.alive.length);
@@ -53,11 +56,8 @@ export const companyMethods = {
   /** Where the front rank was `b` meters of marching ago, and which way it faced: result in _tpx, _tpy, _thx, _thy. */
   _trailAt(g, b) {
     const T = this.gTrail[g], n = this.gTrN[g];
+    if (!T || !n) { const hx = this.gHx[g], hy = this.gHy[g]; this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
     let px, py, hx, hy;
-    if (!T || !n || b <= 0) {
-      hx = this.gHx[g]; hy = this.gHy[g];
-      if (!T || !n) { this._tpx = this.gAx[g] - hx * b; this._tpy = this.gAy[g] - hy * b; this._thx = hx; this._thy = hy; return; }
-    }
     const H = this.gTrH[g], s0 = this.gTrS[g];
     if (b <= s0) {
       // between the front rank now and the last point it left
@@ -86,10 +86,11 @@ export const companyMethods = {
     if (this.gTrS[g] < TS && this.gTrN[g]) return;
     let T = this.gTrail[g];
     if (!T) T = this.gTrail[g] = new Float32Array(TR * 4);
-    const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4;
-    T[k] = this.gAx[g]; T[k + 1] = this.gAy[g]; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
+    // (the point goes where the front rank crossed the TS mark, not where it stands a step past it: _trailAt counts TS between points)
+    const H = this.gTrH[g] = (this.gTrH[g] + 1) & (TR - 1), k = H * 4, over = this.gTrN[g] ? this.gTrS[g] - TS : 0;
+    T[k] = this.gAx[g] - this.gHx[g] * over; T[k + 1] = this.gAy[g] - this.gHy[g] * over; T[k + 2] = this.gHx[g]; T[k + 3] = this.gHy[g];
     if (this.gTrN[g] < TR) this.gTrN[g]++;
-    this.gTrS[g] = 0;
+    this.gTrS[g] = over;
   },
 
   /** Is a unit of this kind drawn up in a company? */
@@ -106,7 +107,7 @@ export const companyMethods = {
     const a = new Float32Array(n), p = new Float32Array(n);
     let a0 = 1e9, a1 = -1e9;
     for (let k = 0; k < n; k++) { const dx = pos[k * 2] - cx, dy = pos[k * 2 + 1] - cy; a[k] = dx * ux + dy * uy; p[k] = -dx * uy + dy * ux; if (a[k] < a0) a0 = a[k]; if (a[k] > a1) a1 = a[k]; }
-    const nc = Math.ceil(n / max), front = Math.min(max, 110) / 5 * d.spacing;
+    const nc = Math.ceil(n / max), front = max / 5 * d.spacing;
     const across = Math.max(1, Math.min(nc, Math.round((a1 - a0) / front))), deep = Math.ceil(nc / across);
     ids.sort((i, j) => a[i] - a[j] || i - j);
     const out = [];
@@ -174,7 +175,7 @@ export const companyMethods = {
     return true;
   },
 
-  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. Result point in _ndx/_ndy. */
+  /** The nearest of the garrison's troops standing on open ground (not on a wall) within r of x,y: the square of the distance, or 1e12. */
   _groundDefNear(x, y, r) {
     const b = this.defBox;
     if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return 1e12;
@@ -187,7 +188,7 @@ export const companyMethods = {
       for (let q = j; q >= 0; q = this.cnext[q]) {
         if (this.el[q] || !this.alive[q]) continue;
         const dx = this.x[q] - x, dy = this.y[q] - y, d2 = dx * dx + dy * dy;
-        if (d2 < bd) { bd = d2; this._ndx = this.x[q]; this._ndy = this.y[q]; found = true; }
+        if (d2 < bd) { bd = d2; found = true; }
         break; // one man of a cell stands for the rest of it
       }
     }
@@ -236,8 +237,8 @@ export const companyMethods = {
         const u = this.gAimU[g] >= 0 ? this.gAimU[g] : 0.5, n3 = N_WALL / 3;
         const s = this.segs[Math.min(N_WALL - 1, Math.floor(f.sector * n3 + u * n3))];
         ax = s.ox; ay = s.oy;
-      } else if (f.sector === 3) { const s = this.segs[this.map.GATE]; ax = s.ox; ay = s.oy; }
-      else if (f.sector === 5) {
+      } else if (f.sector === SEC_GATE) { const s = this.segs[this.map.GATE]; ax = s.ox; ay = s.oy; }
+      else if (f.sector === SEC_RING) {
         // up the ring by lashed ladders: a foot of the rock each, the crossbows halting closer to cover the climb
         const q = this._ringAim(g) || this._ringMid(); ax = q.x; ay = q.y; stand = volley ? 80 : 0; // (inside a Hold to 75 m garrison's reserve)
       } else { const q = this._postFoot(); ax = q.x; ay = q.y; stand = 0; }
@@ -288,7 +289,7 @@ export const companyMethods = {
       this._companyAim(g, d);
       if (this._groundDefNear(cx, cy, 70) < 1e11) return;
       if (this.gAimX[g] >= 0 && Math.hypot(this.gAimX[g] - cx, this.gAimY[g] - cy) < this.gStand[g] + 110) return;
-      this.gForm[g] = F_MARCH; this._reanchor(g);
+      this.gForm[g] = F_MARCH; this._reanchor(g); this.aimDirty = true; // (loose, it had no part in the last share-out of the frontage)
       return;
     }
     this._companyAim(g, d);
@@ -311,7 +312,7 @@ export const companyMethods = {
       if (!go) {
         const fo = this.gForce[g];
         for (const e of this.engines) {
-          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== 2 && this.state[e] !== 3)) continue;
+          if (!this.alive[e] || !this.isLadder(e) || this.gForce[this.grp[e]] !== fo || (this.state[e] !== S_ACT && this.state[e] !== S_DONE)) continue;
           if ((this.x[e] - x) ** 2 + (this.y[e] - y) ** 2 < 22500) { go = true; break; }
         }
       }
@@ -342,7 +343,7 @@ export const companyMethods = {
     // keeps the leader's pace; it never stops dead behind a company that is moving. Crossbows and berserkers, who are
     // told to keep behind the leading shields, never hold up the companies that lead them.
     let pace = 1;
-    const Hx = this.gHx[g], Hy = this.gHy[g], tg = this.gType[g], myV = Math.max(1, d.speed);
+    const Hx = this.gHx[g], Hy = this.gHy[g], myV = Math.max(1, d.speed);
     for (let h = 0; h < this.ng; h++) {
       if (h === g || this.gForm[h] !== F_MARCH || !this.gAlive[h] || this.gFree[h]) continue;
       if (this.gCapX[h] < 1e8 && this.gCapX[g] > 1e8) continue;
@@ -360,7 +361,6 @@ export const companyMethods = {
       const p = gap < 1 ? Math.min(lead, 0.2) : lead;
       if (p < pace) pace = p;
     }
-    void tg;
     this.gPace[g] = pace;
   },
 
@@ -375,7 +375,7 @@ export const companyMethods = {
       ladOf.fill(-1, 0, wl.forces.length);
       const lmin = UNITS[U.ladder].crew.min;
       for (const e of this.engines) {
-        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== 1 || this.crewPts[e] < lmin) continue;
+        if (this.type[e] !== U.ladder || !this.alive[e] || this.state[e] !== S_MOVE || this.crewPts[e] < lmin) continue;
         const k = this.aux2[e], fi = this.gForce[this.grp[e]];
         if (k < 0 || fi < 0) continue;
         const r = Math.hypot(this.segs[k].ox - this.x[e], this.segs[k].oy - this.y[e]);
@@ -411,10 +411,10 @@ export const companyMethods = {
       fAcc[g] = 0; fN[g] = 0; fAccF[g] = 0; fNF[g] = 0;
       if (!this.gAlive[g] || this.gTeam[g] !== ORC) continue;
       // broken, ordered back or held in reserve: the men act for themselves, and the box is put round them again after
-      if (this.gState[g] >= 2 || this.gOrder[g]) { this.gFree[g] = 1; continue; }
+      if (this.gState[g] >= G_ROUT || this.gOrder[g]) { this.gFree[g] = 1; continue; }
       if (this.gFree[g]) { this.gFree[g] = 0; if (fm !== F_LOOSE) { this.gForm[g] = F_MARCH; this._reanchor(g); } }
       if ((this.tick + g) % 5 === 0) this._companyThink(g);
-      if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; continue; }
+      if (this.gForm[g] !== F_MARCH) { this.gSpd[g] = 0; this.gStallT[g] = -1; continue; } // (a halt ends a stall: the clock starts again when it marches on)
       if (this.time < this.gWaitT[g]) { this.gSpd[g] = 0; continue; }
       const d = UNITS[this.gType[g]];
       // --- wheel toward the wanted heading, no faster than the outer flank can run
@@ -451,7 +451,7 @@ export const companyMethods = {
       const pin = this.gPin[g];
       if (pin) v *= d.cav ? (pin === 2 ? 0.6 : 0.85) : this.gShield[g] ? (pin === 2 ? 0.75 : 0.9) : pin === 2 ? 0.3 : 0.65;
       if (this.gConf[g] > this.time) v *= 0.3;
-      if (this.gShield[g]) v *= 0.7; else if (this.gAx[g] > this.gCapX[g] && v > 3.3) v = 3.3;
+      if (this.gShield[g]) v *= SHIELD_PACE; else if (this.gAx[g] > this.gCapX[g] && v > CAP_PACE) v = CAP_PACE;
       if (toLine > 0 && this.gCol[g]) v *= 0.85; // (the approach march: a pace the rear of a column can keep up with)
       if (toLine < 0) this.gCol[g] = 0; // (deployed: it stays in line)
       v *= this.gPace[g] * this.gDress[g] * turn;
@@ -488,8 +488,9 @@ export const companyMethods = {
     const hx = this._thx, hy = this._thy;
     const ex = this._tpx - hy * u - x, ey = this._tpy + hx * u - y;
     const along = ex * hx + ey * hy;
-    this.fAcc[g] += along; this.fN[g]++;
-    if (this.fv[i] < 0.34) { this.fAccF[g] += along; this.fNF[g]++; }
+    const roll = along > ROLL_MAX ? ROLL_MAX : along;
+    this.fAcc[g] += roll; this.fN[g]++;
+    if (this.fv[i] < 0.34) { this.fAccF[g] += roll; this.fNF[g]++; }
     const av = this.gSpd[g];
     let vx = hx * av + ex * 0.8, vy = hy * av + ey * 0.8;
     const vm = Math.sqrt(vx * vx + vy * vy), lim = vmax * 1.22;
@@ -507,7 +508,7 @@ export const companyMethods = {
       // (he is still on the roll: counted as behind his place by as much as he is)
       const u = this.fu[i] * this.gHalfW[g], v = this.fv[i] * this.gDepth[g];
       const al = (this.gAx[g] - hy * u - hx * v - x) * hx + (this.gAy[g] + hx * u - hy * v - y) * hy;
-      this.fAcc[g] += al; this.fN[g]++;
+      this.fAcc[g] += al > ROLL_MAX ? ROLL_MAX : al; this.fN[g]++;
     } else this._formDir(i, g, x, y, vmax);
     const blk = this._move(i, this.fdx, this.fdy, this.fsp, d.sz, 0);
     if (this.fsp === 0 && ((this.tick + i) & 7) === 0) {
@@ -530,19 +531,18 @@ export const companyMethods = {
       if (gx < 1 || gy < 1 || gx >= GW - 1 || gy >= GH - 1) continue;
       const c = gy * GW + gx;
       if ((this.ob[c] & OB.WIRE) || this.mtype[c] === T.CLIFF || this.elev[c]) continue;
-      // a cell of the belt's own line that stands open: wire on both sides of it along the belt, or cut wire's place
+      // an open cell beside the belt's wire (a cell of its line that stands open, or the place of wire already cut)
       const n = ((this.ob[c - 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c + 1] & OB.WIRE) ? 1 : 0) + ((this.ob[c - GW] & OB.WIRE) ? 1 : 0) + ((this.ob[c + GW] & OB.WIRE) ? 1 : 0);
       if (!n) continue;
       const px = gx * CELL + 2, py = gy * CELL + 2, fx = px - x, fy = py - y;
       if (fx * hx + fy * hy < -1) continue; // not behind him
       const dd = fx * fx + fy * fy;
-      if (dd < bd && ((ox * ox + oy * oy) > 0)) { bd = dd; best = c; }
+      if (dd < bd) { bd = dd; best = c; }
     }
-    if (best < 0) return false;
+    if (best < 0) return;
     // (it must lead on: the cell beyond it, the way he is going, is open too)
     const gx = best % GW, gy = (best / GW) | 0, qx = gx + Math.round(hx), qy = gy + Math.round(hy), q = qy * GW + qx;
-    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return false;
+    if (qx < 0 || qy < 0 || qx >= GW || qy >= GH || (this.ob[q] & OB.WIRE)) return;
     this.gapX[i] = gx * CELL + 2 + hx * 3; this.gapY[i] = gy * CELL + 2 + hy * 3; this.gapT[i] = this.time + 7;
-    return true;
   },
 };

@@ -11,7 +11,7 @@ import { MeshBuilder } from './mesh.js';
 import { dim } from './models/figure.js';
 import { MAT } from './materials.js';
 import { KEEP, N_WALL, N_RING, WALL_HALF } from '../map.js';
-import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP } from '../config.js';
+import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP, T } from '../config.js';
 
 const STONE = [0.56, 0.55, 0.52], STONE_LT = [0.66, 0.65, 0.61], STONE_DK = [0.42, 0.41, 0.39], PAVE = [0.5, 0.48, 0.44];
 const CORE = [0.31, 0.29, 0.27]; // rubble core exposed where masonry has been torn away
@@ -130,7 +130,8 @@ function rubble(m, map, s) {
 }
 
 /** Raised roadway along a sampled path, with retaining walls, a coped parapet and piers; it ends on the ground at its foot. */
-function ramp(m, map, line, half, zOf, base, rail) {
+function ramp(m, map, line, half, zOf) {
+  const base = -3;   // the height the retaining walls and their buttresses are carried down to
   const pts = [];
   for (let i = 0; i < line.length; i += 3) pts.push(line[i]);
   if (pts[pts.length - 1] !== line[line.length - 1]) pts.push(line[line.length - 1]);
@@ -151,7 +152,7 @@ function ramp(m, map, line, half, zOf, base, rail) {
       // battered retaining wall, all the way down the roadway: its edge never hangs in the air, however little it stands above the ground
       m.quadC([p[0] + a.nx * sd * BAT, p[1] + a.ny * sd * BAT, base], [q[0] + b.nx * sd * BAT, q[1] + b.ny * sd * BAT, base], [q[0], q[1], zb], [p[0], p[1], za], cen, dk, dk, STONE_DK, STONE_DK);
       // (below WAY_STEP the roadway is stepped onto from the ground: no parapet there)
-      if (!rail || Math.min(a.z - map.terrZ(p[0], p[1]), b.z - map.terrZ(q[0], q[1])) <= WAY_STEP) continue;
+      if (Math.min(a.z - map.terrZ(p[0], p[1]), b.z - map.terrZ(q[0], q[1])) <= WAY_STEP) continue;
       const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), ox = (-dy / L), oy = dx / L;
       const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], zm = (a.z + b.z) / 2, dz = (b.z - a.z) / 2;
       m.frameBox([mid[0], mid[1], zm + 0.5], [dx / 2, dy / 2, dz], [ox * 0.32, oy * 0.32, 0], [0, 0, 0.5], STONE_LT);
@@ -476,8 +477,10 @@ function topLeans(prop, axis) {
  */
 function hornTower(m, x, y, r, z0, zt) {
   const n = 8, zb = zt - 11, rt = r * 0.74; // zb: the belfry floor
+  // (the eight sides are turned half a side, corners at 22.5 degrees and every 45 after: a face, not a corner, looks down each axis and diagonal, where the loops and buttresses stand)
+  const TURN = { capA: false, a0: Math.PI / 8, a1: TAU + Math.PI / 8 };
   m.lathe([[r + 3.2, z0 - 3], [r + 0.5, z0 + 9], [r + 0.5, z0 + 9], [r + 0.9, z0 + 9.3], [r + 0.9, z0 + 9.9], [r + 0.4, z0 + 10.2], [r + 0.4, z0 + 10.2],
-    [rt, zb - 2.4], [rt, zb - 2.4], [rt + 0.9, zb - 1.2], [rt + 0.9, zb], [rt + 0.9, zb], [0, zb, PAVE]], n, STONE, Math.PI / 8, [x, y, 0], 'z', { capA: false });
+    [rt, zb - 2.4], [rt, zb - 2.4], [rt + 0.9, zb - 1.2], [rt + 0.9, zb], [rt + 0.9, zb], [0, zb, PAVE]], n, STONE, 0, [x, y, 0], 'z', TURN);
   // four buttresses on the diagonals, climbing most of the way to the belfry
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
@@ -498,9 +501,9 @@ function hornTower(m, x, y, r, z0, zt) {
     const am = a + TAU / 16, cm = Math.cos(am), sm = Math.sin(am), ra = rp * Math.cos(Math.PI / 8);
     m.frame([x + cm * ra, y + sm * ra, zb + 6.3], [cm, sm], [-sm, cm], () => { m.box(0, 0, 0.55, 1.2, rp * 0.78, 0.9, STONE); m.box(0, -rp * 0.26, -0.2, 1.1, 0.8, 0.9, STONE); m.box(0, rp * 0.26, -0.2, 1.1, 0.8, 0.9, STONE); });
   }
-  m.lathe([[rp + 0.9, zb + 7.2], [rp + 1.3, zb + 7.6], [rp + 1.3, zb + 8.4], [rp + 1.3, zb + 8.4], [0, zb + 8.6, PAVE]], n, STONE, Math.PI / 8, [x, y, 0], 'z', { capA: false });
+  m.lathe([[rp + 0.9, zb + 7.2], [rp + 1.3, zb + 7.6], [rp + 1.3, zb + 8.4], [rp + 1.3, zb + 8.4], [0, zb + 8.6, PAVE]], n, STONE, 0, [x, y, 0], 'z', TURN);
   for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; m.box(x + Math.cos(a) * (rp + 0.95), y + Math.sin(a) * (rp + 0.95), zb + 9.2, 0.7, 1.1, 1.3, STONE_LT, 0, a); }
-  m.withMat(MAT.SLATE, () => m.lathe([[rp * 0.7, zb + 8.6], [rp * 0.35, zb + 10.4], [0, zb + 11]], 8, SLATE, Math.PI / 8, [x, y, 0], 'z', { capA: false }));
+  m.withMat(MAT.SLATE, () => m.lathe([[rp * 0.7, zb + 8.6], [rp * 0.35, zb + 10.4], [0, zb + 11]], 8, SLATE, 0, [x, y, 0], 'z', TURN));
   // the horn: a long dark trumpet, its mouth toward the valley (west)
   m.withMat(MAT.IRON, () => { m.tube([x + rt * 0.5, y, zb + 2.6], [x - rt * 0.2, y, zb + 2.9], 0.22, 0.4, 8, [0.3, 0.22, 0.1]); m.tube([x - rt * 0.2, y, zb + 2.9], [x - rt - 1.4, y, zb + 3.5], 0.4, 1.25, 10, [0.34, 0.25, 0.11]); });
   m.withMat(MAT.EMIT, () => m.sphere([x, y, zb + 4.6], 0.5, dim(LAMP, 0.9), 0, 8, 5));
@@ -569,7 +572,7 @@ function hallArcade(m, map, t, front = null) {
         m.quadC([-D + 0.02, y - r, z0 + 0.02], [0, y - r, z0 + 0.02], [0, y + r, z0 + 0.02], [-D + 0.02, y + r, z0 + 0.02], [-D / 2, y, z0 - 5], dim(warm, 0.5), dim(warm, 0.18), dim(warm, 0.18), dim(warm, 0.5));   // light on the threshold
       });
     };
-    for (let k = 0; k < bays; k++) opening((k + 0.5 - bays / 2) * bw, bw * 0.62, bw, 1.0, H - 6.6 - 1.0 + 1.0, H, k % 3 !== 2);
+    for (let k = 0; k < bays; k++) opening((k + 0.5 - bays / 2) * bw, bw * 0.62, bw, 1.0, H - 6.6, H, k % 3 !== 2);
     m.box(0.12, 0, H - 0.3, 0.5, L + 3.2, 0.5, STONE_LT);                    // string course between the stories
     // the upper story: a gallery of smaller arches under the eaves
     const nb2 = bays * 2, bw2 = L / nb2;
@@ -577,7 +580,6 @@ function hallArcade(m, map, t, front = null) {
     m.box(0.3, 0, HR0 + 0.25, 1.3, L + 3.6, 0.5, STONE_LT);                  // cornice
     for (const sd of [-1, 1]) m.box(0.2, sd * (L / 2 + 0.75), HR0 / 2, 1.6, 1.5, HR0 + 1.5, STONE_LT);     // end piers
     }
-    const HR = H + H2;
     // the mountain closes round it: shoulders of rock either side of the front and over its roof, so only the face shows
     m.withMat(MAT.ROCK, () => {
       const ROCKC = [0.4, 0.39, 0.36];
@@ -592,14 +594,15 @@ function hallArcade(m, map, t, front = null) {
       for (let k = 0; k < 8; k++) lump(-5 - rnd() * 9, (k / 7 - 0.5) * (L + 12), HR0 + 5 + rnd() * 6, 5.5 + rnd() * 4.5);
     });
     // the roof: a slate pent climbing back until the mountain takes it (the sculpted front has its own)
-    if (!front) m.withMat(MAT.SLATE, () => m.prism([[0.9, -L / 2 - 1.7, HR + 0.5], [0.9, L / 2 + 1.7, HR + 0.5], [-34, L / 2 + 1.7, HR + 14], [-34, -L / 2 - 1.7, HR + 14]], [[0.9, -L / 2 - 1.7, HR + 0.8], [0.9, L / 2 + 1.7, HR + 0.8], [-34, L / 2 + 1.7, HR + 14.3], [-34, -L / 2 - 1.7, HR + 14.3]], SLATE));
+    if (!front) m.withMat(MAT.SLATE, () => m.prism([[0.9, -L / 2 - 1.7, HR0 + 0.5], [0.9, L / 2 + 1.7, HR0 + 0.5], [-34, L / 2 + 1.7, HR0 + 14], [-34, -L / 2 - 1.7, HR0 + 14]], [[0.9, -L / 2 - 1.7, HR0 + 0.8], [0.9, L / 2 + 1.7, HR0 + 0.8], [-34, L / 2 + 1.7, HR0 + 14.3], [-34, -L / 2 - 1.7, HR0 + 14.3]], SLATE));
   });
 }
 
 /**
  * Where the watch fires burn: braziers along the wall walks, on the bastions and gatehouse, round the rims of the
- * inner courts, and at the feet of the stairs. [{ x, y, z }] with z the height of the floor each stands on. The
- * renderer lights the stone, the ground and the men round them from the same list.
+ * inner courts, and at the feet of the stairs. [{ x, y, z }] with z the height of the floor each stands on, and `seg`
+ * on those of the Deeping Wall's walk: the wall section each stands on and falls with. The renderer lights the stone,
+ * the ground and the men round them from the same list.
  */
 export function torchSites(map) {
   const out = [], R = KEEP.r, segs = map.segments;
@@ -612,15 +615,15 @@ export function torchSites(map) {
   const g = segs[map.GATE];
   for (const f of map.flanks) { const u = (f.u0 + f.u1) / 2 + 1, v = ((f.v0 + f.v1) / 2) * f.sd; out.push({ x: g.x + g.nx * u + g.tx * v, y: g.y + g.ny * u + g.ty * v, z: RING_TOP }); }
   for (const sd of [-1, 1]) out.push({ x: g.x - g.nx * 9 + g.tx * 6 * sd, y: g.y - g.ny * 9 + g.ty * 6 * sd, z: PLATEAU_Z });   // inside the gate
-  for (let k = 1; k < N_WALL; k += 4) { const sg = segs[k]; if (sg.valid) out.push({ x: sg.x - sg.nx * (WALL_HALF - 0.9), y: sg.y - sg.ny * (WALL_HALF - 0.9), z: WALL_H }); }
+  for (let k = 1; k < N_WALL; k += 4) { const sg = segs[k]; if (sg.valid) out.push({ x: sg.x - sg.nx * (WALL_HALF - 0.9), y: sg.y - sg.ny * (WALL_HALF - 0.9), z: WALL_H, seg: k }); }
   for (const [t, step, tier] of [[KEEP.t1, 36, 1], [KEEP.t2, 60, 2]]) {
     for (let a = 10; a < 360; a += step) {
       const x = t.x + Math.cos(a * DEG) * (t.r - 1.6), y = t.y + Math.sin(a * DEG) * (t.r - 1.6);
-      if (map.tierAt(x, y) === tier && map.type[map.cellOf(x, y)] !== 1) out.push({ x, y, z: t.z });
+      if (map.tierAt(x, y) === tier) out.push({ x, y, z: t.z });
     }
   }
   for (const st of map.stairs) { const px = -st.dy, py = st.dx; out.push({ x: st.x - st.dx * 1.5 + px * (st.half + 1), y: st.y - st.dy * 1.5 + py * (st.half + 1), z: st.z0 }); }
-  return out.filter((t) => map.type[map.cellOf(t.x, t.y)] !== 1);
+  return out.filter((t) => map.type[map.cellOf(t.x, t.y)] !== T.CLIFF);   // (none stands in the rock)
 }
 
 const GREEN = [0.13, 0.27, 0.16], CREAM = [0.72, 0.68, 0.56];
@@ -681,7 +684,7 @@ function brazier(m, t) {
     m.box(t.x, t.y, t.z + 0.65, 0.12, 0.12, 1.3, IRON);
     m.lathe([[0.1, 1.25], [0.34, 1.55], [0.36, 1.72], [0.3, 1.72]], 8, IRON, 0, [t.x, t.y, t.z], 'z', { capA: false });
   });
-  m.withMat(MAT.EMIT, () => m.lathe([[0.28, 1.68], [0.2, 1.95], [0.07, 2.3], [0, 2.5]], 6, [1.0, 0.56, 0.16], 0.4, [t.x, t.y, t.z], 'z', { capA: false }));
+  m.withMat(MAT.EMIT, () => m.lathe([[0.28, 1.68], [0.2, 1.95], [0.07, 2.3], [0, 2.5]], 6, [1.0, 0.56, 0.16], 0, [t.x, t.y, t.z], 'z', { capA: false }));
 }
 
 /**
@@ -706,10 +709,12 @@ export function buildStructures(map, segs, cache = new Map(), props = null) {
   for (let k = 0; k < N_RING; k++) piece('r' + k, (segs[N_WALL + k].breached ? '1' : '0') + (segs[N_WALL + k].leaves ? 'L' : ''), (m) => ringSection(m, map, segs, k));
   piece('platforms', '', (m) => platforms(m, map));
   piece('dressing', props && props.gatehorse ? 'horses' : '', (m) => dressing(m, map, props));
-  piece('fires', '', (m) => { for (const t of torchSites(map)) brazier(m, t); });
+  // (a brazier on the Deeping Wall goes with its section: the key lists the sections that have taken theirs down)
+  const sites = torchSites(map), fallen = (t) => t.seg != null && segs[t.seg].breached;
+  piece('fires', sites.filter(fallen).map((t) => t.seg).join(), (m) => { for (const t of sites) if (!fallen(t)) brazier(m, t); });
   piece('stairs', '', (m) => stairs(m, map));
   piece('ward', (props && props.horn ? 'tower' : '') + (props && props.hallfront ? 'hall' : ''), (m) => innerWard(m, map, props));
-  piece('ramps', '', (m) => { ramp(m, map, map.causeway, map.causeHalf, map.causeZ, -3, true); ramp(m, map, map.rear, map.rearHalf, map.rearZ, -3, true); });
+  piece('ramps', '', (m) => { ramp(m, map, map.causeway, map.causeHalf, map.causeZ); ramp(m, map, map.rear, map.rearHalf, map.rearZ); });
   for (const s of segs) if (s.breached) piece('x' + s.id, '', (m) => rubble(m, map, s));
   let bytes = 0;
   for (const p of pieces) bytes += p.data.byteLength;

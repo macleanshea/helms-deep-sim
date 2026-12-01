@@ -51,7 +51,7 @@ giving orders.
 - **Sets**:
   - `duel`: 1,200 pts of one defender type against one kind of attack, light and heavy (1x and 2.5x),
     in every setting (1,080 experiments at 3 seeds).
-  - `marginal`: a balanced 1,470 pt garrison on the wall, plus 400 pts of one thing.
+  - `marginal`: a balanced 1,430 pt garrison on the wall, plus 400 pts of one thing.
   - `scale`: 1 to 250 of one type, as a block or a line, against 1.5 times their worth.
   - `threat`: the balanced garrison against equal "threat points" of each kind of attack.
 - **Threat points** (`TP` in the file) give each attacker a rough worth so unlike hordes can be compared;
@@ -61,7 +61,7 @@ giving orders.
 ```bash
 node tools/lab.js                                   # every set, 3 seeds (1,320 experiments, about 8 minutes on 4 cores)
 node tools/lab.js --sets duel --filter wall --md docs/lab/duel.md
-node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot out/dir --by company
+node tools/lab.js --one '{"setting":"open","def":[["rifle",120]],"orc":[["uruk",400]]}' --plot shots/lab --by company
 ```
 
 A new option `aimSector` (in `src/sim/director.js`) pins the horde's main effort so a wall experiment
@@ -109,6 +109,8 @@ New module, mixed into `Sim.prototype`.
   a file 200 m long; each man now stops at his own depth, up to nine deep, closing in on his company's middle.
 - It **waits for its men**: a roll-call each tick measures how far behind their places they are; a
   company whose front rank is held up (at wire, in a defile) slows and stops rather than leaving them.
+  One man counts for at most 20 m (`ROLL_MAX`), so it waits when its front rank or about a third of the
+  company is held, and does not wait for a few stragglers far behind.
 - Companies **keep station**: one does not tread on the heels of a company marching ahead of it, and
   the leading companies of a force **dress** on each other so they arrive abreast.
 - **Frontage is shared out**: the companies bound for a sector are each given their own stretch of its
@@ -117,8 +119,9 @@ New module, mixed into `Sim.prototype`.
 - **Wire is found, not known**: a man in ranks held up at wire looks along it for a gap within a few
   meters (`_gapSeek`) instead of the whole host being routed through the nearest cut.
 - Modes: marching, **loose** (every man for himself: within 55 m of the aim, an enemy at hand, inside
-  the works, or too few to keep ranks), **standing** (crossbows halted at volley range, 84 m; nobody
-  stops to shoot on the march). A loose company re-forms once clear of the fight.
+  the works, or too few to keep ranks), **standing** (halted in ranks: crossbows at volley range, 84 m,
+  nobody stops to shoot on the march; or any company held at its wave's forming-up line). A loose
+  company re-forms once clear of the fight.
 - **Crossbow volleys** (part 5): a crossbow company halted at volley range holds its shot until a ladder of its
   own force is being raised or stands within 150 m of it, then looses at the men at the heads of its force's
   ladders (`_headTarget`) for 10 s; after that each man picks his own target again. (Aimed at the heads for the
@@ -189,11 +192,18 @@ small probes of company state:
     post when above 80% (alert "Platoon going back for ammo");
   - keeps fire discipline by itself: holds to 150 m below 60% ammo and to 75 m below 30% (the player's
     own fire mode still applies, and the closer of the two wins);
-  - goes back to its post after 30 s with nothing to shoot.
-  Auto moves cost a path solve each, so the whole garrison is limited to two a second. On manual, a
+  - goes back to its post after 30 s with nothing to shoot. For a platoon shifted along its wall the 30 s
+    run from when it got to its new stretch (or last fired), not from when it set out, so it does not turn
+    round on arrival (the same holds where a shift on the Hornburg's ring ends on the ground by a door);
+    it stays while six or more attackers are within its weapons' range, while ladders are up against its
+    stretch, or while the shift would send it straight back (its stretch weighed from the post, by the
+    shift's own score, without its men on it); it goes back along the wall walk only, and with a breach in
+    the way it stays and that stretch is its post. A player's order ends the task: an ordered platoon
+    never walks back to its old post.
+  Auto moves cost a path solve each, so the whole garrison is limited to two a look (2 s). On manual, a
   platoon holds the ground it was given.
 - **Remnants** of a platoon that has lost three men in four join the nearest platoon on their level
-  within 30 m.
+  (and in their court of the Hornburg) within 30 m.
 - **Reinforcements** landed by helicopter are one mixed platoon that forms a firing line on landing.
 
 ## 7. Rebalance
@@ -336,7 +346,7 @@ Siege Train it did, by far (about 90% alive against 10%), and on Medium a little
   fight) and heaved up: 14 s and five hands, against 4 s for a ladder. A pair is formed only from ladders that have
   hands to carry them (two or more), within 90 m of each other, of the same force first; the two are carried in
   together, each by the path to its own foot. A ladder left with fewer than two hands for 20 s gives up its pairing
-  and its stretch; a mate that is not closing is given up after 45 s. Men climb it one at a time, a man every 2 s,
+  and its stretch; a mate still not at the foot 45 s after the pair was made is given up. Men climb it one at a time, a man every 2 s,
   10 s up (4 s on a ladder), and 3% of them lose their footing on the way. With four or more on it, each man who
   steps on risks the lashing giving way (5% for each man past three). Defenders lever it off its hooks at half the
   speed of a ladder, and it breaks apart: it is not raised again. Only a near hit breaks its timber.
@@ -464,8 +474,8 @@ assault; rallying as a body) and the crossbow volleys. Also in this part:
 
 **Checks after part 5** (`npm run checks`): 25 of 25 pass. The keep check passes only because the Siege Train's
 fall-back lost one night of three this run (it kept 88% the other two, against 58% holding the wall): that
-fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit); catapults at
-38%; throw-down 6 of 161.
+fall-back is bimodal and still pays, as the owner accepted. Room for everyone peaks at 5 (the limit then; it is 6
+since part 6); catapults at 38%; throw-down 6 of 161.
 
 **Matrix after part 5** (`docs/lab/matrix-part5.txt`, stand-in commander, 3 seeds; part 4 in brackets): First Night
 3/3, 70% (3/3, 80%); Hornburg Garrison 3/3, 41% (2/3, 29%); Three Hundred 1/3, 0% (2/3, 9%); Escalade 3/3, 82%
@@ -473,6 +483,5 @@ fall-back is bimodal and still pays, as the owner accepted. Room for everyone pe
 
 ## 10. Still open
 
-- Crossbows halt at volley range but do not yet time their volleys to the ladders going up.
 - Feints and a visible reserve for the horde; answering a sally.
 - The `rifles` yardstick and the behavior checks are reported in the pull request.

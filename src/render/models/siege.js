@@ -1,35 +1,22 @@
-// The horde's engines: scaling ladders and their crews, the battering ram, catapults and the great
+// The horde's engines: scaling ladders, the battering ram, catapults and the great
 // siege towers. Moving pieces (the ram's log, the catapult's arm, the tower's drawbridge) are part ARM.
 
 import { PART } from '../mesh.js';
 import { MAT } from '../materials.js';
-import { figure, dim } from './figure.js';
+import { dim } from './figure.js';
 import { C } from './legacy.js';
 
 const A = PART.ARM;
-const WOOD = C.wood, WOODD = C.woodDk, IRON = C.iron, IRONL = C.ironLt, SKIN = [0.36, 0.3, 0.25], WHITE = [0.92, 0.9, 0.84], ROPE = [0.55, 0.46, 0.32];
+const WOOD = C.wood, WOODD = C.woodDk, IRON = C.iron, IRONL = C.ironLt, WHITE = [0.92, 0.9, 0.84], ROPE = [0.55, 0.46, 0.32];
 
 /** Length of the lashed ladder's model from its foot to the head of its rails (the renderer stretches it to the span it must reach). */
 export const LASHED_LEN = 24.6;
 
-/** A lightly built Uruk for crews: walks, arms up to whatever it carries or pushes at height z. */
-function crewman(m, x, y, hold = 1.45, reach = 0.25) {
-  m.at(x, y, 0, 0, () => {
-    const J = figure(m, {
-      n: 5, bulk: 1.15, noHead: true, noHands: true,
-      pose: { pelvis: [0, 0, 0.93], chest: [0.05, 0, 1.36], neck: [0.09, 0, 1.52], head: [0.13, 0, 1.64], hipL: [0, 0.125, 0.9], kneeL: [0.06, 0.145, 0.5], ankleL: [0, 0.155, 0.09],
-        shoulderL: [0.06, 0.28, 1.45], elbowL: [0.12 + reach * 0.5, 0.3, (1.45 + hold) / 2 - 0.12], handL: [0.1 + reach, 0.24, hold] },
-      col: { legs: IRON, torso: IRON, arms: SKIN, boots: [0.12, 0.1, 0.09] }, mat: { legs: MAT.HIDE, torso: MAT.IRON }, bareArms: true,
-    });
-    m.withMat(MAT.IRON, () => m.sphere(J.head, [0.13, 0.118, 0.125], IRONL, 0, 6, 3));
-    m.withMat(MAT.PLAIN, () => m.box(J.head[0] + 0.118, 0, J.head[2] + 0.06, 0.02, 0.07, 0.06, WHITE));
-  });
-}
 /** Solid wooden wheel with an iron tire and hub, lying across the frame. */
 function cartWheel(m, x, y, z, r, w, n = 12) {
   m.withMat(MAT.TIMBER, () => m.lathe([[r * 0.94, -w / 2], [r * 0.94, w / 2], [r * 0.94, w / 2], [0, w / 2, dim(WOODD, 0.8)]], n, WOODD, 0, [x, y, z], 'y'));
   m.withMat(MAT.IRON, () => { m.lathe([[r * 0.94, -w * 0.6], [r, -w * 0.6], [r, w * 0.6], [r * 0.94, w * 0.6]], n, IRON, 0, [x, y, z], 'y', { capA: false, capB: false }); m.lathe([[r * 0.22, w / 2], [r * 0.16, w / 2 + 0.1], [0, w / 2 + 0.1]], 8, IRONL, 0, [x, y, z], 'y', { capA: false }); });
-  m.withMat(MAT.IRON, () => { for (let k = 0; k < 4; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); if (k === 1) break; } });
+  m.withMat(MAT.IRON, () => { for (let k = 0; k < 2; k++) { const a = k * 0.785; m.box(x, y + w / 2 + 0.012, z, Math.abs(Math.cos(a)) * r * 1.7 + 0.07, 0.02, Math.abs(Math.sin(a)) * r * 1.7 + 0.07, dim(IRON, 0.9)); } });
 }
 function rungs(m, a, b, half, n, t = 0.035) {
   const ax = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -74,16 +61,7 @@ function ladderBody(m) {
 }
 
 export const siege = {
-  // a twelve-meter ladder carried at shoulder height
-  ladder: {
-    // hip, -, -, -, -, knee, -, -, -, fore-and-aft position of the carriers
-    anim: [0.9, 0, 0, 0, 0, 0.5, 0, 0, 0, 3.6],
-    build: (m) => {
-      ladderBody(m);
-      for (const x of [-3.6, 3.6]) for (const s of [-1, 1]) m.push().scale(1, s, 1) && (crewman(m, x, 0.66, 1.47, 0.02), m.pop());
-    },
-  },
-  // the ladder alone: with crewed engines on, its carriers are soldiers in their own right
+  // a twelve-meter ladder carried at shoulder height (its carriers are soldiers of their own, drawn as such)
   ladderBare: { build: (m) => ladderBody(m) },
   // two ladders lashed end to end, up the Hornburg's ring wall (src/sim/lashed.js). Laid flat along +x from its foot:
   // the renderer pitches it up with the instance's tilt and stretches it (by LASHED_LEN) to reach the parapet. The upper
@@ -118,15 +96,8 @@ export const siege = {
       m.withMat(MAT.IRON, () => { for (const s of [-1, 1]) { m.tube([3.3, s * 0.4, 12.6], [3.95, s * 0.4, 12.75], 0.05, 0.04, 5, IRONL); m.tube([3.95, s * 0.4, 12.75], [4.05, s * 0.4, 12.2], 0.04, 0.02, 5, IRONL); m.box(0.05, s * 0.4, 0.12, 0.3, 0.14, 0.24, IRON); } });
     },
   },
-  ram: {
-    // the log lunges forward on each blow (negative recoil); the crew push at the rear and the front
-    anim: [0.9, 0, 0, 0, -1.3, 0.5, 0, 0, 0, 1.55],
-    build: (m) => {
-      ramBody(m);
-      for (const x of [-1.55, 1.55]) for (const s of [-1, 1]) m.push().scale(1, s, 1) && (crewman(m, x, 0.7, 1.35, 0.3), m.pop());
-    },
-  },
-  ramBare: { anim: [0.9, 0, 0, 0, -1.3, 0.5, 0, 0, 0, 1.55], build: (m) => ramBody(m) },
+  // the ram (its crew are soldiers of their own): the log lunges forward on each blow (negative recoil)
+  ramBare: { anim: [0, 0, 0, 0, -1.3], build: (m) => ramBody(m) },
   catapult: {
     // the arm (part ARM) whips up and over about its axle
     anim: [0, 0.8, 1.45, 1.35, 0],
@@ -145,7 +116,7 @@ export const siege = {
         m.path([[1.5, 0, 1.28], [0.8, 0, 1.45], [-3.2, 0, 2.42]], [0.16, 0.16, 0.1], 6, WOOD, A);
         m.lathe([[0.5, 0], [0.5, 0.28], [0.42, 0.28], [0.36, 0.08], [0, 0.06]], 8, WOODD, A, [-3.35, 0, 2.38]);
       });
-      m.withMat(MAT.ROCK || MAT.PLAIN, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
+      m.withMat(MAT.ROCK, () => m.sphere([-3.35, 0, 2.72], 0.36, C.stone, A, 6, 4));
       m.withMat(MAT.HIDE, () => m.lathe([[0.3, -0.5], [0.34, 0], [0.3, 0.5]], 8, [0.5, 0.42, 0.3], 0, [0.8, 0, 1.45], 'y'));   // the twisted skein
       m.withMat(MAT.IRON, () => {
         m.cbox(1.75, 0, 1.25, 0.8, 1.1, 0.8, 0.05, IRON, A);                                            // counterweight

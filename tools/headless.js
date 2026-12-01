@@ -3,24 +3,35 @@
 //   node tools/headless.js [preset] [maxSeconds] [none|auto]        positional form
 //   node tools/headless.js --preset garrison --seed 3 --policy auto --opt dawn=900 --json
 //
-// Flags: --preset, --seed, --max (seconds), --policy none|auto|dump, --horde n, --opt key=value (repeatable;
-// support.<kind>=n reaches the support table), --json (one summary line, nothing else), --quiet,
-// --verify (run twice and compare state hashes). HORDE=n in the environment still works.
+// Flags: --preset, --seed, --max (seconds), --policy none|auto|dump, --horde n, --garrison ref|rifles|empty
+// (Build challenges; default ref), --opt key=value (repeatable; support.<kind>=n reaches the support table),
+// --json (one summary line, nothing else), --quiet, --verify (run twice and compare the fingerprints, Sim.hash()).
+// HORDE=n in the environment still works.
 import { pathToFileURL } from 'node:url';
 import { buildMap } from '../src/map.js';
 import { buildPreset, horde, forceCost, PRESETS } from '../src/scenarios.js';
 import { scoreBattle } from '../src/score.js';
 import { Sim, FINE_CELL, FINE_W } from '../src/sim/sim.js';
-import { DEF, ORC, UNITS } from '../src/config.js';
+import { DEF, ORC, UNITS, DEFAULT_OPTIONS } from '../src/config.js';
 import { autopilot } from './autopilot.js';
 import { LAYOUT } from '../src/layout.js';
 
 let sharedMap = null;
+/** An error in how the tool was called: its message is the whole story. Any other error is a fault, and wants its stack. */
+const usage = (m) => Object.assign(new Error(m), { usage: true });
+// what --garrison and --opt may name: a misspelling would otherwise play a different battle without a word
+const GARRISONS = ['ref', 'rifles', 'empty'];
+const OPTION_KEYS = Object.keys(DEFAULT_OPTIONS).filter((k) => k !== 'support').concat('aimSector'); // (aimSector: the director reads it, for test battles)
 
 /** Run one battle to its end (or `max` seconds) and return a summary object. */
 export function runBattle(cfg = {}) {
   const { preset = 'garrison', seed = 1, max = 2400, policy = 'none', opts = {}, hordeN = 0, log = null } = cfg;
-  if (!PRESETS.some((p) => p.key === preset)) throw new Error(`unknown preset "${preset}" (try ${PRESETS.map((p) => p.key).join(', ')})`);
+  if (!PRESETS.some((p) => p.key === preset)) throw usage(`unknown preset "${preset}" (try ${PRESETS.map((p) => p.key).join(', ')})`);
+  if (!['none', 'auto', 'dump'].includes(policy)) throw usage(`unknown policy "${policy}" (none, auto, dump)`);
+  if (cfg.garrison && !GARRISONS.includes(cfg.garrison)) throw usage(`unknown garrison "${cfg.garrison}" (${GARRISONS.join(', ')})`);
+  for (const k of Object.keys(opts)) {
+    if (k.startsWith('support.') ? !(k.slice(8) in DEFAULT_OPTIONS.support) : !OPTION_KEYS.includes(k)) throw usage(`unknown option "${k}" (${OPTION_KEYS.join(', ')}, support.${Object.keys(DEFAULT_OPTIONS.support).join('|')})`);
+  }
   const map = sharedMap || (sharedMap = buildMap());
   const setup = buildPreset(map, preset, false, cfg.garrison || 'ref');
   if (hordeN) setup.groups = setup.groups.filter((g) => g.team === DEF).concat(horde(hordeN));
@@ -68,7 +79,7 @@ export function runBattle(cfg = {}) {
     if (sim.time >= next) {
       next += 60;
       const am = sim.ammoLevel(); if (am < ammoMin) ammoMin = am;
-      if (log) log(`t=${sim.time.toFixed(0)}s def=${sim.defCombat} orc=${sim.count[ORC]} fled=${sim.stats.fled} routs=${sim.stats.routs}/${sim.stats.routsDef || 0} ammo=${(am * 100).toFixed(0)}% avg=${(total / sim.tick).toFixed(2)}ms worst=${worst.toFixed(1)}ms`);
+      if (log) log(`t=${sim.time.toFixed(0)}s def=${sim.defCombat} orc=${sim.count[ORC]} fled=${sim.stats.fled} routs=${sim.stats.routs}/${sim.stats.routsDef} ammo=${(am * 100).toFixed(0)}% avg=${(total / sim.tick).toFixed(2)}ms worst=${worst.toFixed(1)}ms`);
     }
   }
   const r = sim.result || { win: null, reason: 'time limit', time: sim.time };
@@ -79,6 +90,7 @@ export function runBattle(cfg = {}) {
   const st = sim.stats;
   let captains = 0;
   for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === ORC && UNITS[sim.type[i]].cmd) captains++;
+  if (sim.dir) captains += sim.dir.cmdReserve; // (captains in waves still to come count, as they do for the horde's morale)
   return {
     preset, seed, policy, win: r.win, reason: r.reason, t: round(r.time, 1), dawn: sim.opt.dawn,
     def0: sim.initial[0], defEnd: sim.defCombat, orc0: sim.initial[1], orcEnd: sim.count[ORC],
@@ -98,39 +110,54 @@ export function runBattle(cfg = {}) {
   };
 }
 
+/**
+ * The one line that says what went wrong, from a child's stderr: the error and its first frame, or the usage message.
+ * (Not the last line: an uncaught error ends with the Node version, a printed stack with its deepest frame.)
+ */
+export function errorLine(stderr) {
+  const lines = stderr.split('\n').map((l) => l.trim()).filter(Boolean);
+  const m = lines.find((l) => /^(\w*Error\b|unknown |missing )/.test(l)) || lines[0] || 'no output', at = lines.find((l) => l.startsWith('at '));
+  return at && /Error/.test(m) ? `${m} (${at})` : m;
+}
+
 function parseArgs(argv) {
   const cfg = { opts: {} }, flags = {}, pos = [];
+  // (a number that is not one must stop the run: NaN seconds ends the battle at t=0 with a summary that looks sound)
+  const num = (name, s) => { const n = Number(s); if (s === '' || !Number.isFinite(n)) throw usage(`${name} wants a number, got "${s}"`); return n; };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) { pos.push(a); continue; }
     const k = a.slice(2);
     if (k === 'json' || k === 'quiet' || k === 'verify') { flags[k] = true; continue; }
     const v = argv[++i];
+    if (v === undefined || v.startsWith('--')) throw usage(`missing value for --${k}`);
     if (k === 'opt') {
-      // numbers and true/false are parsed; anything else (e.g. pacing=steady) stays a string
-      const [ok, ov = ''] = v.split('='), num = Number(ov);
-      cfg.opts[ok] = ov === 'true' ? true : ov === 'false' ? false : ov !== '' && !Number.isNaN(num) ? num : ov;
+      // numbers and true/false are parsed (dawn=900, morale=false); anything else stays a string
+      if (!v.includes('=')) throw usage(`--opt wants key=value, got "${v}"`);
+      const [ok, ov = ''] = v.split('='), n = Number(ov);
+      cfg.opts[ok] = ov === 'true' ? true : ov === 'false' ? false : ov !== '' && !Number.isNaN(n) ? n : ov;
     }
     else if (k === 'preset') cfg.preset = v;
     else if (k === 'policy') cfg.policy = v;
-    else if (k === 'seed') cfg.seed = +v;
-    else if (k === 'max') cfg.max = +v;
-    else if (k === 'horde') cfg.hordeN = +v;
+    else if (k === 'seed') cfg.seed = num('--seed', v);
+    else if (k === 'max') cfg.max = num('--max', v);
+    else if (k === 'horde') cfg.hordeN = num('--horde', v);
     else if (k === 'garrison') cfg.garrison = v;
-    else throw new Error(`unknown flag --${k}`);
+    else throw usage(`unknown flag --${k}`);
   }
   if (pos[0]) cfg.preset = pos[0];
-  if (pos[1]) cfg.max = +pos[1];
+  if (pos[1]) cfg.max = num('max seconds', pos[1]);
   if (pos[2]) cfg.policy = pos[2];
-  if (process.env.HORDE && !cfg.hordeN) cfg.hordeN = +process.env.HORDE;
+  if (process.env.HORDE && !cfg.hordeN) cfg.hordeN = num('HORDE', process.env.HORDE);
   return { cfg, flags };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { cfg, flags } = parseArgs(process.argv.slice(2));
-  const loud = !flags.json && !flags.quiet;
-  let res;
-  try { res = runBattle({ ...cfg, log: loud ? (s) => console.log(s) : null }); } catch (err) { console.error(err.message); process.exit(1); }
+  let cfg, flags, res;
+  try {
+    ({ cfg, flags } = parseArgs(process.argv.slice(2)));
+    res = runBattle({ ...cfg, log: !flags.json && !flags.quiet ? (s) => console.log(s) : null });
+  } catch (err) { console.error(err.usage ? err.message : err.stack); process.exit(1); } // (a fault in the battle keeps its place: golden and matrix show it)
   if (flags.verify) {
     const again = runBattle(cfg);
     if (again.hash !== res.hash) { console.error(`NOT DETERMINISTIC: ${res.hash} vs ${again.hash}`); process.exit(1); }
