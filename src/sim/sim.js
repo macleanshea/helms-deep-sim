@@ -2,7 +2,7 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WALL_H, RING_TOP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WALL_H, RING_TOP, PARAPET_H, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
@@ -46,6 +46,26 @@ const REACH_FLOOR = 2, REACH_P = Math.log(0.2 / 0.12) / Math.log((RING_TOP - REA
 export const heightReach = (z) => (z > REACH_FLOOR ? 1 + 0.12 * ((z - REACH_FLOOR) / (WALL_H - REACH_FLOOR)) ** REACH_P : 1);
 /** The same for a man standing at cell c off the wall walks (on one it is heightReach of its top): a broken wall's rubble adds nothing. */
 export const groundReach = (map, c) => (map.type[c] === T.WALL ? 1 : heightReach(map.cz[c]));
+
+/**
+ * What each cell hides of a line of sight passing over it, as a height (see Sim._los): rock up to its highest point
+ * (the horn tower's foot up to the tower's top), a court's drum up to 0.5 m below its surface, the arch through the
+ * ring to the Deeping Wall walk as the ring itself, open ground nothing.
+ */
+function losBase(map) {
+  const H = new Float32Array(GW * GH).fill(-Infinity), tw = KEEP.tower;
+  for (let c = 0; c < GW * GH; c++) {
+    if (map.type[c] === T.CLIFF) {
+      const x0 = (c % GW) * CELL, y0 = ((c / GW) | 0) * CELL;
+      let z = map.cz[c];
+      for (let v = 1; v < CELL; v += 2) for (let u = 1; u < CELL; u += 2) z = Math.max(z, map.terrZ(x0 + u, y0 + v));
+      if (Math.hypot(x0 + CELL / 2 - tw.x, y0 + CELL / 2 - tw.y) < tw.r + tw.foot + CELL) z = Math.max(z, tw.top);
+      H[c] = z;
+    } else if (map.tier[c]) H[c] = map.cz[c] - 0.5;
+    else if (map.type[c] === T.DOOR) H[c] = RING_TOP + PARAPET_H; // (the arch from the Deeping Wall walk through the ring: masonry all round it)
+  }
+  return H;
+}
 
 const NOFX = new Proxy({}, { get: () => () => {} });
 let sharedSolver = null;
@@ -116,6 +136,9 @@ export class Sim {
     this.segReach = Float64Array.from(this.segs, (s) => heightReach(s.top));
     this.reachG = map.reachG || (map.reachG = Float64Array.from(map.cz, (z, c) => groundReach(map, c)));
     this.elev = new Uint8Array(NC);   // wall group + 1 where a wall (or a shut gate) still stands
+    // for lines of sight (_los): the height below which a cell hides what is beyond it (a wall's, its walk's top and
+    // parapet while it stands, is set in _syncWalls)
+    this.losH = Float32Array.from(map.losH || (map.losH = losBase(map)));
     this.elevD = this.elev;           // the garrison keeps its gates barred, so both sides see the same walls
     this.virt = new Uint16Array(NC);
     this.deadG = new Uint8Array(NC);  // ground hugging the foot of a wall: hard to hit from on top of it
@@ -379,9 +402,10 @@ export class Sim {
   // ------------------------------------------------------------- terrain
   /** Recompute which cells still carry a standing wall after a breach. */
   _syncWalls() {
-    const { elev, virt, deadG, mseg, segs } = this;
+    const { elev, virt, deadG, mseg, segs, losH } = this;
     for (let c = 0, n = GW * GH; c < n; c++) {
       const s = mseg[c];
+      if (s >= 0 && this.mtype[c] !== T.CLIFF) losH[c] = segs[s].breached ? -Infinity : this.segTop[s] + PARAPET_H; // (what a wall hides: see _los)
       if (s < 0 || segs[s].breached) { elev[c] = 0; virt[c] = 0; continue; }
       elev[c] = segs[s].group + 1; virt[c] = segs[s].virt;
     }
@@ -632,17 +656,33 @@ export class Sim {
     return true;
   }
 
+  /**
+   * Can a man at x1,y1 see one at x2,y2? The line runs between their eyes (1.5 m over where each stands: the ground,
+   * a court, or a wall walk). A standing wall hides what is below the top of its parapet; a man on a walk sees over
+   * his own parapet and is seen over it, so the wall under either end does not count. Rock and the drums of the
+   * Hornburg's inner courts hide what the line does not clear (rock not just by either man). See losBase.
+   */
   _los(x1, y1, x2, y2) {
-    const dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 20) return true;
-    const n = (d / CELL) | 0, ix = dx / n, iy = dy / n;
-    let zl, zs;
-    for (let k = 2; k < n - 1; k++) {
+    const dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy), H = this.losH, elev = this.elev;
+    const c1 = this.map.cellOf(x1, y1), c2 = this.map.cellOf(x2, y2), w1 = elev[c1], w2 = elev[c2];
+    const z1 = (w1 ? this.segTop[this.mseg[c1]] : this.cz[c1]) + 1.5, z2 = (w2 ? this.segTop[this.mseg[c2]] : this.cz[c2]) + 1.5;
+    if (d < 20) {
+      // close by, only a standing wall between them hides one from the other (looked for at a quarter, half and three quarters of the way)
+      if (w1 || w2) return true;
+      for (let f = 0.25; f < 0.8; f += 0.25) {
+        const c = (((y1 + dy * f) / CELL) | 0) * GW + (((x1 + dx * f) / CELL) | 0);
+        if (elev[c] && H[c] > z1 + (z2 - z1) * f) return false;
+      }
+      return true;
+    }
+    const n = (d / CELL) | 0, ix = dx / n, iy = dy / n, zs = (z2 - z1) / n;
+    let k0 = 2, k1 = n - 2;
+    // (the wall a man stands on: from the shooter's end, and from the target's)
+    if (w1) while (k0 <= k1 && elev[(((y1 + iy * k0) / CELL) | 0) * GW + (((x1 + ix * k0) / CELL) | 0)]) k0++;
+    if (w2) while (k1 >= k0 && elev[(((y1 + iy * k1) / CELL) | 0) * GW + (((x1 + ix * k1) / CELL) | 0)]) k1--;
+    for (let k = k0; k <= k1; k++) {
       const c = (((y1 + iy * k) / CELL) | 0) * GW + (((x1 + ix * k) / CELL) | 0);
-      if (this.mtype[c] === T.CLIFF) { if (k > 3 && k < n - 3) return false; continue; }
-      if (this.elev[c]) return false;
-      // the drums of the Hornburg's inner courts: a shot passes over one only if the line between the two men clears it
-      if (this.tier[c]) { if (zl === undefined) { zl = this.cz[this.map.cellOf(x1, y1)] + 1.5; zs = (this.cz[this.map.cellOf(x2, y2)] + 1.5 - zl) / n; } if (this.cz[c] > zl + zs * k + 0.5) return false; }
+      if (H[c] > z1 + zs * k && !(this.mtype[c] === T.CLIFF && (k <= 3 || k >= n - 3))) return false;
     }
     return true;
   }
@@ -716,7 +756,7 @@ export class Sim {
       const d = UNITS[this.type[i]];
       if (d.cmd) this.cmds[d.team].push(i);
       if (d.team === ORC) {
-        if (d.hvt && (this.state[i] !== S_DONE || d.role === R.TOWER)) hv.push(i);
+        if (d.hvt && (this.state[i] !== S_DONE || d.role === R.TOWER) && this.eNoDraft[i] !== Infinity) hv.push(i); // (not a tower given up empty)
         else if (this.crewOf[i] >= 0 && !d.hvt) hv.push(i); // whoever is carrying an engine is a marksman's target
         if (d.sz === 2) he.push(i);
         if (d.crew) en.push(i);
@@ -825,7 +865,7 @@ export class Sim {
     return best >= 0 ? best : alt;
   }
 
-  _findDefInRange(x, y, range, el) {
+  _findDefInRange(x, y, range) {
     const cx = (x / DCS) | 0, cy = (y / DCS) | 0, maxR = Math.ceil(range / DCS), r2 = range * range;
     const dc = this.dcHead;
     for (let r = 0; r <= maxR; r++) {
@@ -838,7 +878,7 @@ export class Sim {
           if (j < 0 || !this.alive[j]) continue;
           const dx = this.x[j] - x, dy = this.y[j] - y;
           if (dx * dx + dy * dy > r2) continue;
-          if (this.el[j] || el || this._los(x, y, this.x[j], this.y[j])) return j;
+          if (this._los(x, y, this.x[j], this.y[j])) return j;
         }
       }
     }
@@ -1006,7 +1046,7 @@ export class Sim {
           const b = this.defBox, rg = w.range;
           if (x > b[0] - rg && x < b[2] + rg && y > b[1] - rg && y < b[3] + rg) {
             t = (this.gForm[g] === F_STAND && this.wl.abandoned) || (this.gVol[g] === 2 && this.time - this.gVolT[g] < 10) ? this._headTarget(g, x, y, rg * 0.92) : -1; // (the volley, and the Hornburg's lashed ladders)
-            if (t < 0) t = this._findDefInRange(x, y, rg * 0.92, el);
+            if (t < 0) t = this._findDefInRange(x, y, rg * 0.92);
             if (t >= 0) { this.target[i] = t; return; }
           }
         }
@@ -1105,6 +1145,7 @@ export class Sim {
       case R.TOWER: {
         if (st === S_DONE) { if (d.role === R.TOWER) this._towerUnload(i); else this._throwCheck(i); return; }
         const tower = d.role === R.TOWER;
+        if (tower && this.eNoDraft[i] === Infinity) { this.vx[i] = this.vy[i] = 0; return; } // (given up where it stuck: see _towerGiveUp)
         let k = this.aux2[i];
         // the second of two ladders to be lashed together follows the first to the foot of the rock
         if (!tower && st !== S_ACT && k < 0 && this.lashMate[i] >= 0 && this._mateStep(i, d, speed)) return;
@@ -1180,11 +1221,7 @@ export class Sim {
           else if (this.time - this.linkT[i] > 40) {
             const where = this.sectors[this.segSector(k)].short; // (the sector it was bound for, as when it was seen coming)
             if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, `Siege tower abandoned · ${where}`, 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
-            else {
-              this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y);
-              this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
-              this.kill(i, null, true);
-            }
+            else { this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y); this._towerGiveUp(i); }
           }
         }
         return;
@@ -1669,7 +1706,7 @@ export class Sim {
 
   _acquireDirect(i, w, range, eg, x, y, rest = range) {
     if (x - this.orcMaxX > range) return -1; // the whole horde is still out of reach
-    let r2 = range * range; const m2 = (w.min || 0) * (w.min || 0), el = eg ? 1 : 0;
+    let r2 = range * range; const m2 = (w.min || 0) * (w.min || 0);
     const f = this.focus;
     if (f) {
       const dx = f.x - x, dy = f.y - y, rr = range + f.r;
@@ -1687,7 +1724,7 @@ export class Sim {
             const ex = this.x[j] - x, ey = this.y[j] - y, e2 = ex * ex + ey * ey;
             if (e2 > r2 || e2 < m2) continue;
             const sc = e2 * (0.5 + this.rand());
-            if (sc < bs && this._arc(j, ex, ey, e2) && (el || this.el[j] || this._los(x, y, this.x[j], this.y[j]))) { bs = sc; best = j; }
+            if (sc < bs && this._arc(j, ex, ey, e2) && this._los(x, y, this.x[j], this.y[j])) { bs = sc; best = j; }
           }
           if (best >= 0) return best;
         }
@@ -1695,7 +1732,7 @@ export class Sim {
           const j = this._randOrcNear(f.x, f.y, f.r);
           if (j < 0) break;
           const ex = this.x[j] - x, ey = this.y[j] - y, e2 = ex * ex + ey * ey;
-          if (e2 <= r2 && e2 >= m2 && (!w.prefOnly || (UNITS[this.type[j]].hvt & w.pref)) && this._arc(j, ex, ey, e2) && (el || this.el[j] || this._los(x, y, this.x[j], this.y[j]))) return j;
+          if (e2 <= r2 && e2 >= m2 && (!w.prefOnly || (UNITS[this.type[j]].hvt & w.pref)) && this._arc(j, ex, ey, e2) && this._los(x, y, this.x[j], this.y[j])) return j;
         }
       }
     }
@@ -1715,7 +1752,7 @@ export class Sim {
         if (e2 > r2 || e2 < m2) continue;
         if (td.cmd && e2 > 22500) continue;        // a captain is not picked out of the host unless close or marked
         const sc = e2 * (0.5 + this.rand()) * (carrier ? 1.2 : td.pri || 1);
-        if (sc < bs && this._arc(j, ex, ey, e2) && (el || this.el[j] || this._los(x, y, this.x[j], this.y[j]))) { bs = sc; best = j; }
+        if (sc < bs && this._arc(j, ex, ey, e2) && this._los(x, y, this.x[j], this.y[j])) { bs = sc; best = j; }
       }
       if (best >= 0) return best;
     }
@@ -1742,7 +1779,7 @@ export class Sim {
       if (j < 0) continue;
       const ex = this.x[j] - x, ey = this.y[j] - y, e2 = ex * ex + ey * ey;
       if (e2 > r2 || e2 < m2) continue;
-      if (!this._arc(j, ex, ey, e2) || !(el || this.el[j] || this._los(x, y, this.x[j], this.y[j]))) continue;
+      if (!this._arc(j, ex, ey, e2) || !this._los(x, y, this.x[j], this.y[j])) continue;
       // prefer targets that are not tucked in under one's own wall
       if (eg && !w.speed && this.deadG[((this.y[j] / CELL) | 0) * GW + ((this.x[j] / CELL) | 0)] === eg && this.state[j] !== S_CLIMB) { fallback = j; continue; }
       if (e2 > 22500 && !f && UNITS[this.type[j]].cmd) continue; // a captain is not picked out of the host at long range

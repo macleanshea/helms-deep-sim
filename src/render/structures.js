@@ -11,7 +11,7 @@ import { MeshBuilder } from './mesh.js';
 import { dim } from './models/figure.js';
 import { MAT } from './materials.js';
 import { KEEP, N_WALL, N_RING, WALL_HALF } from '../map.js';
-import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP, T } from '../config.js';
+import { WALL_H, PLATEAU_Z, RING_TOP, WAY_STEP, T, PARAPET_H } from '../config.js';
 
 const STONE = [0.56, 0.55, 0.52], STONE_LT = [0.66, 0.65, 0.61], STONE_DK = [0.42, 0.41, 0.39], PAVE = [0.5, 0.48, 0.44];
 const CORE = [0.31, 0.29, 0.27]; // rubble core exposed where masonry has been torn away
@@ -40,20 +40,21 @@ function battlement(m, p, q, z, n, col = STONE_LT) {
   const PITCH = 3.6, s0 = (p[0] * 0.731 + p[1] * 0.683), h01 = (k) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   m.frame([p[0], p[1], z], n, [dx / L, dy / L], () => {
     m.box(0.16, L / 2, -0.62, 0.5, L, 0.34, STONE_DK);                    // string course under the parapet
-    m.box(0.02, L / 2, 0.55, 0.78, L, 1.1, col);                          // breast wall
+    m.box(0.02, L / 2, PARAPET_H / 2, 0.78, L, PARAPET_H, col);           // breast wall
     const k0 = Math.floor(s0 / PITCH), off = s0 - k0 * PITCH;
     for (let k = -1; k * PITCH - off < L; k++) {
       const c0 = k * PITCH - off, a = Math.max(0, c0 + 0.5), b = Math.min(L, c0 + PITCH - 0.6);   // a merlon, less the embrasure after it
       if (b - a < 0.5) continue;
       const id = k0 + k, r = h01(id), broken = r > 0.9, h = broken ? 0.5 + h01(id + 0.5) * 0.7 : 1.45 + (r - 0.5) * 0.14, y = (a + b) / 2, w = b - a;
-      m.box(0.02, y, 1.1 + h / 2, 0.78, w, h, col);
+      m.box(0.02, y, PARAPET_H + h / 2, 0.78, w, h, col);
       if (!broken) {
         const e = 0.47, t = 0.2;
-        m.prism([[0.02 - e, a - 0.06, 1.1 + h], [0.02 + e, a - 0.06, 1.1 + h], [0.02 + e, b + 0.06, 1.1 + h], [0.02 - e, b + 0.06, 1.1 + h]],
-          [[0.02 - e + t, a + 0.08, 1.1 + h + 0.26], [0.02 + e - t, a + 0.08, 1.1 + h + 0.26], [0.02 + e - t, b - 0.08, 1.1 + h + 0.26], [0.02 - e + t, b - 0.08, 1.1 + h + 0.26]], STONE);
-        if (w > 1.6) slit(m, 0.42, y, 1.1 + h * 0.5, 0.14, h * 0.62);
+        const zc = PARAPET_H + h;
+        m.prism([[0.02 - e, a - 0.06, zc], [0.02 + e, a - 0.06, zc], [0.02 + e, b + 0.06, zc], [0.02 - e, b + 0.06, zc]],
+          [[0.02 - e + t, a + 0.08, zc + 0.26], [0.02 + e - t, a + 0.08, zc + 0.26], [0.02 + e - t, b - 0.08, zc + 0.26], [0.02 - e + t, b - 0.08, zc + 0.26]], STONE);
+        if (w > 1.6) slit(m, 0.42, y, PARAPET_H + h * 0.5, 0.14, h * 0.62);
       } else if (w > 1.2) {
-        m.box(0.02, a + w * 0.3, 1.1 + h + 0.2, 0.7, w * 0.36, 0.4, STONE_DK, 0, 0.12);   // a stump of it still standing
+        m.box(0.02, a + w * 0.3, PARAPET_H + h + 0.2, 0.7, w * 0.36, 0.4, STONE_DK, 0, 0.12);   // a stump of it still standing
       }
     }
   });
