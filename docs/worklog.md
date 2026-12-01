@@ -7,9 +7,12 @@ from **Next**.
 ## Next
 
 **The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`, pull request
-macleanshea/helms-deep-sim#18)**: all five groups are merged (the last entry below). Open: a height-aware line of
-fire over walls (the owner's follow-up, given to the group D worker); then `npm run checks` on the merged tree,
-the paused note seen clearing at the battle's end and on going back to setup, a preview for the owner.
+macleanshea/helms-deep-sim#18)**: all five groups are merged (the last entry below). A preview of ca110d1 (the
+five groups, without the two changes below) was made at the owner's ask: https://helms-deep-r080cnnbv-macleanshea.vercel.app.
+Open: a height-aware line of fire over walls and a stuck siege tower handled like an abandoned one (both with the
+group D worker); then merge, golden, `npm run checks` with time to finish (the last run stopped after 21 of 25:
+19 pass, throw-down and catapults fail as before), the paused note seen clearing at the battle's end and on going
+back to setup, and a new preview.
 
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
