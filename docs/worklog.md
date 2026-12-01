@@ -353,8 +353,20 @@ into five groups by the files they touch, each given to a worker in its own work
 
 | Group | Notes | Files | State |
 | --- | --- | --- | --- |
-| A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `src/config.js` | started |
+| A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `index.html` | merged (266ca60) |
 | B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
 | C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/*.js` | started |
 | D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/map.js` | started |
 | E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/main.js`, `src/ui/ui.js` | started |
+
+**Group A, merged.** One commit (266ca60). The help's Modes rows list Sandbox first. The counter line is a
+`.counter` span (its own line, 5 px above it, the label bold) in the help and in the attackers' tooltip. The
+attackers' order is a display order (`ATTACKER_ORDER` and `listed()` at the top of `src/ui/ui.js`), applied to the
+setup palette, the Forces roster and the help; `UNITS` keeps its order, so the sim's indices do not move, and the
+engines follow the eight in their old order. The placement hint ends at "drag for a line" (CLAUDE.md's Hints line
+says so). The paused message is `#pauseNote` in `index.html`, sharing the hint bar's rule in `css/style.css`;
+`ui.pauseNote(on)` is called from `drawOverlay` in `src/main.js` where the canvas text was. With a hint showing
+the paused note lifts to stand above it (`#hint.show ~ #pauseNote`), so neither is lost; `tools/shots.js` hides it.
+Measured by the worker: golden all 16 identical, the UI check's printed lines all pass (it was stopped before its
+exit line on a loaded machine), each change looked at in Chromium. Not seen in the browser: the note clearing at
+the battle's end and on going back to setup (it rests on `!sim.result`, the mode test and `.mode-setup`).
