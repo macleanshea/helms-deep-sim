@@ -356,7 +356,7 @@ into five groups by the files they touch, each given to a worker in its own work
 | A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `index.html` | merged (266ca60) |
 | B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
 | C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/fx.js`, `renderer.js`, `shaders.js`, one line of `src/main.js` | merged (291f9bd, a2cc2a4) |
-| D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/map.js` | started |
+| D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/main.js`, one string of `src/ui/ui.js`, `docs/baseline/golden.json` | merged (4f29e79, 0131f6b) |
 | E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/ui/ui.js`, `tools/uicheck.js` | merged (0d52034, 8f93acc, 9e79e75, 4d4eed8) |
 
 **Group A, merged.** One commit (266ca60). The help's Modes rows list Sandbox first. The counter line is a
@@ -429,3 +429,34 @@ the battle's end and on going back to setup (it rests on `!sim.result`, the mode
 - **Not confirmed**: Safari (no WebKit here; nothing in that zoom band is Safari's own: dots are instanced quads,
   not points), and the frame cost on real hardware (`?bench` under software drawing says nothing). Bodies in the
   air (at most 260) are not counted in the plan.
+
+**Group D, merged.** Two commits; golden re-recorded in its own (0131f6b), and the merged tree (A, C, D, E) gives
+all 16 identical.
+
+- *Old rule.* `wallReach(top) = top > 15 ? 1.2 : 1.12` for a defender on a standing wall cell: 12 m for the
+  Deeping Wall walk, 21 m for the ring. Every direct-fire weapon, no mortars or howitzers, no attackers.
+- *New rule* (`src/sim/sim.js`, `heightReach`): 1 at or under 2 m, else `1 + 0.12 * ((z - 2) / 10) ** p` with
+  `p = ln(0.2/0.12) / ln(19/10)` (about 0.796), so 12 m gives 1.12 and 21 m gives 1.2 exactly. On a wall walk `z`
+  is the section's top; elsewhere the map's walking height `map.cz[c]`. Precomputed per wall section (`segReach`)
+  and per cell (`reachG`, cached on the map); `_fire` reads one array; `Sim.reachAt(x, y)` serves the UI.
+- *Ranges* (rifle 210 m, MG 360 m base): valley floor 210 and 360; causeway head (11.1 m) 233.5 and 400.2;
+  Deeping Wall walk and outer court (12 m) 235.2 and 403.2; ring walk (21 m) 252 and 432; inner court (23 m)
+  255.5 and 438; upper court (31 m) 268.8 and 460.8. Vehicles in the outer court get it too (the sim never looked
+  at the class; the setup ring now shows it).
+- *Line of fire: the courts gain little until the ring is breached.* `_los` blocks any line crossing a standing
+  wall cell unless the target is on a wall walk. Floor cells within reach and over 25 m away with a line of fire:
+  inner court 0 of 5,595, upper court 0 of 4,749, outer court 4 of 5,443 (ring walk 7,383 of 7,383). Court troops
+  can shoot attackers on wall walks; the new reach adds 24 such cells for the inner court and 36 for the upper.
+  Line of sight was not touched: **open for the owner** whether court troops should fire over the ring.
+- *What shows range.* The Weapon Range overlay and the setup rings read `reachAt`; the ring's label says "from
+  the wall" on a walk and "from high ground" elsewhere; the hold-distance ring uses the real reach in place of a
+  fixed 1.2; the V tooltip reads "Troops on a wall or high ground reach further." Cards, the inspector's Range
+  line and the overlay's legend still show the base range, as before.
+- *Measured.* With the ground's share forced to 1, all 16 hashes matched the old reference (the walls' bonus is
+  what it was). With the rule, 4 of 16 moved (the Hornburg Garrison and the Three Hundred, both policies). Checks
+  22 of 25 before and after, the same three. Matrix, stand-in commander, 3 seeds: only two presets moved. The
+  Hornburg Garrison 3 of 3 before and after, survivors 203, 254, 275 to 197, 170, 226 (median 51% to 40%), horde
+  left 5,122, 4,717, 4,690 to 3,958, 5,404, 3,750; the Three Hundred 1 of 3 and 1 of 3. In the keep check "fell
+  back" went from 2 of 3 with 25% left to 0 of 3. Three seeds cannot tell a shift from a re-roll; not looked into.
+- Left alone: `platoon.js` judges "enemy within reach" for automatic movement with the base range; `_seek` uses
+  `w.range * 1.5`.
