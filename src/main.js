@@ -5,7 +5,7 @@ import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_
 import { buildMap, KEEP, WALL_HALF } from './map.js';
 import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
 import { scoreBattle } from './score.js';
-import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, wallReach } from './sim/sim.js';
+import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, heightReach, groundReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
 import { G_ROUT } from './sim/morale.js';
 import { drawAtlas } from './render/atlas.js';
@@ -739,7 +739,7 @@ function ring(c, x, y, z, r, rev = false) {
   return RP;
 }
 
-/** Reach of a unit's weapon from a spot: the outer ring, and the inner one it cannot fire inside. Walls add reach. */
+/** Reach of a unit's weapon from a spot: the outer ring, and the inner one it cannot fire inside. Height adds reach to direct fire. */
 function rangeRings(c, def, x, y, alpha) {
   const z0 = heightAt(x, y) + 0.3;
   const label = (p, r, txt, col) => { c.font = `600 10px ${FONT}`; c.textAlign = 'center'; c.fillStyle = `rgba(${col},${alpha})`; c.fillText(txt, p[0], p[1] - p[3] - 5); };
@@ -754,12 +754,14 @@ function rangeRings(c, def, x, y, alpha) {
   // (a mine's ring is its blast: it has no reach of its own)
   const w = def.wdef || (def.ob === 'claymore' ? WEAPONS.claymore : def.ob === 'mine' ? { range: WEAPONS.mine.aoe } : def.pool ? { range: SUPPLY_R, supply: true } : null);
   if (!w || !w.range) return;
-  const k = def.team === DEF && def.cls === C.INF && map.seg[map.cellOf(x, y)] >= 0 ? wallReach(heightAt(x, y)) : 1;
+  // (as the battle has it, sim.reachAt: before one, every wall stands)
+  const cl = map.cellOf(x, y), onWall = map.seg[cl] >= 0;
+  const k = def.team !== DEF || w !== def.wdef || w.arc ? 1 : app.sim ? app.sim.reachAt(x, y) : onWall ? heightReach(map.segments[map.seg[cl]].top) : groundReach(map, cl);
   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
   if (w.range * k < 1500) {
     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
     c.beginPath(); const p = ring(c, x, y, z0, w.range * k); c.stroke(); c.setLineDash([]);
-    label(p, w.range * k, w.supply ? `Re-arms ${SUPPLY_R} m` : `${w.range < 10 ? w.range : Math.round(w.range * k)} m${k > 1 ? ' from the wall' : ''}`, col);
+    label(p, w.range * k, w.supply ? `Re-arms ${SUPPLY_R} m` : `${w.range < 10 ? w.range : Math.round(w.range * k)} m${Math.round(w.range * k) > w.range ? (onWall ? ' from the wall' : ' from high ground') : ''}`, col);
   }
   if (w.min > 0) {
     c.strokeStyle = `rgba(${col},${alpha * 0.6})`; c.lineWidth = 1; c.beginPath(); const p = ring(c, x, y, z0, w.min); c.stroke();
@@ -807,8 +809,7 @@ function refreshRangeCache() {
     if (!sim.alive[i] || sim.team[i] !== DEF) continue;
     const w = UNITS[sim.type[i]].wdef;
     if (!w || w.arc || !w.range) continue;
-    const c = app.map.cellOf(sim.x[i], sim.y[i]), el = sim.elevD[c];
-    const r = el ? w.range * wallReach(sim.segTop[sim.mseg[c]]) : w.range;
+    const r = w.range * sim.reachAt(sim.x[i], sim.y[i]);
     (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
   }
   rangeCache.ranges = Object.entries(by).map(([k, pts]) => {
@@ -1150,7 +1151,7 @@ function drawOverlay(dtReal) {
       const seen = new Set();
       for (const i of app.selection) {
         const h = sim.holdR[i], w = UNITS[sim.type[i]].wdef;
-        if (!(h > 0) || !w || !w.range || h >= w.range * 1.2) continue;
+        if (!(h > 0) || !w || !w.range || h >= w.range * sim.reachAt(sim.x[i], sim.y[i])) continue;
         const key = ((sim.x[i] / 24) | 0) + ':' + ((sim.y[i] / 24) | 0);
         if (seen.has(key)) continue; seen.add(key);
         c.strokeStyle = 'rgba(240,179,74,0.7)'; c.lineWidth = 1; c.setLineDash([8, 7]);

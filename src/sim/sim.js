@@ -2,7 +2,7 @@
 // Units live in structure-of-arrays typed buffers; visual effects are reported
 // through the `fx` interface and UI notifications through `events`.
 
-import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
+import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WALL_H, RING_TOP, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
 import { groupPositions } from '../scenarios.js';
 import { mulberry } from '../rng.js';
@@ -37,8 +37,15 @@ export const WIRE_COST = 70; // what a section of standing wire adds to the cost
 export const DOOR_COST = 310; // the cost of a shut door's cell in a path: a way through at a price, the time it takes to batter down
 // direction index for a (dy+1)*3+(dx+1) neighbor offset
 const KDIR = [5, 6, 7, 4, -1, 0, 3, 2, 1];
-/** How much further a man on a wall walk reaches, by the height of its top: more from the Hornburg's higher walls. */
-export const wallReach = (top) => (top > 15 ? 1.2 : 1.12);
+/**
+ * How much further a defender's direct fire reaches from z meters up (the valley floor is about z 0): nothing below 2 m,
+ * 12% from the Deeping Wall's walk, 20% from the Hornburg's ring wall, and on the same curve more from its inner and upper
+ * courts. Mortars and howitzers do not use it.
+ */
+const REACH_FLOOR = 2, REACH_P = Math.log(0.2 / 0.12) / Math.log((RING_TOP - REACH_FLOOR) / (WALL_H - REACH_FLOOR));
+export const heightReach = (z) => (z > REACH_FLOOR ? 1 + 0.12 * ((z - REACH_FLOOR) / (WALL_H - REACH_FLOOR)) ** REACH_P : 1);
+/** The same for a man standing at cell c off the wall walks (on one it is heightReach of its top): a broken wall's rubble adds nothing. */
+export const groundReach = (map, c) => (map.type[c] === T.WALL ? 1 : heightReach(map.cz[c]));
 
 const NOFX = new Proxy({}, { get: () => () => {} });
 let sharedSolver = null;
@@ -105,6 +112,9 @@ export class Sim {
     // the arch from the Deeping Wall walk into the court has leaves: the garrison passes, the horde has to break them
     { const ds = this.segs[map.DOOR]; ds.maxHp = ds.hp = DOOR_HP; ds.leaves = true; }
     this.segTop = new Float32Array(this.segs.map((s) => s.top));
+    // how much further direct fire reaches from each wall walk, and from each cell of the ground (see heightReach)
+    this.segReach = Float64Array.from(this.segs, (s) => heightReach(s.top));
+    this.reachG = map.reachG || (map.reachG = Float64Array.from(map.cz, (z, c) => groundReach(map, c)));
     this.elev = new Uint8Array(NC);   // wall group + 1 where a wall (or a shut gate) still stands
     this.elevD = this.elev;           // the garrison keeps its gates barred, so both sides see the same walls
     this.virt = new Uint16Array(NC);
@@ -1488,6 +1498,12 @@ export class Sim {
     this.cd[i] = 0.3;
   }
 
+  /** How much further a defender standing at x,y reaches with direct fire: 1 on the valley floor (see heightReach). */
+  reachAt(x, y) {
+    const c = this.map.cellOf(x, y);
+    return this.elevD[c] ? this.segReach[this.mseg[c]] : this.reachG[c];
+  }
+
   /** Height of whatever surface is at x,y: a standing wall walk, or the ground. */
   surfZ(x, y) {
     const c = this.map.cellOf(x, y);
@@ -1500,7 +1516,8 @@ export class Sim {
     // fire discipline: the player's, or what an auto platoon keeps by itself as its ammo runs down (the closer of the two);
     // a focus-fire order lifts it for a man who can reach the circle (a mortar, its center), and only for what stands inside it:
     // own is the fire mode he keeps outside it
-    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * (eg ? wallReach(this.segTop[this.mseg[c]]) : 1) + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
+    const rk = eg ? this.segReach[this.mseg[c]] : this.reachG[c]; // (height adds reach to direct fire)
+    const f = this.focus, fr = f ? (w.arc ? w.range : w.range * rk + f.r) : 0, fNear = !!f && (f.x - x) ** 2 + (f.y - y) ** 2 < fr * fr;
     let hold = this.holdR[i];
     if (hold >= 0) { const ha = this.gHoldA[this.grp[i]]; if (ha && (!hold || ha < hold)) hold = ha; }
     const own = hold; if (fNear) hold = 0;
@@ -1530,7 +1547,7 @@ export class Sim {
       return;
     }
     const tA = slot ? this.target2 : this.target;
-    const range = el ? w.range * wallReach(this.segTop[this.mseg[c]]) : w.range;
+    const range = w.range * rk;
     // holding fire to a set distance shortens the reach but not the accuracy curve: close shots hit far more often
     const reach = hold > 0 && hold < range ? Math.max(hold, (w.min || 0) + 15) : range;
     const rest = own === hold ? reach : own < 0 ? -1 : own > 0 && own < range ? Math.max(own, (w.min || 0) + 15) : range; // reach outside the circle
