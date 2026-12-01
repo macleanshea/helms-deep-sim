@@ -522,8 +522,8 @@ export function buildUI(app, portraits) {
   const CAMERA = [
     [k('Scroll'), 'Zoom'],
     [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
-    [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, 'Rotate · drag left or right'],
-    [`${k('Middle-drag')} ${k('PgUp')} ${k('PgDn')}`, 'Tilt · drag up or down'],
+    [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, 'Rotate · drag up or down to tilt'],
+    [`${k('PgUp')} ${k('PgDn')}`, 'Tilt'],
     [k('Home'), 'Reset the view'],
   ];
   const HELP = [

@@ -6,15 +6,9 @@ from **Next**.
 
 ## Next
 
-**In progress (2026-12-01, branch `claude/wizardly-rubin-5858iv`): the pre-release label and the camera card.**
-The owner asked for "PRE-RELEASE BUILD" below the loading bar on the splash screen and at the bottom of the
-welcome dialog, and for a card with the camera controls at the bottom right of the open map area, styled like
-the scenario coach mark. Steps, in order:
-1. The label: `index.html` (`#loading .ld-text`), `src/ui/ui.js` (`ui.showWelcome`, `.wl-foot`), `css/style.css`.
-2. The camera card: `index.html` (beside `#coach`), `src/ui/ui.js` (the coach mark section), `css/style.css`.
-3. Look at both in the browser at 1280 and 1920 wide and at a phone size (`npm start`, Playwright), then
-   `npm run golden`, `npm run uicheck`.
-4. Create one preview for the owner (CLAUDE.md, "Working in sessions") and put its URL in the pull request.
+**The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
+built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
+in the pull request's description) and merge. Nothing else is open on that branch.
 
 Part 6 (review and fixes) is finished and pull request macleanshea/helms-deep-sim#16 is ready for the owner to
 merge. Its record is the Part 6 entry below; what it leaves open comes first here.
@@ -308,5 +302,32 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
 
 - Asked: "PRE-RELEASE BUILD" below the loading bar on the splash screen and at the bottom of the welcome
   dialog; a card with the camera controls at the bottom right of the open map area, styled like the scenario
-  coach mark.
-- Started: branch `claude/wizardly-rubin-5858iv` from main at d6c105d.
+  coach mark. Branch `claude/wizardly-rubin-5858iv` from main at d6c105d, pull request #17.
+- The label: one class, `.prerel` (`css/style.css`). The text in the page is "Pre-release build" (sentence
+  case, as CLAUDE.md asks) and the capitals the owner wrote come from `text-transform`, as the splash screen's
+  subtitle already does. On the splash screen it stands under the percentage (`index.html`, `.ld-text`); in the
+  welcome dialog it is the right-hand end of the foot, opposite "How to play" (`ui.showWelcome`). First tried in
+  a dim gray on the splash screen: at 1280 by 720 it sat over the torches of the painting and could hardly be
+  read, so it takes the percentage's color and a dark shadow. The portrait layout has its own sizes.
+- The camera card: `#camCard` in `index.html`, the coach mark's card (`.coach-card`) without the pointer or the
+  spotlight, at the bottom of the open map beside the right panel (`right: 338px; bottom: 14px`, 372 px wide so
+  that each row is one line). It shows with the scenario coach mark the first time a mode is entered, once per
+  page load (as that one does), and sits above the coach mark's shade. Decisions:
+  - It stays until "Got it", Esc or the battle beginning. The scenario pointer goes at any click, but this one
+    is for trying the controls while reading them. A click in the card does not put the pointer away.
+  - It is not remembered between visits (the scenario coach mark is not either). If it should be shown once
+    ever, a flag in localStorage in `ui.camCoach` (`src/ui/ui.js`) does it.
+  - Its rows are the help's: `CAMERA` in `src/ui/ui.js` feeds both. The help's one row "Rotate. Drag up or
+    down, or PgUp PgDn, to tilt." ran to three lines in the card, so rotate and tilt are two rows now
+    ("Rotate · drag up or down to tilt" beside Middle-drag, Q and E; "Tilt" beside PgUp and PgDn), in the help as
+    well. Tried and dropped: "Middle-drag PgUp PgDn" as the tilt row's keys, which wrapped in the help's column.
+  - The hint bar (shown while a unit is armed) is centered on the window and ran under the card below about
+    1,800 px wide. While the card is up the bar stands above it: `ui.camCoach` sets `--cam` on `#app` to the
+    card's height and the bar's `bottom` adds it (under 1,800 px only). Tried and dropped: raising the card
+    48 px so the bar passes beneath (the card no longer lined up with the panels).
+  - Under 1,040 px wide there is no room beside the right panel and the card sits over the panel's corner. The
+    layout is not made for phones (the two panels overlap there already); the card only stays on screen.
+- Measured: looked at in headless Chromium at 1280 by 720, 1920 by 1080, 1024 by 768 and 390 by 844 (splash,
+  welcome, setup in both modes, a unit armed): no wrapping, no overlap, no page errors. `npm run golden`: all 16
+  identical. `npm run uicheck`: 5 of 5 pass.
+- Not done: no touch gestures are listed, since the camera has none.
