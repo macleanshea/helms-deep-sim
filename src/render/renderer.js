@@ -274,7 +274,7 @@ export class Renderer {
   addUnitAsset(name, pack, image) {
     const gl = this.gl, unit = UNITS.findIndex((d) => d.key === name);
     if (!pack.lods.length || !image) return; // (a pack that is no unit's is an aircraft: drawn by name, see _fillDynamic)
-    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
+    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), mid: (pack.height || 1.8) * 0.5, n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
       lists: [0, 1, 2, 3].map(() => { const idata = new ArrayBuffer(64 * ISTRIDE); return { cap: 64, n: 0, f: new Float32Array(idata), u8: new Uint8Array(idata) }; }) };
     // every frame of every clip: a row a frame, three texels a bone
     a.bones = gl.createTexture();
@@ -325,6 +325,7 @@ export class Renderer {
           gl.uniform1f(p.u.uShadowPass, shadowPass ? 1 : 0); gl.uniform1f(p.u.uLift, env.lift);
           gl.uniform1i(p.u.uTex, 0); gl.uniform1i(p.u.uBones, 6);
         }
+        if (p.u.uMid) gl.uniform1f(p.u.uMid, a.mid); // (per model: set on every list, the program may be another model's last)
         gl.bindVertexArray(lod.vao);
         this._instAttribs(a.ibuf, base * ISTRIDE); base += n;
         gl.drawElementsInstanced(gl.TRIANGLES, lod.count, gl.UNSIGNED_SHORT, 0, n);
@@ -1212,7 +1213,20 @@ export class Renderer {
       }
       this._tier = 0;
     }
+    const cs = this._cs, L = this._L, bias = this.lodBias, dprI = 1 / (this._dpr || 1);
     for (const ch of fx.chunks) {
+      // a body thrown by a blast: his own model, going through his fall as he flies, turning head over heels round his middle
+      // (fx.js death). The level of detail his size on screen earns; no shadow, which would be cast at the height he flies at.
+      const A = ch.type != null ? this.unitAsset[ch.type] : null, die = A && A.clip.die;
+      if (die) {
+        const w = (ch.x - cs.ex) * cs.fx + (ch.y - cs.ey) * cs.fy + (ch.z - cs.ez) * cs.fz;
+        if (w < cs.near) continue;
+        const zc = (cs.f / w) * dprI;
+        this._tier = zc >= Math.max(L.hero * 3.2, 30) * bias ? 0 : zc >= L.hero * bias ? 1 : zc >= L.box * bias ? 2 : 3;
+        this._put(A, ch.x, ch.y, ch.z, ch.yaw, ch.s, die.start + ch.u * (die.frames - 1), ch.r, ch.g, ch.b, 0, 255, 0, tiltOf(ch.tilt));
+        this._tier = 0;
+        continue;
+      }
       const m = M[ch.mesh];
       if (m) this._put(m, ch.x, ch.y, ch.z, ch.yaw, ch.scale, 0, ch.r, ch.g, ch.b, 0, 0, 0, tiltOf(ch.tilt));
     }
