@@ -756,7 +756,7 @@ export class Sim {
       const d = UNITS[this.type[i]];
       if (d.cmd) this.cmds[d.team].push(i);
       if (d.team === ORC) {
-        if (d.hvt && (this.state[i] !== S_DONE || d.role === R.TOWER)) hv.push(i);
+        if (d.hvt && (this.state[i] !== S_DONE || d.role === R.TOWER) && this.eNoDraft[i] !== Infinity) hv.push(i); // (not a tower given up empty)
         else if (this.crewOf[i] >= 0 && !d.hvt) hv.push(i); // whoever is carrying an engine is a marksman's target
         if (d.sz === 2) he.push(i);
         if (d.crew) en.push(i);
@@ -1145,6 +1145,7 @@ export class Sim {
       case R.TOWER: {
         if (st === S_DONE) { if (d.role === R.TOWER) this._towerUnload(i); else this._throwCheck(i); return; }
         const tower = d.role === R.TOWER;
+        if (tower && this.eNoDraft[i] === Infinity) { this.vx[i] = this.vy[i] = 0; return; } // (given up where it stuck: see _towerGiveUp)
         let k = this.aux2[i];
         // the second of two ladders to be lashed together follows the first to the foot of the rock
         if (!tower && st !== S_ACT && k < 0 && this.lashMate[i] >= 0 && this._mateStep(i, d, speed)) return;
@@ -1220,11 +1221,7 @@ export class Sim {
           else if (this.time - this.linkT[i] > 40) {
             const where = this.sectors[this.segSector(k)].short; // (the sector it was bound for, as when it was seen coming)
             if (speed <= 0) { if (this.ammo[i] >= 1) { this._alert(null, 0, `Siege tower abandoned · ${where}`, 'good', x, y); this._towerSpill(i); } this.linkT[i] = this.time; }
-            else {
-              this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y);
-              this.fx.death(this.type[i], x, y, this.map.groundZ(x, y), this.rot[i], NaN, 0, 0);
-              this.kill(i, null, true);
-            }
+            else { this._alert(null, 0, `Siege tower stuck · ${where}`, 'good', x, y); this._towerGiveUp(i); }
           }
         }
         return;

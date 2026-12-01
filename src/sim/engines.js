@@ -121,7 +121,7 @@ export const engineMethods = {
   /** A soldier on an engine's crew. Returns false once he has left it (and should act for himself again). */
   _crewStep(i, d) {
     const e = this.crewOf[i], g = this.grp[i];
-    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= G_ROUT || this.gOrder[g] === 2) {
+    if (!this.alive[e] || this.gen[e] !== this.crewGen[i] || this.state[e] === S_DONE || this.state[e] === S_FLEE || this.state[i] === S_FLEE || this.gState[g] >= G_ROUT || this.gOrder[g] === 2 || this.eNoDraft[e] === Infinity) {
       this.crewOf[i] = -1;
       return false;
     }
@@ -178,6 +178,19 @@ export const engineMethods = {
       const j = this.spawn(U.uruk, sx, sy, a, this.target[i]);
       if (j >= 0) this.state[j] = S_MOVE;
     }
+  },
+
+  /**
+   * A siege tower that has had hands enough but has not got forward for 40 s is given up where it stands, empty: its
+   * company climbs down (as from one abandoned), its crew lets go, nobody takes it up again (pushed on, it would only
+   * stick again), and the stretch of wall it was bound for is free for the ladders. It stays on the field as timber.
+   */
+  _towerGiveUp(i) {
+    this._towerSpill(i);
+    this.eNoDraft[i] = Infinity; this.eEver[i] |= 2; // (the crew go back to the fight in _crewStep; not counted as an engine dropped on its way)
+    const k = this.aux2[i];
+    if (k >= 0) { this.segs[k].claimed--; this.aux2[i] = -1; }
+    this.vx[i] = this.vy[i] = 0;
   },
 
   /** Distance from a point to the foot of the nearest stretch of wall, standing or not. */
