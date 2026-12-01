@@ -6,11 +6,10 @@ from **Next**.
 
 ## Next
 
-**The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`)** are in hand; the
-record is the last entry below ("The owner's fourteen notes"). The work is split among five workers, each in its
-own git worktree on its own branch, merged here as each finishes. To pick up: read that entry's table for what is
-merged and what is not, then for each unmerged group run its checks (`npm run golden`, `npm run checks`,
-`npm run uicheck`) and look at the change in the browser (`npm start`, `node tools/shots.js`).
+**The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`, pull request
+macleanshea/helms-deep-sim#18)**: all five groups are merged (the last entry below). Open: a height-aware line of
+fire over walls (the owner's follow-up, given to the group D worker); then `npm run checks` on the merged tree,
+the paused note seen clearing at the battle's end and on going back to setup, a preview for the owner.
 
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
@@ -354,7 +353,7 @@ into five groups by the files they touch, each given to a worker in its own work
 | Group | Notes | Files | State |
 | --- | --- | --- | --- |
 | A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `index.html` | merged (266ca60) |
-| B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
+| B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/platoon.js`, `src/config.js`, `src/main.js`, `src/ui/ui.js`, `css` | merged (a480748, eb4286f, ee82169, f2fb7a8) |
 | C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/fx.js`, `renderer.js`, `shaders.js`, one line of `src/main.js` | merged (291f9bd, a2cc2a4) |
 | D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/main.js`, one string of `src/ui/ui.js`, `docs/baseline/golden.json` | merged (4f29e79, 0131f6b) |
 | E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/ui/ui.js`, `tools/uicheck.js` | merged (0d52034, 8f93acc, 9e79e75, 4d4eed8) |
@@ -460,3 +459,45 @@ all 16 identical.
   back" went from 2 of 3 with 25% left to 0 of 3. Three seeds cannot tell a shift from a re-roll; not looked into.
 - Left alone: `platoon.js` judges "enemy within reach" for automatic movement with the base range; `_seek` uses
   `w.range * 1.5`.
+
+**Group B, merged.** Four commits; golden all 16 identical on the merged tree (all five groups).
+
+- *Automatic movement.* There was already a per-platoon switch, hotkey M (`app.toggleAuto`), with every platoon
+  starting on auto; no global one. Manual turns off every self-started platoon move in `_autoThink` (shift along
+  a wall, the reserve's counter-attack, back for ammo under 15%, return to post, facing a flank, re-forming a
+  jammed heap), the ladder-heaving parties and the auto fire mode as ammo runs low. Still on either way: a man
+  shifting up to 30 m from his post for a line of fire, routing, a remnant merging into a neighbor. New: sim
+  option `autoMove` (`DEFAULT_OPTIONS`, default true, so the tools and golden run as before) sets each platoon's
+  start; `sim.setAutoAll(on)`; the game's setting `app.settings.autoMove` defaults to false, persists, applies
+  in challenges and sandbox, and takes effect at once mid-battle; a gear-menu row "Automatic movement", Off and
+  On, with a Beta tag beside the label when on. Going back for ammo is off too: Resupply, the out-of-ammo alert,
+  a hand move to a cache and M for one platoon cover it. `--opt autoMove=false` already works in the tools.
+  Comparison, stand-in commander, 3 seeds: First Night on 3 of 3 (median garrison left 53%), off 3 of 3 (75%);
+  the Hornburg Garrison on 3 of 3 (51%), off 3 of 3 (77%), horde left 4.7k to 5.1k on, 2.0k to 2.8k off. Off is
+  easier for the stand-in commander: platoons holding their posts lose far fewer men. Not run on the hard presets.
+- *Anti-vehicle obstacle.* It covers attackers, not defenders: an attacker on foot in or 4.5 m behind one is hit
+  by bullets ×0.7 from the ground, ×0.8 from a wall; crossbow fire has no cover test. It blocks engines (worn
+  down 6 hp a tick from 1,500, about 25 s), a troll tears it loose, everyone else is slowed 20%. New card text:
+  "Blocks siege engines until dragged aside. Gives attackers cover."
+- *Warg riders.* Held at x = 330 m until a way in is breached (any Deeping Wall section, the culvert, the gate,
+  the postern, the door from the wall into the court; ladders do not count), or six or more defenders stand on
+  open ground outside (hunted, then back 12 s after), or the final assault. Note now says so.
+- *Siege engines.* No engine moves itself. Hands needed and the least that moves it, pace at full crew: ladder
+  6 and 2, 3.9 m/s; ram 8 and 3, 2.7 m/s; catapult 6 and 2, 1.9 m/s; tower 12 and 4, 2.5 m/s. Uruk-hai give one
+  hand each; trolls are drafted only onto towers, at four hands. Once a second up to two men are drafted, the
+  nearest free within 45 m with a straight walk (a troll counts as nearer), none from routed companies or walls;
+  a replacement halts an engine 2.5 s. Under the least for 20 s the crew leaves and nobody is drafted for 30 s; a
+  tower not moving 1.5 m in 40 s unloads (no crew) or is destroyed (stuck). So a dead pushing troll is replaced by
+  the nearest troll or Uruk-hai within 45 m. Rams follow the gate field and go when the gate is breached;
+  catapults stop to shoot at 80 to 400 m. Descriptions of the Uruk-hai, siege troll, ram, catapult, tower and the
+  help's siege engines tip now say this, two lines each.
+- Checks 22 of 25 (the same three), UI check passes.
+- Left: the help's Controls row for M does not say platoons now start on manual unless the setting is on; a ladder
+  party under way keeps going when the setting is switched off.
+
+**Owner, 2026-12-01, after the merge:** sound plays again on the old deployment, so the silence was local to the
+machine; the audio hardening from group E stays (harmless, and covers Safari's interrupted state). And the owner
+asked whether lines of sight are worked out: court troops should see over the ring to the valley but not the
+ground at its foot. Today `_los` blocks on any standing wall cell whatever its height; only the inner courts'
+drums get a height test. Given to the group D worker: a wall cell blocks only where the eye line passes under its
+top and parapet.
