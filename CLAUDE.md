@@ -64,7 +64,7 @@ the battle report, and text drawn on the map. New text should match them.
 - **Numbers:** numerals, with a space before the unit ("150 m", "40 s", "30 mm"), "pts" for
   requisition, "50%" for shares, mm:ss for clocks, an en dash for ranges ("60–650 m"). Format
   counts with `fmt()`.
-- **Hints** (the bar shown while a tool is armed) read "**Name** · what to do · right-click to cancel".
+- **Hints** (the bar shown while a tool is armed) read "**Name** · what to do · right-click to cancel". The placement hint in setup leaves off the last part.
 - **What a card shows is not repeated in its description.** Range, blast radius, re-arm range and
   cost appear as indicators on the unit's card; the description says what the numbers do not.
 

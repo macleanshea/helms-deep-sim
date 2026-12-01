@@ -386,6 +386,7 @@ export const skinVS = (influences) => `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec2 aUV; layout(location=3) in vec4 aBones; layout(location=8) in vec4 aWeights;
 layout(location=4) in vec4 iPosYaw; layout(location=5) in vec2 iSP; layout(location=6) in vec4 iColor; layout(location=7) in vec4 iAnim;
 uniform mat4 uVP; uniform float uShadowPass; uniform vec3 uSun; uniform highp sampler2D uBones;
+uniform float uMid; // the height of the model's middle, which a thrown body turns round
 out vec3 vW; out vec3 vN; out vec3 vC; out float vFlash; out vec2 vUV; out float vWash;
 void bone(float b, int f, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){
   int x = int(b + 0.5)*3;
@@ -398,6 +399,12 @@ void main(){
   vec4 P = vec4(aPos, 1.);
   vec3 p = vec3(dot(r0, P), dot(r1, P), dot(r2, P))*iSP.x;
   vec3 n = vec3(dot(r0.xyz, aNormal), dot(r1.xyz, aNormal), dot(r2.xyz, aNormal));
+  // in the air (iAnim.x): pitched over backward by iAnim.z of a turn, round his middle, and casting no shadow
+  if (iAnim.x > 0.5) {
+    if (uShadowPass > 0.5) { gl_Position = vec4(0., 0., 2., 1.); return; }
+    float a = iAnim.z*6.2832, c = cos(a), s = sin(a), m = uMid*iSP.x;
+    p.z -= m; p.xz = vec2(p.x*c - p.z*s, p.x*s + p.z*c); n.xz = vec2(n.x*c - n.z*s, n.x*s + n.z*c); p.z += m;
+  }
   float cy = cos(iPosYaw.w), sy = sin(iPosYaw.w);
   p.xy = vec2(p.x*cy - p.y*sy, p.x*sy + p.y*cy); n.xy = vec2(n.x*cy - n.y*sy, n.x*sy + n.y*cy);
   vec3 w = iPosYaw.xyz + p;

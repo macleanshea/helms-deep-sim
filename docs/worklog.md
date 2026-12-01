@@ -6,6 +6,14 @@ from **Next**.
 
 ## Next
 
+**The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`, pull request
+macleanshea/helms-deep-sim#18)**: all five groups are merged (the last entry below). A preview of ca110d1 (the
+five groups, without the two changes below) was made at the owner's ask: https://helms-deep-r080cnnbv-macleanshea.vercel.app.
+Open: a height-aware line of fire over walls and a stuck siege tower handled like an abandoned one (both with the
+group D worker); then merge, golden, `npm run checks` with time to finish (the last run stopped after 21 of 25:
+19 pass, throw-down and catapults fail as before), the paused note seen clearing at the battle's end and on going
+back to setup, and a new preview.
+
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
 in the pull request's description) and merge. Nothing else is open on that branch.
@@ -338,3 +346,168 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
 - Preview: https://helms-deep-sim-git-claude-wizardly-rubin-5858iv-macleanshea.vercel.app (made on purpose with
   the Vercel connector at dbd5a22; the later commit changes only `tools/` and this log, not what is served).
 - Not done: no touch gestures are listed, since the camera has none.
+
+## The owner's fourteen notes (2026-12-01)
+
+The owner sent fourteen notes with a screenshot (attackers as blinking dots at a middle zoom). They are split
+into five groups by the files they touch, each given to a worker in its own worktree, and merged into
+`claude/compassionate-ramanujan-quc7e7` as each finishes.
+
+| Group | Notes | Files | State |
+| --- | --- | --- | --- |
+| A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `index.html` | merged (266ca60) |
+| B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/platoon.js`, `src/config.js`, `src/main.js`, `src/ui/ui.js`, `css` | merged (a480748, eb4286f, ee82169, f2fb7a8) |
+| C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/fx.js`, `renderer.js`, `shaders.js`, one line of `src/main.js` | merged (291f9bd, a2cc2a4) |
+| D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/main.js`, one string of `src/ui/ui.js`, `docs/baseline/golden.json` | merged (4f29e79, 0131f6b) |
+| E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/ui/ui.js`, `tools/uicheck.js` | merged (0d52034, 8f93acc, 9e79e75, 4d4eed8) |
+
+**Group A, merged.** One commit (266ca60). The help's Modes rows list Sandbox first. The counter line is a
+`.counter` span (its own line, 5 px above it, the label bold) in the help and in the attackers' tooltip. The
+attackers' order is a display order (`ATTACKER_ORDER` and `listed()` at the top of `src/ui/ui.js`), applied to the
+setup palette, the Forces roster and the help; `UNITS` keeps its order, so the sim's indices do not move, and the
+engines follow the eight in their old order. The placement hint ends at "drag for a line" (CLAUDE.md's Hints line
+says so). The paused message is `#pauseNote` in `index.html`, sharing the hint bar's rule in `css/style.css`;
+`ui.pauseNote(on)` is called from `drawOverlay` in `src/main.js` where the canvas text was. With a hint showing
+the paused note lifts to stand above it (`#hint.show ~ #pauseNote`), so neither is lost; `tools/shots.js` hides it.
+Measured by the worker: golden all 16 identical, the UI check's printed lines all pass (it was stopped before its
+exit line on a loaded machine), each change looked at in Chromium. Not seen in the browser: the note clearing at
+the battle's end and on going back to setup (it rests on `!sim.result`, the mode test and `.mode-setup`).
+
+**Group E, merged.** Four commits.
+
+- *End battle, cause found.* `ui.updateHud()` runs every 0.12 s (`src/main.js`, the frame loop) and set
+  `btnBack.textContent` each time. Setting `textContent` replaces the text node even with the same words; WebKit
+  fires a click on the common ancestor of the node pressed and the node released on, and a press that landed on a
+  text node since removed has none, so Safari fires no click. A press on the button's padding still worked, hence
+  "not always". Chromium targets the element and never shows it. The line dates from the first import (3bc5f55).
+  The command bar had the same fault: each support call's cost or uses number and the Focus Fire label. Cure:
+  `setText()` in `src/ui/ui.js` writes only when the words change. Measured with real mouse events, 12 presses in
+  each of 8 states (1x, 8x, paused, tool armed, platoon selected, help just closed, settings just closed, battle
+  just begun), held 40 to 260 ms with 1 to 3 px of movement, the HUD refreshed every 120 ms by hand on a loaded
+  machine: Chromium delivered 96 of 96 before and after; the pressed text node was gone at release in 93 of 96
+  before and 0 of 96 after (93 overstates play: the load stretched the presses). `tools/uicheck.js` has a new
+  check, "a HUD refresh replaces no button text under the pointer": 6 replaced on main, none on the branch.
+- *Sound, no definite cause.* `src/audio.js` has not changed since 22 and 23 November apart from sound
+  definitions; mute and volume are not stored; `sw.js` caches only `assets/game/`; no audio files are used. In
+  Chromium a tap starts the context and the sounds are not silent, so the fault is Safari's or the machine's.
+  Weak points that fit the symptom, all cured in `src/audio.js`: `unlock()` resumed only a `suspended` context,
+  never Safari's `interrupted` one; nothing resumed on the page being shown again; only three paths called
+  `unlock()`; and a context that says `running` while its clock stands still (Safari after an output change or
+  sleep) was never noticed, which would keep the tab's speaker icon lit by the looping rumble with nothing heard.
+  Now every `pointerdown`, `keydown` and `touchend` calls `unlock()`, which resumes any state that is not running;
+  `visibilitychange` resumes; a context whose clock has not moved between two gestures more than 1.5 s apart is
+  closed and rebuilt and the stored per-sound times cleared. Tested in Chromium with faked states. **Not confirmed
+  in Safari** (no WebKit here): the owner's check is to open the game, click, begin a battle and listen for the
+  horn. If it stays silent, the Web Inspector's `__fx.audio.ctx.state` and `__fx.audio.ctx.currentTime` read twice
+  a second apart would tell more.
+- Golden all 16 identical; the UI check passes with the new check.
+- Left alone: `setRoar` adds a `setTargetAtTime` event to the rumble's gain every 0.12 s and never clears them
+  (harmless in Chromium); the artillery panel's per-battery line is rewritten each refresh (not a button).
+
+**Group C, merged.** Two commits.
+
+- *Thrown bodies.* `death()` in `src/render/fx.js` queued a blast's victim as `chunk(d.key, ...)` and
+  `_fillDynamic` drew it with the built-in mesh from before the overhaul; on landing it became a flat mark. Now
+  each body flies as its own model from the unit packs at the level of detail its size on screen earns, faces the
+  blast and goes over backward a whole number of turns (0, 1 or 2) while its death animation plays; the time in the
+  air is worked out at launch (`fx._flight`) so it lands lying flat and stays as a fallen model. A flag on the
+  instance in `skinVS` (`src/render/shaders.js`) turns the tumble on and the shadow off in the air. Trolls are
+  never thrown. The built-in models stay: they are the fallback with `?assets=0`, while packs load, and for debris.
+  Seen in a staged blast with every type that can be thrown, at zoom 26.
+- *Blinking dots, cause found and reproduced.* The triangle budget was held by feedback on the last frame's
+  spending (`renderer.js`, old lines 962 to 965): over budget, `lodBias` rose until figures switched to dots; dots
+  cost no triangles, so spending fell under 60% of the budget and the bias sank 3% a frame until the figures came
+  back, over budget again. `render` runs while paused, so it blinked with the battle stopped, wherever figures just
+  above the dot zoom cost more than the budget (a big horde in a tilted view). Reproduced in headless Chromium
+  with the benchmark preset at 880 s (15,576 attackers), paused, with `UNIT_TRI_BUDGET` lowered to 0.8 M in a
+  throwaway copy to stand in for the owner's larger horde: tiers per frame `3332333333332333`, the bias sawing from
+  1.04 to 1.35, triangles jumping between 247k and 1,323k. Cure: `_planDetail` chooses the bias from a count of
+  every unit and lying body in view by scale on screen and what each level costs; nothing is read back from the
+  last frame, the bias rises at once and comes down only when the view asks for more than 10% less. Dots fade in
+  over the figures across the last 30% of zoom before they take over (`DOT_FADE`). And `src/main.js` passes no
+  camera shake while halted (a leftover shake never decayed in a pause and made tiny dots shimmer). After: bias,
+  tier and triangle count identical on all 16 frames at each zoom, and at the real budget at or under 2.5 M.
+- Golden all 16 identical; the UI check 9 of 9.
+- **Not confirmed**: Safari (no WebKit here; nothing in that zoom band is Safari's own: dots are instanced quads,
+  not points), and the frame cost on real hardware (`?bench` under software drawing says nothing). Bodies in the
+  air (at most 260) are not counted in the plan.
+
+**Group D, merged.** Two commits; golden re-recorded in its own (0131f6b), and the merged tree (A, C, D, E) gives
+all 16 identical.
+
+- *Old rule.* `wallReach(top) = top > 15 ? 1.2 : 1.12` for a defender on a standing wall cell: 12 m for the
+  Deeping Wall walk, 21 m for the ring. Every direct-fire weapon, no mortars or howitzers, no attackers.
+- *New rule* (`src/sim/sim.js`, `heightReach`): 1 at or under 2 m, else `1 + 0.12 * ((z - 2) / 10) ** p` with
+  `p = ln(0.2/0.12) / ln(19/10)` (about 0.796), so 12 m gives 1.12 and 21 m gives 1.2 exactly. On a wall walk `z`
+  is the section's top; elsewhere the map's walking height `map.cz[c]`. Precomputed per wall section (`segReach`)
+  and per cell (`reachG`, cached on the map); `_fire` reads one array; `Sim.reachAt(x, y)` serves the UI.
+- *Ranges* (rifle 210 m, MG 360 m base): valley floor 210 and 360; causeway head (11.1 m) 233.5 and 400.2;
+  Deeping Wall walk and outer court (12 m) 235.2 and 403.2; ring walk (21 m) 252 and 432; inner court (23 m)
+  255.5 and 438; upper court (31 m) 268.8 and 460.8. Vehicles in the outer court get it too (the sim never looked
+  at the class; the setup ring now shows it).
+- *Line of fire: the courts gain little until the ring is breached.* `_los` blocks any line crossing a standing
+  wall cell unless the target is on a wall walk. Floor cells within reach and over 25 m away with a line of fire:
+  inner court 0 of 5,595, upper court 0 of 4,749, outer court 4 of 5,443 (ring walk 7,383 of 7,383). Court troops
+  can shoot attackers on wall walks; the new reach adds 24 such cells for the inner court and 36 for the upper.
+  Line of sight was not touched: **open for the owner** whether court troops should fire over the ring.
+- *What shows range.* The Weapon Range overlay and the setup rings read `reachAt`; the ring's label says "from
+  the wall" on a walk and "from high ground" elsewhere; the hold-distance ring uses the real reach in place of a
+  fixed 1.2; the V tooltip reads "Troops on a wall or high ground reach further." Cards, the inspector's Range
+  line and the overlay's legend still show the base range, as before.
+- *Measured.* With the ground's share forced to 1, all 16 hashes matched the old reference (the walls' bonus is
+  what it was). With the rule, 4 of 16 moved (the Hornburg Garrison and the Three Hundred, both policies). Checks
+  22 of 25 before and after, the same three. Matrix, stand-in commander, 3 seeds: only two presets moved. The
+  Hornburg Garrison 3 of 3 before and after, survivors 203, 254, 275 to 197, 170, 226 (median 51% to 40%), horde
+  left 5,122, 4,717, 4,690 to 3,958, 5,404, 3,750; the Three Hundred 1 of 3 and 1 of 3. In the keep check "fell
+  back" went from 2 of 3 with 25% left to 0 of 3. Three seeds cannot tell a shift from a re-roll; not looked into.
+- Left alone: `platoon.js` judges "enemy within reach" for automatic movement with the base range; `_seek` uses
+  `w.range * 1.5`.
+
+**Group B, merged.** Four commits; golden all 16 identical on the merged tree (all five groups).
+
+- *Automatic movement.* There was already a per-platoon switch, hotkey M (`app.toggleAuto`), with every platoon
+  starting on auto; no global one. Manual turns off every self-started platoon move in `_autoThink` (shift along
+  a wall, the reserve's counter-attack, back for ammo under 15%, return to post, facing a flank, re-forming a
+  jammed heap), the ladder-heaving parties and the auto fire mode as ammo runs low. Still on either way: a man
+  shifting up to 30 m from his post for a line of fire, routing, a remnant merging into a neighbor. New: sim
+  option `autoMove` (`DEFAULT_OPTIONS`, default true, so the tools and golden run as before) sets each platoon's
+  start; `sim.setAutoAll(on)`; the game's setting `app.settings.autoMove` defaults to false, persists, applies
+  in challenges and sandbox, and takes effect at once mid-battle; a gear-menu row "Automatic movement", Off and
+  On, with a Beta tag beside the label when on. Going back for ammo is off too: Resupply, the out-of-ammo alert,
+  a hand move to a cache and M for one platoon cover it. `--opt autoMove=false` already works in the tools.
+  Comparison, stand-in commander, 3 seeds: First Night on 3 of 3 (median garrison left 53%), off 3 of 3 (75%);
+  the Hornburg Garrison on 3 of 3 (51%), off 3 of 3 (77%), horde left 4.7k to 5.1k on, 2.0k to 2.8k off. Off is
+  easier for the stand-in commander: platoons holding their posts lose far fewer men. Not run on the hard presets.
+- *Anti-vehicle obstacle.* It covers attackers, not defenders: an attacker on foot in or 4.5 m behind one is hit
+  by bullets ×0.7 from the ground, ×0.8 from a wall; crossbow fire has no cover test. It blocks engines (worn
+  down 6 hp a tick from 1,500, about 25 s), a troll tears it loose, everyone else is slowed 20%. New card text:
+  "Blocks siege engines until dragged aside. Gives attackers cover."
+- *Warg riders.* Held at x = 330 m until a way in is breached (any Deeping Wall section, the culvert, the gate,
+  the postern, the door from the wall into the court; ladders do not count), or six or more defenders stand on
+  open ground outside (hunted, then back 12 s after), or the final assault. Note now says so.
+- *Siege engines.* No engine moves itself. Hands needed and the least that moves it, pace at full crew: ladder
+  6 and 2, 3.9 m/s; ram 8 and 3, 2.7 m/s; catapult 6 and 2, 1.9 m/s; tower 12 and 4, 2.5 m/s. Uruk-hai give one
+  hand each; trolls are drafted only onto towers, at four hands. Once a second up to two men are drafted, the
+  nearest free within 45 m with a straight walk (a troll counts as nearer), none from routed companies or walls;
+  a replacement halts an engine 2.5 s. Under the least for 20 s the crew leaves and nobody is drafted for 30 s; a
+  tower not moving 1.5 m in 40 s unloads (no crew) or is destroyed (stuck). So a dead pushing troll is replaced by
+  the nearest troll or Uruk-hai within 45 m. Rams follow the gate field and go when the gate is breached;
+  catapults stop to shoot at 80 to 400 m. Descriptions of the Uruk-hai, siege troll, ram, catapult, tower and the
+  help's siege engines tip now say this, two lines each.
+- Checks 22 of 25 (the same three), UI check passes.
+- Left: the help's Controls row for M does not say platoons now start on manual unless the setting is on; a ladder
+  party under way keeps going when the setting is switched off.
+
+**Owner, 2026-12-01, after the merge:** sound plays again on the old deployment, so the silence was local to the
+machine; the audio hardening from group E stays (harmless, and covers Safari's interrupted state). And the owner
+asked whether lines of sight are worked out: court troops should see over the ring to the valley but not the
+ground at its foot. Today `_los` blocks on any standing wall cell whatever its height; only the inner courts'
+drums get a height test. Given to the group D worker: a wall cell blocks only where the eye line passes under its
+top and parapet.
+
+**Owner, 2026-12-01: a stuck siege tower.** Asked why a tower jammed in a crowd is destroyed. It came in with the
+towers (9f2f504, 22 November) as a guard against a jam: any tower that had not moved 1.5 m in 9 s let its company
+out and was removed with a death effect. Later the wait became 40 s and the case with too few hands was split off
+as "abandoned" (company out, empty tower stays); the case with hands that still cannot get forward kept the
+removal. No decision about it is recorded. The owner's word: "make stuck work like abandoned". Given to the group
+D worker after the line of fire, so the golden is re-recorded once for both.

@@ -106,13 +106,16 @@ export class Fx {
       if (c.resting) { if ((c.rest -= dt) <= 0) this.chunks.splice(k, 1); continue; }
       c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vz -= G * dt;
       c.yaw += c.vyaw * dt; c.tilt += c.vtilt * dt;
+      if (c.body != null) { c.u = Math.min(1, c.u + dt / c.T); c.tilt = c.turns * 6.2832 * c.u + c.lean * Math.sin(Math.PI * c.u); } // (see death)
       const gnd = this.groundFn(c.x, c.y);
       if (c.z <= gnd && c.vz < 0) {
         c.z = gnd;
         if (!c.bounced && c.vz < -6 && c.body == null) { c.bounced = 1; c.vz = -c.vz * 0.3; c.vx *= 0.45; c.vy *= 0.45; c.vtilt *= 0.5; continue; }
         if (c.body != null) {
-          // a thrown body comes to rest as a corpse on the ground (body is its team, and DEF is 0)
-          this.decal(c.body === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, 3, c.yaw, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, 255);
+          // a thrown body comes to rest: lying as a model, at the end of his fall, where his kind has one; else a mark on the ground
+          // (body is his team, and DEF is 0)
+          if (this.model3d && this.model3d[c.type] && this.model3d[c.type].clip.die) this._fall(c.type, c.x, c.y, gnd, c.yaw, c.r, c.s, this.now - 1e3);
+          else this.decal(c.body === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, 3, c.yaw, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, c.body === ORC ? 170 : 235, 255);
           this.chunks.splice(k, 1);
         } else { c.resting = 1; c.vx = c.vy = c.vz = 0; c.tilt = c.flat ? 0 : c.tilt; if (c.rest <= 0) this.chunks.splice(k, 1); }
       }
@@ -287,9 +290,13 @@ export class Fx {
     if (d.team === ORC && d.sz === 0 || d.team === DEF && d.cls === C.INF) {
       const orc = d.team === ORC;
       if (blast && this.chunks.length < 260 && this.inView(x, y)) {
-        // thrown by the blast
+        // thrown by the blast: he faces it and goes over backward, head over heels a whole number of times (none on a short
+        // hop: a lean back and up again), playing his fall on the way, so that he comes down lying as his fall ends and lies
+        // there as the others who fell do (see `update`). `T` is the time he will be in the air, `u` how far through it he is.
         const dx = x - bx, dy = y - by, l = Math.hypot(dx, dy) || 1, sp = (5 + this.rnd() * 9) * Math.min(1.6, 0.6 + bp / 14);
-        this.chunk(d.key, x, y, z + 0.3, (dx / l) * sp, (dy / l) * sp, 6 + this.rnd() * 9 + bp * 0.3, 1.3, 215, 215, 215, 0, { body: d.team, tilt: 0.4, vtilt: 5 + this.rnd() * 8, yaw: rot });
+        const vx = (dx / l) * sp, vy = (dy / l) * sp, vz = 6 + this.rnd() * 9 + bp * 0.3, T = this._flight(x, y, z + 0.3, vx, vy, vz);
+        const turns = T < 0.75 ? 0 : T > 1.5 && this.rnd() < 0.3 ? 2 : 1, v = orc ? 150 + (this.rnd() * 70) | 0 : 235;
+        this.chunk(d.key, x, y, z + 0.3, vx, vy, vz, 1.3, v, v, v, 0, { body: d.team, type, yaw: Math.atan2(-dy, -dx) + (this.rnd() - 0.5) * 0.7, vyaw: (this.rnd() - 0.5) * 2.4, vtilt: 0, T, u: 0, turns, lean: turns ? 0 : 1 + this.rnd() * 0.5, s: 0.96 + this.rnd() * 0.08 });
         return;
       }
       if (this.rnd() < 0.45) this.decal(SPR.blood, x, y, 2.2 + this.rnd() * 2, a, orc ? 26 : 110, orc ? 8 : 14, orc ? 8 : 12, 150);
@@ -329,9 +336,16 @@ export class Fx {
     for (let k = 0; k < 4; k++) { const an = this.rnd() * 6.28; this.chunk('plank', x, y, z + 0.5, Math.cos(an) * 4, Math.sin(an) * 4, 5, 0.7, 200, 200, 200, 10, { flat: 1 }); }
   }
 
+  /** How long something thrown from (x, y, z) at (vx, vy, vz) is in the air: to the ground where it comes down, found again at the first guess's landing. */
+  _flight(x, y, z, vx, vy, vz) {
+    let T = 1;
+    for (let k = 0; k < 2; k++) { const h = z - this.groundFn(x + vx * T, y + vy * T); T = (vz + Math.sqrt(Math.max(0, vz * vz + 2 * G * h))) / G; }
+    return Math.max(0.2, T);
+  }
+
   /** One more of the dead lies as a model; past the cap the oldest becomes the mark on the ground its kind leaves. */
-  _fall(type, x, y, z, rot, v, s) {
-    this.fallen.push({ type, x, y, z, rot, t: this.now, v, s });
+  _fall(type, x, y, z, rot, v, s, t = this.now) {
+    this.fallen.push({ type, x, y, z, rot, t, v, s });
     if (this.fallen.length <= FALLEN_MAX) return;
     const c = this.fallen.shift(), cd = UNITS[c.type], troll = cd.role === R.TROLL, w = troll ? 255 : c.v;
     this.decal(troll ? SPR.corpseTroll : cd.team === ORC ? SPR.corpseOrc : SPR.corpseMan, c.x, c.y, cd.size * (troll ? 0.95 : 0.9), c.rot, w, w, w, 255);

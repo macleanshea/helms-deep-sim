@@ -1,6 +1,10 @@
 // DOM user interface: setup panels, battle HUD, toasts and dialogs.
 
 import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../config.js';
+
+// the order attackers are listed in for the player (the engines follow, as in UNITS); the UNITS array itself keeps its order, the sim's indices depend on it
+const ATTACKER_ORDER = ['uruk', 'archer', 'berserker', 'warg', 'sapper', 'ladder', 'troll', 'chief'];
+const listed = (list) => { const rank = (d) => { const i = ATTACKER_ORDER.indexOf(d.key); return d.team === ORC ? (i < 0 ? ATTACKER_ORDER.length : i) : 0; }; return list.map((d, n) => [d, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]); };
 import { SUPPLY_R } from '../sim/support.js';
 import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
 
@@ -18,6 +22,10 @@ function reachOf(d) {
   return null;
 }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// Writes text only when it changes. Setting textContent replaces the text node even with the same words, and Safari
+// drops a click whose press landed on a text node that is gone by the release: the HUD refreshes every 0.12 s, so
+// a button whose label it rewrote lost any click held across a refresh.
+const setText = (e, s) => { s = String(s); if (e.textContent !== s) e.textContent = s; };
 // what command points are, said the same way in the setup options, on the purse in battle, and in Help
 const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
 
@@ -149,10 +157,10 @@ export function buildUI(app, portraits) {
       const meta = (r ? `<i class="rng" title="${r.what}">${RANGE_SVG}${r.text}</i>` : '') + (d.cost && showCost ? `<em title="Requisition cost">${d.cost} pts</em>` : '');
       b.append(ic, el('div', null, `<b><span class="nm">${d.name}</span>${meta ? `<span class="meta">${meta}</span>` : ''}</b><span>${d.desc}</span>`));
       b.addEventListener('click', () => { app.selectPlaceTool(app.tool && app.tool.type === d.key ? null : d.key); b.blur(); });
-      if (d.note) bindTip(b, d.name, `${d.note}<br><br><b>Counter:</b> ${d.counter}`);
+      if (d.note) bindTip(b, d.name, `${d.note}<span class="counter"><b>Counter:</b> ${d.counter}</span>`);
       palette.append(b);
     };
-    const mine = UNITS.filter((d) => d.team === tab && !d.hidden);
+    const mine = listed(UNITS.filter((d) => d.team === tab && !d.hidden));
     const section = (title, list) => { if (!list.length) return; palette.append(el('div', 'pal-head', title)); list.forEach(card); };
     if (tab === DEF) {
       section('Troops', mine.filter((d) => d.cls === C.INF));
@@ -227,8 +235,8 @@ export function buildUI(app, portraits) {
         }
       }
       if (!byType.size) roster.append(el('div', 'empty', team === DEF ? (app.setup.design && !sandbox ? 'Build the garrison. Pick a unit on the left and place it on the map.' : 'No defenders yet. Pick a unit to place.') : 'No attackers yet. Open the Attackers tab.'));
-      for (const d of UNITS) {
-        if (!byType.has(d.key)) continue;
+      for (const d of listed(UNITS)) {
+        if (d.team !== team || !byType.has(d.key)) continue;
         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
         const ic = el('div', 'ico'); ic.append(icon(d, 26));
         const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key); inp.setAttribute('aria-label', d.name);
@@ -333,7 +341,7 @@ export function buildUI(app, portraits) {
   addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
   addGroup('Overlays');
   addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall reach further.', () => app.toggleOverlay('ranges'));
+  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));
   addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
 
   // ------------------------------------------------------ artillery panel
@@ -405,6 +413,8 @@ export function buildUI(app, portraits) {
   };
   ui.banner = (text, cls = '') => { bannerEl.innerHTML = ''; bannerEl.append(el('div', cls, text)); };
   ui.hint = (text) => { if (text) { hintEl.innerHTML = text; hintEl.classList.add('show'); } else hintEl.classList.remove('show'); };
+  const pauseEl = $('pauseNote'); pauseEl.textContent = 'Paused · you can still give orders';
+  ui.pauseNote = (on) => pauseEl.classList.toggle('show', on);
   ui.clearFeed = () => { feed.innerHTML = ''; bannerEl.innerHTML = ''; };
 
   // ----------------------------------------------------------------- HUD
@@ -451,7 +461,7 @@ export function buildUI(app, portraits) {
     ammoBar.style.width = (am * 100) + '%';
     ammoPct.parentElement.classList.toggle('low', am < 0.3 && sim.opt.ammoMult <= 50);
     $('btnResult').hidden = !sim.result;
-    btnBack.textContent = sim.result ? 'Back to setup' : 'End battle';
+    setText(btnBack, sim.result ? 'Back to setup' : 'End battle');
     clock.textContent = mmss(sim.time);
     dawn.textContent = sim.opt.dawn > 0 ? `Dawn in ${mmss(sim.opt.dawn - sim.time)}` : '';
     for (const b of document.querySelectorAll('#speedCtl .seg')) { const s = +b.dataset.speed; b.classList.toggle('active', app.paused ? s === 0 : s === app.speed); }
@@ -471,7 +481,7 @@ export function buildUI(app, portraits) {
     }
     for (const k in SUPPORT) {
       const s = sim.support[k], c = cmds[k], can = sim.affordSupport(k);
-      c.uses.textContent = sb ? s.left : s.cost;
+      setText(c.uses, sb ? s.left : s.cost);
       const cd = Math.max(0, s.ready - sim.time);
       c.cool.style.height = can ? (100 * cd / s.cd) + '%' : '0';
       c.b.classList.toggle('spent', !can);
@@ -480,7 +490,7 @@ export function buildUI(app, portraits) {
     }
     cmds.focus.b.classList.toggle('armed', !!app.tool && app.tool.kind === 'focus');
     cmds.focus.b.classList.toggle('on', !!sim.focus);
-    cmds.focus.b.querySelector('.name').textContent = sim.focus ? 'Cancel Focus' : 'Focus Fire';
+    setText(cmds.focus.b.querySelector('.name'), sim.focus ? 'Cancel Focus' : 'Focus Fire');
     const missions = sim.arty.some((a) => a.n && a.mode === 'target');
     cmds.fire.b.classList.toggle('armed', !!app.tool && app.tool.kind === 'fire');
     cmds.fire.b.classList.toggle('on', missions && !(app.tool && app.tool.kind === 'fire'));
@@ -529,8 +539,8 @@ export function buildUI(app, portraits) {
   const HELP = [
     ['basics', 'Basics', `
       <h4>Modes</h4>${rows([
-        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
+        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
       ])}
       <h4>Winning</h4>${rows([
         ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
@@ -578,10 +588,10 @@ export function buildUI(app, portraits) {
         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
         ['Shield wall ▣', 'Within small-arms range, Uruk-hai lock shields that stop most bullets from the front. Use explosives or flanking fire.'],
         ['Captains ★', 'Companies near a captain rarely rout, and nearby troops absorb shots aimed at the captain. Thin the escort, then use Focus Fire.'],
-        ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
+        ['Siege engines', 'Uruk-hai move ladders, rams and catapults; trolls push towers. Bullets hurt only crews. Clear a ladder’s head to throw it down.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
-    ['attackers', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+    ['attackers', 'Attackers', `${rows(listed(UNITS.filter((d) => d.team === ORC && d.note)).map((d) => [d.name, `${d.note}<span class="counter"><b>Counter:</b> ${d.counter}</span>`]))}`],
   ];
   let helpTab = 'basics';
   ui.showHelp = () => {
@@ -686,6 +696,15 @@ export function buildUI(app, portraits) {
     inp.addEventListener('change', () => { const v = Math.max(1, Math.min(9999, +inp.value | 0 || 1)); inp.value = v; app.setSetting('seed', v); });
     r2.append(el('div', null, '<b>Random seed</b><span>Sandbox only. The same seed, setup and orders replay the same battle.</span>'), inp);
     menu.append(r2);
+    // platoons on auto from the start, or holding until ordered (M still switches one); applies at once in a battle
+    const on = !!app.settings.autoMove, r3 = el('div', 'set-row set-inline'), seg3 = el('div', 'set-seg');
+    for (const [v, t] of [[false, 'Off'], [true, 'On']]) {
+      const b = el('button', v === on ? 'active' : '', t);
+      b.addEventListener('click', () => { app.setSetting('autoMove', v); renderSettings(); });
+      seg3.append(b);
+    }
+    r3.append(el('div', null, `<b>Automatic movement${on ? ' <i class="beta">Beta</i>' : ''}</b><span>Platoons move to threats and ammo on their own. ${k('M')} sets one.</span>`), seg3);
+    menu.append(r3);
   };
   /** Auto has moved to another level: show it, if the menu is open. */
   ui.refreshSettings = () => { if (!menu.hidden) renderSettings(); };

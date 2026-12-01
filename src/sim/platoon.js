@@ -11,7 +11,8 @@
 //                 does the same job: the front rank kneels at it, the second stands behind.
 //   Moving        Sent somewhere, a platoon forms the same line at the far end, facing the way it went;
 //                 sent onto a wall walk, it lines the parapet nearest the point clicked.
-//   Auto          (the default) A platoon left to itself: turns its line to face attackers who have come
+//   Auto          (the sim's default; the game's "Automatic movement" setting, off by default, starts every platoon on
+//                 manual instead, and turning it on or off mid-battle sets every platoon at once) A platoon left to itself: turns its line to face attackers who have come
 //                 round its flank, shifts along its wall to a stretch under attack when its own has gone
 //                 quiet (and back to its post when that stretch has been quiet 30 s), goes up against a
 //                 foothold or into the face of a breach if it is in reserve and idle, walks back to the
@@ -45,7 +46,7 @@ const PARTY_T = 40;        // seconds before a party gives it up and goes back t
 
 export const platoonMethods = {
   _initPlatoons() {
-    this.gAuto = new Uint8Array(MAXG).fill(1); this.gFaceX = new Float32Array(MAXG).fill(-1); this.gFaceY = new Float32Array(MAXG);
+    this.gAuto = new Uint8Array(MAXG).fill(this.opt.autoMove === false ? 0 : 1); this.gFaceX = new Float32Array(MAXG).fill(-1); this.gFaceY = new Float32Array(MAXG);
     this.gMoveT = new Float32Array(MAXG).fill(-100); this.gHomeX = new Float32Array(MAXG).fill(-1); this.gHomeY = new Float32Array(MAXG);
     this.gTask = new Uint8Array(MAXG); // 0 at its post, 1 shifted along a wall, 2 counter-attacking, 3 re-arming
     this.gArrT = new Float32Array(MAXG).fill(-1); // when a platoon shifted along a wall got there (-1 while on the way)
@@ -250,6 +251,11 @@ export const platoonMethods = {
 
   /** Auto or manual, for the given defenders' platoons. */
   setAuto(ids, on) { for (const i of ids) if (this.alive[i] && this.team[i] === DEF) { const g = this.grp[i]; this.gAuto[g] = on ? 1 : 0; if (!on) { this.gTask[g] = 0; this.gHomeX[g] = -1; this.gHoldA[g] = 0; } } },
+  /** Auto or manual for every platoon, and for those formed later (the game's "Automatic movement" setting, changed mid-battle). */
+  setAutoAll(on) {
+    this.opt.autoMove = !!on; this.gAuto.fill(on ? 1 : 0);
+    if (!on) { this.gTask.fill(0); this.gHomeX.fill(-1); this.gHoldA.fill(0); }
+  },
 
   /** Every 2 s each platoon looks round (auto platoons act on what they see). */
   _platoons() {

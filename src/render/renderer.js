@@ -40,6 +40,11 @@ const HERO_ZOOM = { high: 11, medium: 14, low: 18 };
 // The zooms (CSS px per meter at the middle of the view) between which soldiers are washed toward their side's color.
 const WASH_FROM = 5.5, WASH_FULL = 2.6;
 export const HERO_SCALE_DEFAULT = 0.3;
+// Dots come in over the figures as the view is drawn out across this much zoom (a share of the zoom where they take over)
+const DOT_FADE = 0.3;
+// The census of scale on screen that the level of detail is planned from (see _planDetail): bins of an eighth of an octave
+// of CSS px per meter, from 1/256 to 256
+const HIST_BINS = 128, HIST_ZERO = 64;
 // how linear light is scaled from the display-space mood colors in main.js
 const SUN_GAIN = 1.3, AMB_GAIN = 1.1, EXPOSURE = 1.05;
 
@@ -274,7 +279,7 @@ export class Renderer {
   addUnitAsset(name, pack, image) {
     const gl = this.gl, unit = UNITS.findIndex((d) => d.key === name);
     if (!pack.lods.length || !image) return; // (a pack that is no unit's is an aircraft: drawn by name, see _fillDynamic)
-    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
+    const a = { name, clip: pack.clip, big: Math.max(1, (pack.span || 0) / 2.4), mid: (pack.height || 1.8) * 0.5, n: 0, gcap: 0, ibuf: gl.createBuffer(), lods: [],
       lists: [0, 1, 2, 3].map(() => { const idata = new ArrayBuffer(64 * ISTRIDE); return { cap: 64, n: 0, f: new Float32Array(idata), u8: new Uint8Array(idata) }; }) };
     // every frame of every clip: a row a frame, three texels a bone
     a.bones = gl.createTexture();
@@ -325,6 +330,7 @@ export class Renderer {
           gl.uniform1f(p.u.uShadowPass, shadowPass ? 1 : 0); gl.uniform1f(p.u.uLift, env.lift);
           gl.uniform1i(p.u.uTex, 0); gl.uniform1i(p.u.uBones, 6);
         }
+        if (p.u.uMid) gl.uniform1f(p.u.uMid, a.mid); // (per model: set on every list, the program may be another model's last)
         gl.bindVertexArray(lod.vao);
         this._instAttribs(a.ibuf, base * ISTRIDE); base += n;
         gl.drawElementsInstanced(gl.TRIANGLES, lod.count, gl.UNSIGNED_SHORT, 0, n);
@@ -958,10 +964,7 @@ export class Renderer {
         this._drawSkinned(env, true);
         gl.depthMask(true); gl.disable(gl.BLEND);
       }
-      // hold the triangle budget: if this view spent too much on units, bring every level of detail in closer next frame
-      const spent = st.tris.units + st.tris.shadows;
-      if (spent > UNIT_TRI_BUDGET) this.lodBias = Math.min(12, this.lodBias * Math.max(1.06, Math.sqrt(spent / UNIT_TRI_BUDGET)));
-      else if (spent < UNIT_TRI_BUDGET * 0.6 && this.lodBias > 1) this.lodBias = Math.max(1, this.lodBias / 1.03);
+      this._planDetail(zc, L, env.shadows);
     } else { this._time('scene'); this._scene(env, true); }
     this._time('effects');
     gl.enable(gl.BLEND); gl.depthMask(false);
@@ -991,6 +994,58 @@ export class Renderer {
     st.cpu = st.cpu * 0.9 + (performance.now() - t0) * 0.1;
   }
 
+  /**
+   * Hold the triangle budget: choose how far in every level of detail is brought (`lodBias`, 1 to 12) from what is in view.
+   * The choice is made from the scale on screen of every unit and body in view (counted in _fillUnits and _fillDynamic, in
+   * eighths of an octave), not from what the last frame happened to spend: that spending depends on the choice itself, and
+   * reading it back made a loop that never settled. Over budget, the bias went up until the horde turned to dots; the dots
+   * cost nothing, so the bias came down until it turned back to men, which cost too much again: the field blinked between
+   * the two several times a second, paused or not. Now a still view gets the same answer every frame, and the answer only
+   * moves (a little either way is let be) when what is in view changes. Used for the next frame.
+   */
+  _planDetail(zv, L, shadows) {
+    const H = this._hist, NT = UNITS.length, NB = HIST_BINS;
+    if (!H) return;
+    // what one costs (triangles, drawn and in shadow) in each span of scale: [lod 0 from zClose, 1 from zHero, 2 from zBox, 3 below]
+    const cost = this._cost || (this._cost = new Float64Array(NT * 2 * 4)), P = this._histP || (this._histP = new Uint32Array(NT * 2 * (NB + 1)));
+    for (let t = 0; t < NT; t++) {
+      const A = this.unitAsset[t], um = this.unitMesh[t], o = t * 4, of = (NT + t) * 4;
+      if (A) {
+        const n = A.lods.length, c = (k) => A.lods[Math.min(n - 1, k)].count / 3;
+        for (let k = 0; k < 4; k++) cost[o + k] = cost[of + k] = c(k) + (shadows ? c(k + 1) : 0);
+        cost[of + 3] = 0; // (a body is drawn only from where boxes begin)
+      } else if (um && um.variants.length) {
+        const m = um.variants[0], g = (k, sh) => this._geo(m, k, sh, false).n / 3;
+        cost[o] = cost[o + 1] = g(0, false) + (shadows ? g(0, true) : 0); cost[o + 2] = g(1, false) + (shadows ? g(1, true) : 0); cost[o + 3] = g(2, false) + (shadows ? g(2, true) : 0);
+        cost[of] = cost[of + 1] = cost[of + 2] = cost[of + 3] = 0;
+      } else for (let k = 0; k < 4; k++) cost[o + k] = cost[of + k] = 0;
+    }
+    for (let r = 0; r < NT * 2; r++) { let s = 0; const b = r * NB, p = r * (NB + 1); P[p] = 0; for (let k = 0; k < NB; k++) { s += H[b + k]; P[p + k + 1] = s; } }
+    const bin = (z) => { const k = Math.floor(Math.log2(z) * 8) + HIST_ZERO; return k < 0 ? 0 : k > NB ? NB : k; };
+    const spend = (bias) => {
+      const kB = bin(L.box * bias), kH = bin(L.hero * bias), kC = bin(Math.max(L.hero * 3.2, 30) * bias), dots = zv < L.dot * bias * 1.3;
+      let s = 0;
+      for (let r = 0; r < NT * 2; r++) {
+        if (r < NT && dots && UNITS[r].size < 7) continue; // (a dot is drawn with the effects, and costs no triangles)
+        const p = r * (NB + 1), o = r * 4;
+        if (P[p + NB] === 0) continue;
+        s += (P[p + NB] - P[p + kC]) * cost[o] + (P[p + kC] - P[p + kH]) * cost[o + 1] + (P[p + kH] - P[p + kB]) * cost[o + 2] + P[p + kB] * cost[o + 3];
+      }
+      return s;
+    };
+    let want = 1;
+    if (spend(1) > UNIT_TRI_BUDGET) {
+      // the least pulling in that keeps within the budget (the spending only falls as the bias rises)
+      let lo = 0, hi = Math.log(12);
+      if (spend(12) > UNIT_TRI_BUDGET) lo = hi;
+      else for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (spend(Math.exp(mid)) > UNIT_TRI_BUDGET) lo = mid; else hi = mid; }
+      want = Math.exp(hi);
+    }
+    // up at once (the frame must not run long); down only when the view has asked for clearly less for a frame
+    if (want > this.lodBias) this.lodBias = want;
+    else if (want < this.lodBias / 1.1) this.lodBias = Math.max(1, want * 1.04);
+  }
+
   /** Queue every visible unit. Returns the number of far-view dots written to the particle buffer. */
   _fillUnits(cam, cs, sim, al, vw, vh, L, clock, torches) {
     const { alive, x, y, px, py, rot, trot, type, team, hitT, fireT, el, state, ammo, vx, vy, aux, bx, by, target2, isLashed } = sim;
@@ -1006,7 +1061,11 @@ export class Renderer {
     // the side tint: none from WASH_FROM px per meter in, full by WASH_FULL, the same for every unit in view
     // Dots or figures is likewise one choice for the whole view, by the zoom: taken unit by unit, a tilted view drew the far
     // half of a block as a red carpet of dots and the near half as men. (Under load the bias moves the change closer in.)
-    const dotsNow = cam.zoom * dprI < zDot * 1.3;
+    // Coming out toward it, the dots fade in over the figures (dotA), so that the figures go from under them.
+    const zv = cam.zoom * dprI, dotsNow = zv < zDot * 1.3;
+    let dotA = dotsNow ? 1 : 1 - (zv - zDot * 1.3) / (zDot * 1.3 * DOT_FADE); dotA = dotA < 0 ? 0 : dotA * dotA * (3 - 2 * dotA);
+    const hist = this._hist || (this._hist = new Uint32Array(UNITS.length * 2 * HIST_BINS)), ua = this.unitAsset;
+    hist.fill(0);
     let W = (WASH_FROM - cam.zoom * dprI) / (WASH_FROM - WASH_FULL); W = W < 0 ? 0 : W > 1 ? 1 : W; W = W * W * (3 - 2 * W);
     for (let i = 0, n = sim.n; i < n; i++) {
       if (!alive[i]) continue;
@@ -1030,6 +1089,7 @@ export class Renderer {
       if (sx < -hw - pad || sx > hw + pad || sy < -hh - pad || sy > hh + pad) continue;
       const zc = z0 * dprI, tier = zc < zDot ? 3 : zc < zBox ? 2 : zc < zHero ? 1 : 0;
       this._tier = tier === 3 ? 2 : tier;
+      { const A = ua[type[i]], k = Math.floor(Math.log2(A ? zc * A.big : zc) * 8) + HIST_ZERO; hist[type[i] * HIST_BINS + (k < 0 ? 0 : k >= HIST_BINS ? HIST_BINS - 1 : k)]++; } // (see _planDetail)
       const d = UNITS[type[i]], um_i = um[type[i]];
       const h = (Math.imul(i, 2654435761) >>> 24);
       const fl = time - hitT[i];
@@ -1050,9 +1110,8 @@ export class Renderer {
           PFv[o + 8] = 1; PFv[o + 9] = 2; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
         }
       }
-      if (dotsNow && d.size < 7) {
+      if (dotA > 0 && d.size < 7 && dots < this.partMax) { // (the particle buffer full: a horde this size is a carpet of dots already)
         // far view: a colored dot. cyan = armed defender, amber = out of ammunition, red = attacker
-        if (dots >= this.partMax) continue; // (the particle buffer is full: a horde this size is a carpet of dots already)
         const o = dots * PF;
         PFv[o] = xi; PFv[o + 1] = yi; PFv[o + 2] = zi + 1; PFv[o + 3] = d.size * 0.42; PFv[o + 4] = d.size * 0.42; PFv[o + 5] = 0; PFv[o + 6] = SPR.dot;
         let r, g, b;
@@ -1060,11 +1119,11 @@ export class Renderer {
         else if (gShield[grp[i]] && crewOf[i] < 0) { r = 214 + (h % 24); g = 216 + (h % 20); b = 226; } // behind locked shields: a steel-pale dot, neither side's color
         else { r = 150 + (h % 80); g = 42 + (h % 24); b = 30; }
         if (flash) { r = 255; g = 255; b = 255; }
-        PU[o + 7] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+        PU[o + 7] = ((((dotA * 255) | 0) << 24) | (b << 16) | (g << 8) | r) >>> 0;
         PFv[o + 8] = 0; PFv[o + 9] = 0; PFv[o + 10] = 0; PFv[o + 11] = 0; PFv[o + 12] = 0;
         dots++;
-        continue;
       }
+      if (dotsNow && d.size < 7) continue;
       const vs = um_i.variants, h2 = Math.imul(i, 2246822519) >>> 20;
       let m = d.role === R.LADDER && st === S_DONE ? this.meshes.ladderUp : vs.length > 1 ? vs[h2 % vs.length] : vs[0];
       // locked shields: the rank leans in behind them, and catches the light
@@ -1205,14 +1264,28 @@ export class Renderer {
         if (w < cs.near) continue;
         const z0 = cs.f / w, sx = (dx * cs.rx + dy * cs.ry) * z0, sy = (dx * cs.ux + dy * cs.uy + dz * cs.uz) * z0, pad = 4 * z0 + 8;
         if (sx < -hw - pad || sx > hw + pad || sy < -hh - pad || sy > hh + pad) continue;
-        const zc = z0 / (this._dpr || 1);
+        const zc = z0 / (this._dpr || 1), k = Math.floor(Math.log2(zc) * 8) + HIST_ZERO;
+        if (this._hist) this._hist[(UNITS.length + c.type) * HIST_BINS + (k < 0 ? 0 : k >= HIST_BINS ? HIST_BINS - 1 : k)]++; // (see _planDetail)
         if (zc < L.box * bias) continue;
         this._tier = zc < L.hero * bias ? 2 : zc < Math.max(L.hero * 3.2, 30) * bias ? 1 : 0;
         this._put(A, c.x, c.y, c.z, c.rot, c.s, die.start + Math.min(die.frames - 1, Math.max(0, (t - c.t) * die.fps * 1.5)), c.v, c.v, c.v, 0, 0, 0, 0);
       }
       this._tier = 0;
     }
+    const cs = this._cs, L = this._L, bias = this.lodBias, dprI = 1 / (this._dpr || 1);
     for (const ch of fx.chunks) {
+      // a body thrown by a blast: his own model, going through his fall as he flies, turning head over heels round his middle
+      // (fx.js death). The level of detail his size on screen earns; no shadow, which would be cast at the height he flies at.
+      const A = ch.type != null ? this.unitAsset[ch.type] : null, die = A && A.clip.die;
+      if (die) {
+        const w = (ch.x - cs.ex) * cs.fx + (ch.y - cs.ey) * cs.fy + (ch.z - cs.ez) * cs.fz;
+        if (w < cs.near) continue;
+        const zc = (cs.f / w) * dprI;
+        this._tier = zc >= Math.max(L.hero * 3.2, 30) * bias ? 0 : zc >= L.hero * bias ? 1 : zc >= L.box * bias ? 2 : 3;
+        this._put(A, ch.x, ch.y, ch.z, ch.yaw, ch.s, die.start + ch.u * (die.frames - 1), ch.r, ch.g, ch.b, 0, 255, 0, tiltOf(ch.tilt));
+        this._tier = 0;
+        continue;
+      }
       const m = M[ch.mesh];
       if (m) this._put(m, ch.x, ch.y, ch.z, ch.yaw, ch.scale, 0, ch.r, ch.g, ch.b, 0, 0, 0, tiltOf(ch.tilt));
     }
