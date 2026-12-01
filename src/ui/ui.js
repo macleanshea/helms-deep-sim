@@ -686,6 +686,15 @@ export function buildUI(app, portraits) {
     inp.addEventListener('change', () => { const v = Math.max(1, Math.min(9999, +inp.value | 0 || 1)); inp.value = v; app.setSetting('seed', v); });
     r2.append(el('div', null, '<b>Random seed</b><span>Sandbox only. The same seed, setup and orders replay the same battle.</span>'), inp);
     menu.append(r2);
+    // platoons on auto from the start, or holding until ordered (M still switches one); applies at once in a battle
+    const on = !!app.settings.autoMove, r3 = el('div', 'set-row set-inline'), seg3 = el('div', 'set-seg');
+    for (const [v, t] of [[false, 'Off'], [true, 'On']]) {
+      const b = el('button', v === on ? 'active' : '', t);
+      b.addEventListener('click', () => { app.setSetting('autoMove', v); renderSettings(); });
+      seg3.append(b);
+    }
+    r3.append(el('div', null, `<b>Automatic movement${on ? ' <i class="beta">Beta</i>' : ''}</b><span>Platoons shift along walls, counter-attack and fetch ammo on their own. ${k('M')} sets one platoon.</span>`), seg3);
+    menu.append(r3);
   };
   /** Auto has moved to another level: show it, if the menu is open. */
   ui.refreshSettings = () => { if (!menu.hidden) renderSettings(); };

@@ -198,6 +198,7 @@ export const DEFAULT_OPTIONS = {
   dawn: NIGHT, // seconds until relief arrives (0 = never)
   rout: 0.08, // horde breaks when this fraction remains (0 = fights to the last)
   morale: true, // companies waver, break and rally
+  autoMove: true, // platoons start on auto: they move on their own (platoon.js). The game passes its setting, off by default; the tools keep this
   seed: 1,
 };
 
