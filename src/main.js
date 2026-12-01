@@ -202,7 +202,7 @@ app.selectPlaceTool = (type) => {
   app.selGroup = null;
   ui.refreshPalette(); ui.refreshInspector();
   const d = type && UNITS[U[type]];
-  ui.hint(type ? `<b>${d.name}</b> · ${d.cls === C.OBST && d.ob !== 'mine' && d.ob !== 'claymore' ? 'drag to lay a line' : 'click to place · drag for a line'} · right-click to finish` : null);
+  ui.hint(type ? `<b>${d.name}</b> · ${d.cls === C.OBST && d.ob !== 'mine' && d.ob !== 'claymore' ? 'drag to lay a line' : 'click to place · drag for a line'}` : null);
 };
 app.setTypeCount = (type, n) => {
   const gs = app.setup.groups.filter((g) => g.type === type);
@@ -1258,10 +1258,7 @@ function drawOverlay(dtReal) {
     c.stroke();
   }
   if (app.env.flash > 0.01 && renderer.quality !== 'high') { c.fillStyle = `rgba(210,220,255,${app.env.flash})`; c.fillRect(0, 0, vw, vh); }
-  if (app.paused && !sim.result) {
-    c.font = `700 13px ${FONT}`; c.textAlign = 'center'; c.fillStyle = 'rgba(240,179,74,0.95)';
-    c.fillText('Paused · you can still give orders', vw / 2, 78);
-  }
+  ui.pauseNote(app.paused && !sim.result && app.mode === 'battle');
 }
 
 // ----------------------------------------------------------------- minimap

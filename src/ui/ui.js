@@ -1,6 +1,10 @@
 // DOM user interface: setup panels, battle HUD, toasts and dialogs.
 
 import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../config.js';
+
+// the order attackers are listed in for the player (the engines follow, as in UNITS); the UNITS array itself keeps its order, the sim's indices depend on it
+const ATTACKER_ORDER = ['uruk', 'archer', 'berserker', 'warg', 'sapper', 'ladder', 'troll', 'chief'];
+const listed = (list) => { const rank = (d) => { const i = ATTACKER_ORDER.indexOf(d.key); return d.team === ORC ? (i < 0 ? ATTACKER_ORDER.length : i) : 0; }; return list.map((d, n) => [d, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]); };
 import { SUPPLY_R } from '../sim/support.js';
 import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
 
@@ -149,10 +153,10 @@ export function buildUI(app, portraits) {
       const meta = (r ? `<i class="rng" title="${r.what}">${RANGE_SVG}${r.text}</i>` : '') + (d.cost && showCost ? `<em title="Requisition cost">${d.cost} pts</em>` : '');
       b.append(ic, el('div', null, `<b><span class="nm">${d.name}</span>${meta ? `<span class="meta">${meta}</span>` : ''}</b><span>${d.desc}</span>`));
       b.addEventListener('click', () => { app.selectPlaceTool(app.tool && app.tool.type === d.key ? null : d.key); b.blur(); });
-      if (d.note) bindTip(b, d.name, `${d.note}<br><br><b>Counter:</b> ${d.counter}`);
+      if (d.note) bindTip(b, d.name, `${d.note}<span class="counter"><b>Counter:</b> ${d.counter}</span>`);
       palette.append(b);
     };
-    const mine = UNITS.filter((d) => d.team === tab && !d.hidden);
+    const mine = listed(UNITS.filter((d) => d.team === tab && !d.hidden));
     const section = (title, list) => { if (!list.length) return; palette.append(el('div', 'pal-head', title)); list.forEach(card); };
     if (tab === DEF) {
       section('Troops', mine.filter((d) => d.cls === C.INF));
@@ -227,8 +231,8 @@ export function buildUI(app, portraits) {
         }
       }
       if (!byType.size) roster.append(el('div', 'empty', team === DEF ? (app.setup.design && !sandbox ? 'Build the garrison. Pick a unit on the left and place it on the map.' : 'No defenders yet. Pick a unit to place.') : 'No attackers yet. Open the Attackers tab.'));
-      for (const d of UNITS) {
-        if (!byType.has(d.key)) continue;
+      for (const d of listed(UNITS)) {
+        if (d.team !== team || !byType.has(d.key)) continue;
         const row = el('div', 'rrow ' + (team === DEF ? 'def' : 'orc'));
         const ic = el('div', 'ico'); ic.append(icon(d, 26));
         const inp = el('input'); inp.type = 'number'; inp.min = 0; inp.max = 60000; inp.value = byType.get(d.key); inp.setAttribute('aria-label', d.name);
@@ -405,6 +409,8 @@ export function buildUI(app, portraits) {
   };
   ui.banner = (text, cls = '') => { bannerEl.innerHTML = ''; bannerEl.append(el('div', cls, text)); };
   ui.hint = (text) => { if (text) { hintEl.innerHTML = text; hintEl.classList.add('show'); } else hintEl.classList.remove('show'); };
+  const pauseEl = $('pauseNote'); pauseEl.textContent = 'Paused · you can still give orders';
+  ui.pauseNote = (on) => pauseEl.classList.toggle('show', on);
   ui.clearFeed = () => { feed.innerHTML = ''; bannerEl.innerHTML = ''; };
 
   // ----------------------------------------------------------------- HUD
@@ -529,8 +535,8 @@ export function buildUI(app, portraits) {
   const HELP = [
     ['basics', 'Basics', `
       <h4>Modes</h4>${rows([
-        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
         ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
+        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
       ])}
       <h4>Winning</h4>${rows([
         ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
@@ -581,7 +587,7 @@ export function buildUI(app, portraits) {
         ['Siege engines', 'Small arms hurt only the crews of ladders, rams and towers. Troops at the top of a ladder throw it down once it is clear.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
-    ['attackers', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
+    ['attackers', 'Attackers', `${rows(listed(UNITS.filter((d) => d.team === ORC && d.note)).map((d) => [d.name, `${d.note}<span class="counter"><b>Counter:</b> ${d.counter}</span>`]))}`],
   ];
   let helpTab = 'basics';
   ui.showHelp = () => {
