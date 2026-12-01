@@ -6,6 +6,16 @@ from **Next**.
 
 ## Next
 
+**In progress (2026-12-01, branch `claude/wizardly-rubin-5858iv`): the pre-release label and the camera card.**
+The owner asked for "PRE-RELEASE BUILD" below the loading bar on the splash screen and at the bottom of the
+welcome dialog, and for a card with the camera controls at the bottom right of the open map area, styled like
+the scenario coach mark. Steps, in order:
+1. The label: `index.html` (`#loading .ld-text`), `src/ui/ui.js` (`ui.showWelcome`, `.wl-foot`), `css/style.css`.
+2. The camera card: `index.html` (beside `#coach`), `src/ui/ui.js` (the coach mark section), `css/style.css`.
+3. Look at both in the browser at 1280 and 1920 wide and at a phone size (`npm start`, Playwright), then
+   `npm run golden`, `npm run uicheck`.
+4. Create one preview for the owner (CLAUDE.md, "Working in sessions") and put its URL in the pull request.
+
 Part 6 (review and fixes) is finished and pull request macleanshea/helms-deep-sim#16 is ready for the owner to
 merge. Its record is the Part 6 entry below; what it leaves open comes first here.
 
@@ -293,3 +303,10 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
   deployment asked for through the Vercel connector a minute later was accepted and built, so the setting stops
   the automatic ones only. Not added: an `ignoreCommand` to skip docs-only pushes (a skipped build may still
   count toward the daily limit; Vercel's docs did not settle it).
+
+### Pre-release label and camera card (2026-12-01, asked by the owner)
+
+- Asked: "PRE-RELEASE BUILD" below the loading bar on the splash screen and at the bottom of the welcome
+  dialog; a card with the camera controls at the bottom right of the open map area, styled like the scenario
+  coach mark.
+- Started: branch `claude/wizardly-rubin-5858iv` from main at d6c105d.
