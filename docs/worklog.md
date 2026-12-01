@@ -6,6 +6,10 @@ from **Next**.
 
 ## Next
 
+**The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
+built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
+in the pull request's description) and merge. Nothing else is open on that branch.
+
 Part 6 (review and fixes) is finished and pull request macleanshea/helms-deep-sim#16 is ready for the owner to
 merge. Its record is the Part 6 entry below; what it leaves open comes first here.
 
@@ -293,3 +297,44 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
   deployment asked for through the Vercel connector a minute later was accepted and built, so the setting stops
   the automatic ones only. Not added: an `ignoreCommand` to skip docs-only pushes (a skipped build may still
   count toward the daily limit; Vercel's docs did not settle it).
+
+### Pre-release label and camera card (2026-12-01, asked by the owner)
+
+- Asked: "PRE-RELEASE BUILD" below the loading bar on the splash screen and at the bottom of the welcome
+  dialog; a card with the camera controls at the bottom right of the open map area, styled like the scenario
+  coach mark. Branch `claude/wizardly-rubin-5858iv` from main at d6c105d, pull request #17.
+- The label: one class, `.prerel` (`css/style.css`). The text in the page is "Pre-release build" (sentence
+  case, as CLAUDE.md asks) and the capitals the owner wrote come from `text-transform`, as the splash screen's
+  subtitle already does. On the splash screen it stands under the percentage (`index.html`, `.ld-text`); in the
+  welcome dialog it is the right-hand end of the foot, opposite "How to play" (`ui.showWelcome`). First tried in
+  a dim gray on the splash screen: at 1280 by 720 it sat over the torches of the painting and could hardly be
+  read, so it takes the percentage's color and a dark shadow. The portrait layout has its own sizes.
+- The camera card: `#camCard` in `index.html`, the coach mark's card (`.coach-card`) without the pointer or the
+  spotlight, at the bottom of the open map beside the right panel (`right: 338px; bottom: 14px`, 372 px wide so
+  that each row is one line). It shows with the scenario coach mark the first time a mode is entered, once per
+  page load (as that one does), and sits above the coach mark's shade. Decisions:
+  - It stays until "Got it", Esc or the battle beginning. The scenario pointer goes at any click, but this one
+    is for trying the controls while reading them. A click in the card does not put the pointer away.
+  - It is not remembered between visits (the scenario coach mark is not either). If it should be shown once
+    ever, a flag in localStorage in `ui.camCoach` (`src/ui/ui.js`) does it.
+  - Its rows are the help's: `CAMERA` in `src/ui/ui.js` feeds both. The help's one row "Rotate. Drag up or
+    down, or PgUp PgDn, to tilt." ran to three lines in the card, so rotate and tilt are two rows now
+    ("Rotate · drag up or down to tilt" beside Middle-drag, Q and E; "Tilt" beside PgUp and PgDn), in the help as
+    well. Tried and dropped: "Middle-drag PgUp PgDn" as the tilt row's keys, which wrapped in the help's column.
+  - The hint bar (shown while a unit is armed) is centered on the window and ran under the card below about
+    1,800 px wide. While the card is up the bar stands above it: `ui.camCoach` sets `--cam` on `#app` to the
+    card's height and the bar's `bottom` adds it (under 1,800 px only). Tried and dropped: raising the card
+    48 px so the bar passes beneath (the card no longer lined up with the panels).
+  - Under 1,040 px wide there is no room beside the right panel and the card sits over the panel's corner. The
+    layout is not made for phones (the two panels overlap there already); the card only stays on screen.
+- Measured: looked at in headless Chromium at 1280 by 720, 1920 by 1080, 1024 by 768 and 390 by 844 (splash,
+  welcome, setup in both modes, a unit armed): no wrapping, no overlap, no page errors. `npm run golden`: all 16
+  identical. `npm run uicheck`: 9 of 9 pass, after the change to the check in the next item.
+- `tools/uicheck.js` failed once on the way ("a ground point projected to the screen is picked again", worst
+  error 364 m): it moves the real pointer over the map, and the card lies over a corner of it, so the pointer
+  never reached the map there. The check now presses the card's "Got it" after choosing its mode, as a player
+  would. `tools/shots.js` hides the card with the rest of the interface. The check takes about 12 minutes in
+  this container (software rendering); run it alone, since a second headless browser beside it stalls it.
+- Preview: https://helms-deep-sim-git-claude-wizardly-rubin-5858iv-macleanshea.vercel.app (made on purpose with
+  the Vercel connector at dbd5a22; the later commit changes only `tools/` and this log, not what is served).
+- Not done: no touch gestures are listed, since the camera has none.

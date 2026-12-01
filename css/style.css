@@ -436,6 +436,20 @@ button.mini.open .chev { transform: rotate(90deg); }
 .coach-body p b { display: inline; color: var(--text); font-size: inherit; margin: 0; }
 .coach-card button { float: right; padding: 5px 14px; }
 @keyframes coachIn { from { opacity: 0; transform: translateY(8px); } }
+/* the camera card: the same card with no pointer, in the corner of the open map beside the right panel, above the coach mark's shade */
+#camCard { right: 338px; bottom: 14px; width: 372px; z-index: 21; }
+#camCard[hidden] { display: none; }
+#camCard .keys { grid-template-columns: auto 1fr; gap: 7px 12px; margin: 6px 0 12px; font-size: 12.5px; align-items: baseline; }
+#camCard .keys > div { white-space: nowrap; }
+#camCard .keys span { color: var(--text); line-height: 1.45; }
+/* the hint bar is centered on the window: under 1800 px it would run into the card, so it stands above it while the card is up */
+@media (max-width: 1799px) { .mode-setup #hint { bottom: calc(22px + var(--cam, 0px)); } }
+/* no room beside the right panel: over its corner instead */
+@media (max-width: 1040px) { #camCard { right: 12px; width: min(372px, calc(100vw - 24px)); } }
+/* "Pre-release build": under the loading bar and at the foot of the welcome dialog */
+.prerel { font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; color: var(--dim); }
+.ld-text .prerel { display: block; margin-top: calc(3.4 * var(--u)); font-size: max(10px, calc(1.6 * var(--u))); letter-spacing: 0.32em; color: #d5dbe1; text-shadow: 0 1px 8px rgba(6, 10, 16, 0.9); }
+@media (max-aspect-ratio: 3/2) { .ld-text .prerel { margin-top: clamp(12px, 2.6vmin, 22px); font-size: clamp(9px, 1.5vmin, 12px); } }
 
 /* ---------- welcome ---------- */
 .dialog.welcome { width: min(720px, 94vw); padding: 30px 34px 24px; }
