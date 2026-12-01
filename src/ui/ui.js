@@ -519,6 +519,13 @@ export function buildUI(app, portraits) {
   // How to play: a fixed header (tabs and a close button) over a scrolling body, one tab at a time
   const k = (...keys) => keys.map((q) => `<kbd>${q}</kbd>`).join(' ');
   const rows = (list) => `<div class="keys">${list.map(([a, b]) => `<div>${a}</div><span>${b}</span>`).join('')}</div>`;
+  const CAMERA = [
+    [k('Scroll'), 'Zoom'],
+    [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
+    [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, 'Rotate · drag left or right'],
+    [`${k('Middle-drag')} ${k('PgUp')} ${k('PgDn')}`, 'Tilt · drag up or down'],
+    [k('Home'), 'Reset the view'],
+  ];
   const HELP = [
     ['basics', 'Basics', `
       <h4>Modes</h4>${rows([
@@ -557,10 +564,7 @@ export function buildUI(app, portraits) {
       ])}
       <h4>Time and camera</h4>${rows([
         [`${k('Space')} ${k('−')} ${k('+')}`, 'Pause · slower · faster'],
-        [k('Scroll'), 'Zoom'],
-        [`${k('Right-drag')} ${k('W A S D')}`, 'Pan'],
-        [`${k('Middle-drag')} ${k('Q')} ${k('E')}`, `Rotate. Drag up or down, or ${k('PgUp')} ${k('PgDn')}, to tilt.`],
-        [k('Home'), 'Reset the view'],
+        ...CAMERA,
         [k('G'), 'Jump to the latest alert. Press again for earlier ones.'],
         [k('F2'), 'Performance overlay'],
       ])}`],
@@ -609,7 +613,7 @@ export function buildUI(app, portraits) {
         <button class="wl-mode primary-mode" id="wlSandbox"><b>Sandbox</b><span>Build both armies and set the rules. Not scored.</span><em>Start building →</em></button>
         <button class="wl-mode" id="wlChallenge"><b>Challenge</b><span>Hold a set scenario until dawn, on a budget. Scored, with medals.</span><em>Take command →</em></button>
       </div>
-      <div class="wl-foot"><button class="link" id="wlHelp">How to play</button></div></div>`;
+      <div class="wl-foot"><button class="link" id="wlHelp">How to play</button><small class="prerel">Pre-release build</small></div></div>`;
     const go = (mode) => { onModalClose = null; ui.hideModal(); app.enterMode(mode); };
     onModalClose = () => app.enterMode('sandbox'); // Esc: the default, the sandbox
     $('wlSandbox').addEventListener('click', () => go('sandbox'));
@@ -642,8 +646,21 @@ export function buildUI(app, portraits) {
   };
   ui.hideCoach = () => { coach.hidden = true; };
   $('coachOk').addEventListener('click', ui.hideCoach);
-  // a click anywhere else also puts it away (and still does whatever it was aimed at)
-  window.addEventListener('pointerdown', (e) => { if (!coach.hidden && !(e.target instanceof Node && coachCard.contains(e.target))) ui.hideCoach(); }, true);
+  // The camera's controls, in the corner of the open map, the first time a mode is entered. Unlike the pointer above it
+  // stays while the player tries them: only its button (or Esc, or the battle beginning) puts it away.
+  const camCard = $('camCard');
+  let camShown = false;
+  camCard.querySelector('.coach-body').innerHTML = `<b>Camera</b>${rows(CAMERA)}`;
+  const appEl = $('app');
+  ui.camCoach = () => {
+    if (camShown) return;
+    camShown = true; camCard.hidden = false;
+    appEl.style.setProperty('--cam', camCard.offsetHeight + 10 + 'px'); // (the hint bar steps up over it where the two would meet)
+  };
+  ui.hideCamCoach = () => { camCard.hidden = true; appEl.style.removeProperty('--cam'); };
+  $('camOk').addEventListener('click', ui.hideCamCoach);
+  // a click anywhere else also puts the pointer away (and still does whatever it was aimed at)
+  window.addEventListener('pointerdown', (e) => { if (!coach.hidden && !(e.target instanceof Node && (coachCard.contains(e.target) || camCard.contains(e.target)))) ui.hideCoach(); }, true);
   window.addEventListener('resize', placeCoach);
 
   // --------------------------------------------------------------- settings
@@ -684,7 +701,7 @@ export function buildUI(app, portraits) {
   window.addEventListener('pointerdown', (e) => { const t = e.target instanceof Node ? e.target : null; if (!menu.hidden && !(t && (menu.contains(t) || btnSettings.contains(t)))) ui.toggleSettings(false); }, true);
 
   /** Close any open popover; true if one was open. */
-  ui.closePopups = () => { const was = !menu.hidden || !coach.hidden; ui.toggleSettings(false); ui.hideCoach(); return was; };
+  ui.closePopups = () => { const was = !menu.hidden || !coach.hidden || !camCard.hidden; ui.toggleSettings(false); ui.hideCoach(); ui.hideCamCoach(); return was; };
 
   ui.showEnd = (sim) => {
     app.reportFor = sim; // (seen: the loop's delayed opening of it stands down)
@@ -728,6 +745,7 @@ export function buildUI(app, portraits) {
     document.getElementById('app').className = mode === 'setup' ? 'mode-setup' : 'mode-battle';
     tip.hidden = true;
     ui.hideCoach(); // it points at the scenario picker, which a battle hides
+    if (mode !== 'setup') ui.hideCamCoach(); // (its corner belongs to the selection panel in a battle)
   };
 
   renderPalette(); setBrush(50);

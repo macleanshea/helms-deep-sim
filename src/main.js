@@ -178,6 +178,7 @@ app.enterMode = (mode) => {
   app.modeChosen = true;
   if (first || sb !== app.isSandbox()) app.loadPreset('garrison', sb, true); else ui.refreshPresetList();
   ui.coach(sb ? 'sandbox' : 'challenge');
+  ui.camCoach();
 };
 app.optionsChanged = () => { app.previewDirty = true; };
 /** Sandbox: replace the generated horde with a fresh one of n, drawn up on the field. Hand-placed attackers stay. */
