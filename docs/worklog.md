@@ -47,7 +47,9 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
       - Old faults seen in passing, not touched: an all-crew party's box marches on empty; up to a quarter of a
         platoon stops short where a wall walk narrows to two cells; a berserker can stand jammed among parked
         wargs for two minutes (Hornburg Garrison seed 2 on the draft branch alone, 140 s).
-   4. Housekeeping done: `docs/review/wip/`, the worktrees and the local `part6-*` branches are removed. The
+   4. **Deployments**: Vercel no longer deploys pushes to `claude/*` branches (`vercel.json`); previews are made
+      on purpose (CLAUDE.md, "Working in sessions"). The preview of this pull request is in its description.
+   5. Housekeeping done: `docs/review/wip/`, the worktrees and the local `part6-*` branches are removed. The
       reviewers' and fixers' notes stay in `docs/review/notes/`.
 
 1. **The Three Hundred** (laid out, Hard) holds 1/3 with the stand-in commander (`docs/lab/matrix-part5.txt`);
@@ -281,3 +283,13 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
   measuring over dozens of whole battles on four cores, and only two agents run at once there; the thirty-seed
   misreading of The Flood cost most of a day. Merge a reviewed branch as soon as its review is in, and mend small
   review points by hand.
+- Deployments (the owner, 2026-12-01: "we need to avoid vercel creating a new deployment 100+ times, I can't
+  test this build"). This branch was pushed about 250 times in a day and a half (558 commits, 190 of them note
+  snapshots pushed by a timer every 7 minutes); every push made a preview deployment, Vercel's daily limit was
+  reached, and the last three pushes of the pull request got none. Of 232 first-parent commits only 13 changed a
+  file Vercel serves. The owner chose deployments on purpose only: `vercel.json` has `git.deploymentEnabled`
+  false for `claude/**` (24e8da2; `main` and other branches deploy as before), and CLAUDE.md says when and how
+  to create a preview and forbids pushing on a timer. Verified: the push of 24e8da2 made no deployment, and a
+  deployment asked for through the Vercel connector a minute later was accepted and built, so the setting stops
+  the automatic ones only. Not added: an `ignoreCommand` to skip docs-only pushes (a skipped build may still
+  count toward the daily limit; Vercel's docs did not settle it).

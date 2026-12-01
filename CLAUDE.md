@@ -19,6 +19,15 @@ a new session can pick up exactly where the last one stopped, without asking.
   run and the files involved, updated before each push.
 - **Picking up work**: read `docs/worklog.md` first (then the pull request's description, commits
   and comments) and start from its Next list.
+- **Deployments are made on purpose, not by pushing.** Vercel does not deploy pushes to `claude/*`
+  branches (`vercel.json`, `git.deploymentEnabled`; leave that in place), so pushing often costs
+  nothing. Create one preview when a pull request is marked ready, when a change to what the player
+  sees is ready for the owner to look at, or when asked, and put its URL in the pull request
+  description: with the Vercel connector, `create_deployment` from the Git source (project
+  `helms-deep-sim`, the branch and the commit), then `get_deployment` until it is ready. Without the
+  connector, say so; the owner can use "Create Deployment" on the project's Deployments page.
+- **Never push on a timer.** Notes and snapshots are committed with the work they belong to, or
+  pushed at most twice an hour.
 
 ## UI text conventions
 

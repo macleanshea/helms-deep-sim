@@ -24,7 +24,9 @@ A recent desktop Chrome, Edge, Firefox or Safari with WebGL2 is required.
 ### Deploying
 
 The repository root is the site, so any static host works. `vercel.json` configures Vercel to
-serve it as-is with no build step; importing the repository in Vercel is all that is needed.
+serve it as-is with no build step; importing the repository in Vercel is all that is needed. Pushes
+to `claude/*` branches are not deployed (`git.deploymentEnabled` in `vercel.json`); a preview of such
+a branch is created on purpose.
 
 ## Playing
 
