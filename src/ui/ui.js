@@ -578,7 +578,7 @@ export function buildUI(app, portraits) {
         ['Pinned ▼', 'Machine guns and shellfire pin companies: they slow down and stop shooting. Crossbows and catapults pin your platoons the same way.'],
         ['Shield wall ▣', 'Within small-arms range, Uruk-hai lock shields that stop most bullets from the front. Use explosives or flanking fire.'],
         ['Captains ★', 'Companies near a captain rarely rout, and nearby troops absorb shots aimed at the captain. Thin the escort, then use Focus Fire.'],
-        ['Siege engines', 'Uruk-hai carry ladders and push rams and catapults; trolls push towers. Small arms hurt only the crews, and others step in for the fallen. Troops at the top of a ladder throw it down once it is clear.'],
+        ['Siege engines', 'Uruk-hai move ladders, rams and catapults; trolls push towers. Small arms hurt only these crews. Troops at a ladder’s head throw it down once it is clear.'],
         ['Warg riders', 'They wait out of range for a breach and attack troops caught outside the walls. Shortly before dawn, the whole horde attacks at once.'],
       ])}`],
     ['attackers', 'Attackers', `${rows(UNITS.filter((d) => d.team === ORC && d.note).map((d) => [d.name, `${d.note}<br><i>Counter:</i> ${d.counter}`]))}`],
@@ -693,7 +693,7 @@ export function buildUI(app, portraits) {
       b.addEventListener('click', () => { app.setSetting('autoMove', v); renderSettings(); });
       seg3.append(b);
     }
-    r3.append(el('div', null, `<b>Automatic movement${on ? ' <i class="beta">Beta</i>' : ''}</b><span>Platoons shift along walls, counter-attack and fetch ammo on their own. ${k('M')} sets one platoon.</span>`), seg3);
+    r3.append(el('div', null, `<b>Automatic movement${on ? ' <i class="beta">Beta</i>' : ''}</b><span>Platoons move to threats and ammo on their own. ${k('M')} sets one.</span>`), seg3);
     menu.append(r3);
   };
   /** Auto has moved to another level: show it, if the menu is open. */
