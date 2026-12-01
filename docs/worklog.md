@@ -6,6 +6,12 @@ from **Next**.
 
 ## Next
 
+**The owner's fourteen notes (2026-12-01, branch `claude/compassionate-ramanujan-quc7e7`)** are in hand; the
+record is the last entry below ("The owner's fourteen notes"). The work is split among five workers, each in its
+own git worktree on its own branch, merged here as each finishes. To pick up: read that entry's table for what is
+merged and what is not, then for each unmerged group run its checks (`npm run golden`, `npm run checks`,
+`npm run uicheck`) and look at the change in the browser (`npm start`, `node tools/shots.js`).
+
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
 in the pull request's description) and merge. Nothing else is open on that branch.
@@ -338,3 +344,17 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
 - Preview: https://helms-deep-sim-git-claude-wizardly-rubin-5858iv-macleanshea.vercel.app (made on purpose with
   the Vercel connector at dbd5a22; the later commit changes only `tools/` and this log, not what is served).
 - Not done: no touch gestures are listed, since the camera has none.
+
+## The owner's fourteen notes (2026-12-01)
+
+The owner sent fourteen notes with a screenshot (attackers as blinking dots at a middle zoom). They are split
+into five groups by the files they touch, each given to a worker in its own worktree, and merged into
+`claude/compassionate-ramanujan-quc7e7` as each finishes.
+
+| Group | Notes | Files | State |
+| --- | --- | --- | --- |
+| A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `src/config.js` | started |
+| B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
+| C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/*.js` | started |
+| D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/map.js` | started |
+| E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/main.js`, `src/ui/ui.js` | started |
