@@ -1455,7 +1455,7 @@ function frame(now) {
   env.flash = bolt * 0.07;
   env.wet = app.mode === 'battle' ? Math.max(0, Math.min(1, (0.44 - base.amb[0]) * 6)) : 0;   // it rains through the night
 
-  const sh = fx.shake, shk = sh ? (sh * 2.2) / Math.max(0.6, cam.zoom * 0.5) : 0;
+  const sh = halted ? 0 : fx.shake, shk = sh ?(sh * 2.2) / Math.max(0.6, cam.zoom * 0.5) : 0;
   const rcam = { x: cam.x + Math.sin(app.clock * 71) * shk, y: cam.y + Math.cos(app.clock * 83) * shk, z: cam.z, zoom: cam.zoom * dpr, yaw: cam.yaw, tilt: cam.tilt, dpr, ground: map.terrZ };
   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
   // drop the fallen from the selection (a fresh array only when someone actually fell)
