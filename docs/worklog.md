@@ -357,7 +357,7 @@ into five groups by the files they touch, each given to a worker in its own work
 | B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
 | C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/*.js` | started |
 | D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/map.js` | started |
-| E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/main.js`, `src/ui/ui.js` | started |
+| E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/ui/ui.js`, `tools/uicheck.js` | merged (0d52034, 8f93acc, 9e79e75, 4d4eed8) |
 
 **Group A, merged.** One commit (266ca60). The help's Modes rows list Sandbox first. The counter line is a
 `.counter` span (its own line, 5 px above it, the label bold) in the help and in the attackers' tooltip. The
@@ -370,3 +370,34 @@ the paused note lifts to stand above it (`#hint.show ~ #pauseNote`), so neither 
 Measured by the worker: golden all 16 identical, the UI check's printed lines all pass (it was stopped before its
 exit line on a loaded machine), each change looked at in Chromium. Not seen in the browser: the note clearing at
 the battle's end and on going back to setup (it rests on `!sim.result`, the mode test and `.mode-setup`).
+
+**Group E, merged.** Four commits.
+
+- *End battle, cause found.* `ui.updateHud()` runs every 0.12 s (`src/main.js`, the frame loop) and set
+  `btnBack.textContent` each time. Setting `textContent` replaces the text node even with the same words; WebKit
+  fires a click on the common ancestor of the node pressed and the node released on, and a press that landed on a
+  text node since removed has none, so Safari fires no click. A press on the button's padding still worked, hence
+  "not always". Chromium targets the element and never shows it. The line dates from the first import (3bc5f55).
+  The command bar had the same fault: each support call's cost or uses number and the Focus Fire label. Cure:
+  `setText()` in `src/ui/ui.js` writes only when the words change. Measured with real mouse events, 12 presses in
+  each of 8 states (1x, 8x, paused, tool armed, platoon selected, help just closed, settings just closed, battle
+  just begun), held 40 to 260 ms with 1 to 3 px of movement, the HUD refreshed every 120 ms by hand on a loaded
+  machine: Chromium delivered 96 of 96 before and after; the pressed text node was gone at release in 93 of 96
+  before and 0 of 96 after (93 overstates play: the load stretched the presses). `tools/uicheck.js` has a new
+  check, "a HUD refresh replaces no button text under the pointer": 6 replaced on main, none on the branch.
+- *Sound, no definite cause.* `src/audio.js` has not changed since 22 and 23 November apart from sound
+  definitions; mute and volume are not stored; `sw.js` caches only `assets/game/`; no audio files are used. In
+  Chromium a tap starts the context and the sounds are not silent, so the fault is Safari's or the machine's.
+  Weak points that fit the symptom, all cured in `src/audio.js`: `unlock()` resumed only a `suspended` context,
+  never Safari's `interrupted` one; nothing resumed on the page being shown again; only three paths called
+  `unlock()`; and a context that says `running` while its clock stands still (Safari after an output change or
+  sleep) was never noticed, which would keep the tab's speaker icon lit by the looping rumble with nothing heard.
+  Now every `pointerdown`, `keydown` and `touchend` calls `unlock()`, which resumes any state that is not running;
+  `visibilitychange` resumes; a context whose clock has not moved between two gestures more than 1.5 s apart is
+  closed and rebuilt and the stored per-sound times cleared. Tested in Chromium with faked states. **Not confirmed
+  in Safari** (no WebKit here): the owner's check is to open the game, click, begin a battle and listen for the
+  horn. If it stays silent, the Web Inspector's `__fx.audio.ctx.state` and `__fx.audio.ctx.currentTime` read twice
+  a second apart would tell more.
+- Golden all 16 identical; the UI check passes with the new check.
+- Left alone: `setRoar` adds a `setTargetAtTime` event to the rumble's gain every 0.12 s and never clears them
+  (harmless in Chromium); the artillery panel's per-battery line is rewritten each refresh (not a button).
