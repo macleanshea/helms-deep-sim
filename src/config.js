@@ -155,7 +155,7 @@ export const UNITS = [
   { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
     desc: 'Trolls push it to the wall. Unloads 50 Uruk-hai onto it.',
-    note: 'Three trolls push it; Uruk-hai stand in, four to a troll. Others nearby replace the fallen, or it stops.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
+    note: 'Trolls push it, or Uruk-hai at four to a troll. Others nearby replace the fallen.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
 ];
 
 export const U = {};
