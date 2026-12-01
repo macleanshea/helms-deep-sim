@@ -329,5 +329,12 @@ merge. Its record is the Part 6 entry below; what it leaves open comes first her
     layout is not made for phones (the two panels overlap there already); the card only stays on screen.
 - Measured: looked at in headless Chromium at 1280 by 720, 1920 by 1080, 1024 by 768 and 390 by 844 (splash,
   welcome, setup in both modes, a unit armed): no wrapping, no overlap, no page errors. `npm run golden`: all 16
-  identical. `npm run uicheck`: 5 of 5 pass.
+  identical. `npm run uicheck`: 9 of 9 pass, after the change to the check in the next item.
+- `tools/uicheck.js` failed once on the way ("a ground point projected to the screen is picked again", worst
+  error 364 m): it moves the real pointer over the map, and the card lies over a corner of it, so the pointer
+  never reached the map there. The check now presses the card's "Got it" after choosing its mode, as a player
+  would. `tools/shots.js` hides the card with the rest of the interface. The check takes about 12 minutes in
+  this container (software rendering); run it alone, since a second headless browser beside it stalls it.
+- Preview: https://helms-deep-sim-git-claude-wizardly-rubin-5858iv-macleanshea.vercel.app (made on purpose with
+  the Vercel connector at dbd5a22; the later commit changes only `tools/` and this log, not what is served).
 - Not done: no touch gestures are listed, since the camera has none.

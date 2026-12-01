@@ -76,7 +76,7 @@ const BATTLE = { preset: 'garrison', t: 420, views: [
   ['battle-horde-z60', 'horde', 60],
 ] };
 
-const HIDE_UI = '#topbar,#left,#right,#minimap,#feed,#banner,#hint,#cmdbar,#leftHud,#selinfo,#grpbar,#tooltip,#vignette,#coach,#modal,#perf,#perfCopy,#settingsMenu{display:none!important}';
+const HIDE_UI = '#topbar,#left,#right,#minimap,#feed,#banner,#hint,#cmdbar,#leftHud,#selinfo,#grpbar,#tooltip,#vignette,#coach,#camCard,#modal,#perf,#perfCopy,#settingsMenu{display:none!important}';
 
 async function main() {
   let chromium;
