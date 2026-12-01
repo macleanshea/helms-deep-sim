@@ -114,7 +114,17 @@ try {
   }, box);
   // (the game may leave out what cannot be commanded, such as field works: allow a handful either way)
   verdict('a box drawn in battle selects the defenders inside it', res.got >= 3 && res.missed <= Math.max(3, res.want * 0.1) && res.extra <= 3, `${res.got} selected; ${res.want} defenders stand inside the box; ${res.missed} of those not selected, ${res.extra} selected from outside it`);
-  verdict('no errors on the page', !errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
+  // 3. the HUD's refresh leaves the buttons' text in place: Safari drops a click whose press landed on a text node
+  //    that is gone by the release, and the HUD refreshes every 0.12 s
+  const kept = await page.evaluate(async () => {
+    const texts = [], walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) texts.push(c); else walk(c); } };
+    for (const b of document.querySelectorAll('#topbar button, #cmdbar button')) walk(b);
+    for (let k = 0; k < 3; k++) { window.__ui.updateHud(); await new Promise((r) => requestAnimationFrame(r)); }
+    const gone = texts.filter((t) => !t.isConnected).map((t) => `${t.parentElement.closest('button').id || t.parentElement.className || 'button'} "${t.data}"`);
+    return { n: texts.length, gone };
+  });
+  verdict('a HUD refresh replaces no button text under the pointer', kept.n >= 5 && !kept.gone.length, `${kept.n} text nodes in the top bar and command bar buttons; ${kept.gone.length ? 'replaced: ' + kept.gone.slice(0, 4).join(', ') : 'none replaced'}`);
+  verdict('no errors on the page',!errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
 } finally {
   if (browser) await browser.close();
   server.kill();
