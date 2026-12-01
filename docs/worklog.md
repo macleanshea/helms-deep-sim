@@ -501,3 +501,10 @@ asked whether lines of sight are worked out: court troops should see over the ri
 ground at its foot. Today `_los` blocks on any standing wall cell whatever its height; only the inner courts'
 drums get a height test. Given to the group D worker: a wall cell blocks only where the eye line passes under its
 top and parapet.
+
+**Owner, 2026-12-01: a stuck siege tower.** Asked why a tower jammed in a crowd is destroyed. It came in with the
+towers (9f2f504, 22 November) as a guard against a jam: any tower that had not moved 1.5 m in 9 s let its company
+out and was removed with a death effect. Later the wait became 40 s and the case with too few hands was split off
+as "abandoned" (company out, empty tower stays); the case with hands that still cannot get forward kept the
+removal. No decision about it is recorded. The owner's word: "make stuck work like abandoned". Given to the group
+D worker after the line of fire, so the golden is re-recorded once for both.
