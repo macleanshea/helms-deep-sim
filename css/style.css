@@ -431,6 +431,11 @@ button.mini.open .chev { transform: rotate(90deg); }
 .set-seg button:first-child { border-radius: 7px 0 0 7px; }
 .set-seg button:last-child { border-radius: 0 7px 7px 0; border-right-width: 1px; }
 .set-seg button.active { background: var(--accent); border-color: var(--accent); color: #1b1407; }
+.set-inline .set-seg { flex: none; width: 88px; }
+.set-row kbd { margin: 0 1px; background: rgba(255, 255, 255, 0.1); border-color: var(--line-strong); }
+/* a feature still being tried out: a small tag beside its label */
+.beta { display: inline-block; margin-left: 6px; padding: 1px 5px; vertical-align: 1px; border: 1px solid var(--accent); border-radius: 4px;
+  color: var(--accent); font: 700 9px/1.3 var(--font); font-style: normal; letter-spacing: 0.09em; text-transform: uppercase; }
 
 /* ---------- coach mark ---------- */
 #coach { position: absolute; inset: 0; z-index: 20; pointer-events: none; animation: fade 0.3s; }

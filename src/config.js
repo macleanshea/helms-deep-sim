@@ -111,7 +111,7 @@ export const UNITS = [
   { key: 'wire', cost: 3, team: DEF, name: 'Barbed Wire', cls: C.OBST, ob: 'wire', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
     desc: 'Stops attackers until they cut through it or it is blown apart.' },
   { key: 'hedgehog', cost: 3, team: DEF, name: 'Anti-Vehicle Obstacle', cls: C.OBST, ob: 'av', hp: 1, speed: 0, rad: 1.6, size: 4.4, spacing: 4,
-    desc: 'Blocks siege engines until dragged aside. Shields anyone behind it.' },
+    desc: 'Blocks siege engines until dragged aside. Gives attackers cover.' },
   { key: 'mine', cost: 4, team: DEF, name: 'Anti-Personnel Mine', cls: C.OBST, ob: 'mine', hp: 1, speed: 0, rad: 0.5, size: 2.4, spacing: 3,
     desc: 'Hidden from attackers. Explodes once when stepped on.' },
   { key: 'claymore', cost: 10, team: DEF, name: 'Claymore', cls: C.OBST, ob: 'claymore', hp: 1, speed: 0, rad: 0.5, size: 2.6, spacing: 7,
@@ -121,7 +121,7 @@ export const UNITS = [
   // ---- attackers -------------------------------------------------------
   { key: 'uruk', team: ORC, name: 'Uruk-hai', role: R.MELEE, hp: 130, speed: 4.8, rad: 0.5, size: 3.2, mdmg: 24, mreload: 1.0, reach: 1.3, spacing: 1.7, armor: A.FLESH,
     desc: 'Armored heavy infantry. The bulk of the horde.',
-    note: 'Carry and escort the siege engines, lock shields as they close in, and storm the ladders.', counter: 'Explosives, wire and flanking fire break a shield wall. Rifles kill the exposed.' },
+    note: 'Carry, push and escort the siege engines, lock shields as they close in, and storm the ladders.', counter: 'Explosives, wire and flanking fire break a shield wall. Rifles kill the exposed.' },
   { key: 'archer', team: ORC, name: 'Crossbow Uruk', role: R.ARCHER, hp: 90, speed: 4.5, rad: 0.5, size: 3.2, w: 'xbow', mdmg: 18, mreload: 1.2, reach: 1.3, spacing: 1.8, armor: A.FLESH,
     desc: 'Fires volleys. Weak against troops behind battlements.',
     note: 'Shoot from behind large shields to pin the wall while the ladders go up. They rarely kill.', counter: 'Rifles and marksmen. A commander nearby steadies pinned platoons.' },
@@ -129,14 +129,14 @@ export const UNITS = [
     desc: 'Fast and very tough. First up the ladders; cannot be pinned.',
     note: 'Wait until the ladders are nearly up, then climb first to hold the top.', counter: 'Marksmen as they charge. Keep troops at the top of every ladder.' },
   { key: 'warg', team: ORC, name: 'Warg Rider', role: R.MELEE, hp: 240, speed: 10.5, rad: 0.9, size: 5.4, mdmg: 40, mreload: 0.9, reach: 1.8, spacing: 3.2, armor: A.FLESH, cav: true,
-    desc: 'Fast cavalry. Hard to pin.',
-    note: 'Wait out of range for a breach, then raid the Deep. They attack troops outside the walls.', counter: 'Keep a reserve inside the wall. Do not leave infantry in the open.' },
+    desc: 'Fast cavalry, held back for a breach. Hard to pin.',
+    note: 'Wait out of range until the wall, the gate or a door is breached, then ride in. Hunt troops left outside the walls.', counter: 'Keep a reserve inside the wall. Do not leave infantry in the open.' },
   { key: 'chief', team: ORC, name: 'Uruk Captain', role: R.MELEE, hp: 650, speed: 4.6, rad: 0.65, size: 4.4, mdmg: 60, mreload: 0.9, reach: 1.6, spacing: 7, armor: A.FLESH, hvt: 1, pri: 3, cmd: true, aura: 95,
     desc: 'Steadies nearby companies. They waver when the captain dies.',
     note: 'Companies near a captain rarely rout. Nearby troops absorb most shots aimed at the captain.', counter: 'Thin the escort with explosives, then use Focus Fire on the captain.' },
   { key: 'troll', team: ORC, name: 'Siege Troll', role: R.TROLL, hp: 3600, speed: 3.6, rad: 1.8, size: 8.6, mdmg: 260, mreload: 1.8, reach: 2.6, maoe: 3.5, sdmg: 240, spacing: 7, armor: A.HEAVY, big: true, hvt: 2,
-    desc: 'Shrugs off rifle fire. Smashes gates, walls and vehicles.',
-    note: 'Pushes siege towers, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
+    desc: 'Shrugs off rifles. Pushes towers, smashes walls and vehicles.',
+    note: 'Pushes a siege tower with the strength of four Uruk-hai, or attacks the wall section the catapults are hitting.', counter: 'Rockets and tank guns. A troll pushing a tower cannot fight.' },
   { key: 'ladder', team: ORC, name: 'Ladder Crew', role: R.LADDER, hp: 520, speed: 3.9, rad: 1.2, size: 13, spacing: 9, big: true, hvt: 1, pri: 1.2,
     crew: { need: 6, min: 2, troll: 0, hp: 900, box: [5.2, 0.4], slots: [[3.6, 0.7], [3.6, -0.7], [0, 0.7], [0, -0.7], [-3.6, 0.7], [-3.6, -0.7]] },
     desc: 'Raises a ladder so infantry can scale the Deeping Wall. Two lashed together reach the Hornburg.',
@@ -144,18 +144,18 @@ export const UNITS = [
   { key: 'ram', team: ORC, name: 'Battering Ram', role: R.RAM, hp: 1600, speed: 2.7, rad: 2.2, size: 12, sdmg: 230, spacing: 10, big: true, heavy: true, hvt: 2,
     crew: { need: 8, min: 3, troll: 0, roof: true, box: [3.0, 1.2], slots: [[1.9, 0.85], [1.9, -0.85], [0, 0.85], [0, -0.85], [-1.9, 0.85], [-1.9, -0.85], [-3.7, 0.6], [-3.7, -0.6]] },
     desc: 'Climbs the causeway to breach the Hornburg gate.',
-    note: 'Eight Uruk-hai push it under a roof that shields them from the wall. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
+    note: 'Eight Uruk-hai push it under a roof that shields them from the wall, and others replace the fallen. A full crew batters faster.', counter: 'Rockets, tank guns and air strikes before it reaches the gate.' },
   { key: 'sapper', team: ORC, name: 'Blast Sapper', role: R.SAPPER, hp: 320, speed: 6.0, pri: 0.8, rad: 0.6, size: 3.9, spacing: 4, armor: A.FLESH, hvt: 1,
     desc: 'Carries a charge to the culvert to breach the wall.',
     note: 'Hides in the ranks and sprints for the culvert at the last moment.', counter: 'Marksmen as it sprints. Mines and wire in front of the culvert.' },
   { key: 'catapult', team: ORC, name: 'Catapult', role: R.CATAPULT, hp: 1200, speed: 1.9, rad: 2.4, size: 11, w: 'rock', spacing: 12, big: true, heavy: true, hvt: 2,
     crew: { need: 6, min: 2, troll: 0, box: [2.6, 2.0], slots: [[-3.4, 1.6], [-3.4, -1.6], [-1.2, 3.0], [-1.2, -3.0], [1.2, 3.0], [1.2, -3.0]] },
-    desc: 'Hurls rocks at defenders from a distance.',
+    desc: 'Hurls rocks from afar. Six Uruk-hai haul and wind it.',
     note: 'Hunt mortars that stay put, batter the wall where trolls attack, or pin a sector.', counter: 'Howitzers, mortars and air strikes. Move mortars they are targeting, or hold their fire.' },
   { key: 'tower', team: ORC, name: 'Siege Tower', role: R.TOWER, hp: 10000, speed: 2.5, rad: 3.6, size: 12, spacing: 18, big: true, heavy: true, hvt: 2, pri: 0.6, carry: 50,
     crew: { need: 12, min: 4, troll: 4, box: [3.2, 3.2], slots: [[-5.2, 2.4], [-5.2, -2.4], [-5.2, 0], [-3.0, 4.6], [-3.0, -4.6], [-0.5, 4.6], [-0.5, -4.6], [2.0, 4.6], [2.0, -4.6], [-7.0, 1.2], [-7.0, -1.2], [-7.0, 3.4]] },
-    desc: 'Rolls to the wall and unloads 50 Uruk-hai onto it.',
-    note: 'Trolls push it ahead of its wave to reach the wall with the ladders. Small arms cannot stop it.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
+    desc: 'Trolls push it to the wall. Unloads 50 Uruk-hai onto it.',
+    note: 'Trolls push it, or Uruk-hai at four to a troll. Others nearby replace the fallen.', counter: 'Rockets and tank guns before it reaches the wall. Obstacles in its path.' },
 ];
 
 export const U = {};
@@ -198,6 +198,7 @@ export const DEFAULT_OPTIONS = {
   dawn: NIGHT, // seconds until relief arrives (0 = never)
   rout: 0.08, // horde breaks when this fraction remains (0 = fights to the last)
   morale: true, // companies waver, break and rally
+  autoMove: true, // platoons start on auto: they move on their own (platoon.js). The game passes its setting, off by default; the tools keep this
   seed: 1,
 };
 

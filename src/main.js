@@ -296,7 +296,10 @@ app.startBattle = () => {
   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
   app.fxq.clear();
   app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
-  app.sim = new Sim(map, app.isSandbox() ? { ...app.setup, options: { ...app.setup.options, seed: Math.max(1, +app.settings.seed | 0 || 1) } } : app.setup, app.fxq);
+  // (and whether platoons start on auto is the player's setting, in both modes)
+  const opts = { ...app.setup.options, autoMove: !!app.settings.autoMove };
+  if (app.isSandbox()) opts.seed = Math.max(1, +app.settings.seed | 0 || 1);
+  app.sim = new Sim(map, { ...app.setup, options: opts }, app.fxq);
   fx.groundFn = (x, y) => (x < 0 || y < 0 || x >= WORLD_W || y >= WORLD_H ? 0 : app.sim.surfZ(x, y));
   app.mode = 'battle'; app.paused = false; app.speed = 1; app.acc = 0; app.slowT = 0; app.showLosses = false;
   app.overlay.zones = false; app.overlay.ranges = false; app.artyPanel = false; rangeCache.t = -1; rangeCache.keyStr = ''; ui.setOverlayKey(null);
@@ -1477,7 +1480,7 @@ function frame(now) {
 // rate (see the loop). ?q=low|medium|high in the address fixes the rendering quality for a test, whatever is stored.
 const GFX = { low: ['low', 0.5], medium: ['medium', 0.375], high: ['high', HERO_SCALE_DEFAULT], ultra: ['high', 0.225] }, GFX_ORDER = ['low', 'medium', 'high', 'ultra'];
 const SETTINGS_KEY = 'hd-settings-v3';
-app.settings = { quality: 'auto', autoLevel: 'high', seed: 1 };
+app.settings = { quality: 'auto', autoLevel: 'high', seed: 1, autoMove: false }; // (autoMove: platoons start on auto; in beta)
 try {
   const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
   // (earlier versions kept only the model-detail step and the seed: the seed is carried over)
@@ -1507,6 +1510,8 @@ app.setSetting = (k, v) => {
     Object.assign(app.gfx, { n: 0, slow: 0, calm: 0, holdUntil: performance.now() + 3000, retryAt: 0, backoff: 60000 });
     if (!fixed) app.applyQuality(v === 'auto' ? app.settings.autoLevel : v);
   }
+  // automatic movement takes effect at once: every platoon of the battle in progress goes on auto, or on manual
+  if (k === 'autoMove' && app.sim && app.mode === 'battle' && !app.sim.result) { app.sim.setAutoAll(v); ui.updateHud(); }
   store();
 };
 
