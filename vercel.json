@@ -4,6 +4,7 @@
   "buildCommand": null,
   "installCommand": "",
   "cleanUrls": true,
+  "git": { "deploymentEnabled": { "claude/**": false } },
   "headers": [
     {
       "source": "/(.*)",
