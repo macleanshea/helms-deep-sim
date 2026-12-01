@@ -355,7 +355,7 @@ into five groups by the files they touch, each given to a worker in its own work
 | --- | --- | --- | --- |
 | A text and layout | Sandbox above Challenge in the help; "Counter" bold with a small gap above it; the attackers' order (Uruk-hai, crossbow, berserker, warg rider, blast sapper, ladder crew, siege troll, Uruk captain); no "right-click to finish" in the placement hint; the paused message styled as the placement hint | `src/ui/ui.js`, `src/main.js`, `css`, `index.html` | merged (266ca60) |
 | B what the units do | a setting for the defenders' automatic movement (gear menu, off by default, marked beta); whether the anti-vehicle obstacle still shields; whether warg riders wait for a breach; how towers, rams and catapults move and what happens when a troll or crew dies; descriptions to match | `src/sim/*.js`, `src/config.js`, `src/ui/ui.js` | started |
-| C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/*.js` | started |
+| C drawing | explosions toss the old 3D models; attackers blink at the zoom where dots take over | `src/render/fx.js`, `renderer.js`, `shaders.js`, one line of `src/main.js` | merged (291f9bd, a2cc2a4) |
 | D range from height | the wall's range bonus also for the inner and upper court, scaled by height | `src/sim/sim.js`, `src/map.js` | started |
 | E two faults | no sound (Safari shows the tab's sound icon); End battle sometimes needs a second click | `src/audio.js`, `src/ui/ui.js`, `tools/uicheck.js` | merged (0d52034, 8f93acc, 9e79e75, 4d4eed8) |
 
@@ -401,3 +401,31 @@ the battle's end and on going back to setup (it rests on `!sim.result`, the mode
 - Golden all 16 identical; the UI check passes with the new check.
 - Left alone: `setRoar` adds a `setTargetAtTime` event to the rumble's gain every 0.12 s and never clears them
   (harmless in Chromium); the artillery panel's per-battery line is rewritten each refresh (not a button).
+
+**Group C, merged.** Two commits.
+
+- *Thrown bodies.* `death()` in `src/render/fx.js` queued a blast's victim as `chunk(d.key, ...)` and
+  `_fillDynamic` drew it with the built-in mesh from before the overhaul; on landing it became a flat mark. Now
+  each body flies as its own model from the unit packs at the level of detail its size on screen earns, faces the
+  blast and goes over backward a whole number of turns (0, 1 or 2) while its death animation plays; the time in the
+  air is worked out at launch (`fx._flight`) so it lands lying flat and stays as a fallen model. A flag on the
+  instance in `skinVS` (`src/render/shaders.js`) turns the tumble on and the shadow off in the air. Trolls are
+  never thrown. The built-in models stay: they are the fallback with `?assets=0`, while packs load, and for debris.
+  Seen in a staged blast with every type that can be thrown, at zoom 26.
+- *Blinking dots, cause found and reproduced.* The triangle budget was held by feedback on the last frame's
+  spending (`renderer.js`, old lines 962 to 965): over budget, `lodBias` rose until figures switched to dots; dots
+  cost no triangles, so spending fell under 60% of the budget and the bias sank 3% a frame until the figures came
+  back, over budget again. `render` runs while paused, so it blinked with the battle stopped, wherever figures just
+  above the dot zoom cost more than the budget (a big horde in a tilted view). Reproduced in headless Chromium
+  with the benchmark preset at 880 s (15,576 attackers), paused, with `UNIT_TRI_BUDGET` lowered to 0.8 M in a
+  throwaway copy to stand in for the owner's larger horde: tiers per frame `3332333333332333`, the bias sawing from
+  1.04 to 1.35, triangles jumping between 247k and 1,323k. Cure: `_planDetail` chooses the bias from a count of
+  every unit and lying body in view by scale on screen and what each level costs; nothing is read back from the
+  last frame, the bias rises at once and comes down only when the view asks for more than 10% less. Dots fade in
+  over the figures across the last 30% of zoom before they take over (`DOT_FADE`). And `src/main.js` passes no
+  camera shake while halted (a leftover shake never decayed in a pause and made tiny dots shimmer). After: bias,
+  tier and triangle count identical on all 16 frames at each zoom, and at the real budget at or under 2.5 M.
+- Golden all 16 identical; the UI check 9 of 9.
+- **Not confirmed**: Safari (no WebKit here; nothing in that zoom band is Safari's own: dots are instanced quads,
+  not points), and the frame cost on real hardware (`?bench` under software drawing says nothing). Bodies in the
+  air (at most 260) are not counted in the plan.
