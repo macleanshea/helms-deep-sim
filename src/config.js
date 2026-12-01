@@ -17,6 +17,7 @@ export const T = { GROUND: 0, CLIFF: 1, WALL: 2, WATER: 3, COURT: 4, ROAD: 5, ST
 export const WALL_H = 12;     // Deeping Wall walkway
 export const PLATEAU_Z = 12;  // Hornburg rock and courtyard
 export const RING_TOP = 21;   // Hornburg curtain wall walkway
+export const PARAPET_H = 1.1;  // breast wall on the outer edge of a wall walk: the sill of its embrasures (the merlons stand about 1.45 m higher)
 export const STEP = 3.3;      // largest height change a unit can walk between neighboring cells
 export const WAY_STEP = 0.9;  // and the largest between a built roadway (the causeway, the rear ramp) and the ground beside it: they have
                               // walled sides, and are got onto and off at their ends
