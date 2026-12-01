@@ -22,6 +22,10 @@ function reachOf(d) {
   return null;
 }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// Writes text only when it changes. Setting textContent replaces the text node even with the same words, and Safari
+// drops a click whose press landed on a text node that is gone by the release: the HUD refreshes every 0.12 s, so
+// a button whose label it rewrote lost any click held across a refresh.
+const setText = (e, s) => { s = String(s); if (e.textContent !== s) e.textContent = s; };
 // what command points are, said the same way in the setup options, on the purse in battle, and in Help
 const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
 
@@ -457,7 +461,7 @@ export function buildUI(app, portraits) {
     ammoBar.style.width = (am * 100) + '%';
     ammoPct.parentElement.classList.toggle('low', am < 0.3 && sim.opt.ammoMult <= 50);
     $('btnResult').hidden = !sim.result;
-    btnBack.textContent = sim.result ? 'Back to setup' : 'End battle';
+    setText(btnBack, sim.result ? 'Back to setup' : 'End battle');
     clock.textContent = mmss(sim.time);
     dawn.textContent = sim.opt.dawn > 0 ? `Dawn in ${mmss(sim.opt.dawn - sim.time)}` : '';
     for (const b of document.querySelectorAll('#speedCtl .seg')) { const s = +b.dataset.speed; b.classList.toggle('active', app.paused ? s === 0 : s === app.speed); }
@@ -477,7 +481,7 @@ export function buildUI(app, portraits) {
     }
     for (const k in SUPPORT) {
       const s = sim.support[k], c = cmds[k], can = sim.affordSupport(k);
-      c.uses.textContent = sb ? s.left : s.cost;
+      setText(c.uses, sb ? s.left : s.cost);
       const cd = Math.max(0, s.ready - sim.time);
       c.cool.style.height = can ? (100 * cd / s.cd) + '%' : '0';
       c.b.classList.toggle('spent', !can);
@@ -486,7 +490,7 @@ export function buildUI(app, portraits) {
     }
     cmds.focus.b.classList.toggle('armed', !!app.tool && app.tool.kind === 'focus');
     cmds.focus.b.classList.toggle('on', !!sim.focus);
-    cmds.focus.b.querySelector('.name').textContent = sim.focus ? 'Cancel Focus' : 'Focus Fire';
+    setText(cmds.focus.b.querySelector('.name'), sim.focus ? 'Cancel Focus' : 'Focus Fire');
     const missions = sim.arty.some((a) => a.n && a.mode === 'target');
     cmds.fire.b.classList.toggle('armed', !!app.tool && app.tool.kind === 'fire');
     cmds.fire.b.classList.toggle('on', missions && !(app.tool && app.tool.kind === 'fire'));

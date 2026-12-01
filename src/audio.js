@@ -35,11 +35,44 @@ const DEFS = {
 };
 
 export class Audio {
-  constructor() { this.ctx = null; this.muted = false; this.last = {}; this.volume = 0.7; }
+  constructor() {
+    this.ctx = null; this.muted = false; this.last = {}; this.volume = 0.7; this.seen = null;
+    // Safari may leave the context suspended or "interrupted" (tab hidden, sleep, another app taking the output) and
+    // resumes it only from a gesture: every gesture on the page tries, not only a few chosen ones
+    const kick = () => this.unlock();
+    for (const t of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(t, kick, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
+  }
 
-  /** Must be called from a user gesture. */
+  /** Must be called from a user gesture: starts the sound, resumes it, or rebuilds it if it has stalled. */
   unlock() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx && (this.ctx.state === 'closed' || this.stalled())) this.drop();
+    if (!this.ctx) this.build();
+    this.wake();
+  }
+
+  /** Ask a suspended or interrupted context to run again (it may refuse outside a gesture; the next gesture asks again). */
+  wake() {
+    const ctx = this.ctx;
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') { const p = ctx.resume(); if (p) p.catch(() => {}); }
+  }
+
+  /**
+   * A context that says "running" while its clock stands still renders nothing (Safari can leave one so after the
+   * output device changes or the Mac wakes): its clock is compared from one gesture to the next.
+   */
+  stalled() {
+    const ctx = this.ctx, w = performance.now(), t = ctx.currentTime, s = this.seen;
+    this.seen = ctx.state === 'running' ? { w, t } : null;
+    return !!s && ctx.state === 'running' && w - s.w > 1500 && t - s.t < 0.05;
+  }
+
+  drop() {
+    try { this.ctx.close().catch(() => {}); } catch { /* already closed */ }
+    this.ctx = null; this.seen = null; this.last = {}; // (the new clock starts at 0: times from the old one would hold every sound back)
+  }
+
+  build() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = (this.ctx = new AC());
