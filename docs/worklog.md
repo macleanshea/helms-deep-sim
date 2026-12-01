@@ -11,7 +11,7 @@ from **Next**.
 Weapon Range overlay draws plain reach circles and ignores line of sight, so it overstates court troops' fire;
 the merlons are not modeled; the help's Controls row for M does not say platoons start on manual; the paused note
 not yet seen clearing at the battle's end and on going back to setup; catapults still fails and keep is open in
-`npm run checks`.
+`npm run checks`. The link preview fix (below) is on pull request macleanshea/helms-deep-sim#19 with the log.
 
 **The pre-release label and the camera card (2026-12-01, pull request macleanshea/helms-deep-sim#17)** are
 built, checked and pushed; the record is the last entry below. Left for the owner: look at the preview (its URL is
@@ -541,3 +541,10 @@ D worker after the line of fire, so the golden is re-recorded once for both.
   (rams at its foot partly in dead ground). Nothing was re-tuned.
 - Left: the Weapon Range overlay ignores line of sight; ground other than rock blocks nothing (the valley floor
   is within ±2 m).
+
+**Owner, 2026-12-01: the link preview** (sent by text, it showed the wide loading crop with the painted-out
+sky on its right; wanted the standard picture). The page had no Open Graph tags, so Messages took its first large
+image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash/share.jpg`, 1200×800, made from the
+3:2 painting (`assets/splash/loading-source.webp` at a500cda, removed since). The image URL is absolute, on
+helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
+old thread may keep the old picture. `server.js` serves `.jpg`.
