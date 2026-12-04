@@ -101,6 +101,50 @@ function runPositions(map, def, g) {
   return out;
 }
 
+// A platoon's firing line on open ground (see sim/platoon.js): between files, and between ranks. Each rank stands a
+// third of a file aside of the one before, so every man has a clear lane past the men in front (sim/posts.js).
+export const FILE = 1.6, RANK = 1.7;
+/** Soldiers who fight as a platoon: direct-fire foot. Mortars stay in their batteries, commanders alone. */
+export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !def.cmd && !(def.wdef && def.wdef.arc);
+/**
+ * Is this a platoon the player has given a line on the ground (a drag with the placing tool, or a formation turned or
+ * moved by hand)? It stands on that line, as drawn: the Sim does not draw it up again (sim/platoon.js, _platoonsStart).
+ */
+export const drawnLine = (def, g) => !!(g.lv && !g.lv.wall && !g.run && g.w > 0) && platoonable(def);
+/** How long the firing line a platoon of n forms by itself is (sim/platoon.js, _lineSlots): what a click puts down. */
+export const lineLength = (n) => (Math.ceil(n / (n <= 3 ? 1 : n <= 10 ? 2 : 3)) - 1) * FILE;
+
+/**
+ * Places for a platoon on the line it was given: from end to end of the line, in as few ranks as hold its men at a
+ * file's spacing (a long line is one rank spread over its whole length, a short one stands deep), the ranks either
+ * side of the line itself. Where the line crosses ground nobody can stand on (a wall's foot, a stair, rock) the files
+ * are shared out over the rest of it, and a place that cannot be stood on is made up by a rank further out. Which way
+ * they face is the Sim's affair (the side the horde is on), so the places are the same either way: what the ghost
+ * shows is where they stand.
+ */
+function linePositions(map, def, g) {
+  const n = g.count, L = g.w, ux = Math.cos(g.ang), uy = Math.sin(g.ang), out = [];
+  const ok = (x, y) => canPlace(map, def, x, y, false) && map.tier[map.cellOf(x, y)] === g.lv.tier;
+  // the stretches of the line that can be stood on, in half-meter steps
+  const M = Math.max(1, Math.ceil(L / 0.5)), h = L / M, open = [];
+  for (let j = 0; j < M; j++) { const a = -L / 2 + (j + 0.5) * h; if (ok(g.x + ux * a, g.y + uy * a)) open.push(j); }
+  if (!open.length || n < 1) return out;
+  const Lo = open.length * h, ranks = Math.ceil(n / (Math.floor(Lo / FILE + 1e-6) + 1)), files = Math.ceil(n / ranks), s = files > 1 ? Lo / (files - 1) : 0, third = Math.max(s, FILE) / 3;
+  /** How far along the line the point is that has `t` meters of standable line before it. */
+  const along = (t) => { const q = Math.max(0, Math.min(open.length - 1, Math.floor(t / h))); return -L / 2 + open[q] * h + (t - q * h); };
+  // rank k of `ranks` lies (k - (ranks - 1) / 2) ranks off the line; the ranks beyond them (k < 0, k >= ranks) are only for making up places
+  const put = (f, k) => {
+    if (out.length >= n * 2) return;
+    const a = along(files > 1 ? f * s : Lo / 2) + ((((k + 1) % 3) + 3) % 3 - 1) * third, b = (k - (ranks - 1) / 2) * RANK;
+    const x = g.x + ux * a - uy * b, y = g.y + uy * a + ux * b;
+    if (ok(x, y)) out.push(x, y);
+  };
+  // file by file, so that every rank runs the whole length (the last file may be short)
+  for (let f = 0; f < files; f++) for (let k = 0; k < ranks; k++) put(f, k);
+  for (let e = 1; e <= 6 && out.length < n * 2; e++) for (const k of [ranks - 1 + e, -e]) for (let f = 0; f < files; f++) put(f, k);
+  return out;
+}
+
 const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8))));
 
 /**
@@ -136,6 +180,7 @@ export function groupPositions(map, g, strict = false) {
   const def = UNITS[U[g.type]];
   if (def.cls === C.OBST && (def.ob === 'wire' || def.ob === 'av')) return obstacleRow(map, def, g);
   if (g.run && def.team === DEF && def.cls === C.INF) return runPositions(map, def, g);
+  if (drawnLine(def, g)) return linePositions(map, def, g);
   const sp = def.spacing;
   const out = [];
   // (`g.lv`, when the player has put the group down by hand: the level that was pointed at, { wall, tier })

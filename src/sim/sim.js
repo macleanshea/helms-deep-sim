@@ -4,7 +4,7 @@
 
 import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WALL_H, RING_TOP, PARAPET_H, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
-import { groupPositions } from '../scenarios.js';
+import { groupPositions, drawnLine } from '../scenarios.js';
 import { mulberry } from '../rng.js';
 import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
@@ -240,6 +240,7 @@ export class Sim {
       const gid = this.newGroup(d.team, cnt < 5 || d.sz > 0 || d.cmd || (d.team === DEF && d.cls !== C.INF));
       if (d.fearless) this.gFearless[gid] = 1;
       this.gType[gid] = ti; this.gWave[gid] = g.phase || 0;
+      if (atX === undefined && drawnLine(d, g)) this.gLine.set(gid, [Math.cos(g.ang), Math.sin(g.ang)]);
       if (d.team === ORC) {
         let cy = g.y;
         if (part && parts.length > 1) { cy = 0; for (const k of part) cy += pos[k * 2 + 1]; cy /= cnt; }

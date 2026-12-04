@@ -3,7 +3,7 @@
 
 import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP, strengthOf } from './config.js';
 import { buildMap, KEEP, WALL_HALF } from './map.js';
-import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
+import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt, platoonable, lineLength } from './scenarios.js';
 import { scoreBattle } from './score.js';
 import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, heightReach, groundReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
@@ -229,6 +229,12 @@ app.useSuggested = () => {
 };
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
 app.editGroup = (g, patch) => {
+  if (patch.ang != null && !g.w && g.lv && !g.lv.wall && platoonable(UNITS[U[g.type]]) && lineLength(g.count) > 0) {
+    // a platoon put down with a click stands in the firing line the Sim draws it up in, facing the horde: turning it
+    // turns that line, which is its own from then on (scenarios.js, drawnLine)
+    const f = app.sim.threatAt(g.x, g.y);
+    patch = { ...patch, ang: Math.atan2(f[0], -f[1]) + patch.ang - g.ang, w: lineLength(g.count) };
+  }
   Object.assign(g, patch);
   if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
   if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }

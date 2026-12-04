@@ -30,9 +30,8 @@ import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as D
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';
 import { MAXG } from './morale.js';
+import { FILE, RANK, platoonable } from '../scenarios.js'; // (between files in a firing line, ranks offset a third of it, and between ranks)
 
-const FILE = 1.6;          // between files in a firing line (m): ranks are offset a third of this
-const RANK = 1.7;          // between ranks
 const JOIN = 4;            // formations this close (between the nearest men) on one level are one platoon
 const PLATOON_MAX = 80;    // ... unless that would make a platoon bigger than this
 const THINK = 20;          // ticks between a platoon's looks round (2 s)
@@ -52,11 +51,12 @@ export const platoonMethods = {
     this.gArrT = new Float32Array(MAXG).fill(-1); // when a platoon shifted along a wall got there (-1 while on the way)
     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
     this._autoSolves = 0; this._autoSolveT = 0;
+    this.gLine = new Map(); // formation put down on a line of the player's own (scenarios.js, drawnLine) -> the line's direction [ux, uy]
     this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
   },
 
   /** Is this unit a soldier of a platoon (direct-fire foot)? Mortars stay in their batteries, commanders alone. */
-  _platoonable(d) { return d.team === DEF && d.cls === C.INF && !d.cmd && !(d.wdef && d.wdef.arc); },
+  _platoonable(d) { return platoonable(d); },
 
   /** Members of every live defender group, as lists keyed by group. */
   _members() {
@@ -69,15 +69,23 @@ export const platoonMethods = {
     return m;
   },
 
-  /** The battle opens: join formations that stand side by side, and draw each platoon on open ground up in its line. */
+  /**
+   * The battle opens: join formations that stand side by side, and draw each platoon on open ground up in its line.
+   * Men the player put down on a line of their own stay on it, as drawn, and face the side of it the horde is on.
+   */
   _platoonsStart() {
-    const mem = this._members(), list = [];
+    const mem = this._members(), list = [], drawn = new Map(); // (drawn: man -> his formation's facing)
     for (const [g, ids] of mem) {
       if (g === this.miscGroup[DEF] || !ids.length || !this._platoonable(UNITS[this.type[ids[0]]])) continue;
       const lv = this.el[ids[0]], tr = this.tier[this.map.cellOf(this.x[ids[0]], this.y[ids[0]])];
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const i of ids) { const x = this.x[i], y = this.y[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       list.push({ g, ids, lv, tr, box: [x0, y0, x1, y1], root: g });
+      const ln = this.gLine.get(g);
+      if (ln && !lv) {
+        const f = this._threatDir(ids), s = -ln[1] * f[0] + ln[0] * f[1] < 0 ? -1 : 1, face = [-ln[1] * s, ln[0] * s];
+        for (const i of ids) drawn.set(i, face);
+      }
     }
     // union by nearness: the bounding boxes, grown by JOIN, overlap, and two men of the two are within JOIN of each other
     const find = (a) => { while (a.root !== a.g) a = list.find((q) => q.g === a.root); return a; };
@@ -105,12 +113,19 @@ export const platoonMethods = {
     // the line faces the horde as it stands on the field (or up the valley, toward its mouth, if none is in sight yet);
     // the ground taken by everyone who is not drawn up in a line (on the walls, the guns) is taken already
     const lined = new Set();
-    for (const a of list) if (a.ids.length && !a.lv) for (const i of a.ids) lined.add(i);
+    for (const a of list) if (a.ids.length && !a.lv) for (const i of a.ids) if (!drawn.has(i)) lined.add(i);
     this._claimAll(lined);
     for (const a of list) {
       if (!a.ids.length || a.lv) continue;
-      const f = this._threatDir(a.ids);
-      this._deploy(a.g, a.ids, f[0], f[1], null, null, true);
+      const free = drawn.size ? a.ids.filter((i) => !drawn.has(i)) : a.ids;
+      if (free.length) { const f = this._threatDir(free); this._deploy(a.g, free, f[0], f[1], null, null, true); }
+      if (free.length === a.ids.length) continue;
+      // the men on a drawn line: where they were put, looking out from it; a platoon wholly on drawn lines faces as they do
+      let fx = 0, fy = 0;
+      for (const i of a.ids) { const f = drawn.get(i); if (!f) continue; this.rot[i] = this.trot[i] = Math.atan2(f[1], f[0]); fx += f[0]; fy += f[1]; }
+      if (free.length) continue;
+      const l = Math.hypot(fx, fy), f = l > 1e-6 ? [fx / l, fy / l] : this._threatDir(a.ids);
+      this.gFaceX[a.g] = f[0]; this.gFaceY[a.g] = f[1];
     }
   },
 
@@ -119,6 +134,10 @@ export const platoonMethods = {
     let cx = 0, cy = 0;
     for (const i of ids) { cx += this.x[i]; cy += this.y[i]; }
     cx /= ids.length; cy /= ids.length;
+    return this.threatAt(cx, cy);
+  },
+  /** The same from a point: [fx, fy, x, y]. (The setup screen asks it for the line a platoon put down with a click stands in.) */
+  threatAt(cx, cy) {
     let bx = 0, by = 0, bw = 0;
     const x0 = Math.max(0, ((cx - 600) / OCS) | 0), x1 = Math.min(OW - 1, ((cx + 600) / OCS) | 0), y0 = Math.max(0, ((cy - 600) / OCS) | 0), y1 = Math.min(OH - 1, ((cy + 600) / OCS) | 0);
     for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
