@@ -586,6 +586,8 @@ riflemen: a 60 m line of 30 drawn at 0° stood as a 15.6 m line at 90°; a 57 m 
   open); `npm test` 8 of 8; `npm run uicheck` 12 of 12, with two new cases (40 riflemen dragged on open ground: a
   72 m line stands from 0.0 to 72.3 m along it and 0.0 m off it; a 20.5 m line stands on it in ranks, 2.6 m deep).
 - Two ranks are set a sixth of a file either way, not one rank a third: the first way overhung one end by a meter.
+- Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with
+  the Vercel connector from commit 66603a3; pull request macleanshea/helms-deep-sim#20).
 - Not changed: the ghost of a click still shows a square block, though the Sim stands those men in its firing line
   facing the horde (the same kind of difference; the owner asked about the drag). A column drawn toward the horde
   faces sideways and, once firing, its men look for clear lanes as the rules have it (`src/sim/posts.js`). A platoon
