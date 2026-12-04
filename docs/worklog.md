@@ -6,11 +6,10 @@ from **Next**.
 
 ## Next
 
-**Dragged lines of defenders (2026-12-04, branch `claude/bold-bardeen-dpx7is`)**: in progress; the record is the
-last entry below. Next, in order:
-1. `src/scenarios.js`: a line layout for a hand-placed platoon with a width (`groupPositions`), `src/sim/sim.js`
-   (`_spawnGroup`) and `src/sim/platoon.js` (`_platoonsStart`) to leave those men where they are drawn.
-2. `npm run golden`, `npm run checks`, `npm run uicheck`, then look at the ghost and the placed men in the browser.
+**Dragged lines of defenders (2026-12-04, pull request macleanshea/helms-deep-sim#20)** are fixed and checked;
+the record is the last entry below. Left for the owner: look at it and merge. Open from it: the ghost of a click
+still shows a block where the Sim will stand a firing line (`placement` in `src/main.js`; `sim.threatAt` and
+`lineLength` are there to draw it with).
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -563,5 +562,31 @@ riflemen: a 60 m line of 30 drawn at 0° stood as a 15.6 m line at 90°; a 57 m 
   battle are built from runs `_platoonsStart` (`src/sim/platoon.js`), which draws every ground platoon up again as
   its standard firing line (three ranks, 1.6 m files) about its men's middle, facing the horde. The drag's angle and
   length are thrown away. Rotate (`[` `]`) on a ground platoon has no effect on the men for the same reason.
-- Plan: a hand-placed platoon with a width stands on its line: along the drag, as long as the drag, in as few ranks
-  as hold its men, facing the side the horde is on. One layout for the ghost, the outline and the Sim.
+- Fix (commit 767eb26, and the one after it): a platoon the player has given a line (hand-placed, on the ground, with a width: `drawnLine` in
+  `src/scenarios.js`) has one layout, `linePositions`, used by the ghost, the outline, `fitCount` and the Sim: along
+  the drag, from end to end of it, in as few ranks as hold the men at 1.6 m files (a long line is one rank spread over
+  its length, a short one stands deep), ranks 1.7 m apart either side of the line and staggered a third of a file as
+  in `_lineSlots`. `_spawnGroup` notes the line's direction (`gLine`); `_platoonsStart` leaves those men where they
+  were put, turns them to the side of the line the horde is on, and sets the platoon's facing from them. Formations
+  put down with a click, and every preset, are drawn up as before (the golden does not move).
+- The places do not depend on which way the men face, so the ghost needs nothing from the Sim.
+- Where the line crosses ground nobody can stand on, the files are shared out over the rest of it and a place lost
+  at an edge is made up by a rank further out (up to six a side). Tried first and dropped: skipping the bad places
+  and letting `fitCount` cut the count. Each cut spread the men over the whole line again, back onto the wall's
+  foot, and 40 men on an 81 m line across the Deeping Wall came down to 5. Now 40 of 40.
+- Rotate (`[` `]`) on a platoon placed with a click turns the line it really stands in (`app.editGroup`: the Sim's
+  facing there, `sim.threatAt`, and the natural length, `lineLength`); it is a drawn line from then on. Measured: a
+  clicked block of 30 stood at -88.7°, then -76.3° and -61.3° after two presses, 15.5 m long each time.
+- Measured after, same four drags: 30 on 60 m at 0° stand 59.8 m long at 0.1°; at 45°, 56.7 m at 44.8°; 12 on 60 m
+  at 90°, 60 m long about the line's middle; 60 on 20 m, 21 m long (the stagger) in 5 ranks, 6.9 m deep. Headless,
+  every man stands on a place the ghost shows (worst offset 0); a line drawn either way round faces west in a
+  challenge; two drawn lines and a clicked block within 4 m still join as one platoon, the block alone drawn up.
+  In a 120 s battle no man of a one-rank line moved from his place.
+- Checks on the final tree: golden all 16 identical; `npm run checks` 23 of 25 as on main (catapults fails, keep
+  open); `npm test` 8 of 8; `npm run uicheck` 12 of 12, with two new cases (40 riflemen dragged on open ground: a
+  72 m line stands from 0.0 to 72.3 m along it and 0.0 m off it; a 20.5 m line stands on it in ranks, 2.6 m deep).
+- Two ranks are set a sixth of a file either way, not one rank a third: the first way overhung one end by a meter.
+- Not changed: the ghost of a click still shows a square block, though the Sim stands those men in its firing line
+  facing the horde (the same kind of difference; the owner asked about the drag). A column drawn toward the horde
+  faces sideways and, once firing, its men look for clear lanes as the rules have it (`src/sim/posts.js`). A platoon
+  that moves in the battle forms its standard line where it goes, not the drawn one.

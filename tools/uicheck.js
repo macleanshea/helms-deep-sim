@@ -84,6 +84,18 @@ try {
     await place('a click on the ring wall mans the parapet there', [905, 690, 9, 1.2], ring(230), null, 0, onWall(36));
     await place('a click on the inner court puts the block on the inner court', [968, 715, 8, 1.2], [955, 712, 23], null, 0, onTier(1));
     await place('a drag on the upper court stays on the upper court', [984, 745, 9, 1.2], [975, 742, 31], [992, 748, 31], 0, onTier(2));
+    // on open ground a drag is the platoon's own line: the men stand on it from end to end, at its angle (the Sim does not draw them up again)
+    // (a drag stays on the level it began on, so both ends are aimed at the height of the first)
+    const gz = await page.evaluate(() => window.__app.map.groundZ(596, 446));
+    const onLine = (a, b, depth) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const m = (r) => { let lo = 1e9, hi = -1e9, off = 0; for (const u of r.units) { const t = (u.x - a[0]) * ux + (u.y - a[1]) * uy; lo = Math.min(lo, t); hi = Math.max(hi, t); off = Math.max(off, Math.abs(-(u.x - a[0]) * uy + (u.y - a[1]) * ux)); } return { lo, hi, off }; };
+      const t = (r) => { const q = m(r); return r.units.length === 40 && Math.abs(q.lo) < 1.5 && Math.abs(q.hi - L) < 1.5 && q.off < depth; };
+      t.say = (r) => { const q = m(r); return `the line drawn is ${L.toFixed(1)} m; they stand from ${q.lo.toFixed(1)} to ${q.hi.toFixed(1)} m along it, at most ${q.off.toFixed(1)} m off it (limit ${depth})`; };
+      return t;
+    };
+    await place('a drag on open ground stands the men on the line as drawn', [620, 473, 6, 1.2], [596, 446, gz], [644, 500, gz], 0, onLine([596, 446], [644, 500], 0.6));
+    await place('a short drag on open ground stands them deep on that line, not on a longer one', [620, 473, 6, 1.2], [596, 446, gz], [610, 461, gz], 0, onLine([596, 446], [610, 461], 4));
     await page.evaluate(() => { window.__app.selectPlaceTool(null); });
   }
 

@@ -25,7 +25,7 @@
 // Auto or manual, the remnant of a platoon that has lost three men in four joins the nearest platoon beside it.
 // Reinforcements landed by helicopter are one mixed platoon that forms a line on landing.
 
-import { DEF, T, U, UNITS, C, WORLD_W, WORLD_H, GW, GH } from '../config.js';
+import { DEF, T, U, UNITS, WORLD_W, WORLD_H, GW, GH } from '../config.js';
 import { S_IDLE, S_MOVE, S_ACT, S_DONE, FINE_CELL, FINE_W, FINE_H, DEF_CELL as DCS, DEF_W as DW, DEF_H as DH, LOSS_CELL as OCS, LOSS_W as OW, LOSS_H as OH } from './sim.js';
 import { SUPPLY_R } from './support.js';
 import { KEEP } from '../map.js';

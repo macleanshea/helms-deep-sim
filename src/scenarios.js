@@ -135,7 +135,7 @@ function linePositions(map, def, g) {
   // rank k of `ranks` lies (k - (ranks - 1) / 2) ranks off the line; the ranks beyond them (k < 0, k >= ranks) are only for making up places
   const put = (f, k) => {
     if (out.length >= n * 2) return;
-    const a = along(files > 1 ? f * s : Lo / 2) + ((((k + 1) % 3) + 3) % 3 - 1) * third, b = (k - (ranks - 1) / 2) * RANK;
+    const a = along(files > 1 ? f * s : Lo / 2) + ((((k + 1) % 3) + 3) % 3 - 1 - (ranks === 2 ? 0.5 : 0)) * third, b = (k - (ranks - 1) / 2) * RANK; // (two ranks: a sixth either way)
     const x = g.x + ux * a - uy * b, y = g.y + uy * a + ux * b;
     if (ok(x, y)) out.push(x, y);
   };
