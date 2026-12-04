@@ -6,6 +6,12 @@ from **Next**.
 
 ## Next
 
+**Dragged lines of defenders (2026-12-04, branch `claude/bold-bardeen-dpx7is`)**: in progress; the record is the
+last entry below. Next, in order:
+1. `src/scenarios.js`: a line layout for a hand-placed platoon with a width (`groupPositions`), `src/sim/sim.js`
+   (`_spawnGroup`) and `src/sim/platoon.js` (`_platoonsStart`) to leave those men where they are drawn.
+2. `npm run golden`, `npm run checks`, `npm run uicheck`, then look at the ghost and the placed men in the browser.
+
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
 Weapon Range overlay draws plain reach circles and ignores line of sight, so it overstates court troops' fire;
@@ -548,3 +554,14 @@ image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash
 3:2 painting (`assets/splash/loading-source.webp` at a500cda, removed since). The image URL is absolute, on
 helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
 old thread may keep the old picture. `server.js` serves `.jpg`.
+
+**Owner, 2026-12-04: dragged lines of defender infantry** ("They're being placed at a different angle and length.
+Perhaps related to their platoon formation? Fix it."). Reproduced in the sandbox on open ground at 640, 470 with
+riflemen: a 60 m line of 30 drawn at 0° stood as a 15.6 m line at 90°; a 57 m line at 45° the same; 12 men on a
+60 m line at 90° stood 8 m long and 18 m off its middle; 60 men on a 20 m line stood 31.5 m long at 90°.
+- Cause: the ghost draws `groupPositions` (a block along the drag), but the Sim that the setup preview and the
+  battle are built from runs `_platoonsStart` (`src/sim/platoon.js`), which draws every ground platoon up again as
+  its standard firing line (three ranks, 1.6 m files) about its men's middle, facing the horde. The drag's angle and
+  length are thrown away. Rotate (`[` `]`) on a ground platoon has no effect on the men for the same reason.
+- Plan: a hand-placed platoon with a width stands on its line: along the drag, as long as the drag, in as few ranks
+  as hold its men, facing the side the horde is on. One layout for the ghost, the outline and the Sim.
