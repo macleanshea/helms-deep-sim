@@ -107,10 +107,11 @@ export const FILE = 1.6, RANK = 1.7;
 /** Soldiers who fight as a platoon: direct-fire foot. Mortars stay in their batteries, commanders alone. */
 export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !def.cmd && !(def.wdef && def.wdef.arc);
 /**
- * Is this a platoon the player has given a line on the ground (a drag with the placing tool, or a formation turned or
- * moved by hand)? It stands on that line, as drawn: the Sim does not draw it up again (sim/platoon.js, _platoonsStart).
+ * Is this a platoon the player has put down on a line on the ground? A drag with the placing tool draws the line; a
+ * click (`g.auto`) puts down the line the platoon forms by itself, turned to the horde, and a lone man where he was
+ * put. It stands on that line, as shown: the Sim does not draw it up again (sim/platoon.js, _platoonsStart).
  */
-export const drawnLine = (def, g) => !!(g.lv && !g.lv.wall && !g.run && g.w > 0) && platoonable(def);
+export const drawnLine = (def, g) => !!(g.lv && !g.lv.wall && !g.run && (g.w > 0 || g.auto)) && platoonable(def);
 /** How long the firing line a platoon of n forms by itself is (sim/platoon.js, _lineSlots): what a click puts down. */
 export const lineLength = (n) => (Math.ceil(n / (n <= 3 ? 1 : n <= 10 ? 2 : 3)) - 1) * FILE;
 
@@ -131,7 +132,7 @@ function linePositions(map, def, g) {
   if (!open.length || n < 1) return out;
   const Lo = open.length * h, ranks = Math.ceil(n / (Math.floor(Lo / FILE + 1e-6) + 1)), files = Math.ceil(n / ranks), s = files > 1 ? Lo / (files - 1) : 0, third = Math.max(s, FILE) / 3;
   /** How far along the line the point is that has `t` meters of standable line before it. */
-  const along = (t) => { const q = Math.max(0, Math.min(open.length - 1, Math.floor(t / h))); return -L / 2 + open[q] * h + (t - q * h); };
+  const along = (t) => { if (!(h > 0)) return 0; const q = Math.max(0, Math.min(open.length - 1, Math.floor(t / h))); return -L / 2 + open[q] * h + (t - q * h); };
   // rank k of `ranks` lies (k - (ranks - 1) / 2) ranks off the line; the ranks beyond them (k < 0, k >= ranks) are only for making up places
   const put = (f, k) => {
     if (out.length >= n * 2) return;

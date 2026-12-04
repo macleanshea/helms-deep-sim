@@ -142,8 +142,18 @@ function resize() {
 function rebuildPreview() {
   app.previewDirty = false;
   app.sim = new Sim(map, app.setup, null);
+  // platoons put down with a click keep their lines turned to the horde as it stands now (it may have been moved since)
+  let turned = false;
+  for (const g of app.setup.groups) if (g.auto && g.lv && !g.run) { const a = hordeAng(g.x, g.y); if (Math.abs(a - g.ang) > 1e-4) { g.ang = a; turned = true; } }
+  if (turned) app.sim = new Sim(map, app.setup, null);
   ui.updateHud();
 }
+/**
+ * The angle of the firing line a platoon forms by itself at (x, y): at right angles to the way the horde lies from
+ * there (Sim.threatAt; up the valley if none is on the field). A platoon put down with a click (`g.auto`) stands on
+ * that line, as long as its men make it (scenarios.js, lineLength), until the player turns it.
+ */
+function hordeAng(x, y) { const f = app.sim.threatAt(x, y); return Math.atan2(f[0], -f[1]); }
 function groupsChanged(roster = true) {
   app.previewDirty = true;
   if (roster) ui.refreshRoster();
@@ -211,7 +221,7 @@ app.setTypeCount = (type, n) => {
   if (n <= 0) app.setup.groups = app.setup.groups.filter((g) => g.type !== type);
   else {
     let acc = 0, done = 0;
-    for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; }
+    for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; if (g.auto) g.w = lineLength(g.count); }
     // (later waves wait off the map and are brought on elsewhere: they are not fitted to where they are stored)
     let got = 0; for (const g of gs) { if (g.count > 0 && !(g.phase > 0)) fitCount(g); got += g.count; }
     if (got < n) ui.toast(`Room for only ${fmt(got)} of ${fmt(n)}`, 'warn');
@@ -229,13 +239,10 @@ app.useSuggested = () => {
 };
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
 app.editGroup = (g, patch) => {
-  if (patch.ang != null && !g.w && g.lv && !g.lv.wall && platoonable(UNITS[U[g.type]]) && lineLength(g.count) > 0) {
-    // a platoon put down with a click stands in the firing line the Sim draws it up in, facing the horde: turning it
-    // turns that line, which is its own from then on (scenarios.js, drawnLine)
-    const f = app.sim.threatAt(g.x, g.y);
-    patch = { ...patch, ang: Math.atan2(f[0], -f[1]) + patch.ang - g.ang, w: lineLength(g.count) };
-  }
   Object.assign(g, patch);
+  // a platoon put down with a click: turned by hand, its line stays as turned; with more or fewer men it is as long as they make it
+  if (g.auto && patch.ang != null && g.w) delete g.auto;
+  if (g.auto && patch.count != null) g.w = lineLength(g.count);
   if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
   if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }
   groupsChanged();
@@ -301,6 +308,7 @@ app.startBattle = () => {
   // the sandbox rolls its dice from the seed in Settings; a challenge keeps its own
   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
   app.fxq.clear();
+  if (app.previewDirty && app.setup.groups.some((g) => g.auto)) rebuildPreview(); // (the lines of platoons put down with a click are turned to the horde there)
   app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
   // (and whether platoons start on auto is the player's setting, in both modes)
   const opts = { ...app.setup.options, autoMove: !!app.settings.autoMove };
@@ -533,6 +541,9 @@ function placement(d) {
   if (d && d.z0 !== undefined) { const g = toGround(app.cam, vw, vh, m.sx, m.sy, d.z0, T4); x1 = g[0]; y1 = g[1]; }
   const x0 = d ? d.x0 : x1, y0 = d ? d.y0 : y1, L = Math.hypot(x1 - x0, y1 - y0), line = d && L > click;
   const lv = d && d.lv ? d.lv : { wall: map.seg[map.cellOf(x1, y1)] >= 0 && !!(app.sim && app.sim.elev[map.cellOf(x1, y1)]), tier: map.tier[map.cellOf(x1, y1)] };
+  // a click with men who fight as a platoon puts down the firing line they form by themselves, turned to the horde: the
+  // ghost is that line, and they stand on it (a click with anything else puts down a block)
+  if (!line && !lv.wall && platoonable(def)) return { x: x1, y: y1, ang: hordeAng(x1, y1), w: lineLength(app.brushCount), extra: { lv, auto: true }, x0, y0, x1, y1, line };
   return { x: line ? (x0 + x1) / 2 : x1, y: line ? (y0 + y1) / 2 : y1, ang: line ? Math.atan2(y1 - y0, x1 - x0) : Math.PI / 2, w: line ? L : 0, extra: lockable(def) ? { lv } : {}, x0, y0, x1, y1, line };
 }
 
@@ -600,6 +611,7 @@ overlay.addEventListener('pointermove', (e) => {
         const c = map.cellOf(d.g.x, d.g.y);
         if (d.g.run) { d.g.w = Math.min(d.g.w, 60); delete d.g.run; }
         d.g.lv = { wall: map.seg[c] >= 0 && !!app.sim.elev[c], tier: map.tier[c] };
+        if (d.g.auto) { d.g.w = lineLength(d.g.count); d.g.ang = hordeAng(d.g.x, d.g.y); } // (put down with a click: its line turns to the horde from where it is now)
       }
     }
   }

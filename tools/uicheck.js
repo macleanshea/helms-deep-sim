@@ -82,7 +82,7 @@ try {
     await place('a drag along the ring wall that strays 70 px short of it does the same', [905, 690, 9, 1.2], ring(215), ring(250), -70, onWall(36));
     await place('a drag along the Deeping Wall that strays 60 px past it keeps every man on the walk, facing out', [960, 480, 7, 1.2], [958, 520, 12], [951, 440, 12], 60, onWall(36));
     await place('a click on the ring wall mans the parapet there', [905, 690, 9, 1.2], ring(230), null, 0, onWall(36));
-    await place('a click on the inner court puts the block on the inner court', [968, 715, 8, 1.2], [955, 712, 23], null, 0, onTier(1));
+    await place('a click on the inner court puts the formation on the inner court', [968, 715, 8, 1.2], [955, 712, 23], null, 0, onTier(1));
     await place('a drag on the upper court stays on the upper court', [984, 745, 9, 1.2], [975, 742, 31], [992, 748, 31], 0, onTier(2));
     // on open ground a drag is the platoon's own line: the men stand on it from end to end, at its angle (the Sim does not draw them up again)
     // (a drag stays on the level it began on, so both ends are aimed at the height of the first)
@@ -96,6 +96,8 @@ try {
     };
     await place('a drag on open ground stands the men on the line as drawn', [620, 473, 6, 1.2], [596, 446, gz], [644, 500, gz], 0, onLine([596, 446], [644, 500], 0.6));
     await place('a short drag on open ground stands them deep on that line, not on a longer one', [620, 473, 6, 1.2], [596, 446, gz], [610, 461, gz], 0, onLine([596, 446], [610, 461], 4));
+    // a click puts down the line the platoon forms by itself: 40 men are 14 files of three, 20.8 m, at right angles to the way the horde lies (none here: up the valley, west)
+    await place('a click on open ground stands the men in their firing line, facing up the valley', [620, 473, 6, 1.2], [620, 473, gz], null, 0, onLine([620, 483.4], [620, 462.6], 2.4));
     await page.evaluate(() => { window.__app.selectPlaceTool(null); });
   }
 
