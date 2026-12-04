@@ -553,7 +553,7 @@ export function buildUI(app, portraits) {
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
-        [k('Click'), 'Place a formation of the chosen unit. Infantry form a line facing the horde.'],
+        [k('Click'), 'Place a formation of the chosen unit. The dashed ring shows its range.'],
         [k('Drag'), `Draw a line. On a wall, troops line the parapet; hold ${k('Alt')} to place freely.`],
         [k('Click formation'), `Select it. Drag to move, ${k('[', ']')} to rotate, ${k('Del')} to delete.`],
         [k('Enter'), 'Begin the battle'],

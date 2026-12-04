@@ -71,7 +71,7 @@ try {
         app.rebuildPreview && app.rebuildPreview();
         const sim = app.sim, map = app.map, out = [];
         for (let i = 0; i < sim.n; i++) if (sim.alive[i]) { const c = map.cellOf(sim.x[i], sim.y[i]), sg = map.seg[c]; out.push({ el: sim.el[i], sg, tier: map.tier[c], z: sim.unitZ(i), face: sg >= 0 ? Math.cos(sim.rot[i]) * map.segments[sg].nx + Math.sin(sim.rot[i]) * map.segments[sg].ny : 0, x: sim.x[i], y: sim.y[i] }); }
-        return { run: !!g.run, count: g.count, units: out };
+        return { run: !!g.run, count: g.count, units: out, g: { x: g.x, y: g.y, ang: g.ang, w: g.w }, threat: sim.threatAt(g.x, g.y).slice(0, 2) };
       });
       verdict(name, !!res && test(res), res ? `${res.units.length} of 40 placed${res.run ? ', along the wall' : ''}: ` + test.say(res) : 'nothing was placed');
     };
@@ -96,8 +96,17 @@ try {
     };
     await place('a drag on open ground stands the men on the line as drawn', [620, 473, 6, 1.2], [596, 446, gz], [644, 500, gz], 0, onLine([596, 446], [644, 500], 0.6));
     await place('a short drag on open ground stands them deep on that line, not on a longer one', [620, 473, 6, 1.2], [596, 446, gz], [610, 461, gz], 0, onLine([596, 446], [610, 461], 4));
-    // a click puts down the line the platoon forms by itself: 40 men are 14 files of three, 20.8 m, at right angles to the way the horde lies (none here: up the valley, west)
-    await place('a click on open ground stands the men in their firing line, facing up the valley', [620, 473, 6, 1.2], [620, 473, gz], null, 0, onLine([620, 483.4], [620, 462.6], 2.4));
+    // a click puts down the line the platoon forms by itself (40 men: 14 files of three, 20.8 m), about the point clicked and at right angles to the way the horde lies
+    const clicked = (at) => {
+      const m = (r) => {
+        const ux = Math.cos(r.g.ang), uy = Math.sin(r.g.ang), a = [r.g.x - ux * r.g.w / 2, r.g.y - uy * r.g.w / 2], b = [r.g.x + ux * r.g.w / 2, r.g.y + uy * r.g.w / 2];
+        return { line: onLine(a, b, 2.4), a, b, away: Math.hypot(r.g.x - at[0], r.g.y - at[1]), square: Math.abs(ux * r.threat[0] + uy * r.threat[1]) };
+      };
+      const t = (r) => { const q = m(r); return q.line(r) && q.away < 0.6 && q.square < 0.01 && Math.abs(r.g.w - 20.8) < 0.01; };
+      t.say = (r) => { const q = m(r); return `${q.line.say(r)}; its middle is ${q.away.toFixed(2)} m from the click; the cosine of its angle to the horde's bearing is ${q.square.toFixed(3)}`; };
+      return t;
+    };
+    await place('a click on open ground stands the men in their firing line, square to the horde', [620, 473, 6, 1.2], [620, 473, await page.evaluate(() => window.__app.map.groundZ(620, 473))], null, 0, clicked([620, 473]));
     await page.evaluate(() => { window.__app.selectPlaceTool(null); });
   }
 

@@ -6,10 +6,11 @@ from **Next**.
 
 ## Next
 
-**Dragged lines of defenders (2026-12-04, pull request macleanshea/helms-deep-sim#20)** are fixed and checked;
-the record is the last entry below. Left for the owner: look at it and merge. Open from it: the ghost of a click
-still shows a block where the Sim will stand a firing line (`placement` in `src/main.js`; `sim.threatAt` and
-`lineLength` are there to draw it with).
+**Dragged and clicked lines of defenders (2026-12-04, pull request macleanshea/helms-deep-sim#20)** are fixed
+and checked; the record is the last two entries below. Left for the owner: look at the preview (its URL is in the
+pull request's description) and merge. Open from it: platoons clicked down on top of one another now stand on top
+of one another, as the ghost shows (the Sim used to slide the second line onto free ground); if that is not wanted,
+the place to deal with it is `placement` in `src/main.js`, which could slide a clicked line clear of the men there.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -588,7 +589,34 @@ riflemen: a 60 m line of 30 drawn at 0° stood as a 15.6 m line at 90°; a 57 m 
 - Two ranks are set a sixth of a file either way, not one rank a third: the first way overhung one end by a meter.
 - Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with
   the Vercel connector from commit 66603a3; pull request macleanshea/helms-deep-sim#20).
-- Not changed: the ghost of a click still shows a square block, though the Sim stands those men in its firing line
-  facing the horde (the same kind of difference; the owner asked about the drag). A column drawn toward the horde
+- Not changed in this step: the ghost of a click (the next entry changes it). A column drawn toward the horde
   faces sideways and, once firing, its men look for clear lanes as the rules have it (`src/sim/posts.js`). A platoon
   that moves in the battle forms its standard line where it goes, not the drawn one.
+
+**Owner, 2026-12-04: "fix the click placement too"** (the ghost of a click showed a square block; the Sim then
+stood the men in its firing line facing the horde). Commit 31eca49.
+- A click with men who fight as a platoon, on the ground or a court, now puts down that firing line itself:
+  `placement` (`src/main.js`) gives the formation the line's length (`lineLength`: 30 men are 10 files of three,
+  14.4 m) and its angle (`hordeAng`: at right angles to `sim.threatAt` at the pointer), and marks it `auto`. It is a
+  drawn line like a dragged one (`drawnLine`, `src/scenarios.js`), so the ghost, the outline and the Sim use one
+  layout and the Sim leaves the men where they are shown. A lone man (no length) stands where he is put; the Sim
+  used to set him a third of a file aside.
+- `auto` means the line still turns with the horde, as a clicked platoon always did: `rebuildPreview` sets each such
+  line's angle from the horde as it stands and builds the Sim once more if one changed (so only after the horde is
+  moved in the sandbox); moving the formation re-aims it as it goes; changing its count re-sizes it. Turning it by
+  hand (`[` `]`) drops `auto` and it stays as turned. That replaces the special case added to `app.editGroup` in the
+  entry above. `startBattle` rebuilds a stale preview first when there is such a line.
+- Chosen over drawing only the ghost that way and leaving the Sim to draw the men up: the Sim joins a formation
+  put down within 4 m of another and draws the pair up again as one line about their common middle, and slides
+  lines off ground already taken, so a ghost drawn from the pointer alone would be wrong whenever a platoon is
+  put down beside another, which is the usual case. Showing exactly what the Sim would do needs a Sim built per
+  frame.
+- What that costs: formations clicked down close together are no longer sorted into one tidy line. They are still
+  one platoon (joined as before), each on the line its ghost showed, and lines put on top of one another overlap
+  (three clicks of 30 within 8 m stand interleaved). Anything else in the game already stacks this way.
+- Measured in the browser (challenge and sandbox, riflemen at 630, 470): after one click and after three close
+  together, every man stands on a place of his formation's layout (worst offset 0.000 m); with the sandbox's horde
+  mirrored north to south the lines turned with it and still matched; the battle begun from there has all 91
+  defenders where the preview had them (worst 0.000 m).
+- Text: "a block" is now "a formation" in the setup tip and in Help, Controls, Click (infantry no longer go down as
+  a block; the ghost shows what does).
