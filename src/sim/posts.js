@@ -158,6 +158,37 @@ export const postMethods = {
     return true;
   },
 
+  /**
+   * A man on the flat with attackers in reach and none in sight (behind a rise, down in a court) looks for the nearest
+   * place on his own level, within REACH of his post, that sees the one he could not: rings 2 m apart, the bearing
+   * toward the attacker first. Only for platoons on auto (sim.js, _def); a manual platoon holds the ground it was given.
+   * Returns true if he sets off for it.
+   */
+  _seekSight(i, d, x, y) {
+    const j = this.blindJ[i];
+    if (j < 0 || !this.alive[j]) { this.blindT[i] = 0; return false; }
+    this.seekT[i] = this.time + 4 + (i % 7) * 0.2;
+    const tx = this.x[j], ty = this.y[j], ax = this.ax[i], ay = this.ay[i], tr0 = this.tier[this.map.cellOf(x, y)], r0 = d.wdef.range;
+    const a0 = Math.atan2(ty - y, tx - x);
+    for (let r = 2; r <= 30; r += 2) {
+      const m = Math.max(8, Math.round(r * 1.5));
+      for (let q = 0; q < m; q++) {
+        const a = a0 + (q & 1 ? -1 : 1) * Math.ceil(q / 2) * (6.2832 / m), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (px < 3 || py < 3 || px > WORLD_W - 3 || py > WORLD_H - 3) continue;
+        if ((px - ax) * (px - ax) + (py - ay) * (py - ay) > REACH2) continue;
+        const pc = this.map.cellOf(px, py);
+        if (this.elevD[pc] || this.mtype[pc] === T.CLIFF || this.mtype[pc] === T.STAIR || this.tier[pc] !== tr0) continue;
+        const rr = r0 * this.reachG[pc], e2 = (tx - px) * (tx - px) + (ty - py) * (ty - py);
+        if (e2 > rr * rr || this.resT[((py / FINE) | 0) * FW + ((px / FINE) | 0)] > this.time || !this._spotFree(px, py, 0, i)) continue;
+        if (!this._los(px, py, tx, ty)) continue;
+        this._goPost(i, d, x, y, px, py); this.blindT[i] = 0;
+        return true;
+      }
+    }
+    this.seekT[i] = this.time + 10 + (i % 5) * 0.3; this.blindT[i] = this.time; // (nowhere near: wait, and look again later)
+    return false;
+  },
+
   /** A man standing in an over-full spot moves to the nearest ground on his level with room. */
   _settle(i, d, x, y, eg) {
     this.seekT[i] = this.time + 2 + (i % 5) * 0.3;

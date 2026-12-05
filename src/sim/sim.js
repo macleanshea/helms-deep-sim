@@ -25,6 +25,7 @@ const FINE = 2, FW = WORLD_W / FINE, FH = WORLD_H / FINE; // separation / blast 
 const OCS = 16, OW = WORLD_W / OCS, OH = WORLD_H / OCS;   // coarse grid of attackers
 const DCS = 8, DW = WORLD_W / DCS, DH = WORLD_H / DCS;    // coarse grid of defenders
 const BCS = 8, BW = WORLD_W / BCS, BH = WORLD_H / BCS;    // grid of big bodies (trolls, engines)
+const BLIND_T = 6;        // seconds a man on auto waits with attackers in reach and none in sight before he looks for a place to see them from
 export const CAP = 4;     // most foot soldiers that fit in one fine cell (about one a square meter)
 const GATE_HP = 7800, POSTERN_HP = 1300, DOOR_HP = 1300; // the Hornburg's doors (map.js holds the stone defaults)
 export const FINE_CELL = FINE, FINE_W = FW, FINE_H = FH;
@@ -111,6 +112,8 @@ export class Sim {
     this.stuck = new Uint8Array(N);
     // lines of fire: a standing defender's rank (3: no line of fire) and posture (1 kneeling, 2 prone), the post he keeps near, when he may next look for a place
     this.rank = new Uint8Array(N); this.pose = new Uint8Array(N); this.ax = new Float32Array(N); this.ay = new Float32Array(N); this.seekT = new Float32Array(N); this.snagT = new Float32Array(N);
+    // ... and, for a man with attackers in reach but none in sight, since when (0: not so) and one of them (sim/posts.js, _seekSight)
+    this.blindT = new Float32Array(N); this.blindJ = new Int32Array(N); this._hid = -1;
     this.resT = new Float32Array(FW * FH); this._arcOn = false; this._anx = 0; this._any = 0;
     this.engines = [];
     this.occ = new Uint8Array(FW * FH * 2); this.blk = new Int32Array(FW * FH); this.blkList = [];
@@ -280,7 +283,7 @@ export class Sim {
     this.target[i] = this.target2[i] = -1; this.aux[i] = 0; this.aux2[i] = -1; this.hitT[i] = -10; this.fireT[i] = -10; this.linkT[i] = 0; this.snagT[i] = 0;
     this.crewOf[i] = -1; this.crewAcc[i] = this.crewPts[i] = this.haveAcc[i] = this.crewHave[i] = 0; this.slotAcc[i] = this.slotMask[i] = 0;
     this.eHalt[i] = 0; this.eIdle[i] = 0; this.eEver[i] = 0; this.eNoDraft[i] = 0; this.stuck[i] = 0;
-    this.rank[i] = 0; this.pose[i] = 0; this.ax[i] = x; this.ay[i] = y; this.seekT[i] = 0;
+    this.rank[i] = 0; this.pose[i] = 0; this.ax[i] = x; this.ay[i] = y; this.seekT[i] = 0; this.blindT[i] = 0; this.blindJ[i] = -1;
     this._lashReset(i);
     const c = this.map.cellOf(x, y);
     this.el[i] = (d.team === DEF ? this.elevD[c] : this.elev[c]) ? 1 : 0;
@@ -1511,6 +1514,8 @@ export class Sim {
       // nobody shoots through the men in front of him: without a line of fire he goes looking for one
       // (grenades and mortar bombs go over their heads)
       if (lanes && this.rank[i] > 2 && !w.arc && w.key !== 'gl') { this.cd[i] = 0.4; if (this.time >= this.seekT[i] && x - this.orcMaxX < w.range * 1.5) this._seek(i, d, x, y, eg, c); }
+      // with attackers in reach but none in sight for a while, a man of a platoon on auto goes looking for a place to see them from
+      else if (lanes && !eg && this.blindT[i] && this.time - this.blindT[i] > BLIND_T && this.time >= this.seekT[i] && this.gAuto[g] && !d.cmd && this._seekSight(i, d, x, y)) return;
       else this._fire(i, d, w, 0, eg, x, y, c);
     }
     else if (d.cls === C.INF) this._bayonet(i, x, y);
@@ -1601,6 +1606,7 @@ export class Sim {
     if (!ok) {
       t = this._acquireDirect(i, w, reach, eg, x, y, rest);
       tA[i] = t;
+      if (!slot) { if (t >= 0 || this._hid < 0) this.blindT[i] = 0; else { if (!this.blindT[i]) this.blindT[i] = this.time || 1e-3; this.blindJ[i] = this._hid; } }
       if (t < 0) { cdA[i] = 0.25 + this.rand() * 0.4; return; }
       dx = this.x[t] - x; dy = this.y[t] - y; d2 = dx * dx + dy * dy;
     }
@@ -1706,6 +1712,7 @@ export class Sim {
   }
 
   _acquireDirect(i, w, range, eg, x, y, rest = range) {
+    this._hid = -1; // (an attacker in reach that he could not see: see _fire)
     if (x - this.orcMaxX > range) return -1; // the whole horde is still out of reach
     let r2 = range * range; const m2 = (w.min || 0) * (w.min || 0);
     const f = this.focus;
@@ -1780,7 +1787,8 @@ export class Sim {
       if (j < 0) continue;
       const ex = this.x[j] - x, ey = this.y[j] - y, e2 = ex * ex + ey * ey;
       if (e2 > r2 || e2 < m2) continue;
-      if (!this._arc(j, ex, ey, e2) || !this._los(x, y, this.x[j], this.y[j])) continue;
+      if (!this._arc(j, ex, ey, e2)) continue;
+      if (!this._los(x, y, this.x[j], this.y[j])) { if (this._hid < 0) this._hid = j; continue; }
       // prefer targets that are not tucked in under one's own wall
       if (eg && !w.speed && this.deadG[((this.y[j] / CELL) | 0) * GW + ((this.x[j] / CELL) | 0)] === eg && this.state[j] !== S_CLIMB) { fallback = j; continue; }
       if (e2 > 22500 && !f && UNITS[this.type[j]].cmd) continue; // a captain is not picked out of the host at long range
