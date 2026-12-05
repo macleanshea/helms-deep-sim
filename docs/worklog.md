@@ -6,6 +6,9 @@ from **Next**.
 
 ## Next
 
+**Square blocks, firing positions, range circles and the fall-back (2026-12-05, branch
+`claude/project-thread-xcaxpw`, on top of #20)**: in progress; see the last entry.
+
 **Defender infantry stand where they are placed (2026-12-04 and 12-05, pull request macleanshea/helms-deep-sim#20)**:
 fixed and checked; the record is the last three entries below (the third replaces the click of the second). Left for
 the owner: look at the preview (its URL is in the pull request's description) and merge. Open from it: formations
@@ -669,3 +672,10 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
   up the valley). `npm run checks`: 23 of 25, as on main (catapults fails at 58% of losses, keep is open).
 - Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with the
   Vercel connector from commit cc2f2d2, which holds the final code; pull request macleanshea/helms-deep-sim#20).
+
+**Owner, 2026-12-05 (new session, continuing pull request macleanshea/helms-deep-sim#20 on its own branch
+`claude/project-thread-xcaxpw`, based on #20's head 6fd83c1)**. The asks, as carried over from the session that
+stopped: infantry placed in a square formation; once combat starts they move to find a firing position with line
+of sight (and a decided, documented behavior when auto movement is off); the range circle reflects where the men
+actually stand, not their middle; fix the weapon range display; the fall-back does what its tooltip says (no
+selection: everyone falls back; a selection: only those troops). Work starts; findings follow in the next entries.
