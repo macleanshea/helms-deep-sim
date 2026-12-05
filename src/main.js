@@ -19,6 +19,7 @@ import { buildUI, fmt } from './ui/ui.js';
 import { loadPortraits } from './ui/portraits.js';
 import { loadUnitPacks } from './render/assets.js';
 import { LAYOUT } from './layout.js';
+import { ReachMap, shootersOf } from './render/reach.js';
 
 const $ = (id) => document.getElementById(id);
 const glCanvas = $('gl'), overlay = $('overlay'), octx = overlay.getContext('2d');
@@ -824,53 +825,42 @@ function rangeRings(c, def, x, y, alpha, pts = null) {
     if (p && w.range * k >= 1500) label(p, w.min, `Map-wide · ${w.min} m minimum`, col);
   }
 }
-// ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
-const rl = document.createElement('canvas'), rctx = rl.getContext('2d');
-const rangeCache = { t: -1, zones: [], ranges: [], keyStr: '' };
-/** pts: [x, y, z, rOuter, rInner]. Fills the union of the annuli and outlines its edges. */
-function unionArea(c, pts, col, fillA, lineA) {
-  if (!pts.length) return;
-  if (rl.width !== overlay.width || rl.height !== overlay.height) { rl.width = overlay.width; rl.height = overlay.height; }
-  const r = rctx;
-  r.setTransform(dpr, 0, 0, dpr, 0, 0); r.globalCompositeOperation = 'source-over'; r.clearRect(0, 0, vw, vh);
-  const path = (shrink) => {
-    r.beginPath();
-    for (const p of pts) {
-      const s = S(p[0], p[1], p[2]), k = s[2];
-      if (!k) continue;
-      const ro = p[3] * k;
-      if (s[0] + ro < -50 || s[0] - ro > vw + 50 || s[1] + ro < -50 || s[1] - ro > vh + 50) continue;
-      // (`shrink` is in pixels: the outline is what is left when the area is drawn again a little smaller)
-      ring(r, p[0], p[1], p[2], Math.max(0.5 / k, p[3] - shrink / k));
-      if (p[4] > 0) ring(r, p[0], p[1], p[2], p[4] + shrink / k, true);
+// ---- range overlays: the ground each weapon or battery covers, worked out a slice at a time (render/reach.js)
+const rangeCache = { t: -1, zones: [], keyStr: '' };
+const reachW = new ReachMap(), reachZ = new ReachMap();
+app.reach = { w: reachW, z: reachZ }; // (for the checks in tools/)
+let selVer = 0, selSeen = null; // (selVer: which selection the Weapon Range picture is of)
+/** Fill and outline the covered ground of one layer (outlines from ReachMap). */
+function drawField(c, loops, col, fillA, lineA) {
+  if (!loops || !loops.length) return;
+  c.beginPath();
+  for (const L of loops) {
+    let on = false;
+    for (let k = 0; k < L.length; k += 3) {
+      const q = S(L[k], L[k + 1], L[k + 2]);
+      if (!q[2]) { on = false; continue; } // (behind the camera)
+      if (on) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); on = true; }
     }
-  };
-  r.fillStyle = `rgb(${col})`; path(0); r.fill('nonzero');
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = fillA; c.drawImage(rl, 0, 0); c.restore();
-  r.globalCompositeOperation = 'destination-out'; path(1.8); r.fill('nonzero'); r.globalCompositeOperation = 'source-over';
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = lineA; c.drawImage(rl, 0, 0); c.restore();
+    c.closePath();
+  }
+  c.fillStyle = `rgba(${col},${fillA})`; c.fill('evenodd');
+  c.strokeStyle = `rgba(${col},${lineA})`; c.lineWidth = 1.4; c.stroke();
 }
 const WCOL = { rifle: '94,200,242', mg: '240,179,74', sniper: '200,150,255', gl: '111,220,154', rocket: '255,110,90', autocannon: '255,225,130', tankgun: '255,160,60' };
-/** Sample the live positions behind both overlays a few times a second rather than every frame. */
+/** Sample where the batteries stand a few times a second rather than every frame. */
 function refreshRangeCache() {
   const sim = app.sim;
   if (rangeCache.t >= 0 && app.clock - rangeCache.t < 0.25) return rangeCache;
   rangeCache.t = app.clock;
   const arty = sim.updateArtillery();
   rangeCache.zones = arty.map((a, k) => ({ a, k, pts: a.n ? sim.groupUnits(a.g, 18).map((i) => [sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, a.w.range, a.w.min]) : [] }));
-  const by = {}, sel = app.selection.length ? app.selection : null;
-  for (let q = 0, n = sel ? sel.length : sim.n; q < n; q++) {
-    const i = sel ? sel[q] : q;
-    if (!sim.alive[i] || sim.team[i] !== DEF) continue;
-    const w = UNITS[sim.type[i]].wdef;
-    if (!w || w.arc || !w.range) continue;
-    const r = w.range * sim.reachAt(sim.x[i], sim.y[i]);
-    (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
+  // the ground each battery covers: worked out again only when one has moved (indirect fire needs no line of sight)
+  const sig = rangeCache.zones.map((zn) => zn.pts.map((p) => `${Math.round(p[0] / 4)},${Math.round(p[1] / 4)}`).join(';')).join('|');
+  if (sig !== reachZ.sig || reachZ.sim !== sim) {
+    reachZ.sim = sim;
+    reachZ.begin(sim, rangeCache.zones.filter((zn) => zn.pts.length).map((zn) => ({ key: zn.k, los: false, pts: zn.pts.map((p) => ({ x: p[0], y: p[1], r: p[3], min: p[4] })) })), sig, app.clock);
+    reachZ.work(Infinity);
   }
-  rangeCache.ranges = Object.entries(by).map(([k, pts]) => {
-    if (pts.length > 260) { const st = pts.length / 260; pts = Array.from({ length: 260 }, (_, q) => pts[Math.floor(q * st)]); }
-    return { k, pts, max: Math.max(...pts.map((p) => p[3])) };
-  }).sort((a, b) => b.max - a.max);
   return rangeCache;
 }
 function artyCanReach(groups, x, y) {
@@ -922,7 +912,7 @@ function drawZones(c, groups) {
   for (const zn of zones) {
     const a = zn.a, col = app.artyColor(zn.k);
     if (!a.n || (groups && !groups.includes(a.g))) continue;
-    unionArea(c, zn.pts, col, a.mode === 'hold' ? 0.04 : 0.09, 0.85);
+    drawField(c, reachZ.shown.get(zn.k), col, a.mode === 'hold' ? 0.04 : 0.09, 0.85);
   }
   for (const zn of zones) {
     const a = zn.a, col = app.artyColor(zn.k);
@@ -933,13 +923,36 @@ function drawZones(c, groups) {
   }
   drawMissionMarks(c, zones, groups);
 }
+/**
+ * Weapon Range: the ground each weapon of the garrison (or of the selection) can hit, as the battle has it: within
+ * reach, and seen (lines of sight, and the wall's arc for men on a wall). Worked out again every few seconds.
+ */
 function drawRanges(c) {
-  const rc = refreshRangeCache();
+  const sim = app.sim, sel = app.selection.length ? app.selection : null;
+  if (selSeen !== app.selection) { selSeen = app.selection; selVer++; }
+  if (reachW.sim !== sim) { reachW.sim = sim; reachW.sig = ''; reachW.job = null; reachW.shown = new Map(); }
+  const sig = sel ? `sel${selVer}` : 'all', now = performance.now() / 1000;
+  if ((reachW.busy ? reachW.job.sig : reachW.sig) !== sig || (!reachW.busy && now - reachW.doneT > 3)) {
+    const by = {};
+    for (let q = 0, n = sel ? sel.length : sim.n; q < n; q++) {
+      const i = sel ? sel[q] : q;
+      if (!sim.alive[i] || sim.team[i] !== DEF) continue;
+      const w = UNITS[sim.type[i]].wdef;
+      if (!w || w.arc || !w.range) continue;
+      (by[w.key] ||= []).push(i);
+    }
+    const layers = Object.entries(by).map(([k, ids]) => ({ key: k, los: true, pts: shootersOf(sim, ids, WEAPONS[k]) })).sort((a, b) => WEAPONS[b.key].range - WEAPONS[a.key].range);
+    // (worked out again only if a shooter has moved or a wall has been breached since: what can be seen is the same)
+    const what = `${sim.segs.reduce((a, q) => a + (q.breached ? 1 : 0), 0)}|` + layers.map((l) => l.key + l.pts.map((p) => `${Math.round(p.x / 3)},${Math.round(p.y / 3)}`).join(';')).join('|');
+    if (sig === reachW.sig && what === reachW.what && !reachW.busy) reachW.doneT = now;
+    else { reachW.begin(sim, layers, sig, now); reachW.what = what; reachW.kinds = layers.map((l) => l.key); }
+  }
+  reachW.work(4);
   const key = [];
-  for (const r of rc.ranges) {
-    const col = WCOL[r.k] || '230,230,230';
-    unionArea(c, r.pts, col, 0.05, 0.75);
-    key.push([col, WEAPONS[r.k].name, `${WEAPONS[r.k].range} m`]);
+  for (const k of reachW.kinds || []) {
+    const col = WCOL[k] || '230,230,230';
+    drawField(c, reachW.shown.get(k), col, 0.05, 0.75);
+    key.push([col, WEAPONS[k].name, `${WEAPONS[k].range} m`]);
   }
   const ks = key.map((q) => q[1]).join();
   if (ks !== rangeCache.keyStr) { rangeCache.keyStr = ks; ui.setOverlayKey(key.length ? key : null); }
@@ -1519,7 +1532,9 @@ function frame(now) {
   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
   // drop the fallen from the selection (a fresh array only when someone actually fell)
   if (app.selection.length && app.selection.some((i, q) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== selGen[q])) app.selection = app.selection.filter((i, q) => sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === selGen[q]);
+  const ot = performance.now();
   drawOverlay(rdt);
+  app.overlayMs = performance.now() - ot; // (the 2D overlay's own cost: the range overlays are measured by it)
   perf.frame(real, simMs);
 
   hudT += rdt;

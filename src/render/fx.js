@@ -187,7 +187,9 @@ export class Fx {
     const sp = kind === TR.CANNON ? 380 : kind === TR.SNIPER ? 620 : 450;
     const len = kind === TR.SNIPER ? 20 : kind === TR.CANNON ? 15 : 9 + this.rnd() * 5;
     const life = Math.max(0.04, (d - len) / sp);
-    const wd = kind === TR.CANNON ? 0.8 : kind === TR.MG ? 0.5 : 0.42;
+    // (a round's glow is a few centimeters across: drawn any wider, close up a tracer reads as an arrow; far off the
+    // shader keeps it a pixel or two wide whatever this is)
+    const wd = kind === TR.CANNON ? 0.22 : kind === TR.MG ? 0.13 : 0.1;
     let r = 255, g = 214, b = 130;
     if (kind === TR.MG) { g = 150; b = 70; } else if (kind === TR.SNIPER) { g = 246; b = 220; } else if (kind === TR.CANNON) { g = 175; b = 70; }
     const ux = dx / d, uy = dy / d, uz = dz / d;
