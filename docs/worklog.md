@@ -585,6 +585,9 @@ old thread may keep the old picture. `server.js` serves `.jpg`.
 - *Checked.* Each set in a battle (Hornburg Garrison, 70 s in) at 1680 and 1366 px wide, with one button cooling, one
   armed and one overlay on. `npm run uicheck` passes with no failures and `npm test` 8 of 8 (the
   golden hashes cannot move: nothing under `src/sim` or the map changed).
+- *Preview.* https://helms-deep-bgcn5sws5-macleanshea.vercel.app (commit 178287b, built and ready), with
+  `?icons=painted`, `?icons=cutout` or `?icons=emblem`. It could not be opened from the session (its network
+  refuses vercel.app), so the sets were seen only on the local server.
 - *Open for the owner.* Which set. On choosing: remove the other two sheets and their sources, the switch and the
   drawn `ICONS`; the name `painted`, `cutout` or `emblem` then goes from the class names. Single buttons can be
   redone (`gen <set> --only <id> --force`, about a minute each).
