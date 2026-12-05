@@ -8,7 +8,7 @@ from **Next**.
 
 **The owner's eight notes of 2026-12-05 (pull request macleanshea/helms-deep-sim#20, same branch)**: built; the
 record is the last entry below. Left: `npm run checks` and `npm run uicheck` on the final tree, a preview, the pull
-request description. Then for the owner: look at the preview and merge. Open from it: whether rear ranks should kneel
+request description (checks: 23 of 25 as on main; uicheck re-run after the clipping fix, see the last entry). Then for the owner: look at the preview and merge. Open from it: whether rear ranks should kneel
 and stand (more of them are hit than when the whole line lay prone: golden moved, same results); men in a court with
 no sight over the wall still do not move on their own to find it (only men blocked by friends do).
 
@@ -715,3 +715,13 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
    troops back into the Hornburg. With none selected, all infantry outside it fall back."; Help reworded to match.
 - Text: the Weapon Range tooltip says "Shows the ground each weapon can hit, for the selection or the whole garrison.
   Walls and rock block sight; height adds reach."
+- Checks on 90bb121: `npm run checks` 23 of 25 as on main (catapults fails, keep open). `npm run uicheck` froze the
+  page on the short drag on open ground, twice, on an idle machine too. Cause: the dashed range ring round the
+  ghost. With the camera close, a point of the ring just in front of it projects tens of thousands of pixels off
+  screen (84,000 px measured), and dashing a path that long tied the page up for minutes. `ring` on main has the same
+  exposure; the ring round every man made it likelier. Fix: paths through projected points are clipped to the screen
+  plus 300 px before they reach the canvas (`clipPath`, `clipSeg` in `src/main.js`): a whole outline as a polygon
+  (Sutherland-Hodgman, so fills stay right), a path the camera breaks a segment at a time. Used by `ring`,
+  `reachRing`, the overlay outlines (`drawField`) and the dashed single lines.
+- Found on the way: the dashed line along a drag in setup was never drawn. `S()` returns one shared array, so both
+  ends were the same point. Now it is drawn.

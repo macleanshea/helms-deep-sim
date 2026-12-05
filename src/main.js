@@ -729,19 +729,66 @@ window.addEventListener('resize', resize);
 // ----------------------------------------------------------------- overlay
 const FONT = '"Inter","Segoe UI",system-ui,sans-serif';
 let selSetSrc = null, selSetVal = null; // the selection as a Set, rebuilt only when the selection array changes
+/*
+ * Paths through projected points are clipped to the screen and a margin before they reach the canvas. A point just in
+ * front of the camera lands tens of thousands of pixels off screen, and a dashed stroke that long can tie the page up
+ * for minutes (a close camera over a formation's range ring did). A whole outline is clipped as a polygon
+ * (Sutherland-Hodgman), so its fill stays right; one the camera breaks is clipped a segment at a time.
+ */
+const CLIP_M = 300;
+/** Add the segment a-b, clipped (Liang-Barsky), to path `c`; `on`: the pen already stands at a. Returns whether it ends at b. */
+function clipSeg(c, ax, ay, bx, by, on = false) {
+  const dx = bx - ax, dy = by - ay;
+  let t0 = 0, t1 = 1;
+  const edge = (p, q) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    return true;
+  };
+  if (!edge(-dx, ax + CLIP_M) || !edge(dx, vw + CLIP_M - ax) || !edge(-dy, ay + CLIP_M) || !edge(dy, vh + CLIP_M - ay)) return false;
+  if (!on || t0 > 0) c.moveTo(ax + dx * t0, ay + dy * t0);
+  c.lineTo(ax + dx * t1, ay + dy * t1);
+  return t1 === 1;
+}
+/** Add the screen points xs, ys to path `c`, clipped; NaN marks a point behind the camera. `closed`: an outline. */
+function clipPath(c, xs, ys, closed) {
+  const n = xs.length;
+  if (closed && n > 2 && !xs.some(Number.isNaN)) {
+    let px = xs, py = ys;
+    const lim = [-CLIP_M, vw + CLIP_M, -CLIP_M, vh + CLIP_M];
+    for (let e = 0; e < 4 && px.length; e++) {
+      const ox = [], oy = [], m = px.length, L = lim[e], vert = e < 2, lo = e % 2 === 0;
+      const inside = (x, y) => { const v = vert ? x : y; return lo ? v >= L : v <= L; };
+      const cut = (ax, ay, bx, by) => { const t = vert ? (L - ax) / (bx - ax) : (L - ay) / (by - ay); ox.push(ax + (bx - ax) * t); oy.push(ay + (by - ay) * t); };
+      for (let k = 0; k < m; k++) {
+        const ax = px[(k + m - 1) % m], ay = py[(k + m - 1) % m], bx = px[k], by = py[k], ia = inside(ax, ay), ib = inside(bx, by);
+        if (ib) { if (!ia) cut(ax, ay, bx, by); ox.push(bx); oy.push(by); } else if (ia) cut(ax, ay, bx, by);
+      }
+      px = ox; py = oy;
+    }
+    for (let k = 0; k < px.length; k++) if (k) c.lineTo(px[k], py[k]); else c.moveTo(px[k], py[k]);
+    if (px.length) c.closePath();
+    return;
+  }
+  let on = false;
+  for (let k = 1; k < n; k++) on = Number.isNaN(xs[k - 1]) || Number.isNaN(xs[k]) ? false : clipSeg(c, xs[k - 1], ys[k - 1], xs[k], ys[k], on);
+}
 /**
  * Add a circle lying flat on the ground to path `c`, as the camera sees it; `rev` winds it the other way (a hole).
  * Returns [x, y, scale, rise]: its center on screen and how far above the center its far edge appears. Valid until the next call.
  */
 function ring(c, x, y, z, r, rev = false) {
-  const n = r > 60 ? 64 : r > 12 ? 40 : 24;
-  let on = false, top = 1e9;
-  for (let k = 0; k <= n; k++) {
+  const n = r > 60 ? 64 : r > 12 ? 40 : 24, xs = [], ys = [];
+  let top = 1e9;
+  for (let k = 0; k < n; k++) {
     const a = ((rev ? -k : k) / n) * 6.2832, q = toScreen(app.cam, vw, vh, x + Math.cos(a) * r, y + Math.sin(a) * r, z, T4);
-    if (!q[2]) { on = false; continue; } // behind the camera
-    if (on) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); on = true; }
+    if (!q[2]) { xs.push(NaN); ys.push(NaN); continue; } // behind the camera
+    xs.push(q[0]); ys.push(q[1]);
     if (q[1] < top) top = q[1];
   }
+  if (Number.isNaN(xs[0]) || xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); } // (an open path comes back round to its start)
+  clipPath(c, xs, ys, true);
   const p = toScreen(app.cam, vw, vh, x, y, z, T4);
   RP[0] = p[0]; RP[1] = p[1]; RP[2] = p[2]; RP[3] = top < 1e8 ? Math.max(0, p[1] - top) : 0;
   return RP;
@@ -779,13 +826,16 @@ function reachRing(c, pts, z, r, inner = false) {
       X[q] = cx + ux * t; Y[q] = cy + uy * t;
     }
   }
-  let on = false, top = 1e9;
-  for (let q = 0; q <= n; q++) {
+  let top = 1e9;
+  const xs = [], ys = [];
+  for (let q = 0; q < n; q++) {
     const s = toScreen(app.cam, vw, vh, X[q], Y[q], z, T4);
-    if (!s[2]) { on = false; continue; }
-    if (on) c.lineTo(s[0], s[1]); else { c.moveTo(s[0], s[1]); on = true; }
+    if (!s[2]) { xs.push(NaN); ys.push(NaN); continue; }
+    xs.push(s[0]); ys.push(s[1]);
     if (s[1] < top) top = s[1];
   }
+  if (xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); }
+  clipPath(c, xs, ys, true);
   const p = toScreen(app.cam, vw, vh, cx, cy, z, T4);
   RP[0] = p[0]; RP[1] = p[1]; RP[2] = p[2]; RP[3] = top < 1e8 ? Math.max(0, p[1] - top) : 0;
   return RP;
@@ -835,13 +885,13 @@ function drawField(c, loops, col, fillA, lineA) {
   if (!loops || !loops.length) return;
   c.beginPath();
   for (const L of loops) {
-    let on = false;
+    const xs = [], ys = [];
     for (let k = 0; k < L.length; k += 3) {
       const q = S(L[k], L[k + 1], L[k + 2]);
-      if (!q[2]) { on = false; continue; } // (behind the camera)
-      if (on) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); on = true; }
+      if (q[2]) { xs.push(q[0]); ys.push(q[1]); } else { xs.push(NaN); ys.push(NaN); } // (behind the camera)
     }
-    c.closePath();
+    if (xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); }
+    clipPath(c, xs, ys, true);
   }
   c.fillStyle = `rgba(${col},${fillA})`; c.fill('evenodd');
   c.strokeStyle = `rgba(${col},${lineA})`; c.lineWidth = 1.4; c.stroke();
@@ -897,7 +947,7 @@ function drawMissionMark(c, a, col, first) {
   const h = heightAt(a.x, a.y) + 0.3;
   const from = S(a.cx, a.cy, heightAt(a.cx, a.cy) + 1), fx = from[0], fy = from[1];
   const to = S(a.x, a.y, h), tx = to[0], ty = to[1];
-  c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(fx, fy); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); clipSeg(c, fx, fy, tx, ty); c.stroke(); c.setLineDash([]);
   c.strokeStyle = `rgba(${col},0.95)`; c.lineWidth = 1.8; c.beginPath(); ring(c, a.x, a.y, h, a.r); c.stroke();
   const q = 10;
   if (first) { c.beginPath(); c.moveTo(tx - q, ty); c.lineTo(tx + q, ty); c.moveTo(tx, ty - q); c.lineTo(tx, ty + q); c.stroke(); }
@@ -1072,7 +1122,7 @@ function drawOverlay(dtReal) {
       c.beginPath();
       for (let k = 0; k < n; k += step) { const p = S(pos[k * 2], pos[k * 2 + 1], heightAt(pos[k * 2], pos[k * 2 + 1]) + 0.5); c.moveTo(p[0] + rr, p[1]); c.arc(p[0], p[1], rr, 0, 6.2832); }
       c.fill();
-      if (line) { const a = S(d.x0, d.y0, d.z0), b = S(q.x1, q.y1, d.z0); c.strokeStyle = `rgba(${col},0.9)`; c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]); }
+      if (line) { const a = S(d.x0, d.y0, d.z0), ax = a[0], ay = a[1], b = S(q.x1, q.y1, d.z0); c.strokeStyle = `rgba(${col},0.9)`; c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); clipSeg(c, ax, ay, b[0], b[1]); c.stroke(); c.setLineDash([]); }
       if (q.lock) {
         // the stretch of wall walk they will man, lit along its parapet
         const r = g.run, half = r.wall ? KEEP.half : WALL_HALF, top = r.wall ? RING_TOP : WALL_H;
@@ -1153,7 +1203,7 @@ function drawOverlay(dtReal) {
     let lx, ly;
     if (mk.x2 != null) {
       const e = S(mk.x2, mk.y2, mk.z), ex = e[0], ey = e[1], b = S(mk.x * 2 - mk.x2, mk.y * 2 - mk.y2, mk.z), bx = b[0], by = b[1];
-      c.setLineDash([10, 6]); c.beginPath(); c.moveTo(bx, by); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+      c.setLineDash([10, 6]); c.beginPath(); clipSeg(c, bx, by, ex, ey); c.stroke(); c.setLineDash([]);
       const an = Math.atan2(ey - by, ex - bx);
       c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - Math.cos(an - 0.4) * 12, ey - Math.sin(an - 0.4) * 12); c.moveTo(ex, ey); c.lineTo(ex - Math.cos(an + 0.4) * 12, ey - Math.sin(an + 0.4) * 12); c.stroke();
       lx = (bx + ex) / 2; ly = (by + ey) / 2 - 12;
