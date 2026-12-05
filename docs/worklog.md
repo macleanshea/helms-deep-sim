@@ -6,13 +6,15 @@ from **Next**.
 
 ## Next
 
-**Defender infantry stand where they are placed (2026-12-04 and 12-05, pull request macleanshea/helms-deep-sim#20)**:
-fixed and checked; the record is the last three entries below (the third replaces the click of the second). Left for
-the owner: look at the preview (its URL is in the pull request's description) and merge. Open from it: formations
-clicked down on top of one another stand on top of one another, as the ghost shows (the Sim used to slide the second
-onto free ground); if that is not wanted, the place to deal with it is `placement` in `src/main.js`, which could
-slide a clicked block clear of the men there. A clicked block is at most three ranks deep, so it is wider than the
-block the same click gives vehicles (40 riflemen: 14 by 3, not 9 by 5); say if it should be the same shape.
+**The owner's eight notes of 2026-12-05 (pull request macleanshea/helms-deep-sim#20, same branch)**: built; the
+record is the last entry below. Left: `npm run checks` and `npm run uicheck` on the final tree, a preview, the pull
+request description. Then for the owner: look at the preview and merge. Open from it: whether rear ranks should kneel
+and stand (more of them are hit than when the whole line lay prone: golden moved, same results); men in a court with
+no sight over the wall still do not move on their own to find it (only men blocked by friends do).
+
+**Defender infantry stand where they are placed (2026-12-04 and 12-05)**: fixed and checked; the record is the three
+entries before the last. Open from it: formations clicked down on top of one another stand on top of one another, as
+the ghost shows; the place to deal with it is `placement` in `src/main.js`.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -669,3 +671,47 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
   up the valley). `npm run checks`: 23 of 25, as on main (catapults fails at 58% of losses, keep is open).
 - Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with the
   Vercel connector from commit cc2f2d2, which holds the final code; pull request macleanshea/helms-deep-sim#20).
+
+**Owner, 2026-12-05: eight notes on the preview** (with a screenshot of a firing line in battle).
+1. "They should be placed in the square formation": a click puts down the vehicles' square block again (40
+   riflemen: 9 files by 5 ranks). This answers the question in the entry above. `colsFor`, `src/scenarios.js`.
+2. "Once combat starts they should move to find a firing position with line of sight (what happens if auto movement
+   is off?)": they already do, and on manual as on auto. A man who has no lane past his friends (more than two
+   standing within 6 m ahead, `src/sim/posts.js`) looks for one when the horde's front is within one and a half times
+   his reach (`_seek`: a sidestep of up to 6.5 m or a step forward, never more than 30 m from his post). It is the
+   man's own adjustment, not a platoon move, so auto movement does not gate it. Measured headless (block of 40 at 630,
+   470, challenge): the same on manual and on auto, men moving a few meters as the horde closes, every survivor with a
+   line of fire. Not done: a man who cannot see over a wall (a court) does not move to find sight; on auto his
+   platoon may be sent to a stretch under attack, on manual he holds. Asked in the pull request.
+3. "The firing range radius should reflect the actual placement of the soldiers": the rings round the ghost and a
+   selected formation in setup are now the outline round every man's circle (`reachRing`, `src/main.js`; the convex
+   outline, by the support function in 72 directions), and the minimum range ring is where no man can fire (the
+   intersection of their minimums, none if they stand too far apart). A selected formation's men are taken from the
+   preview (the Sim records which men each setup formation became: `setupMen`).
+4. "Fix the weapon range overlay to account for line of sight (courtyard over walls, etc.)": Weapon Range now shows
+   the ground each weapon can hit as the battle decides it: within reach (height adds as before), seen (`Sim._los`:
+   standing walls, the rock, the courts) and, for a man on a wall, within its arc (`_arc` in `src/sim/posts.js`).
+   `src/render/reach.js`: shooters thinned to one per 12 m square and level (at most 300 a weapon), a node every 8 m,
+   each valued by how far inside the covered ground it is, the edge traced by marching squares into closed outlines;
+   outlines under 600 m² are left out (specks of hillside). Riflemen in the outer court cover 105 of 250 nodes inside
+   the ring and 323 of 1,718 outside it within 200 m (all of both before).
+5. "Improve the performance": both overlays are drawn from those outlines (a few hundred points a weapon) instead of
+   up to 260 circles a weapon composited twice through a full-screen layer. Weapon Range is worked out 4 ms a frame
+   until done (the whole garrison is about 70 ms of work in Node), and again every 3 s only if a shooter has moved
+   or a wall has been breached; Artillery Range when a battery moves. In the browser check (software rendering,
+   Hornburg Garrison 60 s in) the 2D overlay took 82 ms a frame with Weapon Range on and 19 ms with Artillery Range;
+   now 0.7 and 0.5 ms once worked out. `app.overlayMs` holds the overlay's time for checks.
+6. "Why are soldiers not consistent in their firing positions (e.g., prone in the rear)?": posture went by the lane
+   alone (0.5 m either side): a firing line's ranks stand a third of a file (0.53 m) aside, so every rank found its
+   lane empty and lay prone, and a man who stepped into a gap lay down behind the others. Posture now goes by the
+   ranks of friends just ahead in a band 1 m either side: none prone, one kneeling, more standing. Who may fire is
+   unchanged. Kneeling and standing men are easier to hit (0.75 and 1 against 0.6 prone), so the garrison loses a
+   little more: golden moved 7 of 16, every result the same (re-recorded).
+7. "What are the arrows?": the garrison's own tracers (rifle and machine gun), drawn as a glowing wedge 0.42 to 0.5 m
+   wide that reads as an arrow close up. Now 0.1 m (rifle), 0.13 m (machine gun), 0.22 m (autocannon); the shader keeps
+   them at least 1.6 px wide far off. The attackers' crossbow bolts are small dark streaks, unchanged.
+8. (mid-turn) "Also fix the fallback feature. Match the tooltip": the Fall Back button pulled back everyone even with
+   troops selected; only R honored the selection. The button now does what R does. Tooltip: "Pulls the selected
+   troops back into the Hornburg. With none selected, all infantry outside it fall back."; Help reworded to match.
+- Text: the Weapon Range tooltip says "Shows the ground each weapon can hit, for the selection or the whole garrison.
+  Walls and rock block sight; height adds reach."

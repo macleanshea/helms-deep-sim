@@ -97,14 +97,14 @@ try {
     await place('a drag on open ground stands the men on the line as drawn', [620, 473, 6, 1.2], [596, 446, gz], [644, 500, gz], 0, onLine([596, 446], [644, 500], 0.6));
     await place('a short drag on open ground stands them deep on that line, not on a longer one', [620, 473, 6, 1.2], [596, 446, gz], [610, 461, gz], 0, onLine([596, 446], [610, 461], 4));
     // a click puts down a block, as it does for vehicles: about the point clicked, its ranks across the valley whichever way the
-    // horde lies (40 men: three ranks), and every man looking up the valley. The Sim does not draw them up again or turn them.
+    // horde lies (40 men: nine abreast, five ranks deep), and every man looking up the valley. The Sim does not draw them up again or turn them.
     const block = (at) => {
       const m = (r) => {
         const xs = [...new Set(r.units.map((u) => u.x.toFixed(2)))], x = r.units.map((u) => u.x), y = r.units.map((u) => u.y);
         const mid = [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2];
         return { ranks: xs.length, away: Math.hypot(mid[0] - at[0], mid[1] - at[1]), west: r.units.filter((u) => Math.cos(u.rot) < -0.999).length };
       };
-      const t = (r) => { const q = m(r); return r.units.length === 40 && q.ranks === 3 && q.away < 0.6 && q.west === 40; };
+      const t = (r) => { const q = m(r); return r.units.length === 40 && q.ranks === 5 && q.away < 0.6 && q.west === 40; };
       t.say = (r) => { const q = m(r); return `${q.ranks} ranks across the valley, the block's middle ${q.away.toFixed(2)} m from the click, ${q.west} looking up the valley`; };
       return t;
     };

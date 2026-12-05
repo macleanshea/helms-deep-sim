@@ -341,7 +341,7 @@ export function buildUI(app, portraits) {
   addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Pulls the selected troops back into the Hornburg. With none selected, all infantry outside it fall back.', () => app.retreat(true));
   addGroup('Overlays');
   addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));
+  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows the ground each weapon can hit, for the selection or the whole garrison. Walls and rock block sight; height adds reach.', () => app.toggleOverlay('ranges'));
   addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
 
   // ------------------------------------------------------ artillery panel
