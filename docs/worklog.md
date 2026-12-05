@@ -6,6 +6,13 @@ from **Next**.
 
 ## Next
 
+**Command bar pictures (2026-12-05, branch `claude/admiring-mayer-8ha110`)**: the owner asked for three options
+of images to replace the ten drawn icons of the command bar (`ICONS` in `src/ui/ui.js`: air, gunship, fire, focus,
+supply, reinforce, retreat, zones, ranges, losses). In hand: three sets made with the image model (painted tiles,
+painted cut-outs, one-color emblems), shown in the real bar for the owner to choose from. The record is the last
+entry below. Next, in order: (1) the owner picks a set; (2) the other two and the `?icons=` switch are removed and
+the pick becomes the bar's only pictures.
+
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
 Weapon Range overlay draws plain reach circles and ignores line of sight, so it overstates court troops' fire;
@@ -548,3 +555,8 @@ image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash
 3:2 painting (`assets/splash/loading-source.webp` at a500cda, removed since). The image URL is absolute, on
 helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
 old thread may keep the old picture. `server.js` serves `.jpg`.
+
+**Owner, 2026-12-05: pictures for the command bar** (three options to replace the drawn icons). Started: the ten
+buttons and their drawn icons are `ICONS` and `addCmd` in `src/ui/ui.js`, styled by `.cmd` in `css/style.css`
+(80 × 76 px, the icon 28 px). The image model `gpt-image-2` refuses a transparent background;
+`gpt-image-2.6-sunburst` gives one, so the cut-outs need no keying.
