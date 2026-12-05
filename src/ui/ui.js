@@ -312,6 +312,11 @@ export function buildUI(app, portraits) {
   // --------------------------------------------------------- command bar
   const cmdbar = $('cmdbar');
   const cmds = {};
+  // TRIAL (the owner is choosing): ?icons=painted, cutout or emblem swaps the drawn icons for that sheet of pictures
+  // (assets/ui/cmd/<set>.webp, packed by tools/cmdicons.py in the order of PIC_IDS). Without it the bar is as before.
+  const PIC_IDS = ['air', 'gunship', 'fire', 'focus', 'supply', 'reinforce', 'retreat', 'zones', 'ranges', 'losses'];
+  const picSet = ['painted', 'cutout', 'emblem'].find((n) => n === new URLSearchParams(location.search).get('icons'));
+  if (picSet) { cmdbar.classList.add('pics', `pics-${picSet}`); cmdbar.style.setProperty('--sheet', `url(${new URL(`assets/ui/cmd/${picSet}.webp`, document.baseURI).href})`); }
   let group = null;
   const addGroup = (title) => {
     const g = el('div', 'cgroup');
@@ -320,7 +325,7 @@ export function buildUI(app, portraits) {
     cmdbar.append(g);
   };
   const addCmd = (id, name, key, svg, body, fn) => {
-    const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${svg}<span class="name">${name}</span><i class="cool"></i>`);
+    const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${picSet ? `<i class="pic" style="--i:${PIC_IDS.indexOf(id)}"></i>` : svg}<span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
     bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
