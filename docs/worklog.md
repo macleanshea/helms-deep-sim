@@ -728,3 +728,35 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
   ends were the same point. Now it is drawn.
 - After the fix (50a9c65): `npm run uicheck` 13 of 13 (the short drag no longer freezes the page). Screenshot of a
   close-up drag: the dashed line along the drag now shows beside the men.
+
+**Owner, 2026-12-05: "So all of these riflemen have line of sight and are firing?"** (screenshot: a clicked block
+of 997 riflemen in front of the wall, 00:04, paused), then "that is the reason they haven't shifted?", then "Build it,
+spread out sideways and forward".
+- Measured on the old rule (headless, block of 997 at 560, 470, garrison horde): at 00:04 nobody is in reach (horde
+  front about 290 m off). From 40 s, 911 of 959 in reach counted as having a line of fire; 962 of 997 fired at least
+  once, the 24th rank through 22 ranks of friends. Cause: on the flat a friend blocked only within 6 m ahead and
+  0.5 m either side, and a block's ranks are 2 m apart: never more than two men in that lane, however deep the block.
+  (A drawn line's ranks, a third of a file aside of each other, fooled it the same way.) So nobody was blocked and
+  nobody looked for a place; auto movement had nothing to do with it.
+- Built (`src/sim/posts.js`):
+  - On the flat a man's rank is the number of ranks of friends ahead of him along his formation's facing (not his
+    aim), 60 m out and 1.1 m either side; friends closer than 0.9 m in depth are one rank. More than two: no line of
+    fire. Walls are unchanged (6 m lane, 0.5 m).
+  - A blocked man looks, nearest first: forward into a gap behind the front of his formation (never past it), then
+    out to either side in 1.6 m steps, level with the front (the first three ranks' depths) or else at his own depth,
+    up to 150 m from his post. A place must leave the line through it (60 m before and behind) no more than three
+    ranks deep, counting men already walking to a place in it (`resU`, set in `_goPost`, held for the walk), so he
+    stands in front of nobody. Finding nowhere, he waits about 8 s before looking again.
+- Tried and dropped:
+  - Sideways by his aim: men aiming 30 to 40 degrees off went "sideways" on a slant; the block dissolved into a crowd
+    190 m deep with 6,000 moves. Now by the formation's facing.
+  - Ranks counted along his aim: a man in a three-deep wing aiming 40 degrees off crossed the next files and counted
+    as blocked, and moved again and again (median 6 moves each). Counted along the facing: 8 of 108 such men remained.
+  - A 30 m line of fire: the old back ranks, 40 m behind the new front, kept firing over it. 60 m blocks them.
+  - Forward steps from the front rank: the front crept 20 m toward the horde. Forward only up to the front.
+- Measured now (same block): from 70 s about 690 to 740 of 860 to 920 in reach have a line of fire (against nearly
+  all before); about 100 still walking out to the flanks at 120 s; the block becomes one line about 380 m long, a few
+  ranks deep, its front within a few meters of where it stood. Moves: 2.9 a man. The whole battle ran in 6.1 s
+  against 4.0 s: the search is 7% of it, the rest more horde alive.
+- Golden: 7 of 16 differ, every result the same; Hornburg Garrison with the stand-in commander, seed 1, ended 311 of
+  497 left (65 before). Being checked over five seeds, old and new (`tools/matrix.js`).
