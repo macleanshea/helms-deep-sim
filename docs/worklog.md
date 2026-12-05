@@ -8,7 +8,7 @@ from **Next**.
 
 **The owner's eight notes of 2026-12-05 (pull request macleanshea/helms-deep-sim#20, same branch)**: built; the
 record is the last entry below. Left: `npm run checks` and `npm run uicheck` on the final tree, a preview, the pull
-request description (checks: 23 of 25 as on main; uicheck re-run after the clipping fix, see the last entry). Then for the owner: look at the preview and merge. Open from it: whether rear ranks should kneel
+request description (checks: 23 of 25 as on main; uicheck 13 of 13 after the clipping fix, see the last entry). Then for the owner: look at the preview and merge. Open from it: whether rear ranks should kneel
 and stand (more of them are hit than when the whole line lay prone: golden moved, same results); men in a court with
 no sight over the wall still do not move on their own to find it (only men blocked by friends do).
 
@@ -725,3 +725,5 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
   `reachRing`, the overlay outlines (`drawField`) and the dashed single lines.
 - Found on the way: the dashed line along a drag in setup was never drawn. `S()` returns one shared array, so both
   ends were the same point. Now it is drawn.
+- After the fix (50a9c65): `npm run uicheck` 13 of 13 (the short drag no longer freezes the page). Screenshot of a
+  close-up drag: the dashed line along the drag now shows beside the men.
