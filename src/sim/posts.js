@@ -2,10 +2,13 @@
 //
 // A soldier cannot shoot through the men in front of him. Standing still, each defender on foot
 // has a rank, counted from the friends in a narrow lane ahead of him:
-//   on flat ground   nobody ahead: prone      one: kneeling    two: standing    more: no line of fire
+//   on flat ground   nobody ahead: can fire    one or two: can fire    more: no line of fire
 //   on a wall walk   nobody ahead: kneeling at the parapet     one: standing    more: no line of fire
 // So three ranks can fire on the flat and two on a battlement, where the parapet takes the place of
-// the prone man. A man with no line of fire looks for a place that has one (a free spot at the
+// the prone man. On the flat his posture goes by the ranks of friends just ahead of him, in a band a
+// little wider than his lane (DEPTH_HALF): the front rank lies prone, the next kneels, the rest stand
+// and fire over them. (By the lane alone, a firing line whose ranks stand a third of a file aside
+// would lie prone to a man, and one who has stepped into a gap behind others would lie down there.) A man with no line of fire looks for a place that has one (a free spot at the
 // parapet, or a sidestep on the flat) and walks to it, never far from where he was posted; when a
 // man in front falls, the one behind steps up. On a wall a man covers the ground before him, 75
 // degrees either side of straight out: he cannot fire along the wall. Standing men also take up
@@ -18,6 +21,7 @@ import { S_MOVE, CAP as FULL, FINE_CELL as FINE, FINE_W as FW, FINE_H as FH } fr
 
 const LANE = 6;            // how far ahead a friend still blocks (m)
 const LANE_HALF = 0.5;     // half the width of the lane
+const DEPTH_HALF = 1.0;    // half the width of the band in which the ranks ahead of a man on the flat set his posture
 const REACH2 = 30 * 30;    // a man will not go further than this from his post for a firing position
 const ARC2 = 0.067;        // cos^2 of 75 degrees
 
@@ -31,7 +35,7 @@ export const postMethods = {
     const cx0 = Math.max(0, ((Math.min(x, x1) - 3) / FINE) | 0), cx1 = Math.min(FW - 1, ((Math.max(x, x1) + 3) / FINE) | 0);
     const cy0 = Math.max(0, ((Math.min(y, y1) - 3) / FINE) | 0), cy1 = Math.min(FH - 1, ((Math.max(y, y1) + 3) / FINE) | 0);
     const { head, next, team, alive, el, type, state, rad } = this, X = this.x, Y = this.y, tr = this.tier[this.map.cellOf(x, y)];
-    let n = 0;
+    let n = 0, a0 = 1e9, a1 = -1e9;
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       for (let j = head[cy * FW + cx]; j >= 0; j = next[j]) {
         if (j === i || team[j] !== DEF || !alive[j] || el[j] !== lv) continue;
@@ -41,10 +45,13 @@ export const postMethods = {
         const cls = UNITS[type[j]].cls;
         let lat = dx * uy - dy * ux; if (lat < 0) lat = -lat;
         if (cls === C.VEH || cls === C.GUN) { if (along < LANE + 2 && lat < rad[j] + 0.3) return 9; continue; }
-        if (cls !== C.INF || along > LANE || lat >= LANE_HALF || state[j] === S_MOVE) continue;
-        n++;
+        if (cls !== C.INF || along > LANE || lat >= DEPTH_HALF || state[j] === S_MOVE) continue;
+        if (along < a0) a0 = along; if (along > a1) a1 = along;
+        if (lat < LANE_HALF) n++;
       }
     }
+    // (the ranks just ahead: none, one, or two and more, told apart by how far apart in depth the nearest and furthest stand)
+    this._ranksAhead = a1 < a0 ? 0 : a1 - a0 < 0.9 ? 1 : 2;
     return n;
   },
 
@@ -93,7 +100,7 @@ export const postMethods = {
     const n = this._lane(i, x, y, ux, uy, lv);
     let rank, pose;
     if (eg) { rank = n === 0 ? 0 : n === 1 ? 1 : 3; pose = n === 0 && parapet ? 1 : 0; }
-    else { rank = n > 2 ? 3 : n; pose = n === 0 ? 2 : n === 1 ? 1 : 0; }
+    else { rank = n > 2 ? 3 : n; const k = Math.max(n, this._ranksAhead); pose = k === 0 ? 2 : k === 1 ? 1 : 0; }
     // he stands easy until there is something to shoot at, and gets to his feet with an enemy at arm's length
     if (rank === 3 || d.cmd || (this.target[i] < 0 && this.time - this.fireT[i] > 12) || this._orcClose(x, y, lv)) pose = 0;
     this.rank[i] = rank; this.pose[i] = pose;

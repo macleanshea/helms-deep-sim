@@ -101,7 +101,62 @@ function runPositions(map, def, g) {
   return out;
 }
 
-const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8))));
+// A platoon's firing line on open ground (see sim/platoon.js): between files, and between ranks. Each rank stands a
+// third of a file aside of the one before, so every man has a clear lane past the men in front (sim/posts.js).
+export const FILE = 1.6, RANK = 1.7;
+/** Soldiers who fight as a platoon: direct-fire foot. Mortars stay in their batteries, commanders alone. */
+export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !def.cmd && !(def.wdef && def.wdef.arc);
+/**
+ * A platoon the player has put down by hand on the ground. It stands where it was put, as the ghost showed it: the Sim
+ * does not draw it up again (sim/platoon.js, _platoonsStart).
+ */
+export const placed = (def, g) => !!(g.lv && !g.lv.wall && !g.run) && platoonable(def);
+/**
+ * ...on a line drawn with a drag of the placing tool: the men stand on that line, looking out from it. Put down with
+ * a click (`g.block`) they stand in a square block as vehicles do, squared to the valley and looking up it, whichever
+ * way the horde lies: only on a wall does a formation follow an angle that is not the player's own.
+ */
+export const drawnLine = (def, g) => placed(def, g) && g.w > 0 && !g.block;
+const block = (def, g) => placed(def, g) && !drawnLine(def, g);
+
+/**
+ * Places for a platoon on the line it was given: from end to end of the line, in as few ranks as hold its men at a
+ * file's spacing (a long line is one rank spread over its whole length, a short one stands deep), the ranks either
+ * side of the line itself. Where the line crosses ground nobody can stand on (a wall's foot, a stair, rock) the files
+ * are shared out over the rest of it, and a place that cannot be stood on is made up by a rank further out. Which way
+ * they face is the Sim's affair (the side the horde is on), so the places are the same either way: what the ghost
+ * shows is where they stand.
+ */
+function linePositions(map, def, g) {
+  const n = g.count, L = g.w, ux = Math.cos(g.ang), uy = Math.sin(g.ang), out = [];
+  const ok = (x, y) => canPlace(map, def, x, y, false) && map.tier[map.cellOf(x, y)] === g.lv.tier;
+  // the stretches of the line that can be stood on, in half-meter steps
+  const M = Math.max(1, Math.ceil(L / 0.5)), h = L / M, open = [];
+  for (let j = 0; j < M; j++) { const a = -L / 2 + (j + 0.5) * h; if (ok(g.x + ux * a, g.y + uy * a)) open.push(j); }
+  if (!open.length || n < 1) return out;
+  const Lo = open.length * h, ranks = Math.ceil(n / (Math.floor(Lo / FILE + 1e-6) + 1)), files = Math.ceil(n / ranks), s = files > 1 ? Lo / (files - 1) : 0, third = Math.max(s, FILE) / 3;
+  /** How far along the line the point is that has `t` meters of standable line before it. */
+  const along = (t) => { if (!(h > 0)) return 0; const q = Math.max(0, Math.min(open.length - 1, Math.floor(t / h))); return -L / 2 + open[q] * h + (t - q * h); };
+  // rank k of `ranks` lies (k - (ranks - 1) / 2) ranks off the line; the ranks beyond them (k < 0, k >= ranks) are only for making up places
+  const put = (f, k) => {
+    if (out.length >= n * 2) return;
+    const a = along(files > 1 ? f * s : Lo / 2) + ((((k + 1) % 3) + 3) % 3 - 1 - (ranks === 2 ? 0.5 : 0)) * third, b = (k - (ranks - 1) / 2) * RANK; // (two ranks: a sixth either way)
+    const x = g.x + ux * a - uy * b, y = g.y + uy * a + ux * b;
+    if (ok(x, y)) out.push(x, y);
+  };
+  // file by file, so that every rank runs the whole length (the last file may be short)
+  for (let f = 0; f < files; f++) for (let k = 0; k < ranks; k++) put(f, k);
+  for (let e = 1; e <= 6 && out.length < n * 2; e++) for (const k of [ranks - 1 + e, -e]) for (let f = 0; f < files; f++) put(f, k);
+  return out;
+}
+
+// (a block put down by hand has the vehicles' square shape; once the fight comes to them, the men in ranks with no line of
+// fire step out to find one, sim/posts.js. A lone man stands on the point clicked.)
+const colsFor = (g, sp, def) => {
+  const sq = Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8)));
+  if (def && block(def, g)) return Math.min(g.count, sq);
+  return g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : sq;
+};
 
 /**
  * A belt of wire, or a row of anti-vehicle obstacles: one piece in every 4 m cell the drawn line passes through, and where
@@ -136,6 +191,7 @@ export function groupPositions(map, g, strict = false) {
   const def = UNITS[U[g.type]];
   if (def.cls === C.OBST && (def.ob === 'wire' || def.ob === 'av')) return obstacleRow(map, def, g);
   if (g.run && def.team === DEF && def.cls === C.INF) return runPositions(map, def, g);
+  if (drawnLine(def, g)) return linePositions(map, def, g);
   const sp = def.spacing;
   const out = [];
   // (`g.lv`, when the player has put the group down by hand: the level that was pointed at, { wall, tier })
@@ -144,10 +200,11 @@ export function groupPositions(map, g, strict = false) {
   const tier = g.lv ? g.lv.tier : map.tier[map.cellOf(g.x, g.y)], inTier = (x, y) => def.team !== DEF || map.seg[map.cellOf(x, y)] >= 0 || map.tier[map.cellOf(x, y)] === tier;
   const ux = Math.cos(g.ang), uy = Math.sin(g.ang);
   const px = -uy, py = ux;
-  const cols = colsFor(g, sp);
+  const cols = colsFor(g, sp, def);
   const maxRows = Math.ceil(g.count / cols) * 4 + 10;
   const r = mulberry(g.id * 7919 + 13);
-  const jit = def.cls === C.OBST ? (def.ob === 'mine' ? 0.8 : 0) : def.team === ORC ? 0.3 : 0.12;
+  // (men put down by hand stand in true ranks and files: exactly where the ghost showed them)
+  const jit = def.cls === C.OBST ? (def.ob === 'mine' ? 0.8 : 0) : def.team === ORC ? 0.3 : block(def, g) ? 0 : 0.12;
   const open = strict && def.team === ORC ? walkable(map) : null;
   if (g.parapet && onWall) {
     // along a wall walk, front to back: the first rank kneels at the parapet, the second stands behind it
@@ -179,8 +236,8 @@ export function groupPositions(map, g, strict = false) {
 }
 
 export function groupBounds(g) {
-  const sp = UNITS[U[g.type]].spacing;
-  const cols = colsFor(g, sp), rows = Math.ceil(g.count / cols);
+  const def = UNITS[U[g.type]], sp = def.spacing;
+  const cols = colsFor(g, sp, def), rows = Math.ceil(g.count / cols);
   return { hw: Math.max(sp, ((cols - 1) * sp) / 2 + sp), hd: Math.max(sp, ((rows - 1) * sp) / 2 + sp) };
 }
 

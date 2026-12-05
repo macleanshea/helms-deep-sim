@@ -4,7 +4,7 @@
 
 import { WORLD_W, WORLD_H, CELL, GW, GH, DT, DEF, ORC, T, OB, WIRE_HP, AV_HP, STEP, WALL_H, RING_TOP, PARAPET_H, WAY_STEP, UNITS, U, WEAPONS, ARMOR_MULT, A, K, R, C, TR, SUPPORT, BOUNTY, BOUNTY_SHARE, SHIELD_PACE, CAP_PACE, NIGHT, DEFAULT_OPTIONS, strengthOf } from '../config.js';
 import { FlowSolver, DXN, DYN } from './flow.js';
-import { groupPositions } from '../scenarios.js';
+import { groupPositions, placed, drawnLine } from '../scenarios.js';
 import { mulberry } from '../rng.js';
 import { KEEP, N_WALL } from '../map.js';
 import { supportMethods } from './support.js';
@@ -224,6 +224,7 @@ export class Sim {
 
   /** Put a formation on the field. `atX` overrides where (late arrivals); returns how many found room. */
   _spawnGroup(g, atX, marching) {
+    const i0 = this.n;
     const pos = groupPositions(this.map, atX === undefined ? g : { ...g, x: atX }, true);
     const ti = U[g.type], d = UNITS[ti];
     const n = Math.min(g.count, pos.length / 2);
@@ -240,6 +241,7 @@ export class Sim {
       const gid = this.newGroup(d.team, cnt < 5 || d.sz > 0 || d.cmd || (d.team === DEF && d.cls !== C.INF));
       if (d.fearless) this.gFearless[gid] = 1;
       this.gType[gid] = ti; this.gWave[gid] = g.phase || 0;
+      if (atX === undefined && placed(d, g)) this.gLine.set(gid, [Math.cos(g.ang), Math.sin(g.ang), drawnLine(d, g) ? 0 : 1]);
       if (d.team === ORC) {
         let cy = g.y;
         if (part && parts.length > 1) { cy = 0; for (const k of part) cy += pos[k * 2 + 1]; cy /= cnt; }
@@ -257,6 +259,8 @@ export class Sim {
       }
       if (part && !d.cmd) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
     }
+    // (which men a formation of the setup became, for the setup screen: its reach is drawn round where they stand)
+    if (atX === undefined) (this.setupMen ||= new Map()).set(g, [i0, this.n]);
     return made;
   }
 
