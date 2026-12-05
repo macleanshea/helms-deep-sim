@@ -6,6 +6,11 @@ from **Next**.
 
 ## Next
 
+**Command bar images (2026-12-05, asked by the owner, this branch `claude/project-thread-ielbv0`)**: three
+painted styles of the ten command bar icons are being generated in `tools/assets/cmdicons/` and shown on a
+preview page; the owner picks one before anything is wired into `src/ui/ui.js` (`ICONS`) and `css/style.css`
+(`.cmd`). Record in the last entry below.
+
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
 Weapon Range overlay draws plain reach circles and ignores line of sight, so it overstates court troops' fire;
@@ -548,3 +553,11 @@ image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash
 3:2 painting (`assets/splash/loading-source.webp` at a500cda, removed since). The image URL is absolute, on
 helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
 old thread may keep the old picture. `server.js` serves `.jpg`.
+
+## Command bar images (2026-12-05, asked by the owner)
+
+Ask: three options of painted images to replace the drawn SVG icons in the command bar (`ICONS` in
+`src/ui/ui.js`: air, gunship, fire, focus, supply, reinforce, retreat, zones, ranges, losses), matching the
+painted portraits in `assets/units/`. Show the options before wiring any in.
+
+- Started: draft pull request opened; generation next.
