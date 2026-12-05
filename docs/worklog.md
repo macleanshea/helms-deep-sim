@@ -606,3 +606,11 @@ old thread may keep the old picture. `server.js` serves `.jpg`.
 - Preview: https://helms-deep-6613ygeb7-macleanshea.vercel.app (commit 5509125, built and ready; not opened from
   the session, whose network refuses vercel.app). The pull request is marked ready.
 - Left: the full-size paintings (2.9 MB) are only under `tools/`, which the deployment ignores.
+
+**Owner, 2026-12-05: "redraw resupply so that more of the crate is visible above the label".** The first painting
+hung the crate in the lower half, where the name's dark foot covers it. Its subject in
+`tools/assets/cmdicons/prompts.json` now asks for the crate large in the middle with its underside no lower than
+the middle of the frame, on short cords, the canopy allowed to run off the top. Repainted once (`gen --only supply
+--force`, then `build`): the crate spans about 30 to 68% of the height and stands clear of the name; the canopy
+is cut by the top edge and shows as a band above the crate. `final.jpg` is retaken. Only the sheet and the
+painting changed, no code.
