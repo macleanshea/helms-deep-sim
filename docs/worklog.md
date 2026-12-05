@@ -618,5 +618,12 @@ stood the men in its firing line facing the horde). Commit 31eca49.
   together, every man stands on a place of his formation's layout (worst offset 0.000 m); with the sandbox's horde
   mirrored north to south the lines turned with it and still matched; the battle begun from there has all 91
   defenders where the preview had them (worst 0.000 m).
+- A lone clicked man stands on his place (0.000 m); a clicked 30 given a count of 75 is 38.4 m long; moved, its
+  line re-aims at the horde (-90.4° to -91.6°); turned once it is 15° on and no longer `auto`, and stays so when
+  the horde is moved.
+- Checks on the final tree: golden all 16 identical; `npm run checks` 23 of 25 as on main (catapults fails, keep
+  open); `npm test` 8 of 8; `npm run uicheck` 13 of 13 (a new case: a click of 40 on open ground stands 20.8 m
+  long about the point clicked, square to the horde's bearing). The UI check takes over ten minutes when
+  `npm run checks` is running beside it; alone, about three.
 - Text: "a block" is now "a formation" in the setup tip and in Help, Controls, Click (infantry no longer go down as
   a block; the ghost shows what does).
