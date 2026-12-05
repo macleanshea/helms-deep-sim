@@ -666,4 +666,6 @@ vehicles."** This replaces the click of the entry above (the line turned to the 
   block at 90° facing 180°; dragged back they man the parapet again (15 m).
 - Checks on the final tree: golden all 16 identical; `npm test` 8 of 8; `npm run uicheck` 13 of 13 (the click
   case now reads: 40 of 40 placed, 3 ranks across the valley, the block's middle 0.00 m from the click, 40 looking
-  up the valley).
+  up the valley). `npm run checks`: 23 of 25, as on main (catapults fails at 58% of losses, keep is open).
+- Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with the
+  Vercel connector from commit cc2f2d2, which holds the final code; pull request macleanshea/helms-deep-sim#20).
