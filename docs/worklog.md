@@ -603,4 +603,6 @@ old thread may keep the old picture. `server.js` serves `.jpg`.
 - If the sheet cannot be loaded a button is dark, with its key, cost and name as before.
 - Checked: the bar in a battle at 1680 px wide is the trial's picture; `npm test` 8 of 8; `npm run uicheck` with
   no failures.
+- Preview: https://helms-deep-6613ygeb7-macleanshea.vercel.app (commit 5509125, built and ready; not opened from
+  the session, whose network refuses vercel.app). The pull request is marked ready.
 - Left: the full-size paintings (2.9 MB) are only under `tools/`, which the deployment ignores.
