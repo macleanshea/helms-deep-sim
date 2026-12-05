@@ -6,11 +6,13 @@ from **Next**.
 
 ## Next
 
-**Dragged and clicked lines of defenders (2026-12-04, pull request macleanshea/helms-deep-sim#20)** are fixed
-and checked; the record is the last two entries below. Left for the owner: look at the preview (its URL is in the
-pull request's description) and merge. Open from it: platoons clicked down on top of one another now stand on top
-of one another, as the ghost shows (the Sim used to slide the second line onto free ground); if that is not wanted,
-the place to deal with it is `placement` in `src/main.js`, which could slide a clicked line clear of the men there.
+**Defender infantry stand where they are placed (2026-12-04 and 12-05, pull request macleanshea/helms-deep-sim#20)**:
+fixed and checked; the record is the last three entries below (the third replaces the click of the second). Left for
+the owner: look at the preview (its URL is in the pull request's description) and merge. Open from it: formations
+clicked down on top of one another stand on top of one another, as the ghost shows (the Sim used to slide the second
+onto free ground); if that is not wanted, the place to deal with it is `placement` in `src/main.js`, which could
+slide a clicked block clear of the men there. A clicked block is at most three ranks deep, so it is wider than the
+block the same click gives vehicles (40 riflemen: 14 by 3, not 9 by 5); say if it should be the same shape.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -627,3 +629,41 @@ stood the men in its firing line facing the horde). Commit 31eca49.
   `npm run checks` is running beside it; alone, about three.
 - Text: "a block" is now "a formation" in the setup tip and in Help, Controls, Click (infantry no longer go down as
   a block; the ghost shows what does).
+
+**Owner, 2026-12-05: "No, with the click action placed on open ground they should all face in the same direction,
+parallel to the attacker sightlines, the angled formation should only occur on the walls. Same placement mechanic as
+vehicles."** This replaces the click of the entry above (the line turned to the horde); the drag is unchanged.
+- A click with defender infantry on the ground or a court now puts down what it puts down for vehicles: the grid
+  block of `groupPositions` at the fixed angle (`ang` 90°, `w` 0: ranks across the valley), marked `block`
+  (`placement`, `src/main.js`). Nothing reads where the horde is. `auto`, `hordeAng`, `lineLength`, the second
+  preview build in `rebuildPreview`, the rebuild in `startBattle` and the public `Sim.threatAt` are gone
+  (`_threatDir` is as on main).
+- `src/scenarios.js`: `placed(def, g)` is a platoon put down by hand on the ground; `drawnLine` is one of those
+  with a length and no `block` (a drag); anything else placed is a block. For a block of men who fight as a platoon
+  the grid differs from the vehicles' in three ways, all so that the ghost is exactly where they stand and fire:
+  no scatter; at most three ranks deep (`colsFor`: a fourth rank has no line of fire past three, `src/sim/posts.js`,
+  and would walk off to find one); a lone man on the point clicked (the plain grid stands one unit half a spacing
+  aside). 40 riflemen are 14 files by 3 ranks, 26 by 4 m.
+- `src/sim/sim.js`, `src/sim/platoon.js`: the Sim leaves every placed platoon where it was put (`gLine` now also
+  holds blocks). The men of a block all face the way the block does, (-sin `ang`, cos `ang`): due west, up the
+  valley, as placed; turned with `[` `]` they turn with it. The men of a dragged line still face the side of their
+  line the horde is on.
+- Walls: a click on a wall is also marked `block`. Dragged off the wall it becomes the squared block again (`w` 0,
+  90°), where a run drawn along the wall keeps its angle and length as before. A block dragged onto a wall takes
+  the length a click there would give it (two deep), where it used to get 4 m.
+- Turning a block no longer gives it a width (`app.editGroup`); its width is what its count makes it. A group saved
+  before this change without `block` and with no width is treated as a block.
+- Text: the setup tip and Help, Controls, Click say "a block" again, as on main.
+- Measured headless (challenge and sandbox, riflemen at 630, 470; `ang` 90°): blocks of 1, 2, 3, 5, 10, 20, 40 and
+  75 stand on their layout's places (worst offset 0.000 m) in 1, 1, 1, 2, 2, 3, 3 and 3 ranks, every man facing 180°,
+  the platoon's facing (-1, 0); the same with the horde mirrored north to south; turned 15° every man faces -165°.
+  A battle from a block of 40: nobody has moved after 20, 40 and 70 s (no man looking for a lane). After 120 s
+  the 40 have routed (22 left, in front of the wall against 18,000); a block of 75 has 60 left, none moved.
+- Measured in the browser (challenge): the ghost of a click of 40 and the men placed are the same 14 by 3 block;
+  worst offset 0.000 m and all facing 180° after the click, a count of 75 from the inspector, a move, the horde
+  mirrored, and a roster count of 30; turned once all face -165°. A lone man stands on the point clicked. 6
+  machine gunners the same. 20 clicked on the Deeping Wall man the parapet facing out; dragged 60 m west they are a
+  block at 90° facing 180°; dragged back they man the parapet again (15 m).
+- Checks on the final tree: golden all 16 identical; `npm test` 8 of 8; `npm run uicheck` 13 of 13 (the click
+  case now reads: 40 of 40 placed, 3 ranks across the valley, the block's middle 0.00 m from the click, 40 looking
+  up the valley).
