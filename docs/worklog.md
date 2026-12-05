@@ -6,12 +6,10 @@ from **Next**.
 
 ## Next
 
-**Command bar pictures (2026-12-05, branch `claude/admiring-mayer-8ha110`)**: the owner asked for three options
-of images to replace the ten drawn icons of the command bar (`ICONS` in `src/ui/ui.js`: air, gunship, fire, focus,
-supply, reinforce, retreat, zones, ranges, losses). In hand: three sets made with the image model (painted tiles,
-painted cut-outs, one-color emblems), shown in the real bar for the owner to choose from. The record is the last
-entry below. Next, in order: (1) the owner picks a set; (2) the other two and the `?icons=` switch are removed and
-the pick becomes the bar's only pictures.
+**Command bar pictures (2026-12-05, pull request macleanshea/helms-deep-sim#21)**: the owner chose option 1,
+the painted tiles, and they are now the bar's only pictures; the record is the last two entries below. Left for
+the owner: look at the preview (its URL is in the pull request's description) and merge. A single button can be
+repainted with `python3 tools/cmdicons.py gen --only <id> --force`, then `build`.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -591,3 +589,18 @@ old thread may keep the old picture. `server.js` serves `.jpg`.
 - *Open for the owner.* Which set. On choosing: remove the other two sheets and their sources, the switch and the
   drawn `ICONS`; the name `painted`, `cutout` or `emblem` then goes from the class names. Single buttons can be
   redone (`gen <set> --only <id> --force`, about a minute each).
+
+**Owner, 2026-12-05: "go with option 1"** (the painted tiles).
+
+- The painted set is the command bar's only pictures. `assets/ui/commands.webp` (the same file as the trial's
+  `assets/ui/cmd/painted.webp`, byte for byte after a rebuild) is the sheet; `.cmd .pic` in `css/style.css` shows a
+  button's tile, and `PICS` in `src/ui/ui.js` is the order, which is "ids" in `tools/assets/cmdicons/prompts.json`.
+- Removed: the `?icons=` switch, the drawn `ICONS` and their `.cmd svg` rules, the cut-out and emblem sheets,
+  their sources and prompts. `tools/cmdicons.py` now knows one set (`gen`, `build`). The comparison pictures stay
+  in `docs/progress/command-icons/` as the record of what was offered; `final.jpg` there is the bar as merged.
+- The sheet is fetched when the UI is built (`new Image()` in `ui.js`): the bar is hidden until the battle, and a
+  hidden element's background is not fetched, so the first battle would have opened with unpainted buttons.
+- If the sheet cannot be loaded a button is dark, with its key, cost and name as before.
+- Checked: the bar in a battle at 1680 px wide is the trial's picture; `npm test` 8 of 8; `npm run uicheck` with
+  no failures.
+- Left: the full-size paintings (2.9 MB) are only under `tools/`, which the deployment ignores.

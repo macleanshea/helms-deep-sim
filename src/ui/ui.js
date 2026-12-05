@@ -30,19 +30,6 @@ const setText = (e, s) => { s = String(s); if (e.textContent !== s) e.textConten
 const CP_TIP = 'Pay for support calls. They refill slowly; killing captains, trolls and siege engines earns more.';
 
 const RANGE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="6" cy="6" r="1.3" fill="currentColor"/></svg>';
-const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ICONS = {
-  air: I('<path d="M12 2.5l1.6 6.5 7.9 4.2v1.8l-7.9-2.2-.5 5 2.4 1.8v1.4L12 20l-3.500 1v-1.400l2.400-1.800-.5-5-7.900 2.200v-1.800L10.400 9z" fill="currentColor" stroke="none"/>'),
-  gunship: I('<path d="M3 5.500h16M11 5.500v3"/><path d="M5 12.500c0-2.200 2.300-4 6-4s7.500 1.600 9 5l-2.200 1.800H9l-2-2.800z" fill="currentColor" stroke="none"/><path d="M7 13H2.500l-.5-3M9 18.500h9M11 15.300v3.200M15 15.300v3.200"/>'),
-  supply: I('<path d="M4 8.500a8 8 0 0116 0z" fill="currentColor" stroke="none"/><path d="M4 8.500l6 7M20 8.500l-6 7M12 8.500v7"/><rect x="8.500" y="15.500" width="7" height="6" rx="1" fill="currentColor" stroke="none"/>'),
-  reinforce: I('<circle cx="6" cy="8" r="2.200" fill="currentColor" stroke="none"/><circle cx="12" cy="6.500" r="2.400" fill="currentColor" stroke="none"/><circle cx="18" cy="8" r="2.200" fill="currentColor" stroke="none"/><path d="M2.500 19c0-4 1.500-6.500 3.500-6.500s2.300 1.200 2.800 2.500M21.500 19c0-4-1.500-6.500-3.500-6.500s-2.300 1.200-2.800 2.500M7.500 20.500c0-5.500 2-8.500 4.500-8.500s4.500 3 4.500 8.500"/>'),
-  focus: I('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3.200"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>'),
-  fire: I('<path d="M5 20.500l3.500-12.500 3 .8-3.500 12.500z" fill="currentColor" stroke="none"/><path d="M3 21h8"/><circle cx="17" cy="7" r="4.200"/><path d="M17 1.500v3M17 9.500v3M11.500 7h3M19.500 7h3"/>'),
-  zones: I('<path d="M3 19a9 9 0 0118 0"/><path d="M7 19a5 5 0 0110 0" stroke-dasharray="2 2"/><circle cx="12" cy="19" r="1.400" fill="currentColor"/>'),
-  ranges: I('<path d="M12 20L4.500 7.500A13 13 0 0119.500 7.500z" fill="currentColor" fill-opacity=".22"/><path d="M12 20L4.500 7.500A13 13 0 0119.500 7.500z"/><circle cx="12" cy="20" r="1.400" fill="currentColor"/>'),
-  retreat: I('<path d="M11 21V9.500l2-1.500 1.200 1.500h3.600L19 8l2 1.500V21h-3.500v-3.500a1.500 1.500 0 00-3 0V21z" fill="currentColor" stroke="none"/><path d="M2.500 14h6M6 11l3 3-3 3"/>'),
-  losses: I('<path d="M12 3v18M7 8h10" /><circle cx="6" cy="17" r="1.300" fill="currentColor"/><circle cx="18" cy="16" r="1.300" fill="currentColor"/><circle cx="16.500" cy="20" r="1.300" fill="currentColor"/><circle cx="8" cy="20.500" r="1.300" fill="currentColor"/>'),
-};
 
 /** `portraits`: { unit key: { img, x, y, size } }, tiles of the painted atlas (see portraits.js). It may fill in after the UI is built. */
 export function buildUI(app, portraits) {
@@ -312,11 +299,9 @@ export function buildUI(app, portraits) {
   // --------------------------------------------------------- command bar
   const cmdbar = $('cmdbar');
   const cmds = {};
-  // TRIAL (the owner is choosing): ?icons=painted, cutout or emblem swaps the drawn icons for that sheet of pictures
-  // (assets/ui/cmd/<set>.webp, packed by tools/cmdicons.py in the order of PIC_IDS). Without it the bar is as before.
-  const PIC_IDS = ['air', 'gunship', 'fire', 'focus', 'supply', 'reinforce', 'retreat', 'zones', 'ranges', 'losses'];
-  const picSet = ['painted', 'cutout', 'emblem'].find((n) => n === new URLSearchParams(location.search).get('icons'));
-  if (picSet) { cmdbar.classList.add('pics', `pics-${picSet}`); cmdbar.style.setProperty('--sheet', `url(${new URL(`assets/ui/cmd/${picSet}.webp`, document.baseURI).href})`); }
+  // each button's painting is a tile of assets/ui/commands.webp, which tools/cmdicons.py packs in this order (style.css, .cmd .pic)
+  const PICS = ['air', 'gunship', 'fire', 'focus', 'supply', 'reinforce', 'retreat', 'zones', 'ranges', 'losses'];
+  new Image().src = 'assets/ui/commands.webp'; // fetched now: the bar is hidden until the battle, and would open unpainted
   let group = null;
   const addGroup = (title) => {
     const g = el('div', 'cgroup');
@@ -324,8 +309,8 @@ export function buildUI(app, portraits) {
     group = el('div', 'cg-btns'); g.append(group);
     cmdbar.append(g);
   };
-  const addCmd = (id, name, key, svg, body, fn) => {
-    const b = el('button', 'cmd', `<span class="key">${key}</span><span class="uses"></span>${picSet ? `<i class="pic" style="--i:${PIC_IDS.indexOf(id)}"></i>` : svg}<span class="name">${name}</span><i class="cool"></i>`);
+  const addCmd = (id, name, key, body, fn) => {
+    const b = el('button', 'cmd', `<i class="pic" style="--i:${PICS.indexOf(id)}"></i><span class="key">${key}</span><span class="uses"></span><span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
     bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
@@ -336,18 +321,18 @@ export function buildUI(app, portraits) {
   bindTip(cpBox, 'Command points', CP_TIP);
   cmdbar.append(cpBox);
   const supTip = (k) => () => `${SUPPORT[k].desc} <i class="cost">${app.sim && app.sim.opt.sandbox ? `${app.sim.support[k].left} left` : `Costs ${SUPPORT[k].cost} command points`}</i>`;
-  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, ICONS[k], supTip(k), () => app.armSupport(k));
+  const sup = (k) => addCmd(k, SUPPORT[k].name, SUPPORT[k].key, supTip(k), () => app.armSupport(k));
   addGroup('Fire');
   sup('air'); sup('gunship');
-  addCmd('fire', 'Target Artillery', 'T', ICONS.fire, 'Aim your mortars and howitzers. Click the map to fire every battery in range. <i class="cost">Free</i>', () => app.toggleFireMission());
-  addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
+  addCmd('fire', 'Target Artillery', 'T', 'Aim your mortars and howitzers. Click the map to fire every battery in range. <i class="cost">Free</i>', () => app.toggleFireMission());
+  addCmd('focus', 'Focus Fire', 'F', 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
   addGroup('Overlays');
-  addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
-  addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));
-  addCmd('losses', 'Losses', 'L', ICONS.losses, 'Shows where troops on both sides have died.', () => app.toggleLosses());
+  addCmd('zones', 'Artillery Range', 'Z', 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
+  addCmd('ranges', 'Weapon Range', 'V', 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));
+  addCmd('losses', 'Losses', 'L', 'Shows where troops on both sides have died.', () => app.toggleLosses());
 
   // ------------------------------------------------------ artillery panel
   const artyPanel = $('artyPanel'), overlayKey = $('overlayKey');

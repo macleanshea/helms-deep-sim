@@ -18,63 +18,23 @@
     "transport": "a large olive-drab single-rotor transport helicopter with a wide sliding side door",
     "soldiers": "modern infantry soldiers in muted olive and tan camouflage uniforms, combat helmets with torn camouflage covers and plate carriers"
   },
-  "sets": {
-    "painted": {
-      "label": "Painted tiles",
-      "refs": [
-        "assets/units/howitzer.webp",
-        "assets/units/cache.webp",
-        "assets/units/mine.webp",
-        "assets/units/ifv.webp"
-      ],
-      "background": "opaque",
-      "style": "Square painted picture for a command button in a strategy game: {subject} Painted in exactly the same gritty painted realism, brushwork and palette as the reference paintings: a stormy slate-blue night sky, orange firelight and drifting embers, mud and smoke, dusty olive-drab equipment. One bold subject that reads clearly when the picture is shrunk to a thumbnail: a strong silhouette, high contrast, a simple background, the subject large and in the upper two thirds of the frame, the bottom of the frame dark and plain. No text, no letters, no numbers, no insignia, no border, no frame.",
-      "subjects": {
-        "air": "{jet} diving out of the storm clouds from the upper right toward the lower left, seen from ahead and slightly below, with two dark bombs just released and falling beneath it, fire glow on the undersides of the clouds.",
-        "gunship": "{helo} flying low and banking toward the viewer, its chin gun firing a stream of bright tracer down to the left, the rotor a blur, lit from below by fires.",
-        "fire": "three artillery shells plunging steeply out of the night sky from the upper right, each a dark pointed shell at the head of a bright glowing streak, the nearest one large and clear in the upper part of the frame, and a fierce orange shell burst erupting on dark ground at the bottom left.",
-        "focus": "a dozen bright red and orange tracer rounds streaking in from both lower corners and both sides, every one converging on a single brilliant white-hot point of impact in the center of the frame, sparks and smoke bursting from that point, against a dark smoky night.",
-        "supply": "an olive-green wooden ammo crate bound with canvas straps hanging under a round olive parachute, descending through the stormy night sky, lit warm from below by fires.",
-        "reinforce": "three {soldiers}, rifles in hand, running toward the viewer out of the open side door of {transport} that hovers low just behind them in swirling dust, its rotor a blur.",
-        "retreat": "seen from behind, four {soldiers} running away from the viewer up a stone causeway and in through the tall arched gate of a massive ancient stone fortress tower, warm torchlight glowing from inside the gate, dark battlements above against the storm sky.",
-        "zones": "a weathered paper field map of a mountain valley spread on a wooden table, seen from above at an angle, with three bold red concentric range arcs drawn across it in grease pencil from one point, a pair of brass dividers standing on that point, lit by the warm glow of a lantern at the edge of the frame.",
-        "ranges": "the view through a rifle's telescopic sight at night: one large bright circular scope image ringed by black, with a fine crosshair and small range ticks down its vertical line, and through it a distant line of tiny torch-bearing armored figures on a dark plain.",
-        "losses": "a battlefield cross at dusk: a rifle planted muzzle-down in churned mud with a combat helmet resting on its stock and a pair of worn boots at its foot, drifting embers and smoke, a low fire glow on the horizon."
-      }
-    },
-    "cutout": {
-      "label": "Painted cut-outs",
-      "background": "transparent",
-      "style": "A single item icon for a strategy game, on a fully transparent background: {subject} Painted in gritty hand-painted realism with visible brushwork, in a palette of dusty olive-drab, worn steel, tan canvas and brown wood, with warm orange firelight on one side and a cool blue rim light on the other. The whole subject in frame with a small margin, a strong clear silhouette that still reads when shrunk to a small icon. Nothing else in the picture: no ground, no cast shadow, no background, no text, no letters, no numbers, no insignia, no border.",
-      "subjects": {
-        "air": "{jet} in a steep banking dive toward the lower left, seen from ahead and slightly above, with two bombs under each wing.",
-        "gunship": "{helo} in a three-quarter front view, nose slightly down, flying toward the lower left, its rotor blades slightly blurred.",
-        "fire": "a weathered round wooden target board painted with red and white rings, mounted on a wooden stake, with a pair of crossed brass dividers hanging from the stake on a cord.",
-        "focus": "a bright burst of sparks where six thin streaks of orange-red light, coming in from the edges of the picture like the spokes of a wheel, meet at one white-hot point in the center. Only light and sparks: no solid objects.",
-        "supply": "an olive-green wooden ammo crate bound with canvas straps hanging under a round olive parachute.",
-        "reinforce": "the heads and shoulders of three {soldiers} standing close together shoulder to shoulder and facing the viewer, the middle one in front, rifles held across their chests.",
-        "retreat": "a massive round ancient stone fortress tower with battlements and a tall arched gate at its foot, the gate open with warm torchlight glowing from inside, a short flight of stone steps leading up to it.",
-        "zones": "an unfolded paper field map, slightly curled at the corners, with three bold red concentric range arcs drawn on it in grease pencil from one point, and a pair of brass dividers lying across it.",
-        "ranges": "a pair of olive-drab military rangefinder binoculars in a three-quarter front view, their lenses glowing amber.",
-        "losses": "a battlefield cross: a rifle standing upright, planted muzzle-down, with a combat helmet resting on its stock and a pair of worn boots at its foot."
-      }
-    },
-    "emblem": {
-      "label": "One-color emblems",
-      "background": "opaque",
-      "style": "A single bold pictogram for a command button in a strategy game, made as a hand-cut linocut print: {subject} Solid pure white shapes on a solid pure black background, with only a few carved black lines for detail. Thick, simple, heavy forms with a strong silhouette that stays readable at 32 pixels, with slightly rough hand-cut edges. Centered, filling the frame with a small margin. Only pure white and pure black: no grey, no gradients, no color, no background texture, no text, no letters, no numbers, no border, no frame.",
-      "subjects": {
-        "air": "a ground-attack jet seen from directly above, its nose pointing down and to the left in a dive, with straight wings and twin tail fins, and two small bombs falling ahead of its nose.",
-        "gunship": "an attack helicopter in side view facing left with its nose tipped down, a stub wing with a rocket pod, a chin gun, a tail boom with a small tail rotor, and its main rotor as one long thin line above.",
-        "fire": "a short mortar tube on its bipod and baseplate at the lower left, angled up to the right, and at the upper right a round target ring with a crosshair through it.",
-        "focus": "a thick ring with a solid dot in its center, and four thick arrowheads around it, above, below, left and right, all pointing inward at the dot.",
-        "supply": "a round parachute canopy with its cords running down to a square crate with a strap across it.",
-        "reinforce": "three modern soldiers shown as heads and shoulders, shoulder to shoulder, the middle one in front and larger, each in a rounded modern combat helmet with a cloth cover and a chin strap.",
-        "retreat": "a castle tower with battlements and an arched gate on the right, and on the left a thick arrow pointing right into the gate.",
-        "zones": "a small field gun at the bottom center with its barrel raised, and above it three wide concentric arcs spreading upward and outward like ripples.",
-        "ranges": "a rifle in side view at the lower left pointing right, and a wide fan-shaped cone opening from its muzzle to the right, crossed by two curved lines.",
-        "losses": "a battlefield cross: a rifle planted muzzle-down in a low mound of earth with a combat helmet resting on top of it."
-      }
-    }
+  "refs": [
+    "assets/units/howitzer.webp",
+    "assets/units/cache.webp",
+    "assets/units/mine.webp",
+    "assets/units/ifv.webp"
+  ],
+  "style": "Square painted picture for a command button in a strategy game: {subject} Painted in exactly the same gritty painted realism, brushwork and palette as the reference paintings: a stormy slate-blue night sky, orange firelight and drifting embers, mud and smoke, dusty olive-drab equipment. One bold subject that reads clearly when the picture is shrunk to a thumbnail: a strong silhouette, high contrast, a simple background, the subject large and in the upper two thirds of the frame, the bottom of the frame dark and plain. No text, no letters, no numbers, no insignia, no border, no frame.",
+  "subjects": {
+    "air": "{jet} diving out of the storm clouds from the upper right toward the lower left, seen from ahead and slightly below, with two dark bombs just released and falling beneath it, fire glow on the undersides of the clouds.",
+    "gunship": "{helo} flying low and banking toward the viewer, its chin gun firing a stream of bright tracer down to the left, the rotor a blur, lit from below by fires.",
+    "fire": "three artillery shells plunging steeply out of the night sky from the upper right, each a dark pointed shell at the head of a bright glowing streak, the nearest one large and clear in the upper part of the frame, and a fierce orange shell burst erupting on dark ground at the bottom left.",
+    "focus": "a dozen bright red and orange tracer rounds streaking in from both lower corners and both sides, every one converging on a single brilliant white-hot point of impact in the center of the frame, sparks and smoke bursting from that point, against a dark smoky night.",
+    "supply": "an olive-green wooden ammo crate bound with canvas straps hanging under a round olive parachute, descending through the stormy night sky, lit warm from below by fires.",
+    "reinforce": "three {soldiers}, rifles in hand, running toward the viewer out of the open side door of {transport} that hovers low just behind them in swirling dust, its rotor a blur.",
+    "retreat": "seen from behind, four {soldiers} running away from the viewer up a stone causeway and in through the tall arched gate of a massive ancient stone fortress tower, warm torchlight glowing from inside the gate, dark battlements above against the storm sky.",
+    "zones": "a weathered paper field map of a mountain valley spread on a wooden table, seen from above at an angle, with three bold red concentric range arcs drawn across it in grease pencil from one point, a pair of brass dividers standing on that point, lit by the warm glow of a lantern at the edge of the frame.",
+    "ranges": "the view through a rifle's telescopic sight at night: one large bright circular scope image ringed by black, with a fine crosshair and small range ticks down its vertical line, and through it a distant line of tiny torch-bearing armored figures on a dark plain.",
+    "losses": "a battlefield cross at dusk: a rifle planted muzzle-down in churned mud with a combat helmet resting on its stock and a pair of worn boots at its foot, drifting embers and smoke, a low fire glow on the horizon."
   }
 }

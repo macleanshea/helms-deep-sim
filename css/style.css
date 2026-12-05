@@ -200,42 +200,21 @@ button.mini.open .chev { transform: rotate(90deg); }
 
 /* ---------- battle HUD ---------- */
 #cmdbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: stretch; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5); z-index: 4; }
-.cmd { position: relative; width: 80px; height: 76px; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 10px; overflow: hidden; }
-.cmd svg { width: 28px; height: 28px; color: var(--text); }
-.cmd .name { font-size: 10.5px; font-weight: 600; line-height: 1.1; text-align: center; hyphens: manual; overflow-wrap: anywhere; max-width: 100%; }
-.cmd .key { position: absolute; left: 5px; top: 4px; font-size: 10px; color: var(--dim); font-weight: 700; }
-.cmd .uses { position: absolute; right: 5px; top: 3px; font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-.cmd .cool { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, 0.55); border-top: 1px solid rgba(255, 255, 255, 0.25); pointer-events: none; }
-.cmd.armed { border-color: var(--accent); background: rgba(240, 179, 74, 0.2); box-shadow: 0 0 0 1px var(--accent) inset; }
-.cmd.on { border-color: var(--orc); background: rgba(232, 87, 61, 0.18); }
-.cmd.on svg, .cmd.on .name { color: #ffb4a3; }
+/* a command button is its painting (.pic: one tile of the sheet tools/cmdicons.py packs, ten in a row, --i its place),
+   with the name on a dark foot and the key and cost over a dark head */
+.cmd { position: relative; width: 80px; height: 76px; padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-radius: 10px; overflow: hidden; background: #0b0e11; }
+.cmd .pic { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; background: url(../assets/ui/commands.webp) calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; }
+.cmd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8, 10, 12, 0.5), transparent 26%, transparent 46%, rgba(8, 10, 12, 0.92) 78%); pointer-events: none; }
+.cmd:hover .pic { filter: brightness(1.18); }
+.cmd .name { position: relative; z-index: 1; font-size: 10.5px; font-weight: 600; line-height: 1.1; text-align: center; hyphens: manual; overflow-wrap: anywhere; max-width: 100%; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.cmd .key { position: absolute; z-index: 1; left: 5px; top: 4px; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.cmd .uses { position: absolute; z-index: 1; right: 5px; top: 3px; font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.cmd .cool { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, 0.55); border-top: 1px solid rgba(255, 255, 255, 0.25); pointer-events: none; }
+.cmd.armed { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 12px rgba(240, 179, 74, 0.55); }
+.cmd.on { border-color: var(--orc); box-shadow: 0 0 0 1px var(--orc), 0 0 12px rgba(232, 87, 61, 0.55); }
+.cmd.on .name { color: #ffb4a3; }
 .cmd.spent { opacity: 0.38; }
-.cmd.cooling svg { opacity: 0.45; }
-/* TRIAL: pictures in place of the drawn icons (?icons=painted, cutout or emblem; see the command bar in ui.js). One
-   sheet a set, ten tiles in a row; --i is a button's tile. */
-.cmd .pic { display: block; flex: none; width: 40px; height: 40px; background: var(--sheet) calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; }
-.cmd.cooling .pic { opacity: 0.45; }
-/* cut-outs: the painted object stands on the button's glass */
-.pics-cutout .cmd { padding-top: 3px; }
-.pics-cutout .cmd .pic { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
-.pics-cutout .cmd .key, .pics-cutout .cmd .uses { z-index: 1; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
-.pics-cutout .cmd.on .pic { filter: drop-shadow(0 0 5px var(--orc)); }
-/* emblems: the sheet is the mask and the button's text color the ink, so the lit states color it as they did the drawing */
-.pics-emblem .cmd .pic { width: 36px; height: 36px; background: currentColor; -webkit-mask: var(--sheet) calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; mask: var(--sheet) calc(var(--i) * 100% / 9) 0 / 1000% 100% no-repeat; }
-.pics-emblem .cmd.armed .pic { color: var(--accent); }
-.pics-emblem .cmd.on .pic { color: #ffb4a3; }
-/* painted tiles: the picture is the button, with its name on a dark foot */
-.pics-painted .cmd { justify-content: flex-end; background: #0b0e11; }
-.pics-painted .cmd .pic { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; }
-.pics-painted .cmd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8, 10, 12, 0.5), transparent 26%, transparent 46%, rgba(8, 10, 12, 0.92) 78%); pointer-events: none; }
-.pics-painted .cmd .name, .pics-painted .cmd .key, .pics-painted .cmd .uses { z-index: 1; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
-.pics-painted .cmd .name { position: relative; }
-.pics-painted .cmd .key { color: var(--text); }
-.pics-painted .cmd .cool { z-index: 2; }
-.pics-painted .cmd:hover .pic { filter: brightness(1.18); }
-.pics-painted .cmd.armed { box-shadow: 0 0 0 1px var(--accent), 0 0 12px rgba(240, 179, 74, 0.55); }
-.pics-painted .cmd.on { box-shadow: 0 0 0 1px var(--orc), 0 0 12px rgba(232, 87, 61, 0.55); }
-.pics-painted .cmd.cooling .pic { opacity: 1; filter: saturate(0.35) brightness(0.7); }
+.cmd.cooling .pic { filter: saturate(0.35) brightness(0.7); }
 .cgroup { display: flex; flex-direction: column; gap: 5px; }
 .cgroup + .cgroup { border-left: 1px solid var(--line); padding-left: 8px; }
 .cg-label { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 700; padding-left: 2px; }
@@ -429,10 +408,6 @@ button.mini.open .chev { transform: rotate(90deg); }
   .force { min-width: 0; }
   .force b { font-size: 14px; }
   .cmd { width: 62px; height: 70px; }
-  .cmd svg { width: 24px; height: 24px; }
-  .cmd .pic { width: 34px; height: 34px; }
-  .pics-cutout .cmd .pic { width: 38px; height: 38px; }
-  .pics-emblem .cmd .pic { width: 30px; height: 30px; }
   #leftHud { width: 270px; }
 }
 
