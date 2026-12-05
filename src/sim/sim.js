@@ -111,7 +111,7 @@ export class Sim {
     this.stuck = new Uint8Array(N);
     // lines of fire: a standing defender's rank (3: no line of fire) and posture (1 kneeling, 2 prone), the post he keeps near, when he may next look for a place
     this.rank = new Uint8Array(N); this.pose = new Uint8Array(N); this.ax = new Float32Array(N); this.ay = new Float32Array(N); this.seekT = new Float32Array(N); this.snagT = new Float32Array(N);
-    this.resT = new Float32Array(FW * FH); this._arcOn = false; this._anx = 0; this._any = 0;
+    this.resT = new Float32Array(FW * FH); this.resU = new Int32Array(FW * FH).fill(-1); this._arcOn = false; this._anx = 0; this._any = 0;
     this.engines = [];
     this.occ = new Uint8Array(FW * FH * 2); this.blk = new Int32Array(FW * FH); this.blkList = [];
     this.bigHead = new Int32Array(BW * BH).fill(-1); this.bnext = new Int32Array(N);
