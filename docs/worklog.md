@@ -556,7 +556,35 @@ image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash
 helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
 old thread may keep the old picture. `server.js` serves `.jpg`.
 
-**Owner, 2026-12-05: pictures for the command bar** (three options to replace the drawn icons). Started: the ten
-buttons and their drawn icons are `ICONS` and `addCmd` in `src/ui/ui.js`, styled by `.cmd` in `css/style.css`
-(80 × 76 px, the icon 28 px). The image model `gpt-image-2` refuses a transparent background;
-`gpt-image-2.6-sunburst` gives one, so the cut-outs need no keying.
+**Owner, 2026-12-05: pictures for the command bar** (three options to replace the drawn icons).
+
+- *What there is.* Three sets of ten pictures, one for each button of the bar (`ICONS` in `src/ui/ui.js`: air,
+  gunship, fire, focus, supply, reinforce, retreat, zones, ranges, losses), made with the image model
+  `gpt-image-2.6-sunburst` at 1024 px, quality high:
+  - **painted** (painted tiles): a scene in the style of the unit paintings, which were given as references
+    (`assets/units/howitzer`, `cache`, `mine`, `ifv`). The picture fills the button and the name stands on a dark foot.
+  - **cutout** (painted cut-outs): one painted object on a transparent background, standing on the button's glass.
+  - **emblem** (one-color emblems): a white linocut mark. The sheet is used as a CSS mask and the button's text
+    color is the ink, so the lit states (armed amber, on red) color it as they did the drawn icons.
+- *Where it is.* `tools/cmdicons.py gen` asks the model and keeps each picture, with the prompt that made it, in
+  `tools/assets/cmdicons/src/<set>/`; the style and subjects are `tools/assets/cmdicons/prompts.json`.
+  `tools/cmdicons.py build` packs a set into one row of ten 192 px tiles, `assets/ui/cmd/<set>.webp` (103, 146 and
+  62 KB). Pictures of each set in the bar are in `docs/progress/command-icons/`.
+- *The trial switch.* `?icons=painted`, `?icons=cutout` or `?icons=emblem` on the game's address shows that set
+  (marked TRIAL in `src/ui/ui.js` at the command bar and in `css/style.css` after `.cmd.cooling svg`). Without it
+  the bar is as before, so nothing changes for a player until a set is chosen.
+- *The image model.* `gpt-image-2` (what `tools/assets/generate.js` uses) refuses a transparent background;
+  `gpt-image-2.6-sunburst` gives one. It refused the cut-out for Target Artillery three times (a lone shell, then a
+  lone mortar: "illicit" or "violence"), though it painted both in a scene and drew the mortar as an emblem. That
+  cut-out is a target board with dividers instead; no wording was tried to get the weapon past the refusal.
+  Dropped after a look: the cut-out for Focus Fire as tracer rounds (it painted six cartridges in a ring), now a
+  burst of light; the emblem for Reinforce with helmets that read as an older army's, redrawn with modern ones.
+- *A fault found on the way.* The first run of `gen` lost four painted pictures to "Missing required parameter:
+  'prompt'": six threads each wrote the reference PNGs while others were uploading them. They are now written once
+  before the threads start.
+- *Checked.* Each set in a battle (Hornburg Garrison, 70 s in) at 1680 and 1366 px wide, with one button cooling, one
+  armed and one overlay on. `npm run uicheck` passes with no failures and `npm test` 8 of 8 (the
+  golden hashes cannot move: nothing under `src/sim` or the map changed).
+- *Open for the owner.* Which set. On choosing: remove the other two sheets and their sources, the switch and the
+  drawn `ICONS`; the name `painted`, `cutout` or `emblem` then goes from the class names. Single buttons can be
+  redone (`gen <set> --only <id> --force`, about a minute each).
