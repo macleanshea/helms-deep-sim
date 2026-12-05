@@ -338,7 +338,7 @@ export function buildUI(app, portraits) {
   addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'With troops selected, only they fall back to the Hornburg. With none, all infantry outside it do; <b>Shift+R</b> always pulls everyone back.', () => app.retreat(true));
   addGroup('Overlays');
   addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
   addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));

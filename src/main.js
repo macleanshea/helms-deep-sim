@@ -371,7 +371,7 @@ app.artyOrder = (groups, mode) => {
   audio.play('click'); ui.updateHud();
 };
 app.toggleOverlay = (k) => { app.overlay[k] = !app.overlay[k]; rangeCache.t = -1; audio.play('click'); ui.updateHud(); };
-/** Fall back to the keep: the whole garrison, or (selected = true) only the troops now selected. */
+/** Fall back to the Hornburg: the whole garrison, or (selected = true, with troops selected) only those troops. */
 app.retreat = (selected) => {
   if (app.mode !== 'battle' || app.sim.result) return;
   if (selected && app.selection.length) {

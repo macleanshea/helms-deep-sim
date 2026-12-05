@@ -150,10 +150,11 @@ function linePositions(map, def, g) {
   return out;
 }
 
-// (a block of men who fight as a platoon is at most three ranks deep: a fourth has no line of fire past them, sim/posts.js)
+// (a block of men who fight as a platoon is squared as vehicles are: the ranks past the third have no line of fire, and once
+// the horde comes near they step out to find one, sim/posts.js)
 const colsFor = (g, sp, def) => {
   const sq = Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8)));
-  if (def && block(def, g)) return Math.min(g.count, Math.max(sq, Math.ceil(g.count / 3))); // (and a lone man stands on the point clicked)
+  if (def && block(def, g)) return Math.min(g.count, sq); // (and a lone man stands on the point clicked)
   return g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : sq;
 };
 
