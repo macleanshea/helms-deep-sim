@@ -613,4 +613,4 @@ hung the crate in the lower half, where the name's dark foot covers it. Its subj
 the middle of the frame, on short cords, the canopy allowed to run off the top. Repainted once (`gen --only supply
 --force`, then `build`): the crate spans about 30 to 68% of the height and stands clear of the name; the canopy
 is cut by the top edge and shows as a band above the crate. `final.jpg` is retaken. Only the sheet and the
-painting changed, no code.
+painting changed, no code. Preview: https://helms-deep-9kojli69u-macleanshea.vercel.app (commit 5650818).
