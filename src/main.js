@@ -3,7 +3,7 @@
 
 import { WORLD_W, WORLD_H, DT, DEF, ORC, UNITS, U, C, SUPPORT, WEAPONS, CAPTAIN_REACH, WALL_H, RING_TOP, WIRE_HP, AV_HP, strengthOf } from './config.js';
 import { buildMap, KEEP, WALL_HALF } from './map.js';
-import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt, platoonable, lineLength } from './scenarios.js';
+import { buildPreset, makeGroup, groupPositions, groupBounds, forceCost, horde, PRESETS, wallPoint, wallRunLength, parapetAt } from './scenarios.js';
 import { scoreBattle } from './score.js';
 import { Sim, S_MOVE, LOSS_CELL, LOSS_W, LOSS_H, heightReach, groundReach } from './sim/sim.js';
 import { SUPPLY_R } from './sim/support.js';
@@ -142,18 +142,8 @@ function resize() {
 function rebuildPreview() {
   app.previewDirty = false;
   app.sim = new Sim(map, app.setup, null);
-  // platoons put down with a click keep their lines turned to the horde as it stands now (it may have been moved since)
-  let turned = false;
-  for (const g of app.setup.groups) if (g.auto && g.lv && !g.run) { const a = hordeAng(g.x, g.y); if (Math.abs(a - g.ang) > 1e-4) { g.ang = a; turned = true; } }
-  if (turned) app.sim = new Sim(map, app.setup, null);
   ui.updateHud();
 }
-/**
- * The angle of the firing line a platoon forms by itself at (x, y): at right angles to the way the horde lies from
- * there (Sim.threatAt; up the valley if none is on the field). A platoon put down with a click (`g.auto`) stands on
- * that line, as long as its men make it (scenarios.js, lineLength), until the player turns it.
- */
-function hordeAng(x, y) { const f = app.sim.threatAt(x, y); return Math.atan2(f[0], -f[1]); }
 function groupsChanged(roster = true) {
   app.previewDirty = true;
   if (roster) ui.refreshRoster();
@@ -221,7 +211,7 @@ app.setTypeCount = (type, n) => {
   if (n <= 0) app.setup.groups = app.setup.groups.filter((g) => g.type !== type);
   else {
     let acc = 0, done = 0;
-    for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; if (g.auto) g.w = lineLength(g.count); }
+    for (const g of gs) { acc += g.count; const t = Math.round((acc / cur) * n); g.count = t - done; done = t; }
     // (later waves wait off the map and are brought on elsewhere: they are not fitted to where they are stored)
     let got = 0; for (const g of gs) { if (g.count > 0 && !(g.phase > 0)) fitCount(g); got += g.count; }
     if (got < n) ui.toast(`Room for only ${fmt(got)} of ${fmt(n)}`, 'warn');
@@ -240,10 +230,8 @@ app.useSuggested = () => {
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
 app.editGroup = (g, patch) => {
   Object.assign(g, patch);
-  // a platoon put down with a click: turned by hand, its line stays as turned; with more or fewer men it is as long as they make it
-  if (g.auto && patch.ang != null && g.w) delete g.auto;
-  if (g.auto && patch.count != null) g.w = lineLength(g.count);
-  if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
+  // (a block of men put down with a click turns as it is: its width is what their number makes it)
+  if (patch.ang != null && !g.w && !g.block) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
   if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }
   groupsChanged();
 };
@@ -262,7 +250,7 @@ function runBand(g) {
  */
 const extents = new WeakMap();
 function groupExtent(g) {
-  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
+  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''},${g.block ? 1 : 0}`;
   let e = extents.get(g);
   if (e && e.key === key) return e;
   const d = UNITS[U[g.type]], pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
@@ -308,7 +296,6 @@ app.startBattle = () => {
   // the sandbox rolls its dice from the seed in Settings; a challenge keeps its own
   // the battle reports its effects to a queue, which the frame loop plays on `fx` after stepping it
   app.fxq.clear();
-  if (app.previewDirty && app.setup.groups.some((g) => g.auto)) rebuildPreview(); // (the lines of platoons put down with a click are turned to the horde there)
   app.previewDirty = false; // (an edit made in the same frame is already in app.setup: a rebuild after this would put a preview in the battle's place)
   // (and whether platoons start on auto is the player's setting, in both modes)
   const opts = { ...app.setup.options, autoMove: !!app.settings.autoMove };
@@ -526,7 +513,8 @@ function placement(d) {
     let a = lock.u, b = end ? end.u : a;
     if (lock.wall === 1) { let db = b - a; db -= Math.round(db / 360) * 360; b = a + db; } // (the short way round the ring)
     let len = wallRunLength(map, lock.wall, a, b);
-    if (len < click) {
+    const tap = len < click;
+    if (tap) {
       // a click: as much of the walk as the block needs standing two deep, centered where it was clicked
       const st = Math.min(def.spacing, 1.5), want = Math.max(st, Math.ceil(app.brushCount / 2) * st), du = (want / 2) / (lock.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
       a = lock.u - du; b = lock.u + du;
@@ -534,17 +522,15 @@ function placement(d) {
       len = wallRunLength(map, lock.wall, a, b);
     }
     const mid = wallPoint(map, lock.wall, (a + b) / 2);
-    return { x: mid.x, y: mid.y, ang: Math.atan2(mid.nx, -mid.ny), w: len, extra: { run: { wall: lock.wall, a, b } }, lock: true };
+    return { x: mid.x, y: mid.y, ang: Math.atan2(mid.nx, -mid.ny), w: len, extra: { run: { wall: lock.wall, a, b }, ...(tap ? { block: true } : {}) }, lock: true };
   }
   // off the walls: on the level pointed at when the button went down, wherever the pointer goes after
   let x1 = m.wx, y1 = m.wy;
   if (d && d.z0 !== undefined) { const g = toGround(app.cam, vw, vh, m.sx, m.sy, d.z0, T4); x1 = g[0]; y1 = g[1]; }
   const x0 = d ? d.x0 : x1, y0 = d ? d.y0 : y1, L = Math.hypot(x1 - x0, y1 - y0), line = d && L > click;
   const lv = d && d.lv ? d.lv : { wall: map.seg[map.cellOf(x1, y1)] >= 0 && !!(app.sim && app.sim.elev[map.cellOf(x1, y1)]), tier: map.tier[map.cellOf(x1, y1)] };
-  // a click with men who fight as a platoon puts down the firing line they form by themselves, turned to the horde: the
-  // ghost is that line, and they stand on it (a click with anything else puts down a block)
-  if (!line && !lv.wall && platoonable(def)) return { x: x1, y: y1, ang: hordeAng(x1, y1), w: lineLength(app.brushCount), extra: { lv, auto: true }, x0, y0, x1, y1, line };
-  return { x: line ? (x0 + x1) / 2 : x1, y: line ? (y0 + y1) / 2 : y1, ang: line ? Math.atan2(y1 - y0, x1 - x0) : Math.PI / 2, w: line ? L : 0, extra: lockable(def) ? { lv } : {}, x0, y0, x1, y1, line };
+  // a click puts down a block, squared to the valley whatever stands in it (`block`: scenarios.js, drawnLine); a drag, a line
+  return { x: line ? (x0 + x1) / 2 : x1, y: line ? (y0 + y1) / 2 : y1, ang: line ? Math.atan2(y1 - y0, x1 - x0) : Math.PI / 2, w: line ? L : 0, extra: lockable(def) ? (line ? { lv } : { lv, block: true }) : {}, x0, y0, x1, y1, line };
 }
 
 // ------------------------------------------------------------------- input
@@ -603,15 +589,15 @@ overlay.addEventListener('pointermove', (e) => {
       // a group of men put down by hand: slid along a wall it stays on the wall's curve; dragged off, it stands where it is dropped
       const def = UNITS[U[d.g.type]], lk = lockable(def) && !m.alt ? wallNear(m.sx, m.sy) : null;
       if (lk) {
-        const len = d.g.run ? wallRunLength(map, d.g.run.wall, d.g.run.a, d.g.run.b) : Math.max(4, d.g.w), du = (len / 2) / (lk.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
+        const st = Math.min(def.spacing, 1.5), len = d.g.run ? wallRunLength(map, d.g.run.wall, d.g.run.a, d.g.run.b) : d.g.block ? Math.max(st, Math.ceil(d.g.count / 2) * st) : Math.max(4, d.g.w), du = (len / 2) / (lk.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
         let a = lk.u - du, b = lk.u + du; if (!lk.wall) { a = Math.max(0, a); b = Math.min(1, b); }
         const mid = wallPoint(map, lk.wall, (a + b) / 2);
         d.g.run = { wall: lk.wall, a, b }; delete d.g.lv; d.g.x = mid.x; d.g.y = mid.y; d.g.ang = Math.atan2(mid.nx, -mid.ny); d.g.w = wallRunLength(map, lk.wall, a, b);
       } else {
         const c = map.cellOf(d.g.x, d.g.y);
-        if (d.g.run) { d.g.w = Math.min(d.g.w, 60); delete d.g.run; }
+        // (off a wall, a line keeps the angle and the length it had there; a block put down with a click is squared to the valley again)
+        if (d.g.run) { d.g.w = Math.min(d.g.w, 60); delete d.g.run; if (d.g.block) { d.g.w = 0; d.g.ang = Math.PI / 2; } }
         d.g.lv = { wall: map.seg[c] >= 0 && !!app.sim.elev[c], tier: map.tier[c] };
-        if (d.g.auto) { d.g.w = lineLength(d.g.count); d.g.ang = hordeAng(d.g.x, d.g.y); } // (put down with a click: its line turns to the horde from where it is now)
       }
     }
   }

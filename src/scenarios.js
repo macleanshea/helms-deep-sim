@@ -107,13 +107,17 @@ export const FILE = 1.6, RANK = 1.7;
 /** Soldiers who fight as a platoon: direct-fire foot. Mortars stay in their batteries, commanders alone. */
 export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !def.cmd && !(def.wdef && def.wdef.arc);
 /**
- * Is this a platoon the player has put down on a line on the ground? A drag with the placing tool draws the line; a
- * click (`g.auto`) puts down the line the platoon forms by itself, turned to the horde, and a lone man where he was
- * put. It stands on that line, as shown: the Sim does not draw it up again (sim/platoon.js, _platoonsStart).
+ * A platoon the player has put down by hand on the ground. It stands where it was put, as the ghost showed it: the Sim
+ * does not draw it up again (sim/platoon.js, _platoonsStart).
  */
-export const drawnLine = (def, g) => !!(g.lv && !g.lv.wall && !g.run && (g.w > 0 || g.auto)) && platoonable(def);
-/** How long the firing line a platoon of n forms by itself is (sim/platoon.js, _lineSlots): what a click puts down. */
-export const lineLength = (n) => (Math.ceil(n / (n <= 3 ? 1 : n <= 10 ? 2 : 3)) - 1) * FILE;
+export const placed = (def, g) => !!(g.lv && !g.lv.wall && !g.run) && platoonable(def);
+/**
+ * ...on a line drawn with a drag of the placing tool: the men stand on that line, looking out from it. Put down with
+ * a click (`g.block`) they stand in a block as vehicles do, squared to the valley and looking up it, whichever way
+ * the horde lies: only on a wall does a formation follow an angle that is not the player's own.
+ */
+export const drawnLine = (def, g) => placed(def, g) && g.w > 0 && !g.block;
+const block = (def, g) => placed(def, g) && !drawnLine(def, g);
 
 /**
  * Places for a platoon on the line it was given: from end to end of the line, in as few ranks as hold its men at a
@@ -146,7 +150,12 @@ function linePositions(map, def, g) {
   return out;
 }
 
-const colsFor = (g, sp) => (g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8))));
+// (a block of men who fight as a platoon is at most three ranks deep: a fourth has no line of fire past them, sim/posts.js)
+const colsFor = (g, sp, def) => {
+  const sq = Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8)));
+  if (def && block(def, g)) return Math.max(sq, Math.ceil(g.count / 3));
+  return g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : sq;
+};
 
 /**
  * A belt of wire, or a row of anti-vehicle obstacles: one piece in every 4 m cell the drawn line passes through, and where
@@ -190,10 +199,11 @@ export function groupPositions(map, g, strict = false) {
   const tier = g.lv ? g.lv.tier : map.tier[map.cellOf(g.x, g.y)], inTier = (x, y) => def.team !== DEF || map.seg[map.cellOf(x, y)] >= 0 || map.tier[map.cellOf(x, y)] === tier;
   const ux = Math.cos(g.ang), uy = Math.sin(g.ang);
   const px = -uy, py = ux;
-  const cols = colsFor(g, sp);
+  const cols = colsFor(g, sp, def);
   const maxRows = Math.ceil(g.count / cols) * 4 + 10;
   const r = mulberry(g.id * 7919 + 13);
-  const jit = def.cls === C.OBST ? (def.ob === 'mine' ? 0.8 : 0) : def.team === ORC ? 0.3 : 0.12;
+  // (men put down by hand stand in true ranks and files: exactly where the ghost showed them)
+  const jit = def.cls === C.OBST ? (def.ob === 'mine' ? 0.8 : 0) : def.team === ORC ? 0.3 : block(def, g) ? 0 : 0.12;
   const open = strict && def.team === ORC ? walkable(map) : null;
   if (g.parapet && onWall) {
     // along a wall walk, front to back: the first rank kneels at the parapet, the second stands behind it
@@ -225,8 +235,8 @@ export function groupPositions(map, g, strict = false) {
 }
 
 export function groupBounds(g) {
-  const sp = UNITS[U[g.type]].spacing;
-  const cols = colsFor(g, sp), rows = Math.ceil(g.count / cols);
+  const def = UNITS[U[g.type]], sp = def.spacing;
+  const cols = colsFor(g, sp, def), rows = Math.ceil(g.count / cols);
   return { hw: Math.max(sp, ((cols - 1) * sp) / 2 + sp), hd: Math.max(sp, ((rows - 1) * sp) / 2 + sp) };
 }
 

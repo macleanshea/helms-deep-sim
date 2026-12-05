@@ -51,7 +51,7 @@ export const platoonMethods = {
     this.gArrT = new Float32Array(MAXG).fill(-1); // when a platoon shifted along a wall got there (-1 while on the way)
     this.gHoldA = new Float32Array(MAXG); // fire discipline an auto platoon keeps by itself as its ammo runs down (m; 0 none)
     this._autoSolves = 0; this._autoSolveT = 0;
-    this.gLine = new Map(); // formation put down on a line of the player's own (scenarios.js, drawnLine) -> the line's direction [ux, uy]
+    this.gLine = new Map(); // formation put down by hand on the ground (scenarios.js, placed) -> its line's direction and whether it is a block [ux, uy, block]
     this.parties = new Map(); // ladder -> the party sent to heave it off: { gen, k (wall section), lx, ly (the ladder's head), ids: [unit, gen], hx, hy (the post to go back to), t }
   },
 
@@ -71,7 +71,8 @@ export const platoonMethods = {
 
   /**
    * The battle opens: join formations that stand side by side, and draw each platoon on open ground up in its line.
-   * Men the player put down on a line of their own stay on it, as drawn, and face the side of it the horde is on.
+   * Men the player put down by hand stay where they were put. On a line drawn with a drag they face the side of it
+   * the horde is on; in a block put down with a click they all face the way the block does (up the valley, unless turned).
    */
   _platoonsStart() {
     const mem = this._members(), list = [], drawn = new Map(); // (drawn: man -> his formation's facing)
@@ -83,7 +84,9 @@ export const platoonMethods = {
       list.push({ g, ids, lv, tr, box: [x0, y0, x1, y1], root: g });
       const ln = this.gLine.get(g);
       if (ln && !lv) {
-        const f = this._threatDir(ids), s = -ln[1] * f[0] + ln[0] * f[1] < 0 ? -1 : 1, face = [-ln[1] * s, ln[0] * s];
+        let s = 1;
+        if (!ln[2]) { const f = this._threatDir(ids); if (-ln[1] * f[0] + ln[0] * f[1] < 0) s = -1; }
+        const face = [-ln[1] * s, ln[0] * s];
         for (const i of ids) drawn.set(i, face);
       }
     }
@@ -120,7 +123,7 @@ export const platoonMethods = {
       const free = drawn.size ? a.ids.filter((i) => !drawn.has(i)) : a.ids;
       if (free.length) { const f = this._threatDir(free); this._deploy(a.g, free, f[0], f[1], null, null, true); }
       if (free.length === a.ids.length) continue;
-      // the men on a drawn line: where they were put, looking out from it; a platoon wholly on drawn lines faces as they do
+      // the men put down by hand: where they were put, looking out from their line; a platoon wholly of them faces as they do
       let fx = 0, fy = 0;
       for (const i of a.ids) { const f = drawn.get(i); if (!f) continue; this.rot[i] = this.trot[i] = Math.atan2(f[1], f[0]); fx += f[0]; fy += f[1]; }
       if (free.length) continue;
@@ -134,10 +137,6 @@ export const platoonMethods = {
     let cx = 0, cy = 0;
     for (const i of ids) { cx += this.x[i]; cy += this.y[i]; }
     cx /= ids.length; cy /= ids.length;
-    return this.threatAt(cx, cy);
-  },
-  /** The same from a point: [fx, fy, x, y]. (The setup screen asks it for the line a platoon put down with a click stands in.) */
-  threatAt(cx, cy) {
     let bx = 0, by = 0, bw = 0;
     const x0 = Math.max(0, ((cx - 600) / OCS) | 0), x1 = Math.min(OW - 1, ((cx + 600) / OCS) | 0), y0 = Math.max(0, ((cy - 600) / OCS) | 0), y1 = Math.min(OH - 1, ((cy + 600) / OCS) | 0);
     for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
