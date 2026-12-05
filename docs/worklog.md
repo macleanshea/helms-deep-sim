@@ -758,5 +758,15 @@ spread out sideways and forward".
   all before); about 100 still walking out to the flanks at 120 s; the block becomes one line about 380 m long, a few
   ranks deep, its front within a few meters of where it stood. Moves: 2.9 a man. The whole battle ran in 6.1 s
   against 4.0 s: the search is 7% of it, the rest more horde alive.
-- Golden: 7 of 16 differ, every result the same; Hornburg Garrison with the stand-in commander, seed 1, ended 311 of
-  497 left (65 before). Being checked over five seeds, old and new (`tools/matrix.js`).
+- Golden: 7 of 16 differ, every result the same (re-recorded, 0d7a9b2). Hornburg Garrison with the stand-in commander,
+  seed 1, ended 311 of 497 left (65 before). Five seeds old and new (`tools/matrix.js --presets garrison --policies
+  auto --seeds 5`): 5 of 5 wins both; survivors 65, 283, 168, 210, 303 before and 311, 298, 253, 196, 299 now (median
+  42% to 60%). The old rule alone spans 65 to 303, so seed 1 was a low draw, not a shift to pin on this.
+- The same block in the sandbox (the screenshot's setting: its horde reaches the block and it routs, under either
+  rule): old rule, fire from 30 s by 700 to 760 men, routs at about 80 s with 545 left, 506 at 120 s; new rule, fire
+  by 300 to 600 while the ranks walk out, routs at about 95 s with 450 left, 396 at 120 s. A deep block is now worth
+  less in its first minute, as it should be: its rear ranks were firing through their own men.
+- In the browser (screenshots, sandbox, 997 in a block): at 01:30 the block is one thin line across the valley, a few
+  ranks deep, with men still walking out at its ends.
+- `npm run checks`: every lanes check passes (no wandering: 26 m at most, limit 31); catapults fails as on main.
+- Comment in `src/scenarios.js` (the firing line's stagger) corrected: it no longer makes lanes.

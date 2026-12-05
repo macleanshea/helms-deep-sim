@@ -102,7 +102,8 @@ function runPositions(map, def, g) {
 }
 
 // A platoon's firing line on open ground (see sim/platoon.js): between files, and between ranks. Each rank stands a
-// third of a file aside of the one before, so every man has a clear lane past the men in front (sim/posts.js).
+// third of a file aside of the one before, so the second and third ranks aim between the men in front (three ranks
+// fire on open ground, whatever the stagger: sim/posts.js).
 export const FILE = 1.6, RANK = 1.7;
 /** Soldiers who fight as a platoon: direct-fire foot. Mortars stay in their batteries, commanders alone. */
 export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !def.cmd && !(def.wdef && def.wdef.arc);
