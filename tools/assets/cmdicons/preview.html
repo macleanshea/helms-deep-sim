@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Command bar icons · options</title>
+<link rel="stylesheet" href="../../../css/style.css">
+<style>
+  html, body { overflow: auto; user-select: auto; }
+  body { padding: 28px 32px 60px; background: #2a2f2a radial-gradient(ellipse at 50% 30%, #4a4f3e, #15180f 70%); min-height: 100%; box-sizing: border-box; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.lead { color: var(--dim); margin: 0 0 22px; }
+  section { margin: 0 0 34px; }
+  h2 { font-size: 14px; margin: 0 0 4px; }
+  h2 small { color: var(--dim); font-weight: 400; margin-left: 8px; }
+  .bar { position: static; transform: none; display: inline-flex; margin-top: 10px; }
+  .cmd .pic { width: 40px; height: 40px; border-radius: 7px; object-fit: cover; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .cmd.scene { background-size: cover; background-position: center; border-color: rgba(255,255,255,.14); }
+  .cmd.scene::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.15) 0, rgba(0,0,0,0) 40%, rgba(0,0,0,.82) 100%); }
+  .cmd.scene > * { position: relative; }
+  .cmd.scene .name { margin-top: auto; text-shadow: 0 1px 2px #000; }
+  .cmd.scene .key { position: absolute; color: #fff; text-shadow: 0 1px 2px #000; }
+  .cmd.medallion .pic { border-radius: 50%; width: 42px; height: 42px; }
+  .cmd.missing { outline: 1px dashed var(--orc); }
+</style>
+</head>
+<body>
+<h1>Command bar icons · three painted options</h1>
+<p class="lead">Each row is the real command bar at its real size. Hover to see the button states.</p>
+<div id="rows"></div>
+<script type="module">
+const GROUPS = [
+  ['Fire', [['air', 'Air Strike', '1'], ['gunship', 'Gunships', '2'], ['fire', 'Target Artillery', 'T'], ['focus', 'Focus Fire', 'F']]],
+  ['Garrison', [['supply', 'Resupply', '3'], ['reinforce', 'Reinforce', '4'], ['retreat', 'Fall Back', 'R']]],
+  ['Overlays', [['zones', 'Artillery Range', 'Z'], ['ranges', 'Weapon Range', 'V'], ['losses', 'Losses', 'L']]],
+];
+const STYLES = [
+  ['scene', 'A · Scene', 'the painting fills the whole button, the name sits on a dark fade'],
+  ['medallion', 'B · Medallion', 'one subject on black, in a round badge where the line icon was'],
+  ['plate', 'C · Insignia plate', 'the subject as a painted badge on worn olive steel'],
+];
+const rows = document.getElementById('rows');
+for (const [style, title, note] of STYLES) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${title}<small>${note}</small></h2>`;
+  const bar = document.createElement('div'); bar.className = 'bar';
+  bar.style.cssText = 'display:inline-flex;gap:8px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.5)';
+  for (const [g, cmds] of GROUPS) {
+    const grp = document.createElement('div'); grp.className = 'cgroup';
+    grp.innerHTML = `<div class="cg-label">${g}</div>`;
+    const btns = document.createElement('div'); btns.className = 'cg-btns';
+    for (const [id, name, key] of cmds) {
+      const b = document.createElement('button'); b.className = `cmd ${style}`;
+      const src = `${style}/${id}.webp`;
+      b.innerHTML = style === 'scene'
+        ? `<span class="key">${key}</span><span class="name">${name}</span>`
+        : `<span class="key">${key}</span><img class="pic" src="${src}" alt=""><span class="name">${name}</span>`;
+      if (style === 'scene') b.style.backgroundImage = `url(${src})`;
+      const probe = new Image(); probe.onerror = () => b.classList.add('missing'); probe.src = src;
+      btns.append(b);
+    }
+    grp.append(btns); bar.append(grp);
+  }
+  sec.append(bar); rows.append(sec);
+}
+</script>
+</body>
+</html>

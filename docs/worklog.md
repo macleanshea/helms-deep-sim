@@ -6,10 +6,14 @@ from **Next**.
 
 ## Next
 
-**Command bar images (2026-12-05, asked by the owner, this branch `claude/project-thread-ielbv0`)**: three
-painted styles of the ten command bar icons are being generated in `tools/assets/cmdicons/` and shown on a
-preview page; the owner picks one before anything is wired into `src/ui/ui.js` (`ICONS`) and `css/style.css`
-(`.cmd`). Record in the last entry below.
+**Command bar images (2026-12-05, asked by the owner, branch `claude/project-thread-ielbv0`, pull request
+macleanshea/helms-deep-sim#23)**: blocked on the image API. The thread ran in the Default cloud environment,
+which reaches neither api.openai.com nor api.meshy.ai; the `helms-deep-sim` environment holds both keys. Next,
+in a session in that environment:
+1. `node tools/assets/cmdicons/generate.js` (30 images, 6 at a time; a re-run skips what is drawn).
+2. `npm start`, open `/tools/assets/cmdicons/preview.html`, screenshot it, show the owner the three rows.
+3. Commit the PNGs and WebPs; the owner picks a style; only then wire it into `ICONS` (`src/ui/ui.js`) and `.cmd`
+   (`css/style.css`), then `npm run golden`, `npm run checks`, and look at the bar in the browser.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -560,4 +564,13 @@ Ask: three options of painted images to replace the drawn SVG icons in the comma
 `src/ui/ui.js`: air, gunship, fire, focus, supply, reinforce, retreat, zones, ranges, losses), matching the
 painted portraits in `assets/units/`. Show the options before wiring any in.
 
-- Started: draft pull request opened; generation next.
+- Draft pull request macleanshea/helms-deep-sim#23.
+- Three styles, so the choice is about how a painting fits an 80×76 px button: **scene** (full-bleed painting
+  behind the name), **medallion** (one subject on black in a round badge where the line icon is), **plate** (the
+  subject as a painted insignia on worn olive steel). Prompts and subjects are in
+  `tools/assets/cmdicons/generate.js`; the style reference is `assets/units/howitzer.webp`, sent to gpt-image-2
+  images/edits as the concept sheets are.
+- `tools/assets/cmdicons/preview.html` draws the real bar (real CSS) once per style; a missing image shows a
+  dashed red outline.
+- Blocked: api.openai.com and api.meshy.ai are refused by this environment's proxy (403); the Vercel AI Gateway
+  image tool answered 401 for the team. Nothing generated, nothing billed.
