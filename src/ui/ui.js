@@ -338,7 +338,7 @@ export function buildUI(app, portraits) {
   addCmd('focus', 'Focus Fire', 'F', ICONS.focus, 'Drag a circle on the map. Every weapon in range fires there for 30 s.', () => app.armFocus());
   addGroup('Garrison');
   sup('supply'); sup('reinforce');
-  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'All infantry outside the Hornburg fall back into it. With troops selected, <b>R</b> pulls back only those.', () => app.retreat(false));
+  addCmd('retreat', 'Fall Back', 'R', ICONS.retreat, 'Pulls the selected troops back into the Hornburg. With none selected, all infantry outside it fall back.', () => app.retreat(true));
   addGroup('Overlays');
   addCmd('zones', 'Artillery Range', 'Z', ICONS.zones, 'Shows where each battery can fire.', () => app.toggleOverlay('zones'));
   addCmd('ranges', 'Weapon Range', 'V', ICONS.ranges, 'Shows range by weapon, for the selection or the whole garrison. Troops on a wall or high ground reach further.', () => app.toggleOverlay('ranges'));
@@ -563,7 +563,7 @@ export function buildUI(app, portraits) {
         [`${k('Right-click')} · ${k('X')}`, 'Move · halt'],
         [k('H'), 'Fire mode: at will, hold to 150 m, hold to 75 m, hold fire. Closer shots hit more often and save ammo.'],
         [k('M'), 'Auto or manual. On auto a platoon turns to face a flank, shifts along its wall, engages a foothold, and fetches ammo.'],
-        [`${k('R')} · ${k('Shift+R')}`, 'Selected troops fall back to the Hornburg · everyone falls back'],
+        [`${k('R')} · ${k('Shift+R')}`, 'The selection falls back to the Hornburg, or everyone with none · everyone falls back'],
         [`${k('Shift+6')}…${k('0')}`, 'Set a control group. Press its number to select it, twice to jump to it.'],
       ])}
       <h4>Support</h4>${rows([
