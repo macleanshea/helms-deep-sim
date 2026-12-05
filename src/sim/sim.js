@@ -224,6 +224,7 @@ export class Sim {
 
   /** Put a formation on the field. `atX` overrides where (late arrivals); returns how many found room. */
   _spawnGroup(g, atX, marching) {
+    const i0 = this.n;
     const pos = groupPositions(this.map, atX === undefined ? g : { ...g, x: atX }, true);
     const ti = U[g.type], d = UNITS[ti];
     const n = Math.min(g.count, pos.length / 2);
@@ -258,6 +259,8 @@ export class Sim {
       }
       if (part && !d.cmd) { this._formCompany(gid, list, 1, 0); this.gWaitT[gid] = !marching && g.delay > 0 ? g.delay : 0; }
     }
+    // (which men a formation of the setup became, for the setup screen: its reach is drawn round where they stand)
+    if (atX === undefined) (this.setupMen ||= new Map()).set(g, [i0, this.n]);
     return made;
   }
 

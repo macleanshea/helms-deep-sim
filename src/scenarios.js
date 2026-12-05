@@ -113,8 +113,8 @@ export const platoonable = (def) => def.team === DEF && def.cls === C.INF && !de
 export const placed = (def, g) => !!(g.lv && !g.lv.wall && !g.run) && platoonable(def);
 /**
  * ...on a line drawn with a drag of the placing tool: the men stand on that line, looking out from it. Put down with
- * a click (`g.block`) they stand in a block as vehicles do, squared to the valley and looking up it, whichever way
- * the horde lies: only on a wall does a formation follow an angle that is not the player's own.
+ * a click (`g.block`) they stand in a square block as vehicles do, squared to the valley and looking up it, whichever
+ * way the horde lies: only on a wall does a formation follow an angle that is not the player's own.
  */
 export const drawnLine = (def, g) => placed(def, g) && g.w > 0 && !g.block;
 const block = (def, g) => placed(def, g) && !drawnLine(def, g);
@@ -150,10 +150,11 @@ function linePositions(map, def, g) {
   return out;
 }
 
-// (a block of men who fight as a platoon is at most three ranks deep: a fourth has no line of fire past them, sim/posts.js)
+// (a block put down by hand has the vehicles' square shape; once the fight comes to them, the men in ranks with no line of
+// fire step out to find one, sim/posts.js. A lone man stands on the point clicked.)
 const colsFor = (g, sp, def) => {
   const sq = Math.max(1, Math.ceil(Math.sqrt(g.count * 1.8)));
-  if (def && block(def, g)) return Math.min(g.count, Math.max(sq, Math.ceil(g.count / 3))); // (and a lone man stands on the point clicked)
+  if (def && block(def, g)) return Math.min(g.count, sq);
   return g.w > 0 ? Math.max(1, Math.floor(g.w / sp) + 1) : sq;
 };
 

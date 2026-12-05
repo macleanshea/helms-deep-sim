@@ -746,16 +746,64 @@ function ring(c, x, y, z, r, rev = false) {
   return RP;
 }
 
-/** Reach of a unit's weapon from a spot: the outer ring, and the inner one it cannot fire inside. Height adds reach to direct fire. */
-function rangeRings(c, def, x, y, alpha) {
+/**
+ * The reach of a formation, lying flat at height z as the camera sees it: the outline round circles of radius r about
+ * every man in `pts` ([x, y, x, y, ...]). It is the convex outline: at a weapon's reach the gaps between men do not show.
+ * `inner`: instead the ground none of them can fire into, inside every man's minimum range (returns null if there is none).
+ * Returns what `ring` does.
+ */
+function reachRing(c, pts, z, r, inner = false) {
+  const m = pts.length >> 1;
+  if (m === 1) return ring(c, pts[0], pts[1], z, r);
+  let cx = 0, cy = 0;
+  for (let k = 0; k < m; k++) { cx += pts[k * 2]; cy += pts[k * 2 + 1]; }
+  cx /= m; cy /= m;
+  const n = r > 60 ? 72 : r > 12 ? 48 : 32, X = new Float64Array(n + 1), Y = new Float64Array(n + 1);
+  for (let q = 0; q <= n; q++) {
+    const a = (q / n) * 6.2832, ux = Math.cos(a), uy = Math.sin(a);
+    if (!inner) {
+      // the man furthest out this way, and his reach beyond him
+      let bs = -1e18, bx = cx, by = cy;
+      for (let k = 0; k < m; k++) { const s = pts[k * 2] * ux + pts[k * 2 + 1] * uy; if (s > bs) { bs = s; bx = pts[k * 2]; by = pts[k * 2 + 1]; } }
+      X[q] = bx + ux * r; Y[q] = by + uy * r;
+    } else {
+      // from the middle outward, as far as the nearest edge of anyone's minimum
+      let t = 1e18;
+      for (let k = 0; k < m; k++) {
+        const dx = pts[k * 2] - cx, dy = pts[k * 2 + 1] - cy, al = dx * ux + dy * uy, pp = dx * dx + dy * dy - al * al;
+        if (pp >= r * r) return null;
+        t = Math.min(t, al + Math.sqrt(r * r - pp));
+      }
+      if (t <= 0) return null;
+      X[q] = cx + ux * t; Y[q] = cy + uy * t;
+    }
+  }
+  let on = false, top = 1e9;
+  for (let q = 0; q <= n; q++) {
+    const s = toScreen(app.cam, vw, vh, X[q], Y[q], z, T4);
+    if (!s[2]) { on = false; continue; }
+    if (on) c.lineTo(s[0], s[1]); else { c.moveTo(s[0], s[1]); on = true; }
+    if (s[1] < top) top = s[1];
+  }
+  const p = toScreen(app.cam, vw, vh, cx, cy, z, T4);
+  RP[0] = p[0]; RP[1] = p[1]; RP[2] = p[2]; RP[3] = top < 1e8 ? Math.max(0, p[1] - top) : 0;
+  return RP;
+}
+
+/**
+ * Reach of a unit's weapon: the outer ring, and the inner one it cannot fire inside. Height adds reach to direct fire.
+ * `pts` ([x, y, ...]): where the men of the formation stand; the rings are drawn round all of them, not round (x, y).
+ */
+function rangeRings(c, def, x, y, alpha, pts = null) {
   const z0 = heightAt(x, y) + 0.3;
+  const rr = (r, inner) => (pts && pts.length > 2 ? reachRing(c, pts, z0, r, inner) : ring(c, x, y, z0, r));
   const label = (p, r, txt, col) => { c.font = `600 10px ${FONT}`; c.textAlign = 'center'; c.fillStyle = `rgba(${col},${alpha})`; c.fillText(txt, p[0], p[1] - p[3] - 5); };
   // commanders and captains: how far their steadying presence carries
   if (def.aura) {
     const col = '240,179,74';
     c.strokeStyle = `rgba(${col},${alpha * 0.8})`; c.lineWidth = 1.2; c.setLineDash([2, 5]);
     const reach = Math.round(def.aura * (def.team === ORC ? CAPTAIN_REACH : 1));
-    c.beginPath(); const p = ring(c, x, y, z0, reach); c.stroke(); c.setLineDash([]);
+    c.beginPath(); const p = rr(reach); c.stroke(); c.setLineDash([]);
     label(p, reach, `Steadies ${reach} m`, col);
   }
   // (a mine's ring is its blast: it has no reach of its own)
@@ -767,13 +815,13 @@ function rangeRings(c, def, x, y, alpha) {
   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
   if (w.range * k < 1500) {
     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
-    c.beginPath(); const p = ring(c, x, y, z0, w.range * k); c.stroke(); c.setLineDash([]);
+    c.beginPath(); const p = rr(w.range * k); c.stroke(); c.setLineDash([]);
     label(p, w.range * k, w.supply ? `Re-arms ${SUPPLY_R} m` : `${w.range < 10 ? w.range : Math.round(w.range * k)} m${Math.round(w.range * k) > w.range ? (onWall ? ' from the wall' : ' from high ground') : ''}`, col);
   }
   if (w.min > 0) {
-    c.strokeStyle = `rgba(${col},${alpha * 0.6})`; c.lineWidth = 1; c.beginPath(); const p = ring(c, x, y, z0, w.min); c.stroke();
+    c.strokeStyle = `rgba(${col},${alpha * 0.6})`; c.lineWidth = 1; c.beginPath(); const p = rr(w.min, true); c.stroke();
     // a gun whose reach covers the whole map has only its minimum ring to show
-    if (w.range * k >= 1500) label(p, w.min, `Map-wide · ${w.min} m minimum`, col);
+    if (p && w.range * k >= 1500) label(p, w.min, `Map-wide · ${w.min} m minimum`, col);
   }
 }
 // ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
@@ -922,6 +970,12 @@ function drawBreaches(c) {
   }
 }
 
+/** Where the men of setup formation g stand in the preview ([x, y, ...]), or where its layout puts them. */
+function menOf(g) {
+  const sim = app.sim, r = sim && sim.setupMen && sim.setupMen.get(g), out = [];
+  if (r) for (let i = r[0]; i < r[1]; i++) if (sim.alive[i]) out.push(sim.x[i], sim.y[i]);
+  return out.length ? out : groupPositions(map, g, true);
+}
 function drawOverlay(dtReal) {
   const c = octx, z = app.cam.zoom, sim = app.sim, m = app.mouse;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -968,10 +1022,10 @@ function drawOverlay(dtReal) {
       c.fillStyle = `rgba(${sel ? '240,179,74' : col},${sel ? 0.14 : hov ? 0.1 : 0.015})`;
       c.fill(); c.stroke();
       if (sel) {
-        // (the rings are drawn round where the units stand, which is not always the middle of the width they were given)
+        // (the rings are drawn round where its men stand in the preview: see menOf)
         let rx = g.x, ry = g.y;
         if (!g.run) { const e = groupExtent(g), ma = (e.a0 + e.a1) / 2, mp = (e.p0 + e.p1) / 2; rx += ux * ma - uy * mp; ry += uy * ma + ux * mp; }
-        rangeRings(c, UNITS[U[g.type]], rx, ry, 0.8);
+        rangeRings(c, UNITS[U[g.type]], rx, ry, 0.8, menOf(g));
       }
       if (sel || hov) {
         const d = UNITS[U[g.type]];
@@ -1013,7 +1067,7 @@ function drawOverlay(dtReal) {
         for (let k = 0; k <= 32; k++) { const w = wallPoint(map, r.wall, r.a + ((r.b - r.a) * k) / 32), p = S(w.x + w.nx * (half - 0.3), w.y + w.ny * (half - 0.3), top + 0.2); if (k) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }
         c.stroke();
       }
-      rangeRings(c, def, g.x, g.y, 0.85);
+      rangeRings(c, def, g.x, g.y, 0.85, pos.length > n * 2 ? pos.slice(0, n * 2) : pos);
       c.font = `600 12px ${FONT}`; c.textAlign = 'left';
       c.fillStyle = n ? '#fff' : '#ff8b73';
       // requisition points are only spelled out once the order of battle is opened up (Edit garrison)
