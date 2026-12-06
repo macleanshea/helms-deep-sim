@@ -465,7 +465,7 @@ export function createTutorial(app, ui) {
           id: 'score', title: 'How a challenge is scored',
           target: () => (reportOpen() && modal.querySelector('.scorebox') ? '#modal .scorebox' : null),
           body: 'A win scores for victory, defenders alive, the gate intact, the wall held, requisition unspent and a rout before dawn. A loss scores for time held and attackers killed.',
-          keys: () => [...MEDALS.map((m, i) => [m.name, i < MEDALS.length - 1 ? `A win of ${fmt(m.min)} pts or more` : 'Any other win']), ['Best', 'Kept for each challenge, in the scenario list']],
+          keys: () => [...MEDALS.map((m, i) => [m.name, i < MEDALS.length - 1 ? `A win of ${fmt(m.min)} pts or more` : 'Any other win']), ['Best', 'Kept in the scenario list']],
         },
         {
           id: 'modes', title: 'Challenge and sandbox', wide: true, noSpot: true,
