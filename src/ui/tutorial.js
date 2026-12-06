@@ -19,6 +19,7 @@
 //            It must not already be true when the step opens: test for a change from the snapshot.
 //   checks   [[label, keys, (s) => bool]]: rows ticked off as the player does each part (a step that asks for several things)
 //   keys     [[keys, what]]: rows of keys shown under the body (or a function returning them)
+//   must: true marks an action step the rest depends on: "Skip step" then does it (showMe) instead of passing over it
 //   showMe(s) does the step for the player: offered as "Show me" after SHOW_ME_AFTER seconds on a step with `done`
 //   hold     the battle waits while the card is up (main.js reads holds() where it decides whether the battle runs)
 //   start    { alert: RegExp, at: seconds, when() }: the step waits, its card hidden, until one of them comes: a toast or
@@ -217,7 +218,7 @@ export function createTutorial(app, ui) {
         },
         {
           id: 'home', title: 'Reset the view', target: null,
-          body: `Press ${kbd('Home')} to bring the whole field back into view.`,
+          body: `Press ${kbd('Home')} to bring the whole field back into view. On a keyboard without it, press ${kbd('Fn')} ${kbd('←')}.`,
           enter: () => ({ home: seen.home }),
           done: (s) => seen.home > s.home,
           showMe: () => app.homeView(),
@@ -303,6 +304,7 @@ export function createTutorial(app, ui) {
         },
         {
           id: 'begin', title: 'Begin the battle', target: '#btnBegin',
+          must: true, // (the battle lessons need the battle: Skip step begins it)
           body: 'Press Begin battle when the garrison is ready. Hold the wall until dawn to win.',
           done: () => app.mode === 'battle',
           showMe: () => {
@@ -595,8 +597,11 @@ export function createTutorial(app, ui) {
     const prev = g > 0 ? LESSONS[ALL[g - 1].li] : null;
     btnBack.hidden = !prev || prev.phase !== lesson.phase;
     btnSkip.hidden = !!st.alt;
-    btnNext.textContent = st.next || 'Next';
-    btnNext.hidden = !!st.done && !doneSteps.has(st);
+    // a step that waits for an action can always be passed over: a keyboard may lack the key, or a mouse the button
+    const acting = !!st.done && !doneSteps.has(st);
+    btnNext.textContent = acting ? 'Skip step' : st.next || 'Next';
+    btnNext.classList.toggle('primary', !acting);
+    btnNext.hidden = false;
     btnAlt.hidden = !st.alt;
     btnAlt.textContent = st.alt ? st.alt[0] : '';
     btnShow.hidden = true;
@@ -737,7 +742,17 @@ export function createTutorial(app, ui) {
 
   // ---------------------------------------------------------------------- buttons
   const press = (b, f) => b.addEventListener('click', () => { b.blur(); f(); }); // (blurred: Enter is a hotkey, and on a focused button it would also click it)
-  const next = () => { if (!step) return; if (step.onNext) step.onNext(); else advance(); };
+  const next = () => {
+    if (!step) return;
+    if (step.done && !doneSteps.has(step)) { skipStep(); return; }
+    if (step.onNext) step.onNext(); else advance();
+  };
+  /** "Skip step": pass over a step that waits for an action. A step the rest depends on (`must`) is done for the player instead. */
+  function skipStep() {
+    if (step.must && step.showMe) { step.showMe(snap); return; }
+    if (app.tool) { if (app.mode === 'setup') app.selectPlaceTool(null); else { app.tool = null; ui.hint(null); } }
+    advance();
+  }
   press(btnNext, next);
   press(btnAlt, () => { if (step && step.alt) step.alt[1](); });
   press(btnBack, back);

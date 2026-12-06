@@ -1170,3 +1170,11 @@ of 50%), as before this work; "keep" passed this run.
 
 *Preview* (22c5362, built and ready): https://helms-deep-5nzpyl86z-macleanshea.vercel.app. The pull request is marked
 ready.
+
+**Owner, 2026-12-06: "My keyboard doesn't have a 'home' button so I get stuck in the tutorial ... allow steps to be
+skipped where this may happen."** Every step that waits for an action now shows "Skip step" where a Next step shows
+Next (`render` and `next` in `src/ui/tutorial.js`): it puts away an armed tool and moves on. A step the rest depends on
+is marked `must: true` and is done for the player instead (only "Begin the battle"). "Show me" still appears after
+20 s. The Home step also names Fn ← for a keyboard without the key. Seen in the browser: Skip step on steps 2 to 9,
+12, 13, 15 and 16, the battle beginning from step 12. `npm run uicheck`: 21 of 21. No simulation change, so golden
+was not rerun.
