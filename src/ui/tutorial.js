@@ -6,28 +6,39 @@
 //
 // A step is data:
 //   id       unique name (tools/uicheck.js reports it)
-//   title    the card's heading; body: at most two short sentences (HTML: <kbd>, <b>)
-//   target   what the card points at: a CSS selector, an element, a map point { x, y } (world meters; projected each frame
-//            with app.project and ringed; `keep: [{ x, y }, ...]` adds map points the card must stay clear of, such as the
-//            length of wall a drag is asked for), null (no pointer), or a function returning any of these (read every frame)
+//   title    the card's heading; body: at most two short sentences (HTML: <kbd>, <b>; or a function returning it, read as
+//            the step opens); html(): more under the body (a table); wide: a wider card
+//   target   what the card points at: a CSS selector, an element, a list of selectors (spotlit together), a map point
+//            { x, y, z? } (world meters; projected each frame with app.project and ringed; `keep: [{ x, y }, ...]` adds map
+//            points the card must stay clear of, such as the length of wall a drag is asked for), null (no pointer), or a
+//            function returning any of these (read every frame)
+//   noSpot   the card goes beside the target without spotlighting it (a dialog the card explains around)
 //   enter()  called as the step opens; returns a snapshot of the game's state that `done` and `watch` compare with
 //   watch(s) called every frame while the step is open, before `done` (to follow something over time, e.g. the camera)
 //   done(s)  a test of the game's state, polled every frame: the step ends when it is true. Without it the step ends on Next.
 //            It must not already be true when the step opens: test for a change from the snapshot.
 //   checks   [[label, keys, (s) => bool]]: rows ticked off as the player does each part (a step that asks for several things)
-//   keys     [[keys, what]]: rows of keys shown under the body
+//   keys     [[keys, what]]: rows of keys shown under the body (or a function returning them)
 //   showMe(s) does the step for the player: offered as "Show me" after SHOW_ME_AFTER seconds on a step with `done`
 //   hold     the battle waits while the card is up (main.js reads holds() where it decides whether the battle runs)
-//   start    { alert: RegExp, at: seconds }: the step waits, its card hidden, until a toast or alert whose text matches (or
-//            the battle clock reaching `at`, whichever comes first) opens it. For battle lessons.
-//   next     the label of the Next button (default "Next")
+//   start    { alert: RegExp, at: seconds, when() }: the step waits, its card hidden, until one of them comes: a toast or
+//            alert of this battle whose text matches (also one before the step was reached), the battle clock reaching `at`,
+//            or `when()` turning true. For the battle lessons: the clock is the fallback that makes sure the step comes.
+//   skip()   tested as the step would show: true passes over it (what it asks for is not there: the reserve is dead, there
+//            are no mortars, the battle was ended before its report)
+//   next     the label of the Next button (default "Next"); onNext() replaces going on to the next step (the last step's
+//            choices); alt: [label, fn], a second button beside Next
 //
-// The battle lessons hook in at BATTLE: when the battle begins, the tutorial goes on to the first lesson whose phase is
-// 'battle'; with none built yet it shows the closing card below. Progress is kept per lesson in localStorage.
+// Phases: 'setup' lessons run while the garrison is placed, 'battle' lessons in the battle, and the 'after' lesson once it
+// is over (its first step waits for the report) or over the setup screen. When the battle begins, the tutorial goes on to
+// the first battle lesson; when it ends (dawn, a rout, the garrison lost, or End battle), the battle steps left are passed
+// over and the 'after' lesson begins. Progress is kept per lesson in localStorage.
 
-import { UNITS, U, DEF, C } from '../config.js';
+import { UNITS, U, DEF, ORC, C } from '../config.js';
 import { makeGroup, wallPoint, wallRunLength, forceCost } from '../scenarios.js';
 import { LAYOUT } from '../layout.js';
+import { MEDALS } from '../score.js';
+import { fmt } from './ui.js';
 
 const STORE = 'hd-tutorial-v1';
 const SHOW_ME_AFTER = 20; // seconds on an action step before "Show me" is offered
@@ -40,15 +51,40 @@ export function createTutorial(app, ui) {
   const root = $('tutorial'), spot = root.querySelector('.spot'), ring = root.querySelector('.tut-ring'), card = root.querySelector('.tut-card');
   const arrow = card.querySelector('.arrow'), elLesson = card.querySelector('.tut-lesson'), elCount = card.querySelector('.tut-count');
   const elTitle = card.querySelector('.tut-title'), elText = card.querySelector('.tut-text'), elChecks = card.querySelector('.tut-checks'), elKeys = card.querySelector('.tut-keys');
-  const btnSkip = card.querySelector('.tut-skip'), btnShow = card.querySelector('.tut-show'), btnBack = card.querySelector('.tut-back'), btnNext = card.querySelector('.tut-next');
+  const btnSkip = card.querySelector('.tut-skip'), btnShow = card.querySelector('.tut-show'), btnBack = card.querySelector('.tut-back'), btnNext = card.querySelector('.tut-next'), btnAlt = card.querySelector('.tut-alt');
+  const elExtra = document.createElement('div'); elExtra.className = 'tut-extra'; elText.after(elExtra);
+  const modal = $('modal');
 
   // ------------------------------------------------------------------ what the steps watch
-  const seen = { home: 0 }; // things that leave no trace in the game's state: counted as they happen
+  const seen = { home: 0, jump: 0 }; // things that leave no trace in the game's state: counted as they happen
   const homeView = app.homeView;
   app.homeView = () => { seen.home++; homeView(); };
-  const toasts = []; // every toast's text, with the battle clock: for steps started by an alert
+  const jumpTo = app.jumpTo; // (G, and a click on an alert in the feed, go to where it happened)
+  app.jumpTo = (x, y) => { seen.jump++; jumpTo(x, y); };
+  const toasts = []; // every toast's text, numbered, with the battle clock and the place: for steps started by an alert
+  let toastN = 0, battleMark = 0, battleSim = null;
   const toast = ui.toast;
-  ui.toast = (text, cls, loc) => { toasts.push({ text: String(text), t: app.sim ? app.sim.time : 0, loc }); if (toasts.length > 40) toasts.shift(); return toast(text, cls, loc); };
+  ui.toast = (text, cls, loc) => { toasts.push({ n: ++toastN, text: String(text), t: app.sim ? app.sim.time : 0, loc }); if (toasts.length > 60) toasts.shift(); return toast(text, cls, loc); };
+  /** The latest alert of this battle whose text matches. */
+  const lastAlert = (re) => { for (let k = toasts.length - 1; k >= 0 && toasts[k].n > battleMark; k--) if (re.test(toasts[k].text)) return toasts[k]; return null; };
+
+  // the player's orders in the battle under way, counted: the sim's own methods, wrapped for each new battle (they do what
+  // they did; the counts are all that is added). The sim's own moves (auto platoons) pass `auto` and are not counted.
+  const did = { move: 0, moveIds: [], stance: 0, auto: 0, support: 0, fire: 0, focus: 0 };
+  let wrapped = null;
+  function watchSim() {
+    const sim = app.sim;
+    if (!sim || wrapped === sim) return;
+    wrapped = sim;
+    const wrap = (name, after) => { const f = sim[name]; sim[name] = function (...a) { const r = f.apply(this, a); after(r, a); return r; }; };
+    wrap('orderMove', (r, a) => { if (r && !a[5]) { did.move++; did.moveIds = a[0]; } });
+    wrap('setStance', () => { did.stance++; });
+    wrap('setAuto', () => { did.auto++; });
+    wrap('callSupport', (r) => { if (r) did.support++; });
+    wrap('setArtyTarget', (r) => { if (r) did.fire++; });
+    wrap('setFocus', () => { did.focus++; });
+  }
+  const counts = () => ({ ...did, jump: seen.jump });
 
   const defGroups = () => app.setup.groups.filter((g) => g.team === DEF);
   const snapGroups = () => ({ groups: new Set(app.setup.groups), pose: new Map(app.setup.groups.map((g) => [g, pose(g)])) });
@@ -79,6 +115,65 @@ export function createTutorial(app, ui) {
   };
   const defendersTab = () => { const t = document.querySelector('#teamTabs .tab.def'); if (t && !t.classList.contains('active')) t.click(); };
   const putAway = () => { if (app.tool && app.mode === 'setup') app.selectPlaceTool(null); else if (app.tool) { app.tool = null; ui.hint(null); } };
+
+  // ------------------------------------------------------------- what the battle steps point at
+  const battle = () => app.mode === 'battle' && !!app.sim && !app.sim.result;
+  /** The issued reserve platoon below the wall (the rifle formation placed nearest its post), as a platoon of the battle. */
+  let reserveSim = null, reserveG = -1;
+  function reserveIds() {
+    const sim = app.sim;
+    if (!sim || app.mode !== 'battle') return [];
+    if (reserveSim !== sim) {
+      reserveSim = sim; reserveG = -1;
+      let best = null, bd = 60;
+      for (const g of app.setup.groups) if (g.team === DEF && g.type === 'rifle' && !g.run) { const d = Math.hypot(g.x - PO.reserve[0], g.y - PO.reserve[1]); if (d < bd) { bd = d; best = g; } }
+      const men = best && sim.setupMen && sim.setupMen.get(best);
+      if (men) { const n = new Map(); for (let i = men[0]; i < men[1]; i++) n.set(sim.grp[i], (n.get(sim.grp[i]) || 0) + 1); let m = 0; for (const [g, c] of n) if (c > m) { m = c; reserveG = g; } }
+    }
+    const out = [];
+    if (reserveG >= 0) for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === DEF && sim.grp[i] === reserveG) out.push(i);
+    return out;
+  }
+  /** Where a list of men stand, on average (for a ring on the map). */
+  const middle = (ids) => { const sim = app.sim; if (!ids.length) return null; let x = 0, y = 0, z = 0; for (const i of ids) { x += sim.x[i]; y += sim.y[i]; z += sim.unitZ(i); } return { x: x / ids.length, y: y / ids.length, z: z / ids.length }; };
+  /** A platoon to select for Show me: the reserve, or the largest platoon of riflemen not on a wall. */
+  function somePlatoon() {
+    const r = reserveIds();
+    if (r.length) return r;
+    const sim = app.sim, by = new Map();
+    for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === DEF && UNITS[sim.type[i]].cls === C.INF && UNITS[sim.type[i]].speed && !sim.el[i]) (by.get(sim.grp[i]) || by.set(sim.grp[i], []).get(sim.grp[i])).push(i);
+    let best = [];
+    for (const ids of by.values()) if (ids.length > best.length) best = ids;
+    return best;
+  }
+  const select = (ids) => { app.selection = ids; ui.updateHud(); };
+  /** The point of the Deeping Wall's walk nearest x,y (where a platoon sent there lines the parapet). */
+  function walkNear(x, y) {
+    let best = null, bd = 1e18;
+    for (let k = 0; k <= 200; k++) { const p = wallPoint(map, 0, k / 200); if (map.seg[map.cellOf(p.x, p.y)] < 0) continue; const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = { x: p.x, y: p.y }; } }
+    return best;
+  }
+  /** Where the ladders went up last (on the walk), or the middle of the wall. */
+  const ladderWalk = () => { const a = lastAlert(/^Ladders up/); return a && a.loc ? walkNear(a.loc.x, a.loc.y) : walkNear(wallMid(0.5).x, wallMid(0.5).y); };
+  /** The thickest knot of attackers out in front of the wall (`ok` filters the places), for Show me to aim at. */
+  function hordeSpot(ok = () => true) {
+    const sim = app.sim, pts = [];
+    for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === ORC) { const d = sim._fortDist(sim.x[i], sim.y[i]); if (d > 60 && d < 320) pts.push([sim.x[i], sim.y[i]]); }
+    const step = Math.max(1, Math.floor(pts.length / 300));
+    let best = null, bn = 0;
+    for (let k = 0; k < pts.length; k += step) {
+      const p = pts[k]; if (!ok(p[0], p[1])) continue;
+      let n = 0; for (let q = 0; q < pts.length; q += step) if ((pts[q][0] - p[0]) ** 2 + (pts[q][1] - p[1]) ** 2 < 900) n++;
+      if (n > bn) { bn = n; best = { x: p[0], y: p[1] }; }
+    }
+    return best;
+  }
+  const ram = () => { const sim = app.sim; for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.team[i] === ORC && sim.type[i] === U.ram) return { x: sim.x[i], y: sim.y[i], z: sim.unitZ(i) }; return null; };
+  const gate = () => { const g = app.sim.segs[map.GATE]; return { x: g.x, y: g.y }; };
+  const liveArty = () => !!app.sim && app.sim.arty.some((a) => a.n > 0);
+  const reportOpen = () => !modal.hidden && !!modal.querySelector('[aria-label="Battle report"]');
+  const won = () => !!(app.sim && app.sim.result && app.sim.result.win);
+  let endSim = null, endedAt = 0; // (when the battle under way ended: the report's step waits a moment for the report)
 
   // ------------------------------------------------------------------------------ lessons
   const LESSONS = [
@@ -210,17 +305,181 @@ export function createTutorial(app, ui) {
         },
       ],
     },
-    // Piece 4 adds the battle lessons here, with phase: 'battle' (see the head of this file and docs/worklog.md).
+    {
+      key: 'lesson-4', name: 'Command the battle', phase: 'battle',
+      // (jumped here: the battle of lesson 3, with the garrison lesson 2 would have added)
+      prepare: (jumped) => { if (jumped) startTutorialBattle(); },
+      steps: [
+        {
+          id: 'speed', title: 'Pause and speed', target: '#speedCtl', hold: true,
+          body: 'The battle waits while a card like this one is up. Pause it, resume it and change its speed yourself.',
+          enter: () => ({ sp0: app.speed, p: false, r: false, sp: false }),
+          watch: (s) => { if (app.paused) s.p = true; if (s.p && !app.paused) s.r = true; if (app.speed !== s.sp0) s.sp = true; },
+          checks: [
+            ['Pause', kbd('Space'), (s) => s.p],
+            ['Resume', kbd('Space'), (s) => s.r],
+            ['Speed', `${kbd('−')} ${kbd('+')} or a button`, (s) => s.sp],
+          ],
+          done: (s) => s.p && s.r && s.sp,
+          showMe: (s) => { app.setSpeed(0); app.setSpeed(0); app.setSpeed(2); s.p = s.r = true; },
+        },
+        {
+          id: 'night', title: 'Hold until dawn', target: ['#topbar .clock', '#orcForce'], hold: true,
+          body: 'The bars count each side. Hold until dawn, under the clock, or wear the Attackers bar down to its white mark and the horde routs.',
+        },
+        {
+          id: 'select', title: 'Select and move', hold: true,
+          body: 'Click a soldier to select his platoon, then right-click the ground to send it there. The reserve below the wall is ringed.',
+          target: () => middle(reserveIds()),
+          enter: counts,
+          checks: [
+            ['Select', kbd('Click'), (s) => app.selection.length > 0 || did.move > s.move],
+            ['Move', kbd('Right-click'), (s) => did.move > s.move],
+          ],
+          done: (s) => did.move > s.move,
+          showMe: () => {
+            const ids = somePlatoon(), m = middle(ids);
+            select(ids);
+            if (m) for (const [dx, dy] of [[0, 14], [0, -14], [14, 0], [-14, 0]]) if (app.sim.orderMove(ids, m.x + dx, m.y + dy)) return;
+            did.move++; // (nowhere to go: the step still ends)
+          },
+        },
+        {
+          id: 'stance', title: 'Fire mode', hold: true,
+          body: () => `Press ${kbd('H')} to change the selection’s fire mode: ${app.stances.map((q) => q.toLowerCase()).join(', ')}. Closer shots hit more often and save ammo.`,
+          target: () => (app.selection.length ? '#selinfo' : null),
+          enter: counts,
+          checks: [
+            ['Select', kbd('Click'), () => app.selection.length > 0],
+            ['Fire mode', kbd('H'), (s) => did.stance > s.stance],
+          ],
+          done: (s) => did.stance > s.stance,
+          showMe: () => { if (!app.selection.length) select(somePlatoon()); app.cycleStance(); if (!app.selection.length) did.stance++; },
+        },
+        {
+          id: 'auto', title: 'Auto or manual', hold: true,
+          body: () => (app.settings.autoMove
+            ? `Platoons start on auto here: they face a flank, shift along the wall, engage a foothold and fetch ammo. Press ${kbd('M')} to put the selection on manual.`
+            : `Platoons start on manual and hold until ordered. Press ${kbd('M')} for auto: they face a flank, shift along the wall, engage a foothold and fetch ammo.`),
+          target: () => (app.selection.length ? '#selinfo' : null),
+          enter: counts,
+          checks: [
+            ['Select', kbd('Click'), () => app.selection.length > 0],
+            ['Auto', kbd('M'), (s) => did.auto > s.auto],
+          ],
+          done: (s) => did.auto > s.auto,
+          showMe: () => { if (!app.selection.length) select(somePlatoon()); app.toggleAuto(); if (!app.selection.length) did.auto++; },
+        },
+        {
+          // (the battle runs until the ladders go up; with a strong garrison they may not come before the clock's fallback)
+          id: 'alert', title: 'Jump to an alert', hold: true, target: '#feed', start: { alert: /^Ladders up/, at: 300 },
+          body: () => (lastAlert(/^Ladders up/)
+            ? `Ladders are up: the horde is climbing the wall. Press ${kbd('G')} to jump to the latest alert, or click it in the feed.`
+            : `Alerts in the feed say what the horde is doing. Press ${kbd('G')} to jump to the latest one, or click it in the feed.`),
+          enter: counts,
+          done: (s) => seen.jump > s.jump,
+          showMe: () => { if (app.alerts.length) app.jumpAlert(); else seen.jump++; },
+        },
+        {
+          id: 'reserve', title: 'Send the reserve', hold: true,
+          body: 'Select the reserve below the wall, ringed, and right-click the wall walk where the ladders are. It lines the parapet there.',
+          skip: () => !reserveIds().length,
+          target: () => { const m = middle(reserveIds()); return m && { ...m, keep: [ladderWalk()] }; },
+          enter: counts,
+          done: (s) => { if (did.move <= s.move) return false; const r = new Set(reserveIds()); return did.moveIds.some((i) => r.has(i)); },
+          showMe: () => {
+            const ids = reserveIds(), w = ladderWalk(), c = walkNear(wallMid(0.5).x, wallMid(0.5).y);
+            select(ids);
+            if (!(w && app.sim.orderMove(ids, w.x, w.y)) && !(c && app.sim.orderMove(ids, c.x, c.y))) { did.move++; did.moveIds = ids; }
+          },
+        },
+      ],
+    },
+    {
+      key: 'lesson-5', name: 'Support and artillery', phase: 'battle',
+      // (jumped here: the same battle, run on to the second wave)
+      prepare: (jumped) => { if (jumped) { startTutorialBattle(); runTo(156); } },
+      steps: [
+        {
+          id: 'support', title: 'Call support', target: '#cmdbar', hold: true, start: { alert: /^Wave 2 /, at: 155 },
+          body: `Command points pay for support and build up through the night. Press ${kbd('1')}–${kbd('4')} or click a support button, then click a target.`,
+          skip: () => !Object.keys(app.sim.support).some((k) => app.sim.affordSupport(k)),
+          enter: counts,
+          done: (s) => did.support > s.support,
+          showMe: () => {
+            const sim = app.sim, p = hordeSpot();
+            if (p && sim.canSupport('air') && sim.callSupport('air', p.x, p.y)) return;
+            for (const k of ['supply', 'gunship', 'reinforce']) if (sim.canSupport(k) && sim.callSupport(k, CACHE.x, CACHE.y)) return;
+            did.support++; // (nothing could be called: the step still ends)
+          },
+        },
+        {
+          id: 'artillery', title: 'Aim the mortars', target: '#cmdbar [data-cmd="fire"]', hold: true,
+          body: `Mortars fire on their own at what they can see. Press ${kbd('T')}, then click the map to aim every battery in range there.`,
+          skip: () => !liveArty(),
+          enter: counts,
+          done: (s) => did.fire > s.fire,
+          showMe: () => {
+            const sim = app.sim, p = hordeSpot((x, y) => sim.arty.some((a) => a.n && sim.artyReach(a, x, y)));
+            app.armFireMission(null);
+            if (!(p && sim.setArtyTarget(null, p.x, p.y, 24))) did.fire++;
+            app.tool = null; ui.hint(null); sim.updateArtillery(); ui.updateHud();
+          },
+        },
+        {
+          id: 'focus', title: 'Focus Fire on the ram', hold: true, start: { alert: /^Battering ram on the causeway/, at: 445 },
+          body: () => (ram()
+            ? `The ram is ringed. Press ${kbd('F')} and drag a circle over it: every weapon in range fires there for 30 s.`
+            : `Press ${kbd('F')} and drag a circle over the attackers at the gate: every weapon in range fires there for 30 s.`),
+          target: () => ram() || gate(),
+          enter: counts,
+          done: (s) => did.focus > s.focus,
+          showMe: () => { const p = ram() || gate(); putAway(); app.sim.setFocus(p.x, p.y, 30); ui.updateHud(); },
+        },
+      ],
+    },
+    {
+      key: 'lesson-6', name: 'After the battle', phase: 'after',
+      // (jumped here from the picker: the cards show over the setup screen, without a report)
+      prepare: (jumped) => { if (jumped && app.presetKey !== 'tutorial') { app.loadPreset('tutorial', false, true); app.homeView(); } },
+      steps: [
+        {
+          id: 'report', title: 'The battle report', start: { when: () => app.mode !== 'battle' || (!!app.sim.result && (reportOpen() || performance.now() - endedAt > 5000)) },
+          skip: () => app.mode !== 'battle',
+          target: () => (reportOpen() ? '#modal .stats' : '#btnResult'),
+          body: () => (won()
+            ? 'The report shows how the night went: the score, the kills by weapon and the garrison’s losses.'
+            : 'The garrison was lost this time. The report shows how the night went: the score, the kills by weapon and your losses.'),
+        },
+        {
+          id: 'score', title: 'How a challenge is scored',
+          target: () => (reportOpen() && modal.querySelector('.scorebox') ? '#modal .scorebox' : null),
+          body: 'A win scores for victory, defenders alive, the gate intact, the wall held, requisition unspent and routing the horde before dawn. A loss scores for time held and attackers killed, and earns no medal.',
+          keys: () => [...MEDALS.map((m, i) => [m.name, i < MEDALS.length - 1 ? `${fmt(m.min)} pts or more` : 'Any other win']), ['Best', 'Kept for each challenge, in the scenario list']],
+        },
+        {
+          id: 'modes', title: 'Challenge and sandbox', wide: true, noSpot: true,
+          target: () => (reportOpen() ? '#modal .dialog' : null),
+          body: 'Both play the same battle, under different rules.',
+          html: () => ui.modeTable(),
+        },
+        {
+          id: 'kinds', title: 'Two kinds of challenge', noSpot: true,
+          target: () => (reportOpen() ? '#modal .dialog' : null),
+          body: 'Some challenges issue the garrison, placed and ready to command. In a Build challenge, choosing and placing the garrison within the requisition is the challenge.',
+        },
+        {
+          id: 'next', title: 'Where next', noSpot: true,
+          target: () => (reportOpen() ? '#modal .dialog' : null),
+          body: () => (app.sim && app.sim.result && !won()
+            ? 'First Night is the first challenge: a short night, with the garrison issued. To fight this night again, pick Command the battle in the lesson list.'
+            : 'First Night is the first challenge: a short night, with the garrison issued. The sandbox lets you build both armies and set the rules.'),
+          next: 'Play First Night', onNext: () => { complete(); app.enterMode('challenge', 'first-night'); },
+          alt: ['Open the sandbox', () => { complete(); app.enterMode('sandbox'); }],
+        },
+      ],
+    },
   ];
-  // Shown when the battle begins and no battle lesson follows: the battle lessons are still to be written.
-  const BATTLE = {
-    key: 'battle', name: 'The battle', phase: 'battle', closing: true,
-    steps: [{
-      id: 'closing', title: 'Hold until dawn', hold: true, next: 'Finish',
-      body: 'Lessons on commanding the battle are coming soon. Until then, these are the basics.',
-      keys: [[kbd('Space'), 'Pause or resume'], [kbd('Click'), 'Select a platoon'], [kbd('Right-click'), 'Move the selected platoon'], [kbd('?'), 'All the controls']],
-    }],
-  };
 
   // the camera's demonstration for Show me: zoom in, pan across, turn
   function animate(s) {
@@ -237,73 +496,102 @@ export function createTutorial(app, ui) {
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(progress)); } catch { /* private mode */ } };
   const ALL = LESSONS.flatMap((l, li) => l.steps.map((st, si) => ({ li, si, st })));
   const TOTAL = ALL.length;
+  /** The last step's choice: every lesson counts as done. */
+  function complete() { for (const l of LESSONS) progress.done[l.key] = true; save(); }
+
+  /** The tutorial's battle, begun from the picker: the scenario with the garrison lesson 2 would have added. */
+  function startTutorialBattle() {
+    if (app.mode === 'battle') app.backToSetup();
+    app.loadPreset('tutorial', false, true, 'ref'); app.homeView();
+    app.startBattle();
+  }
+  /** Run the battle on to `t` seconds at once (lesson 5 from the picker). What it reported on the way is let go. */
+  function runTo(t) {
+    const sim = app.sim;
+    if (!sim || app.mode !== 'battle') return;
+    while (sim.time < t && !sim.result) sim.step();
+    sim.events.length = 0; app.fxq.clear();
+  }
 
   // ------------------------------------------------------------------------------ the engine
   let active = false, lesson = null, idx = 0, step = null, snap = null, openedAt = 0, waiting = false, doneSteps = new Set();
-  let toastMark = 0, lastTarget = null;
+  let lastTarget = null, openedBy = null, openedT = 0;
 
   const lessonIndex = (l) => LESSONS.indexOf(l);
   const globalIndex = () => ALL.findIndex((a) => a.st === step);
+  const phaseNow = () => (app.mode === 'battle' && app.sim && !app.sim.result ? 'battle' : app.mode === 'battle' ? 'over' : 'setup');
 
   function open(l, i) {
     lesson = l; idx = i; step = l.steps[i];
-    waiting = !!step.start;
-    toastMark = toasts.length;
+    waiting = !!step.start; openedBy = waiting ? null : 'open';
+    lastTarget = null;
+    ui.setPreset(lesson.key);
+    if (!waiting) show();
+    else hide();
+  }
+  /** The step shows: its snapshot is taken, or it is passed over. */
+  function show() {
+    openedT = app.sim && app.mode === 'battle' ? app.sim.time : 0;
+    if (step.skip && step.skip()) { doneSteps.add(step); advance(); return; }
     snap = step.enter ? step.enter() : {};
-    openedAt = performance.now(); lastTarget = null;
+    openedAt = performance.now();
     render();
-    if (!lesson.closing) ui.setPreset(lesson.key);
   }
   function enterLesson(l, jumped) {
     putAway();
     if (l.prepare) l.prepare(jumped);
     open(l, 0);
   }
-  /** The step is done: on to the next, the next lesson, or the battle. */
+  /** The step is done: on to the next, or the next lesson. */
   function advance() {
     doneSteps.add(step);
     if (idx + 1 < lesson.steps.length) { open(lesson, idx + 1); return; }
-    if (lesson.closing) { finish(); return; }
     progress.done[lesson.key] = true; save(); ui.refreshPresetList(); ui.setPreset(lesson.key);
     const nx = LESSONS[lessonIndex(lesson) + 1];
-    if (nx && (nx.phase === 'battle') === (app.mode === 'battle')) { enterLesson(nx, false); return; }
-    if (app.mode === 'battle' && lesson.phase === 'setup') { toBattle(); return; }
-    finish();
+    if (!nx) { finish(); return; }
+    if (nx.phase === 'battle' && phaseNow() !== 'battle') { if (lesson.phase === 'setup') { finish(); return; } toAfter(); return; }
+    enterLesson(nx, false);
   }
-  /** The battle has begun: the first battle lesson, or the closing card while there is none. */
-  function toBattle() {
-    const b = LESSONS.find((l) => l.phase === 'battle');
-    if (b) enterLesson(b, false); else open(BATTLE, 0);
-  }
+  /** The battle has begun during a setup lesson: the first battle lesson. */
+  function toBattle() { enterLesson(LESSONS.find((l) => l.phase === 'battle'), false); }
+  /** The battle is over (or was ended): the battle steps left are passed over, and the last lesson begins. */
+  function toAfter() { enterLesson(LESSONS.find((l) => l.phase === 'after'), false); }
   /** The tutorial has run its course: no card, no hold. The mode stays Tutorial; the picker starts a lesson again. */
-  function finish() { active = false; lesson = step = null; hide(); }
+  function finish() { active = false; lesson = step = null; waiting = false; hide(); root.classList.remove('over'); modal.classList.remove('tut-beside'); }
   function hide() { root.hidden = true; spot.hidden = ring.hidden = true; }
 
   function back() {
     const g = globalIndex();
     if (g <= 0) return;
     const p = ALL[g - 1], l = LESSONS[p.li];
-    if (l.phase !== (app.mode === 'battle' ? 'battle' : 'setup')) return;
+    if (l.phase !== lesson.phase) return;
     open(l, p.si);
   }
 
   // ---------------------------------------------------------------------- the card
+  const val = (v) => (typeof v === 'function' ? v() : v);
   function render() {
     const st = step, g = globalIndex();
-    elLesson.textContent = lesson.closing ? 'Tutorial' : `Lesson ${lessonIndex(lesson) + 1} · ${lesson.name}`;
+    elLesson.textContent = `Lesson ${lessonIndex(lesson) + 1} · ${lesson.name}`;
     elCount.textContent = g >= 0 ? `Step ${g + 1} of ${TOTAL}` : '';
     elTitle.textContent = st.title;
-    elText.innerHTML = st.body || '';
-    elKeys.innerHTML = st.keys ? st.keys.map(([k, w]) => `<div>${k}</div><span>${w}</span>`).join('') : '';
-    elKeys.hidden = !st.keys;
+    elText.innerHTML = val(st.body) || '';
+    const keys = val(st.keys);
+    elKeys.innerHTML = keys ? keys.map(([k, w]) => `<div>${k}</div><span>${w}</span>`).join('') : '';
+    elKeys.hidden = !keys;
+    elExtra.innerHTML = st.html ? st.html() : '';
+    elExtra.hidden = !st.html;
     renderChecks();
     const prev = g > 0 ? LESSONS[ALL[g - 1].li] : null;
     btnBack.hidden = !prev || prev.phase !== lesson.phase;
-    btnSkip.hidden = !!lesson.closing;
+    btnSkip.hidden = !!st.alt;
     btnNext.textContent = st.next || 'Next';
     btnNext.hidden = !!st.done && !doneSteps.has(st);
+    btnAlt.hidden = !st.alt;
+    btnAlt.textContent = st.alt ? st.alt[0] : '';
     btnShow.hidden = true;
     card.classList.toggle('acting', !!st.done && !doneSteps.has(st));
+    card.classList.toggle('wide', !!st.wide);
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; // (each step comes in afresh)
   }
   let checksKey = '';
@@ -321,6 +609,14 @@ export function createTutorial(app, ui) {
   function targetRect() {
     let t = typeof step.target === 'function' ? step.target() : step.target;
     if (t == null) return null;
+    if (Array.isArray(t)) {
+      // several controls, spotlit together
+      let u = null;
+      for (const q of t) { const e = document.querySelector(q), b = e && !e.closest('[hidden]') && e.getBoundingClientRect(); if (!b || !b.width) continue; u = u ? { left: Math.min(u.left, b.left), top: Math.min(u.top, b.top), right: Math.max(u.right, b.right), bottom: Math.max(u.bottom, b.bottom) } : { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }
+      if (!u) return null;
+      u.width = u.right - u.left; u.height = u.bottom - u.top;
+      return { kind: 'el', r: u };
+    }
     if (typeof t === 'string') t = document.querySelector(t);
     if (t instanceof Element) {
       if (t !== lastTarget) { lastTarget = t; if (t.closest('#left, #right')) t.scrollIntoView({ block: 'nearest' }); }
@@ -337,7 +633,7 @@ export function createTutorial(app, ui) {
       const p = app.project(t.x, t.y, t.z), R = 30;
       if (!(p[0] > 0 && p[1] > 54 && p[0] < innerWidth && p[1] < innerHeight)) return null;
       const r = { left: p[0] - R, top: p[1] - R, right: p[0] + R, bottom: p[1] + R };
-      for (const q of t.keep || []) { const s = app.project(q.x, q.y, q.z); r.left = Math.min(r.left, s[0] - 12); r.right = Math.max(r.right, s[0] + 12); r.top = Math.min(r.top, s[1] - 12); r.bottom = Math.max(r.bottom, s[1] + 12); }
+      for (const q of t.keep || []) { if (!q) continue; const s = app.project(q.x, q.y, q.z); r.left = Math.min(r.left, s[0] - 12); r.right = Math.max(r.right, s[0] + 12); r.top = Math.min(r.top, s[1] - 12); r.bottom = Math.max(r.bottom, s[1] + 12); }
       r.width = r.right - r.left; r.height = r.bottom - r.top;
       return { kind: 'pt', p, r };
     }
@@ -346,9 +642,12 @@ export function createTutorial(app, ui) {
   const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
   /** Where the card goes: beside its target and clear of it, inside the window; docked below or above when nothing beside fits. */
   function place() {
+    // over the battle report (the last lesson), the card is above the dialog and the dialog stands aside for it
+    const over = lesson.phase === 'after' && reportOpen();
+    root.classList.toggle('over', over); modal.classList.toggle('tut-beside', over);
     const tg = targetRect(), W = innerWidth, H = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
     const top0 = 62; // (below the top bar)
-    spot.hidden = !tg || tg.kind !== 'el';
+    spot.hidden = !tg || tg.kind !== 'el' || !!step.noSpot;
     ring.hidden = !tg || tg.kind !== 'pt';
     if (tg && tg.kind === 'el') { const r = tg.r; set(spot, 'left', r.left - TARGET_PAD + 'px'); set(spot, 'top', r.top - TARGET_PAD + 'px'); set(spot, 'width', r.width + 2 * TARGET_PAD + 'px'); set(spot, 'height', r.height + 2 * TARGET_PAD + 'px'); }
     if (tg && tg.kind === 'pt') { set(ring, 'left', tg.p[0] + 'px'); set(ring, 'top', tg.p[1] + 'px'); }
@@ -363,9 +662,9 @@ export function createTutorial(app, ui) {
       // (a target on the left goes right of it first, one on the right left of it first, one in the top bar below it first)
       if (cx > W / 2) tries.unshift(tries.splice(2, 1)[0]);
       if (r.bottom < 70) tries.unshift(tries.splice(tries.findIndex((q) => q[0] === 'bottom'), 1)[0]);
-      // (clear of the hint bar too, while a tool is armed: it says what the pointer does)
-      const hint = document.querySelector('#hint.show'), hr = hint && hint.getBoundingClientRect();
-      const clear = (tx, ty) => !hr || tx + cw < hr.left || tx > hr.right || ty + ch < hr.top || ty > hr.bottom;
+      // (clear of the hint bar too, while a tool is armed: it says what the pointer does; and in a battle clear of the command bar)
+      const avoid = [document.querySelector('#hint.show'), app.mode === 'battle' && !over ? $('cmdbar') : null].filter(Boolean).map((e) => e.getBoundingClientRect());
+      const clear = (tx, ty) => avoid.every((hr) => tx + cw < hr.left || tx > hr.right || ty + ch < hr.top || ty > hr.bottom);
       for (const pass of [0, 1]) {
         for (const [s, tx, ty] of tries) {
           if (tx >= MARGIN && ty >= top0 && tx + cw <= W - MARGIN && ty + ch <= H - MARGIN && (pass || clear(tx, ty))) { x = tx; y = ty; side = s; break; }
@@ -396,17 +695,23 @@ export function createTutorial(app, ui) {
 
   function tick() {
     requestAnimationFrame(tick);
+    // a new battle: its orders are counted, and its alerts are the ones the steps look for
+    if (app.sim && app.mode === 'battle' && battleSim !== app.sim) { battleSim = app.sim; battleMark = toastN; }
+    if (app.mode === 'battle' && app.sim) watchSim();
+    if (app.mode === 'battle' && app.sim && app.sim.result && endSim !== app.sim) { endSim = app.sim; endedAt = performance.now(); }
     if (!active || !step) return;
-    // the battle began (Begin battle, Enter) while a setup step was open, or ended back in setup during a battle step
-    const phase = app.mode === 'battle' ? 'battle' : 'setup';
-    if (lesson.phase !== phase) {
-      if (phase === 'battle') { if (step.id === 'begin') { advance(); return; } toBattle(); } else finish();
-      return;
-    }
+    // the battle began (Begin battle, Enter) while a setup step was open; or it ended (dawn, a rout, the garrison lost, End
+    // battle) during a battle step: the steps left before it are passed over
+    const ph = phaseNow();
+    if (lesson.phase === 'setup' && ph !== 'setup') { if (step.id === 'begin') advance(); else toBattle(); return; }
+    if (lesson.phase === 'battle' && ph !== 'battle') { toAfter(); return; }
     if (waiting) {
-      const s = step.start, hit = (s.alert && toasts.slice(toastMark).some((q) => s.alert.test(q.text))) || (s.at != null && app.sim && app.sim.time >= s.at);
-      if (!hit) { root.hidden = true; return; }
-      waiting = false; snap = step.enter ? step.enter() : {}; openedAt = performance.now(); render();
+      const s = step.start;
+      const by = s.alert && lastAlert(s.alert) ? 'alert' : s.at != null && ph === 'battle' && app.sim.time >= s.at ? 'clock' : s.when && s.when() ? 'when' : null;
+      if (!by) { hide(); return; }
+      waiting = false; openedBy = by;
+      show();
+      if (!active || !step || waiting) return;
     }
     root.hidden = false;
     if (step.watch) step.watch(snap);
@@ -419,15 +724,17 @@ export function createTutorial(app, ui) {
 
   // ---------------------------------------------------------------------- buttons
   const press = (b, f) => b.addEventListener('click', () => { b.blur(); f(); }); // (blurred: Enter is a hotkey, and on a focused button it would also click it)
-  press(btnNext, () => { if (step) advance(); });
+  const next = () => { if (!step) return; if (step.onNext) step.onNext(); else advance(); };
+  press(btnNext, next);
+  press(btnAlt, () => { if (step && step.alt) step.alt[1](); });
   press(btnBack, back);
   press(btnShow, () => showMe());
   press(btnSkip, () => tut.skip());
 
   function showMe() {
     if (!active || !step) return false;
-    if (waiting) { waiting = false; snap = step.enter ? step.enter() : {}; render(); }
-    if (step.showMe) step.showMe(snap); else advance();
+    if (waiting) { waiting = false; openedBy = 'showMe'; show(); if (!active || !step || waiting) return true; }
+    if (step.showMe) step.showMe(snap); else next();
     return true;
   }
 
@@ -453,14 +760,17 @@ export function createTutorial(app, ui) {
     holds: () => active && !!step && !waiting && !!step.hold && !root.hidden,
     /** The lessons, as the picker's one section. */
     sections: () => [{ title: 'Lessons', note: 'Each lesson starts the tutorial from its first step.', rows: LESSONS.map((l, i) => ({ key: l.key, name: l.name, tags: [], facts: `Lesson ${i + 1} · ${l.steps.length} steps`, done: !!progress.done[l.key] })) }],
-    /** What the tutorial's battle report shows of its score: nothing yet (piece 4 decides). It is never written to the best scores. */
-    reportScore: () => null,
+    /** What the tutorial's battle report shows of its score: the real lines, marked as practice and not saved. It is never written to the best scores. */
+    reportScore: (sc) => ({ ...sc, practice: true, best: null, newBest: false }),
+    /** Every lesson has been finished (the welcome dialog marks the Tutorial card). */
+    complete: () => LESSONS.every((l) => progress.done[l.key]),
     get active() { return active; },
   };
   // for tools/uicheck.js: the open step, and Show me
   window.__tutorial = {
-    step: () => (active && step ? { lesson: lesson.key, id: step.id, n: globalIndex() + 1, N: TOTAL, waiting, action: !!step.done, showMe: !!step.showMe } : null),
-    showMe, next: () => { if (active && step) advance(); }, progress: () => ({ ...progress.done }),
+    step: () => (active && step ? { lesson: lesson.key, id: step.id, n: globalIndex() + 1, N: TOTAL, waiting, action: !!step.done, showMe: !!step.showMe, hold: !!step.hold, openedBy, openedT } : null),
+    showMe, next: () => { if (active && step) next(); }, progress: () => ({ ...progress.done }),
+    alt: () => { if (active && step && step.alt) step.alt[1](); },
   };
   return tut;
 }

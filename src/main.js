@@ -389,6 +389,7 @@ app.retreat = (selected) => {
 // ---- fire discipline and control groups
 const STANCES = [[0, 'At will'], [150, 'Hold to 150 m'], [75, 'Hold to 75 m'], [-1, 'Hold fire']];
 app.stanceName = (v) => (STANCES.find((q) => q[0] === v) || STANCES[0])[1];
+app.stances = STANCES.map((q) => q[1]); // (the tutorial names them)
 app.cycleStance = () => {
   if (app.mode !== 'battle' || app.sim.result || !app.selection.length) return;
   const cur = app.sim.holdR[app.selection[0]];

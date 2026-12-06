@@ -8,6 +8,7 @@ const listed = (list) => { const rank = (d) => { const i = ATTACKER_ORDER.indexO
 import { SUPPLY_R } from '../sim/support.js';
 import { PRESETS, waveSummary, forceCost, presetFacts } from '../scenarios.js';
 import { createPicker } from './picker.js';
+import { MEDALS } from '../score.js';
 
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -322,6 +323,7 @@ export function buildUI(app, portraits) {
   const addCmd = (id, name, key, body, fn) => {
     const b = el('button', 'cmd', `<i class="pic" style="--i:${PICS.indexOf(id)}"></i><span class="key">${key}</span><span class="uses"></span><span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
+    b.dataset.cmd = id; // (the tutorial points at a command by it)
     bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
     cmds[id] = { b, uses: b.querySelector('.uses'), cool: b.querySelector('.cool') };
@@ -537,12 +539,20 @@ export function buildUI(app, portraits) {
     [`${k('PgUp')} ${k('PgDn')}`, 'Tilt'],
     [k('Home'), 'Reset the view'],
   ];
+  /** Challenge beside Sandbox: Help's Basics and the tutorial's last lesson show the same table. */
+  const MODE_TABLE = [
+    ['Attackers', 'Fixed, in waves', 'Yours to edit, all on the map'],
+    ['Garrison', 'Issued, or built on a budget', 'No budget'],
+    ['Support', 'Paid in command points', 'A set number of calls'],
+    ['Rules', 'Fixed by the scenario', 'Yours to set'],
+    ['Result', 'Scored, with medals', 'Not scored'],
+  ];
+  ui.modeTable = () => `<table class="modes"><thead><tr><th></th><th>Challenge</th><th>Sandbox</th></tr></thead><tbody>${MODE_TABLE.map(([a, b, c]) => `<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>`;
+  const medalLine = MEDALS.map((m, i) => (i === MEDALS.length - 1 ? `${m.name.toLowerCase()} for any other win` : `${m.name.toLowerCase()} at ${fmt(m.min)} pts`)).join(', ');
   const HELP = [
     ['basics', 'Basics', `
-      <h4>Modes</h4>${rows([
-        ['Tutorial', 'Learn to place troops and command a battle, step by step, on a short night of its own.'],
-        ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
-        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
+      <h4>Modes</h4>${ui.modeTable()}${rows([
+        ['Tutorial', 'Learn to place troops and command a battle, step by step, on a short night of its own. Not scored.'],
       ])}
       <h4>Winning</h4>${rows([
         ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
@@ -551,7 +561,8 @@ export function buildUI(app, portraits) {
       <h4>Challenges</h4>${rows([
         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
         ['Command points', CP_TIP],
-        ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
+        ['Score', 'Points for winning, defenders alive, an intact gate, the wall held, unspent requisition and routing the horde before dawn. A loss scores for time held and attackers killed.'],
+        ['Medals', `${medalLine[0].toUpperCase() + medalLine.slice(1)}; a loss earns none. The best score on each challenge shows in the scenario list.`],
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
@@ -622,7 +633,7 @@ export function buildUI(app, portraits) {
       <div class="wl-brand"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg><div><h1>Helm’s Deep</h1><small>Modern Defense Simulator</small></div></div>
       <p class="lead">A modern garrison defends the Hornburg and the Deeping Wall against a horde of Uruk-hai. Place your troops, then command the defense in real time.</p>
       <div class="wl-modes">
-        <button class="wl-mode primary-mode" id="wlTutorial"><b>Tutorial</b><span>${MODE_TIPS.tutorial[1]}</span><em>Start the tutorial →</em></button>
+        <button class="wl-mode primary-mode" id="wlTutorial"><b>Tutorial${app.tutorial && app.tutorial.complete() ? '<i class="wl-done">Completed</i>' : ''}</b><span>${MODE_TIPS.tutorial[1]}</span><em>Start the tutorial →</em></button>
         <button class="wl-mode" id="wlChallenge"><b>Challenge</b><span>${MODE_TIPS.challenge[1]}</span><em>Take command →</em></button>
         <button class="wl-mode" id="wlSandbox"><b>Sandbox</b><span>${MODE_TIPS.sandbox[1]}</span><em>Start building →</em></button>
       </div>
@@ -699,7 +710,7 @@ export function buildUI(app, portraits) {
     const wname = (k) => (WEAPONS[k] ? WEAPONS[k].name : k);
     const sc = app.lastScore;
     const scoreHtml = !sc ? (sim.opt.sandbox ? '<p class="unscored">Sandbox battles are not scored.</p>' : '') : `<div class="scorebox${sc.medal ? ' ' + sc.medal.key : ''}">
-        <div class="total"><small>Score</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
+        <div class="total"><small>${sc.practice ? 'Practice score' : 'Score'}</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.practice ? 'Not saved' : sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
         <div class="lines">${sc.lines.map(([l, p, dt]) => `<div class="${p ? '' : 'zero'}"><span>${l}${dt ? ` <i>${dt}</i>` : ''}</span><b>${p ? '+' + fmt(p) : '—'}</b></div>`).join('')}</div></div>`;
     modal.hidden = false;
     modal.innerHTML = `<div class="dialog" role="dialog" aria-label="Battle report">

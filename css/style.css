@@ -471,6 +471,21 @@ button.mini.open .chev { transform: rotate(90deg); }
 .tut-foot button:not(.link) { padding: 5px 13px; }
 .tut-foot .tut-skip { color: var(--dim); font-weight: 500; }
 .tut-foot .tut-skip:hover { color: var(--text); }
+.tut-card.wide { width: 420px; }
+/* over the battle report (the tutorial's last lesson): above the dialog, which moves aside to make room for the card */
+#tutorial.over { z-index: 31; }
+#modal.tut-beside { justify-items: start; padding-left: max(10px, calc((100vw - 1060px) / 2)); }
+#modal.tut-beside .dialog { width: min(680px, calc(100vw - 380px)); }
+table.modes { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.35; }
+table.modes th, table.modes td { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
+table.modes thead th { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+table.modes tbody th { font-weight: 600; white-space: nowrap; }
+table.modes td { color: var(--dim); }
+.tut-body table.modes { margin: 2px 0 10px; }
+.tut-body table.modes td { color: var(--text); }
+.help-body table.modes { margin: 4px 0 12px; font-size: 13px; }
+.help-body table.modes tbody th { width: 172px; }
+.wl-mode .wl-done { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--good, #6fdc9a); vertical-align: middle; }
 @keyframes tutIn { from { opacity: 0; transform: translateY(6px); } }
 /* "Pre-release build": under the loading bar and at the foot of the welcome dialog */
 .prerel { font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; color: var(--dim); }
