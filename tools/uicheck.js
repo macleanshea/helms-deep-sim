@@ -149,6 +149,26 @@ try {
     return { n: texts.length, gone };
   });
   verdict('a HUD refresh replaces no button text under the pointer', kept.n >= 5 && !kept.gone.length, `${kept.n} text nodes in the top bar and command bar buttons; ${kept.gone.length ? 'replaced: ' + kept.gone.slice(0, 4).join(', ') : 'none replaced'}`);
+  // 4. the scenario picker lists the right sections and rows in each mode
+  const pick = async (sb) => page.evaluate(async (sb) => {
+    const app = window.__app; app.enterMode(sb ? 'sandbox' : 'challenge');
+    const btn = document.getElementById('preset'); btn.click();
+    const pop = document.getElementById('pickerList'), r = pop.getBoundingClientRect();
+    const secs = [...pop.querySelectorAll('[role=group]')].map((g) => ({ title: g.querySelector('.pk-head').textContent, note: g.querySelector('.pk-note')?.textContent, rows: [...g.querySelectorAll('[role=option]')].map((o) => [o.querySelector('.pk-rname').textContent, [...o.querySelectorAll('.pk-tag')].map((t) => t.textContent).join('/'), o.querySelector('.pk-facts')?.firstChild.textContent]) }));
+    const inside = r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, label = btn.textContent, open = btn.getAttribute('aria-expanded') === 'true';
+    btn.click(); // closes again
+    return { secs, inside, label, open, shut: pop.hidden };
+  }, sb);
+  const want = (sb) => sb
+    ? ['Start empty: Blank Map', 'Start from a scenario: First Night, The Hornburg Garrison, Three Hundred Rifles, The Escalade, The Siege Train, The Flood']
+    : ['Garrison issued: First Night, The Hornburg Garrison, Three Hundred Rifles', 'Build the garrison: The Escalade, The Siege Train, The Flood'];
+  for (const sb of [false, true]) {
+    const r = await pick(sb), got = r.secs.map((s) => `${s.title}: ${s.rows.map((x) => x[0]).join(', ')}`), rows = r.secs.flatMap((s) => s.rows);
+    const facts = rows.every(([n, , f]) => (n === 'Blank Map' ? f === 'An empty map' : /^[\d,]+ attackers( · \d+ waves?)?( · [\d,]+ pts)?$/.test(f) && (sb ? !/wave/.test(f) : /wave/.test(f))));
+    const tags = rows.filter(([n]) => n !== 'Blank Map').every(([, t]) => /(Easy|Medium|Hard)$/.test(t));
+    const heads = sb ? r.secs[1].note === 'Replaces both armies on the map.' : r.secs.every((s) => s.note);
+    verdict(`the ${sb ? 'sandbox' : 'challenge'} picker lists its sections and rows`, JSON.stringify(got) === JSON.stringify(want(sb)) && facts && tags && heads && r.inside && r.open && r.shut, `${got.join(' | ')}; first row "${rows[sb ? 1 : 0]}"; button "${r.label}"; list ${r.inside ? 'inside' : 'outside'} the window`);
+  }
   verdict('no errors on the page',!errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
 } finally {
   if (browser) await browser.close();

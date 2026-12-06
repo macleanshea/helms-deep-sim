@@ -6,7 +6,8 @@ import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../confi
 const ATTACKER_ORDER = ['uruk', 'archer', 'berserker', 'warg', 'sapper', 'ladder', 'troll', 'chief'];
 const listed = (list) => { const rank = (d) => { const i = ATTACKER_ORDER.indexOf(d.key); return d.team === ORC ? (i < 0 ? ATTACKER_ORDER.length : i) : 0; }; return list.map((d, n) => [d, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]); };
 import { SUPPLY_R } from '../sim/support.js';
-import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
+import { PRESETS, waveSummary, forceCost, presetFacts } from '../scenarios.js';
+import { createPicker } from './picker.js';
 
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -69,34 +70,43 @@ export function buildUI(app, portraits) {
   // ------------------------------------------------------------- top bar
   const preset = $('preset'), modeSw = $('modeSw');
   let bestScores = {};
-  /**
-   * The scenario list for the current mode. A challenge offers the scenarios, each with the best medal
-   * and score won on it; the sandbox opens on the same scenario with both armies laid out, and offers the others (and a blank map) to autofill it.
-   */
+  const KIND = { Easy: 'easy', Medium: 'medium', Hard: 'hard' };
+  const factCache = new Map();
+  /** The facts of a scenario, worked out once (building it is not free). */
+  const presetInfo = (p) => { let f = factCache.get(p.key); if (!f) factCache.set(p.key, f = presetFacts(app.map, p.key)); return f; };
+  /** A scenario as a row of the picker. In the sandbox every attacker starts on the map, so there are no waves to count. */
+  const presetRow = (p, sb) => {
+    if (p.key === 'empty') return { key: p.key, name: p.name, tags: [], facts: 'An empty map' };
+    const f = presetInfo(p), b = !sb && bestScores[p.key];
+    const tags = []; if (p.design) tags.push({ text: 'Build', kind: 'build' }); if (p.level) tags.push({ text: p.level, kind: KIND[p.level] });
+    return {
+      key: p.key, name: p.name, tags,
+      facts: [`${fmt(f.attackers)} attackers`, sb ? '' : `${f.waves} ${f.waves === 1 ? 'wave' : 'waves'}`, p.design ? `${fmt(f.budget)} pts` : ''].filter(Boolean).join(' · '),
+      right: b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '',
+    };
+  };
+  /** The sections of the scenario picker for the current mode. */
+  const presetSections = () => {
+    const sb = app.isSandbox(), list = PRESETS.filter((p) => !p.hidden && p.key !== 'empty'), blank = PRESETS.find((p) => p.key === 'empty');
+    return sb ? [
+      { title: 'Start empty', rows: [presetRow(blank, true)] },
+      { title: 'Start from a scenario', note: 'Replaces both armies on the map.', rows: list.map((p) => presetRow(p, true)) },
+    ] : [
+      { title: 'Garrison issued', note: 'The garrison is placed. Command it.', rows: list.filter((p) => !p.design).map((p) => presetRow(p, false)) },
+      { title: 'Build the garrison', note: 'The garrison is yours to choose and place.', rows: list.filter((p) => p.design).map((p) => presetRow(p, false)) },
+    ];
+  };
+  const picker = createPicker(preset, { onChoose: (k) => { ui.hideCoach(); app.loadPreset(k); } });
+  ui.pickerOpen = () => picker.isOpen;
+  /** The scenario list for the current mode (a challenge also shows the best score won on each). */
   ui.refreshPresetList = () => {
-    const sb = app.isSandbox(), cur = preset.value;
-    preset.innerHTML = '';
-    const blank = PRESETS.find((p) => p.key === 'empty'), rest = PRESETS.filter((p) => p !== blank && !p.hidden);
-    for (const p of sb ? [blank, ...rest] : rest) {
-      const b = !sb && bestScores[p.key];
-      // (the best score won on it is shown beside the list, labeled: tacked onto the name it read as part of the name)
-      const o = el('option', null, p.name + (p.level ? ` (${p.design ? 'Build · ' : ''}${p.level})` : '') + (b && b.medal ? '  ★' : ''));
-      o.value = p.key; preset.append(o);
-    }
-    preset.value = cur;
-    ui.showBest();
-    preset.title = sb ? 'Replaces both armies on the map.' : '';
+    const sb = app.isSandbox();
+    picker.close();
+    picker.setSections(presetSections());
     for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && (b.dataset.mode === 'sandbox') === sb);
   };
-  /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
-  ui.showBest = () => {
-    const b = !app.isSandbox() && bestScores[preset.value], out = $('presetBest');
-    out.textContent = b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '';
-    out.hidden = !b;
-  };
   ui.refreshPresets = (best) => { bestScores = best; ui.refreshPresetList(); };
-  preset.addEventListener('change', () => { ui.hideCoach(); app.loadPreset(preset.value); preset.blur(); ui.showBest(); });
-  ui.setPreset = (k) => { preset.value = k; ui.showBest(); };
+  ui.setPreset = (k) => picker.setCurrent(k);
   for (const b of modeSw.children) {
     const sb = b.dataset.mode === 'sandbox';
     b.addEventListener('click', () => { if (!app.modeChosen || sb !== app.isSandbox()) app.enterMode(b.dataset.mode); b.blur(); });
@@ -414,6 +424,7 @@ export function buildUI(app, portraits) {
   ui.updateHud = () => {
     const sim = app.sim;
     if (!sim) return;
+    if (app.mode !== 'setup') picker.close();
     if (app.mode === 'setup') {
       defCount.textContent = fmt(sim.defCombat); orcCount.textContent = fmt(sim.count[ORC]);
       defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';

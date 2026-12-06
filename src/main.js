@@ -677,6 +677,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone (Ctrl+R must not sound the retreat)
   const k = e.key.toLowerCase();
+  if (ui.pickerOpen()) return; // the scenario list takes the keys while it is open
   if (ui.modalOpen()) { if (k === 'escape') ui.hideModal(); return; }
   if (k === 'escape' && ui.closePopups()) return;
   // control groups live on 6-0 (1-4 call support): Shift+digit assigns, digit recalls, tap twice to look
