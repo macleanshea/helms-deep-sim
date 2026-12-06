@@ -6,10 +6,22 @@ from **Next**.
 
 ## Next
 
-**Command bar pictures (2026-12-05, pull request macleanshea/helms-deep-sim#21)**: the owner chose option 1,
-the painted tiles, and they are now the bar's only pictures; the record is the last two entries below. Left for
-the owner: look at the preview (its URL is in the pull request's description) and merge. A single button can be
-repainted with `python3 tools/cmdicons.py gen --only <id> --force`, then `build`.
+**Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
+checked (golden re-recorded, `npm run checks` 24 of 25); the record is the last entry below. Left for the owner: look
+at the preview and merge. Open from it: a block of hundreds takes a minute or more to walk out into a line, and fires
+less meanwhile; a man finds a place no further than 150 m from his post, so the widest blocks keep some men blocked.
+
+**The owner's eight notes of 2026-12-05**: built, checked and previewed; the record is the entry before the last.
+Open from it: whether rear ranks should kneel and stand; men in a court with no sight over the wall still do not move
+on their own to find it.
+
+**Defender infantry stand where they are placed (2026-12-04 and 12-05)**: fixed and checked; the record is the three
+entries before the last. Open from it: formations clicked down on top of one another stand on top of one another, as
+the ghost shows; the place to deal with it is `placement` in `src/main.js`.
+
+**Command bar pictures (2026-12-05, macleanshea/helms-deep-sim#21)**: merged into main (e767303). The painted
+tiles are the bar's only pictures. A single button can be repainted with `python3 tools/cmdicons.py gen --only <id>
+--force`, then `build`.
 
 **The owner's fourteen notes (2026-12-01)** are finished and merged (macleanshea/helms-deep-sim#18, merge
 930ab96, its head 6d4de1e including the line of sight and stuck towers). Open, from the last entry below: the
@@ -554,6 +566,220 @@ image. Now `index.html` has `og:*` and `twitter:card` tags naming `assets/splash
 helms-deep-sim.vercel.app, so it shows only once the change is on main; Messages caches a preview per link, so an
 old thread may keep the old picture. `server.js` serves `.jpg`.
 
+**Owner, 2026-12-04: dragged lines of defender infantry** ("They're being placed at a different angle and length.
+Perhaps related to their platoon formation? Fix it."). Reproduced in the sandbox on open ground at 640, 470 with
+riflemen: a 60 m line of 30 drawn at 0° stood as a 15.6 m line at 90°; a 57 m line at 45° the same; 12 men on a
+60 m line at 90° stood 8 m long and 18 m off its middle; 60 men on a 20 m line stood 31.5 m long at 90°.
+- Cause: the ghost draws `groupPositions` (a block along the drag), but the Sim that the setup preview and the
+  battle are built from runs `_platoonsStart` (`src/sim/platoon.js`), which draws every ground platoon up again as
+  its standard firing line (three ranks, 1.6 m files) about its men's middle, facing the horde. The drag's angle and
+  length are thrown away. Rotate (`[` `]`) on a ground platoon has no effect on the men for the same reason.
+- Fix (commit 767eb26, and the one after it): a platoon the player has given a line (hand-placed, on the ground, with a width: `drawnLine` in
+  `src/scenarios.js`) has one layout, `linePositions`, used by the ghost, the outline, `fitCount` and the Sim: along
+  the drag, from end to end of it, in as few ranks as hold the men at 1.6 m files (a long line is one rank spread over
+  its length, a short one stands deep), ranks 1.7 m apart either side of the line and staggered a third of a file as
+  in `_lineSlots`. `_spawnGroup` notes the line's direction (`gLine`); `_platoonsStart` leaves those men where they
+  were put, turns them to the side of the line the horde is on, and sets the platoon's facing from them. Formations
+  put down with a click, and every preset, are drawn up as before (the golden does not move).
+- The places do not depend on which way the men face, so the ghost needs nothing from the Sim.
+- Where the line crosses ground nobody can stand on, the files are shared out over the rest of it and a place lost
+  at an edge is made up by a rank further out (up to six a side). Tried first and dropped: skipping the bad places
+  and letting `fitCount` cut the count. Each cut spread the men over the whole line again, back onto the wall's
+  foot, and 40 men on an 81 m line across the Deeping Wall came down to 5. Now 40 of 40.
+- Rotate (`[` `]`) on a platoon placed with a click turns the line it really stands in (`app.editGroup`: the Sim's
+  facing there, `sim.threatAt`, and the natural length, `lineLength`); it is a drawn line from then on. Measured: a
+  clicked block of 30 stood at -88.7°, then -76.3° and -61.3° after two presses, 15.5 m long each time.
+- Measured after, same four drags: 30 on 60 m at 0° stand 59.8 m long at 0.1°; at 45°, 56.7 m at 44.8°; 12 on 60 m
+  at 90°, 60 m long about the line's middle; 60 on 20 m, 21 m long (the stagger) in 5 ranks, 6.9 m deep. Headless,
+  every man stands on a place the ghost shows (worst offset 0); a line drawn either way round faces west in a
+  challenge; two drawn lines and a clicked block within 4 m still join as one platoon, the block alone drawn up.
+  In a 120 s battle no man of a one-rank line moved from his place.
+- Checks on the final tree: golden all 16 identical; `npm run checks` 23 of 25 as on main (catapults fails, keep
+  open); `npm test` 8 of 8; `npm run uicheck` 12 of 12, with two new cases (40 riflemen dragged on open ground: a
+  72 m line stands from 0.0 to 72.3 m along it and 0.0 m off it; a 20.5 m line stands on it in ranks, 2.6 m deep).
+- Two ranks are set a sixth of a file either way, not one rank a third: the first way overhung one end by a meter.
+- Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with
+  the Vercel connector from commit 66603a3; pull request macleanshea/helms-deep-sim#20).
+- Not changed in this step: the ghost of a click (the next entry changes it). A column drawn toward the horde
+  faces sideways and, once firing, its men look for clear lanes as the rules have it (`src/sim/posts.js`). A platoon
+  that moves in the battle forms its standard line where it goes, not the drawn one.
+
+**Owner, 2026-12-04: "fix the click placement too"** (the ghost of a click showed a square block; the Sim then
+stood the men in its firing line facing the horde). Commit 31eca49.
+- A click with men who fight as a platoon, on the ground or a court, now puts down that firing line itself:
+  `placement` (`src/main.js`) gives the formation the line's length (`lineLength`: 30 men are 10 files of three,
+  14.4 m) and its angle (`hordeAng`: at right angles to `sim.threatAt` at the pointer), and marks it `auto`. It is a
+  drawn line like a dragged one (`drawnLine`, `src/scenarios.js`), so the ghost, the outline and the Sim use one
+  layout and the Sim leaves the men where they are shown. A lone man (no length) stands where he is put; the Sim
+  used to set him a third of a file aside.
+- `auto` means the line still turns with the horde, as a clicked platoon always did: `rebuildPreview` sets each such
+  line's angle from the horde as it stands and builds the Sim once more if one changed (so only after the horde is
+  moved in the sandbox); moving the formation re-aims it as it goes; changing its count re-sizes it. Turning it by
+  hand (`[` `]`) drops `auto` and it stays as turned. That replaces the special case added to `app.editGroup` in the
+  entry above. `startBattle` rebuilds a stale preview first when there is such a line.
+- Chosen over drawing only the ghost that way and leaving the Sim to draw the men up: the Sim joins a formation
+  put down within 4 m of another and draws the pair up again as one line about their common middle, and slides
+  lines off ground already taken, so a ghost drawn from the pointer alone would be wrong whenever a platoon is
+  put down beside another, which is the usual case. Showing exactly what the Sim would do needs a Sim built per
+  frame.
+- What that costs: formations clicked down close together are no longer sorted into one tidy line. They are still
+  one platoon (joined as before), each on the line its ghost showed, and lines put on top of one another overlap
+  (three clicks of 30 within 8 m stand interleaved). Anything else in the game already stacks this way.
+- Measured in the browser (challenge and sandbox, riflemen at 630, 470): after one click and after three close
+  together, every man stands on a place of his formation's layout (worst offset 0.000 m); with the sandbox's horde
+  mirrored north to south the lines turned with it and still matched; the battle begun from there has all 91
+  defenders where the preview had them (worst 0.000 m).
+- A lone clicked man stands on his place (0.000 m); a clicked 30 given a count of 75 is 38.4 m long; moved, its
+  line re-aims at the horde (-90.4° to -91.6°); turned once it is 15° on and no longer `auto`, and stays so when
+  the horde is moved.
+- Checks on the final tree: golden all 16 identical; `npm run checks` 23 of 25 as on main (catapults fails, keep
+  open); `npm test` 8 of 8; `npm run uicheck` 13 of 13 (a new case: a click of 40 on open ground stands 20.8 m
+  long about the point clicked, square to the horde's bearing). The UI check takes over ten minutes when
+  `npm run checks` is running beside it; alone, about three.
+- Text: "a block" is now "a formation" in the setup tip and in Help, Controls, Click (infantry no longer go down as
+  a block; the ghost shows what does).
+
+**Owner, 2026-12-05: "No, with the click action placed on open ground they should all face in the same direction,
+parallel to the attacker sightlines, the angled formation should only occur on the walls. Same placement mechanic as
+vehicles."** This replaces the click of the entry above (the line turned to the horde); the drag is unchanged.
+- A click with defender infantry on the ground or a court now puts down what it puts down for vehicles: the grid
+  block of `groupPositions` at the fixed angle (`ang` 90°, `w` 0: ranks across the valley), marked `block`
+  (`placement`, `src/main.js`). Nothing reads where the horde is. `auto`, `hordeAng`, `lineLength`, the second
+  preview build in `rebuildPreview`, the rebuild in `startBattle` and the public `Sim.threatAt` are gone
+  (`_threatDir` is as on main).
+- `src/scenarios.js`: `placed(def, g)` is a platoon put down by hand on the ground; `drawnLine` is one of those
+  with a length and no `block` (a drag); anything else placed is a block. For a block of men who fight as a platoon
+  the grid differs from the vehicles' in three ways, all so that the ghost is exactly where they stand and fire:
+  no scatter; at most three ranks deep (`colsFor`: a fourth rank has no line of fire past three, `src/sim/posts.js`,
+  and would walk off to find one); a lone man on the point clicked (the plain grid stands one unit half a spacing
+  aside). 40 riflemen are 14 files by 3 ranks, 26 by 4 m.
+- `src/sim/sim.js`, `src/sim/platoon.js`: the Sim leaves every placed platoon where it was put (`gLine` now also
+  holds blocks). The men of a block all face the way the block does, (-sin `ang`, cos `ang`): due west, up the
+  valley, as placed; turned with `[` `]` they turn with it. The men of a dragged line still face the side of their
+  line the horde is on.
+- Walls: a click on a wall is also marked `block`. Dragged off the wall it becomes the squared block again (`w` 0,
+  90°), where a run drawn along the wall keeps its angle and length as before. A block dragged onto a wall takes
+  the length a click there would give it (two deep), where it used to get 4 m.
+- Turning a block no longer gives it a width (`app.editGroup`); its width is what its count makes it. A group saved
+  before this change without `block` and with no width is treated as a block.
+- Text: the setup tip and Help, Controls, Click say "a block" again, as on main.
+- Measured headless (challenge and sandbox, riflemen at 630, 470; `ang` 90°): blocks of 1, 2, 3, 5, 10, 20, 40 and
+  75 stand on their layout's places (worst offset 0.000 m) in 1, 1, 1, 2, 2, 3, 3 and 3 ranks, every man facing 180°,
+  the platoon's facing (-1, 0); the same with the horde mirrored north to south; turned 15° every man faces -165°.
+  A battle from a block of 40: nobody has moved after 20, 40 and 70 s (no man looking for a lane). After 120 s
+  the 40 have routed (22 left, in front of the wall against 18,000); a block of 75 has 60 left, none moved.
+- Measured in the browser (challenge): the ghost of a click of 40 and the men placed are the same 14 by 3 block;
+  worst offset 0.000 m and all facing 180° after the click, a count of 75 from the inspector, a move, the horde
+  mirrored, and a roster count of 30; turned once all face -165°. A lone man stands on the point clicked. 6
+  machine gunners the same. 20 clicked on the Deeping Wall man the parapet facing out; dragged 60 m west they are a
+  block at 90° facing 180°; dragged back they man the parapet again (15 m).
+- Checks on the final tree: golden all 16 identical; `npm test` 8 of 8; `npm run uicheck` 13 of 13 (the click
+  case now reads: 40 of 40 placed, 3 ranks across the valley, the block's middle 0.00 m from the click, 40 looking
+  up the valley). `npm run checks`: 23 of 25, as on main (catapults fails at 58% of losses, keep is open).
+- Preview: https://helms-deep-sim-git-claude-bold-bardeen-dpx7is-macleanshea.vercel.app (made on purpose with the
+  Vercel connector from commit cc2f2d2, which holds the final code; pull request macleanshea/helms-deep-sim#20).
+
+**Owner, 2026-12-05: eight notes on the preview** (with a screenshot of a firing line in battle).
+1. "They should be placed in the square formation": a click puts down the vehicles' square block again (40
+   riflemen: 9 files by 5 ranks). This answers the question in the entry above. `colsFor`, `src/scenarios.js`.
+2. "Once combat starts they should move to find a firing position with line of sight (what happens if auto movement
+   is off?)": they already do, and on manual as on auto. A man who has no lane past his friends (more than two
+   standing within 6 m ahead, `src/sim/posts.js`) looks for one when the horde's front is within one and a half times
+   his reach (`_seek`: a sidestep of up to 6.5 m or a step forward, never more than 30 m from his post). It is the
+   man's own adjustment, not a platoon move, so auto movement does not gate it. Measured headless (block of 40 at 630,
+   470, challenge): the same on manual and on auto, men moving a few meters as the horde closes, every survivor with a
+   line of fire. Not done: a man who cannot see over a wall (a court) does not move to find sight; on auto his
+   platoon may be sent to a stretch under attack, on manual he holds. Asked in the pull request.
+3. "The firing range radius should reflect the actual placement of the soldiers": the rings round the ghost and a
+   selected formation in setup are now the outline round every man's circle (`reachRing`, `src/main.js`; the convex
+   outline, by the support function in 72 directions), and the minimum range ring is where no man can fire (the
+   intersection of their minimums, none if they stand too far apart). A selected formation's men are taken from the
+   preview (the Sim records which men each setup formation became: `setupMen`).
+4. "Fix the weapon range overlay to account for line of sight (courtyard over walls, etc.)": Weapon Range now shows
+   the ground each weapon can hit as the battle decides it: within reach (height adds as before), seen (`Sim._los`:
+   standing walls, the rock, the courts) and, for a man on a wall, within its arc (`_arc` in `src/sim/posts.js`).
+   `src/render/reach.js`: shooters thinned to one per 12 m square and level (at most 300 a weapon), a node every 8 m,
+   each valued by how far inside the covered ground it is, the edge traced by marching squares into closed outlines;
+   outlines under 600 m² are left out (specks of hillside). Riflemen in the outer court cover 105 of 250 nodes inside
+   the ring and 323 of 1,718 outside it within 200 m (all of both before).
+5. "Improve the performance": both overlays are drawn from those outlines (a few hundred points a weapon) instead of
+   up to 260 circles a weapon composited twice through a full-screen layer. Weapon Range is worked out 4 ms a frame
+   until done (the whole garrison is about 70 ms of work in Node), and again every 3 s only if a shooter has moved
+   or a wall has been breached; Artillery Range when a battery moves. In the browser check (software rendering,
+   Hornburg Garrison 60 s in) the 2D overlay took 82 ms a frame with Weapon Range on and 19 ms with Artillery Range;
+   now 0.7 and 0.5 ms once worked out. `app.overlayMs` holds the overlay's time for checks.
+6. "Why are soldiers not consistent in their firing positions (e.g., prone in the rear)?": posture went by the lane
+   alone (0.5 m either side): a firing line's ranks stand a third of a file (0.53 m) aside, so every rank found its
+   lane empty and lay prone, and a man who stepped into a gap lay down behind the others. Posture now goes by the
+   ranks of friends just ahead in a band 1 m either side: none prone, one kneeling, more standing. Who may fire is
+   unchanged. Kneeling and standing men are easier to hit (0.75 and 1 against 0.6 prone), so the garrison loses a
+   little more: golden moved 7 of 16, every result the same (re-recorded).
+7. "What are the arrows?": the garrison's own tracers (rifle and machine gun), drawn as a glowing wedge 0.42 to 0.5 m
+   wide that reads as an arrow close up. Now 0.1 m (rifle), 0.13 m (machine gun), 0.22 m (autocannon); the shader keeps
+   them at least 1.6 px wide far off. The attackers' crossbow bolts are small dark streaks, unchanged.
+8. (mid-turn) "Also fix the fallback feature. Match the tooltip": the Fall Back button pulled back everyone even with
+   troops selected; only R honored the selection. The button now does what R does. Tooltip: "Pulls the selected
+   troops back into the Hornburg. With none selected, all infantry outside it fall back."; Help reworded to match.
+- Text: the Weapon Range tooltip says "Shows the ground each weapon can hit, for the selection or the whole garrison.
+  Walls and rock block sight; height adds reach."
+- Checks on 90bb121: `npm run checks` 23 of 25 as on main (catapults fails, keep open). `npm run uicheck` froze the
+  page on the short drag on open ground, twice, on an idle machine too. Cause: the dashed range ring round the
+  ghost. With the camera close, a point of the ring just in front of it projects tens of thousands of pixels off
+  screen (84,000 px measured), and dashing a path that long tied the page up for minutes. `ring` on main has the same
+  exposure; the ring round every man made it likelier. Fix: paths through projected points are clipped to the screen
+  plus 300 px before they reach the canvas (`clipPath`, `clipSeg` in `src/main.js`): a whole outline as a polygon
+  (Sutherland-Hodgman, so fills stay right), a path the camera breaks a segment at a time. Used by `ring`,
+  `reachRing`, the overlay outlines (`drawField`) and the dashed single lines.
+- Found on the way: the dashed line along a drag in setup was never drawn. `S()` returns one shared array, so both
+  ends were the same point. Now it is drawn.
+- After the fix (50a9c65): `npm run uicheck` 13 of 13 (the short drag no longer freezes the page). Screenshot of a
+  close-up drag: the dashed line along the drag now shows beside the men.
+
+**Owner, 2026-12-05: "So all of these riflemen have line of sight and are firing?"** (screenshot: a clicked block
+of 997 riflemen in front of the wall, 00:04, paused), then "that is the reason they haven't shifted?", then "Build it,
+spread out sideways and forward".
+- Measured on the old rule (headless, block of 997 at 560, 470, garrison horde): at 00:04 nobody is in reach (horde
+  front about 290 m off). From 40 s, 911 of 959 in reach counted as having a line of fire; 962 of 997 fired at least
+  once, the 24th rank through 22 ranks of friends. Cause: on the flat a friend blocked only within 6 m ahead and
+  0.5 m either side, and a block's ranks are 2 m apart: never more than two men in that lane, however deep the block.
+  (A drawn line's ranks, a third of a file aside of each other, fooled it the same way.) So nobody was blocked and
+  nobody looked for a place; auto movement had nothing to do with it.
+- Built (`src/sim/posts.js`):
+  - On the flat a man's rank is the number of ranks of friends ahead of him along his formation's facing (not his
+    aim), 60 m out and 1.1 m either side; friends closer than 0.9 m in depth are one rank. More than two: no line of
+    fire. Walls are unchanged (6 m lane, 0.5 m).
+  - A blocked man looks, nearest first: forward into a gap behind the front of his formation (never past it), then
+    out to either side in 1.6 m steps, level with the front (the first three ranks' depths) or else at his own depth,
+    up to 150 m from his post. A place must leave the line through it (60 m before and behind) no more than three
+    ranks deep, counting men already walking to a place in it (`resU`, set in `_goPost`, held for the walk), so he
+    stands in front of nobody. Finding nowhere, he waits about 8 s before looking again.
+- Tried and dropped:
+  - Sideways by his aim: men aiming 30 to 40 degrees off went "sideways" on a slant; the block dissolved into a crowd
+    190 m deep with 6,000 moves. Now by the formation's facing.
+  - Ranks counted along his aim: a man in a three-deep wing aiming 40 degrees off crossed the next files and counted
+    as blocked, and moved again and again (median 6 moves each). Counted along the facing: 8 of 108 such men remained.
+  - A 30 m line of fire: the old back ranks, 40 m behind the new front, kept firing over it. 60 m blocks them.
+  - Forward steps from the front rank: the front crept 20 m toward the horde. Forward only up to the front.
+- Measured now (same block): from 70 s about 690 to 740 of 860 to 920 in reach have a line of fire (against nearly
+  all before); about 100 still walking out to the flanks at 120 s; the block becomes one line about 380 m long, a few
+  ranks deep, its front within a few meters of where it stood. Moves: 2.9 a man. The whole battle ran in 6.1 s
+  against 4.0 s: the search is 7% of it, the rest more horde alive.
+- Golden: 7 of 16 differ, every result the same (re-recorded, 0d7a9b2). Hornburg Garrison with the stand-in commander,
+  seed 1, ended 311 of 497 left (65 before). Five seeds old and new (`tools/matrix.js --presets garrison --policies
+  auto --seeds 5`): 5 of 5 wins both; survivors 65, 283, 168, 210, 303 before and 311, 298, 253, 196, 299 now (median
+  42% to 60%). The old rule alone spans 65 to 303, so seed 1 was a low draw, not a shift to pin on this.
+- The same block in the sandbox (the screenshot's setting: its horde reaches the block and it routs, under either
+  rule): old rule, fire from 30 s by 700 to 760 men, routs at about 80 s with 545 left, 506 at 120 s; new rule, fire
+  by 300 to 600 while the ranks walk out, routs at about 95 s with 450 left, 396 at 120 s. A deep block is now worth
+  less in its first minute, as it should be: its rear ranks were firing through their own men.
+- In the browser (screenshots, sandbox, 997 in a block): at 01:30 the block is one thin line across the valley, a few
+  ranks deep, with men still walking out at its ends.
+- `npm run checks`: 24 of 25. Every lanes check passes (no wandering: 26 m at most, limit 31); catapults fails as on
+  main; keep, open on main, passed this run (it sits near its limit and has flipped before: not claimed as fixed).
+- Comment in `src/scenarios.js` (the firing line's stagger) corrected: it no longer makes lanes.
+
+Preview of bc2a506: https://helms-deep-g6httkrue-macleanshea.vercel.app (PR description updated to match).
+
 **Owner, 2026-12-05: pictures for the command bar** (three options to replace the drawn icons).
 
 - *What there is.* Three sets of ten pictures, one for each button of the bar (`ICONS` in `src/ui/ui.js`: air,
@@ -614,3 +840,12 @@ the middle of the frame, on short cords, the canopy allowed to run off the top. 
 --force`, then `build`): the crate spans about 30 to 68% of the height and stands clear of the name; the canopy
 is cut by the top edge and shows as a band above the crate. `final.jpg` is retaken. Only the sheet and the
 painting changed, no code. Preview: https://helms-deep-9kojli69u-macleanshea.vercel.app (commit 5650818).
+
+**Owner, 2026-12-06: "Resolve the merge conflicts and then merge."** Main had moved on with
+macleanshea/helms-deep-sim#21 (the painted command bar pictures). Two conflicts:
+- `src/ui/ui.js`, the Fall Back, Artillery Range, Weapon Range and Losses buttons: main dropped the `ICONS` argument
+  from `addCmd` (pictures now come from the painted sheet); this branch had changed Fall Back's action and two
+  tooltips. Kept main's signature with this branch's tooltips and `app.retreat(true)`.
+- `docs/worklog.md`: both sides added a Next item and entries. Kept both, this branch's entries first, then main's.
+After the merge: `npm run golden` all 16 identical, `npm test` 8 of 8 (the merge brings no sim change, so
+`npm run checks` was not rerun).

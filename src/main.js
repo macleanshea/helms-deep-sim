@@ -19,6 +19,7 @@ import { buildUI, fmt } from './ui/ui.js';
 import { loadPortraits } from './ui/portraits.js';
 import { loadUnitPacks } from './render/assets.js';
 import { LAYOUT } from './layout.js';
+import { ReachMap, shootersOf } from './render/reach.js';
 
 const $ = (id) => document.getElementById(id);
 const glCanvas = $('gl'), overlay = $('overlay'), octx = overlay.getContext('2d');
@@ -230,7 +231,8 @@ app.useSuggested = () => {
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
 app.editGroup = (g, patch) => {
   Object.assign(g, patch);
-  if (patch.ang != null && !g.w) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
+  // (a block of men put down with a click turns as it is: its width is what their number makes it)
+  if (patch.ang != null && !g.w && !g.block) g.w = groupBounds(g).hw * 2 - UNITS[U[g.type]].spacing * 2;
   if (patch.count != null) { const want = g.count; if (fitCount(g) < want) { g.count = Math.max(1, g.count); ui.toast(`Room for only ${fmt(g.count)} of ${fmt(want)}`, 'warn'); } }
   groupsChanged();
 };
@@ -249,7 +251,7 @@ function runBand(g) {
  */
 const extents = new WeakMap();
 function groupExtent(g) {
-  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''}`;
+  const key = `${g.x},${g.y},${g.ang},${g.w},${g.count},${g.type},${g.lv ? g.lv.tier + '/' + g.lv.wall : ''},${g.block ? 1 : 0}`;
   let e = extents.get(g);
   if (e && e.key === key) return e;
   const d = UNITS[U[g.type]], pos = groupPositions(map, g, true), n = Math.min(g.count, pos.length / 2), ux = Math.cos(g.ang), uy = Math.sin(g.ang);
@@ -512,7 +514,8 @@ function placement(d) {
     let a = lock.u, b = end ? end.u : a;
     if (lock.wall === 1) { let db = b - a; db -= Math.round(db / 360) * 360; b = a + db; } // (the short way round the ring)
     let len = wallRunLength(map, lock.wall, a, b);
-    if (len < click) {
+    const tap = len < click;
+    if (tap) {
       // a click: as much of the walk as the block needs standing two deep, centered where it was clicked
       const st = Math.min(def.spacing, 1.5), want = Math.max(st, Math.ceil(app.brushCount / 2) * st), du = (want / 2) / (lock.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
       a = lock.u - du; b = lock.u + du;
@@ -520,14 +523,15 @@ function placement(d) {
       len = wallRunLength(map, lock.wall, a, b);
     }
     const mid = wallPoint(map, lock.wall, (a + b) / 2);
-    return { x: mid.x, y: mid.y, ang: Math.atan2(mid.nx, -mid.ny), w: len, extra: { run: { wall: lock.wall, a, b } }, lock: true };
+    return { x: mid.x, y: mid.y, ang: Math.atan2(mid.nx, -mid.ny), w: len, extra: { run: { wall: lock.wall, a, b }, ...(tap ? { block: true } : {}) }, lock: true };
   }
   // off the walls: on the level pointed at when the button went down, wherever the pointer goes after
   let x1 = m.wx, y1 = m.wy;
   if (d && d.z0 !== undefined) { const g = toGround(app.cam, vw, vh, m.sx, m.sy, d.z0, T4); x1 = g[0]; y1 = g[1]; }
   const x0 = d ? d.x0 : x1, y0 = d ? d.y0 : y1, L = Math.hypot(x1 - x0, y1 - y0), line = d && L > click;
   const lv = d && d.lv ? d.lv : { wall: map.seg[map.cellOf(x1, y1)] >= 0 && !!(app.sim && app.sim.elev[map.cellOf(x1, y1)]), tier: map.tier[map.cellOf(x1, y1)] };
-  return { x: line ? (x0 + x1) / 2 : x1, y: line ? (y0 + y1) / 2 : y1, ang: line ? Math.atan2(y1 - y0, x1 - x0) : Math.PI / 2, w: line ? L : 0, extra: lockable(def) ? { lv } : {}, x0, y0, x1, y1, line };
+  // a click puts down a block, squared to the valley whatever stands in it (`block`: scenarios.js, drawnLine); a drag, a line
+  return { x: line ? (x0 + x1) / 2 : x1, y: line ? (y0 + y1) / 2 : y1, ang: line ? Math.atan2(y1 - y0, x1 - x0) : Math.PI / 2, w: line ? L : 0, extra: lockable(def) ? (line ? { lv } : { lv, block: true }) : {}, x0, y0, x1, y1, line };
 }
 
 // ------------------------------------------------------------------- input
@@ -586,13 +590,14 @@ overlay.addEventListener('pointermove', (e) => {
       // a group of men put down by hand: slid along a wall it stays on the wall's curve; dragged off, it stands where it is dropped
       const def = UNITS[U[d.g.type]], lk = lockable(def) && !m.alt ? wallNear(m.sx, m.sy) : null;
       if (lk) {
-        const len = d.g.run ? wallRunLength(map, d.g.run.wall, d.g.run.a, d.g.run.b) : Math.max(4, d.g.w), du = (len / 2) / (lk.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
+        const st = Math.min(def.spacing, 1.5), len = d.g.run ? wallRunLength(map, d.g.run.wall, d.g.run.a, d.g.run.b) : d.g.block ? Math.max(st, Math.ceil(d.g.count / 2) * st) : Math.max(4, d.g.w), du = (len / 2) / (lk.wall ? (KEEP.r * Math.PI) / 180 : map.wallLen);
         let a = lk.u - du, b = lk.u + du; if (!lk.wall) { a = Math.max(0, a); b = Math.min(1, b); }
         const mid = wallPoint(map, lk.wall, (a + b) / 2);
         d.g.run = { wall: lk.wall, a, b }; delete d.g.lv; d.g.x = mid.x; d.g.y = mid.y; d.g.ang = Math.atan2(mid.nx, -mid.ny); d.g.w = wallRunLength(map, lk.wall, a, b);
       } else {
         const c = map.cellOf(d.g.x, d.g.y);
-        if (d.g.run) { d.g.w = Math.min(d.g.w, 60); delete d.g.run; }
+        // (off a wall, a line keeps the angle and the length it had there; a block put down with a click is squared to the valley again)
+        if (d.g.run) { d.g.w = Math.min(d.g.w, 60); delete d.g.run; if (d.g.block) { d.g.w = 0; d.g.ang = Math.PI / 2; } }
         d.g.lv = { wall: map.seg[c] >= 0 && !!app.sim.elev[c], tier: map.tier[c] };
       }
     }
@@ -724,34 +729,132 @@ window.addEventListener('resize', resize);
 // ----------------------------------------------------------------- overlay
 const FONT = '"Inter","Segoe UI",system-ui,sans-serif';
 let selSetSrc = null, selSetVal = null; // the selection as a Set, rebuilt only when the selection array changes
+/*
+ * Paths through projected points are clipped to the screen and a margin before they reach the canvas. A point just in
+ * front of the camera lands tens of thousands of pixels off screen, and a dashed stroke that long can tie the page up
+ * for minutes (a close camera over a formation's range ring did). A whole outline is clipped as a polygon
+ * (Sutherland-Hodgman), so its fill stays right; one the camera breaks is clipped a segment at a time.
+ */
+const CLIP_M = 300;
+/** Add the segment a-b, clipped (Liang-Barsky), to path `c`; `on`: the pen already stands at a. Returns whether it ends at b. */
+function clipSeg(c, ax, ay, bx, by, on = false) {
+  const dx = bx - ax, dy = by - ay;
+  let t0 = 0, t1 = 1;
+  const edge = (p, q) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    return true;
+  };
+  if (!edge(-dx, ax + CLIP_M) || !edge(dx, vw + CLIP_M - ax) || !edge(-dy, ay + CLIP_M) || !edge(dy, vh + CLIP_M - ay)) return false;
+  if (!on || t0 > 0) c.moveTo(ax + dx * t0, ay + dy * t0);
+  c.lineTo(ax + dx * t1, ay + dy * t1);
+  return t1 === 1;
+}
+/** Add the screen points xs, ys to path `c`, clipped; NaN marks a point behind the camera. `closed`: an outline. */
+function clipPath(c, xs, ys, closed) {
+  const n = xs.length;
+  if (closed && n > 2 && !xs.some(Number.isNaN)) {
+    let px = xs, py = ys;
+    const lim = [-CLIP_M, vw + CLIP_M, -CLIP_M, vh + CLIP_M];
+    for (let e = 0; e < 4 && px.length; e++) {
+      const ox = [], oy = [], m = px.length, L = lim[e], vert = e < 2, lo = e % 2 === 0;
+      const inside = (x, y) => { const v = vert ? x : y; return lo ? v >= L : v <= L; };
+      const cut = (ax, ay, bx, by) => { const t = vert ? (L - ax) / (bx - ax) : (L - ay) / (by - ay); ox.push(ax + (bx - ax) * t); oy.push(ay + (by - ay) * t); };
+      for (let k = 0; k < m; k++) {
+        const ax = px[(k + m - 1) % m], ay = py[(k + m - 1) % m], bx = px[k], by = py[k], ia = inside(ax, ay), ib = inside(bx, by);
+        if (ib) { if (!ia) cut(ax, ay, bx, by); ox.push(bx); oy.push(by); } else if (ia) cut(ax, ay, bx, by);
+      }
+      px = ox; py = oy;
+    }
+    for (let k = 0; k < px.length; k++) if (k) c.lineTo(px[k], py[k]); else c.moveTo(px[k], py[k]);
+    if (px.length) c.closePath();
+    return;
+  }
+  let on = false;
+  for (let k = 1; k < n; k++) on = Number.isNaN(xs[k - 1]) || Number.isNaN(xs[k]) ? false : clipSeg(c, xs[k - 1], ys[k - 1], xs[k], ys[k], on);
+}
 /**
  * Add a circle lying flat on the ground to path `c`, as the camera sees it; `rev` winds it the other way (a hole).
  * Returns [x, y, scale, rise]: its center on screen and how far above the center its far edge appears. Valid until the next call.
  */
 function ring(c, x, y, z, r, rev = false) {
-  const n = r > 60 ? 64 : r > 12 ? 40 : 24;
-  let on = false, top = 1e9;
-  for (let k = 0; k <= n; k++) {
+  const n = r > 60 ? 64 : r > 12 ? 40 : 24, xs = [], ys = [];
+  let top = 1e9;
+  for (let k = 0; k < n; k++) {
     const a = ((rev ? -k : k) / n) * 6.2832, q = toScreen(app.cam, vw, vh, x + Math.cos(a) * r, y + Math.sin(a) * r, z, T4);
-    if (!q[2]) { on = false; continue; } // behind the camera
-    if (on) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); on = true; }
+    if (!q[2]) { xs.push(NaN); ys.push(NaN); continue; } // behind the camera
+    xs.push(q[0]); ys.push(q[1]);
     if (q[1] < top) top = q[1];
   }
+  if (Number.isNaN(xs[0]) || xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); } // (an open path comes back round to its start)
+  clipPath(c, xs, ys, true);
   const p = toScreen(app.cam, vw, vh, x, y, z, T4);
   RP[0] = p[0]; RP[1] = p[1]; RP[2] = p[2]; RP[3] = top < 1e8 ? Math.max(0, p[1] - top) : 0;
   return RP;
 }
 
-/** Reach of a unit's weapon from a spot: the outer ring, and the inner one it cannot fire inside. Height adds reach to direct fire. */
-function rangeRings(c, def, x, y, alpha) {
+/**
+ * The reach of a formation, lying flat at height z as the camera sees it: the outline round circles of radius r about
+ * every man in `pts` ([x, y, x, y, ...]). It is the convex outline: at a weapon's reach the gaps between men do not show.
+ * `inner`: instead the ground none of them can fire into, inside every man's minimum range (returns null if there is none).
+ * Returns what `ring` does.
+ */
+function reachRing(c, pts, z, r, inner = false) {
+  const m = pts.length >> 1;
+  if (m === 1) return ring(c, pts[0], pts[1], z, r);
+  let cx = 0, cy = 0;
+  for (let k = 0; k < m; k++) { cx += pts[k * 2]; cy += pts[k * 2 + 1]; }
+  cx /= m; cy /= m;
+  const n = r > 60 ? 72 : r > 12 ? 48 : 32, X = new Float64Array(n + 1), Y = new Float64Array(n + 1);
+  for (let q = 0; q <= n; q++) {
+    const a = (q / n) * 6.2832, ux = Math.cos(a), uy = Math.sin(a);
+    if (!inner) {
+      // the man furthest out this way, and his reach beyond him
+      let bs = -1e18, bx = cx, by = cy;
+      for (let k = 0; k < m; k++) { const s = pts[k * 2] * ux + pts[k * 2 + 1] * uy; if (s > bs) { bs = s; bx = pts[k * 2]; by = pts[k * 2 + 1]; } }
+      X[q] = bx + ux * r; Y[q] = by + uy * r;
+    } else {
+      // from the middle outward, as far as the nearest edge of anyone's minimum
+      let t = 1e18;
+      for (let k = 0; k < m; k++) {
+        const dx = pts[k * 2] - cx, dy = pts[k * 2 + 1] - cy, al = dx * ux + dy * uy, pp = dx * dx + dy * dy - al * al;
+        if (pp >= r * r) return null;
+        t = Math.min(t, al + Math.sqrt(r * r - pp));
+      }
+      if (t <= 0) return null;
+      X[q] = cx + ux * t; Y[q] = cy + uy * t;
+    }
+  }
+  let top = 1e9;
+  const xs = [], ys = [];
+  for (let q = 0; q < n; q++) {
+    const s = toScreen(app.cam, vw, vh, X[q], Y[q], z, T4);
+    if (!s[2]) { xs.push(NaN); ys.push(NaN); continue; }
+    xs.push(s[0]); ys.push(s[1]);
+    if (s[1] < top) top = s[1];
+  }
+  if (xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); }
+  clipPath(c, xs, ys, true);
+  const p = toScreen(app.cam, vw, vh, cx, cy, z, T4);
+  RP[0] = p[0]; RP[1] = p[1]; RP[2] = p[2]; RP[3] = top < 1e8 ? Math.max(0, p[1] - top) : 0;
+  return RP;
+}
+
+/**
+ * Reach of a unit's weapon: the outer ring, and the inner one it cannot fire inside. Height adds reach to direct fire.
+ * `pts` ([x, y, ...]): where the men of the formation stand; the rings are drawn round all of them, not round (x, y).
+ */
+function rangeRings(c, def, x, y, alpha, pts = null) {
   const z0 = heightAt(x, y) + 0.3;
+  const rr = (r, inner) => (pts && pts.length > 2 ? reachRing(c, pts, z0, r, inner) : ring(c, x, y, z0, r));
   const label = (p, r, txt, col) => { c.font = `600 10px ${FONT}`; c.textAlign = 'center'; c.fillStyle = `rgba(${col},${alpha})`; c.fillText(txt, p[0], p[1] - p[3] - 5); };
   // commanders and captains: how far their steadying presence carries
   if (def.aura) {
     const col = '240,179,74';
     c.strokeStyle = `rgba(${col},${alpha * 0.8})`; c.lineWidth = 1.2; c.setLineDash([2, 5]);
     const reach = Math.round(def.aura * (def.team === ORC ? CAPTAIN_REACH : 1));
-    c.beginPath(); const p = ring(c, x, y, z0, reach); c.stroke(); c.setLineDash([]);
+    c.beginPath(); const p = rr(reach); c.stroke(); c.setLineDash([]);
     label(p, reach, `Steadies ${reach} m`, col);
   }
   // (a mine's ring is its blast: it has no reach of its own)
@@ -763,62 +866,51 @@ function rangeRings(c, def, x, y, alpha) {
   const col = w.supply ? '111,220,154' : def.team === DEF ? '140,220,255' : '255,140,110';
   if (w.range * k < 1500) {
     c.strokeStyle = `rgba(${col},${alpha})`; c.lineWidth = 1.4; c.setLineDash([9, 6]);
-    c.beginPath(); const p = ring(c, x, y, z0, w.range * k); c.stroke(); c.setLineDash([]);
+    c.beginPath(); const p = rr(w.range * k); c.stroke(); c.setLineDash([]);
     label(p, w.range * k, w.supply ? `Re-arms ${SUPPLY_R} m` : `${w.range < 10 ? w.range : Math.round(w.range * k)} m${Math.round(w.range * k) > w.range ? (onWall ? ' from the wall' : ' from high ground') : ''}`, col);
   }
   if (w.min > 0) {
-    c.strokeStyle = `rgba(${col},${alpha * 0.6})`; c.lineWidth = 1; c.beginPath(); const p = ring(c, x, y, z0, w.min); c.stroke();
+    c.strokeStyle = `rgba(${col},${alpha * 0.6})`; c.lineWidth = 1; c.beginPath(); const p = rr(w.min, true); c.stroke();
     // a gun whose reach covers the whole map has only its minimum ring to show
-    if (w.range * k >= 1500) label(p, w.min, `Map-wide · ${w.min} m minimum`, col);
+    if (p && w.range * k >= 1500) label(p, w.min, `Map-wide · ${w.min} m minimum`, col);
   }
 }
-// ---- range overlays: unions of many circles, drawn through an offscreen layer so overlaps don't stack up
-const rl = document.createElement('canvas'), rctx = rl.getContext('2d');
-const rangeCache = { t: -1, zones: [], ranges: [], keyStr: '' };
-/** pts: [x, y, z, rOuter, rInner]. Fills the union of the annuli and outlines its edges. */
-function unionArea(c, pts, col, fillA, lineA) {
-  if (!pts.length) return;
-  if (rl.width !== overlay.width || rl.height !== overlay.height) { rl.width = overlay.width; rl.height = overlay.height; }
-  const r = rctx;
-  r.setTransform(dpr, 0, 0, dpr, 0, 0); r.globalCompositeOperation = 'source-over'; r.clearRect(0, 0, vw, vh);
-  const path = (shrink) => {
-    r.beginPath();
-    for (const p of pts) {
-      const s = S(p[0], p[1], p[2]), k = s[2];
-      if (!k) continue;
-      const ro = p[3] * k;
-      if (s[0] + ro < -50 || s[0] - ro > vw + 50 || s[1] + ro < -50 || s[1] - ro > vh + 50) continue;
-      // (`shrink` is in pixels: the outline is what is left when the area is drawn again a little smaller)
-      ring(r, p[0], p[1], p[2], Math.max(0.5 / k, p[3] - shrink / k));
-      if (p[4] > 0) ring(r, p[0], p[1], p[2], p[4] + shrink / k, true);
+// ---- range overlays: the ground each weapon or battery covers, worked out a slice at a time (render/reach.js)
+const rangeCache = { t: -1, zones: [], keyStr: '' };
+const reachW = new ReachMap(), reachZ = new ReachMap();
+app.reach = { w: reachW, z: reachZ }; // (for the checks in tools/)
+let selVer = 0, selSeen = null; // (selVer: which selection the Weapon Range picture is of)
+/** Fill and outline the covered ground of one layer (outlines from ReachMap). */
+function drawField(c, loops, col, fillA, lineA) {
+  if (!loops || !loops.length) return;
+  c.beginPath();
+  for (const L of loops) {
+    const xs = [], ys = [];
+    for (let k = 0; k < L.length; k += 3) {
+      const q = S(L[k], L[k + 1], L[k + 2]);
+      if (q[2]) { xs.push(q[0]); ys.push(q[1]); } else { xs.push(NaN); ys.push(NaN); } // (behind the camera)
     }
-  };
-  r.fillStyle = `rgb(${col})`; path(0); r.fill('nonzero');
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = fillA; c.drawImage(rl, 0, 0); c.restore();
-  r.globalCompositeOperation = 'destination-out'; path(1.8); r.fill('nonzero'); r.globalCompositeOperation = 'source-over';
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = lineA; c.drawImage(rl, 0, 0); c.restore();
+    if (xs.some(Number.isNaN)) { xs.push(xs[0]); ys.push(ys[0]); }
+    clipPath(c, xs, ys, true);
+  }
+  c.fillStyle = `rgba(${col},${fillA})`; c.fill('evenodd');
+  c.strokeStyle = `rgba(${col},${lineA})`; c.lineWidth = 1.4; c.stroke();
 }
 const WCOL = { rifle: '94,200,242', mg: '240,179,74', sniper: '200,150,255', gl: '111,220,154', rocket: '255,110,90', autocannon: '255,225,130', tankgun: '255,160,60' };
-/** Sample the live positions behind both overlays a few times a second rather than every frame. */
+/** Sample where the batteries stand a few times a second rather than every frame. */
 function refreshRangeCache() {
   const sim = app.sim;
   if (rangeCache.t >= 0 && app.clock - rangeCache.t < 0.25) return rangeCache;
   rangeCache.t = app.clock;
   const arty = sim.updateArtillery();
   rangeCache.zones = arty.map((a, k) => ({ a, k, pts: a.n ? sim.groupUnits(a.g, 18).map((i) => [sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, a.w.range, a.w.min]) : [] }));
-  const by = {}, sel = app.selection.length ? app.selection : null;
-  for (let q = 0, n = sel ? sel.length : sim.n; q < n; q++) {
-    const i = sel ? sel[q] : q;
-    if (!sim.alive[i] || sim.team[i] !== DEF) continue;
-    const w = UNITS[sim.type[i]].wdef;
-    if (!w || w.arc || !w.range) continue;
-    const r = w.range * sim.reachAt(sim.x[i], sim.y[i]);
-    (by[w.key] ||= []).push([sim.x[i], sim.y[i], sim.unitZ(i) + 0.3, r, w.min || 0]);
+  // the ground each battery covers: worked out again only when one has moved (indirect fire needs no line of sight)
+  const sig = rangeCache.zones.map((zn) => zn.pts.map((p) => `${Math.round(p[0] / 4)},${Math.round(p[1] / 4)}`).join(';')).join('|');
+  if (sig !== reachZ.sig || reachZ.sim !== sim) {
+    reachZ.sim = sim;
+    reachZ.begin(sim, rangeCache.zones.filter((zn) => zn.pts.length).map((zn) => ({ key: zn.k, los: false, pts: zn.pts.map((p) => ({ x: p[0], y: p[1], r: p[3], min: p[4] })) })), sig, app.clock);
+    reachZ.work(Infinity);
   }
-  rangeCache.ranges = Object.entries(by).map(([k, pts]) => {
-    if (pts.length > 260) { const st = pts.length / 260; pts = Array.from({ length: 260 }, (_, q) => pts[Math.floor(q * st)]); }
-    return { k, pts, max: Math.max(...pts.map((p) => p[3])) };
-  }).sort((a, b) => b.max - a.max);
   return rangeCache;
 }
 function artyCanReach(groups, x, y) {
@@ -855,7 +947,7 @@ function drawMissionMark(c, a, col, first) {
   const h = heightAt(a.x, a.y) + 0.3;
   const from = S(a.cx, a.cy, heightAt(a.cx, a.cy) + 1), fx = from[0], fy = from[1];
   const to = S(a.x, a.y, h), tx = to[0], ty = to[1];
-  c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(fx, fy); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = `rgba(${col},0.55)`; c.lineWidth = 1.2; c.setLineDash([3, 6]); c.beginPath(); clipSeg(c, fx, fy, tx, ty); c.stroke(); c.setLineDash([]);
   c.strokeStyle = `rgba(${col},0.95)`; c.lineWidth = 1.8; c.beginPath(); ring(c, a.x, a.y, h, a.r); c.stroke();
   const q = 10;
   if (first) { c.beginPath(); c.moveTo(tx - q, ty); c.lineTo(tx + q, ty); c.moveTo(tx, ty - q); c.lineTo(tx, ty + q); c.stroke(); }
@@ -870,7 +962,7 @@ function drawZones(c, groups) {
   for (const zn of zones) {
     const a = zn.a, col = app.artyColor(zn.k);
     if (!a.n || (groups && !groups.includes(a.g))) continue;
-    unionArea(c, zn.pts, col, a.mode === 'hold' ? 0.04 : 0.09, 0.85);
+    drawField(c, reachZ.shown.get(zn.k), col, a.mode === 'hold' ? 0.04 : 0.09, 0.85);
   }
   for (const zn of zones) {
     const a = zn.a, col = app.artyColor(zn.k);
@@ -881,13 +973,36 @@ function drawZones(c, groups) {
   }
   drawMissionMarks(c, zones, groups);
 }
+/**
+ * Weapon Range: the ground each weapon of the garrison (or of the selection) can hit, as the battle has it: within
+ * reach, and seen (lines of sight, and the wall's arc for men on a wall). Worked out again every few seconds.
+ */
 function drawRanges(c) {
-  const rc = refreshRangeCache();
+  const sim = app.sim, sel = app.selection.length ? app.selection : null;
+  if (selSeen !== app.selection) { selSeen = app.selection; selVer++; }
+  if (reachW.sim !== sim) { reachW.sim = sim; reachW.sig = ''; reachW.job = null; reachW.shown = new Map(); }
+  const sig = sel ? `sel${selVer}` : 'all', now = performance.now() / 1000;
+  if ((reachW.busy ? reachW.job.sig : reachW.sig) !== sig || (!reachW.busy && now - reachW.doneT > 3)) {
+    const by = {};
+    for (let q = 0, n = sel ? sel.length : sim.n; q < n; q++) {
+      const i = sel ? sel[q] : q;
+      if (!sim.alive[i] || sim.team[i] !== DEF) continue;
+      const w = UNITS[sim.type[i]].wdef;
+      if (!w || w.arc || !w.range) continue;
+      (by[w.key] ||= []).push(i);
+    }
+    const layers = Object.entries(by).map(([k, ids]) => ({ key: k, los: true, pts: shootersOf(sim, ids, WEAPONS[k]) })).sort((a, b) => WEAPONS[b.key].range - WEAPONS[a.key].range);
+    // (worked out again only if a shooter has moved or a wall has been breached since: what can be seen is the same)
+    const what = `${sim.segs.reduce((a, q) => a + (q.breached ? 1 : 0), 0)}|` + layers.map((l) => l.key + l.pts.map((p) => `${Math.round(p.x / 3)},${Math.round(p.y / 3)}`).join(';')).join('|');
+    if (sig === reachW.sig && what === reachW.what && !reachW.busy) reachW.doneT = now;
+    else { reachW.begin(sim, layers, sig, now); reachW.what = what; reachW.kinds = layers.map((l) => l.key); }
+  }
+  reachW.work(4);
   const key = [];
-  for (const r of rc.ranges) {
-    const col = WCOL[r.k] || '230,230,230';
-    unionArea(c, r.pts, col, 0.05, 0.75);
-    key.push([col, WEAPONS[r.k].name, `${WEAPONS[r.k].range} m`]);
+  for (const k of reachW.kinds || []) {
+    const col = WCOL[k] || '230,230,230';
+    drawField(c, reachW.shown.get(k), col, 0.05, 0.75);
+    key.push([col, WEAPONS[k].name, `${WEAPONS[k].range} m`]);
   }
   const ks = key.map((q) => q[1]).join();
   if (ks !== rangeCache.keyStr) { rangeCache.keyStr = ks; ui.setOverlayKey(key.length ? key : null); }
@@ -918,6 +1033,12 @@ function drawBreaches(c) {
   }
 }
 
+/** Where the men of setup formation g stand in the preview ([x, y, ...]), or where its layout puts them. */
+function menOf(g) {
+  const sim = app.sim, r = sim && sim.setupMen && sim.setupMen.get(g), out = [];
+  if (r) for (let i = r[0]; i < r[1]; i++) if (sim.alive[i]) out.push(sim.x[i], sim.y[i]);
+  return out.length ? out : groupPositions(map, g, true);
+}
 function drawOverlay(dtReal) {
   const c = octx, z = app.cam.zoom, sim = app.sim, m = app.mouse;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -964,10 +1085,10 @@ function drawOverlay(dtReal) {
       c.fillStyle = `rgba(${sel ? '240,179,74' : col},${sel ? 0.14 : hov ? 0.1 : 0.015})`;
       c.fill(); c.stroke();
       if (sel) {
-        // (the rings are drawn round where the units stand, which is not always the middle of the width they were given)
+        // (the rings are drawn round where its men stand in the preview: see menOf)
         let rx = g.x, ry = g.y;
         if (!g.run) { const e = groupExtent(g), ma = (e.a0 + e.a1) / 2, mp = (e.p0 + e.p1) / 2; rx += ux * ma - uy * mp; ry += uy * ma + ux * mp; }
-        rangeRings(c, UNITS[U[g.type]], rx, ry, 0.8);
+        rangeRings(c, UNITS[U[g.type]], rx, ry, 0.8, menOf(g));
       }
       if (sel || hov) {
         const d = UNITS[U[g.type]];
@@ -1001,7 +1122,7 @@ function drawOverlay(dtReal) {
       c.beginPath();
       for (let k = 0; k < n; k += step) { const p = S(pos[k * 2], pos[k * 2 + 1], heightAt(pos[k * 2], pos[k * 2 + 1]) + 0.5); c.moveTo(p[0] + rr, p[1]); c.arc(p[0], p[1], rr, 0, 6.2832); }
       c.fill();
-      if (line) { const a = S(d.x0, d.y0, d.z0), b = S(q.x1, q.y1, d.z0); c.strokeStyle = `rgba(${col},0.9)`; c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]); }
+      if (line) { const a = S(d.x0, d.y0, d.z0), ax = a[0], ay = a[1], b = S(q.x1, q.y1, d.z0); c.strokeStyle = `rgba(${col},0.9)`; c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); clipSeg(c, ax, ay, b[0], b[1]); c.stroke(); c.setLineDash([]); }
       if (q.lock) {
         // the stretch of wall walk they will man, lit along its parapet
         const r = g.run, half = r.wall ? KEEP.half : WALL_HALF, top = r.wall ? RING_TOP : WALL_H;
@@ -1009,7 +1130,7 @@ function drawOverlay(dtReal) {
         for (let k = 0; k <= 32; k++) { const w = wallPoint(map, r.wall, r.a + ((r.b - r.a) * k) / 32), p = S(w.x + w.nx * (half - 0.3), w.y + w.ny * (half - 0.3), top + 0.2); if (k) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }
         c.stroke();
       }
-      rangeRings(c, def, g.x, g.y, 0.85);
+      rangeRings(c, def, g.x, g.y, 0.85, pos.length > n * 2 ? pos.slice(0, n * 2) : pos);
       c.font = `600 12px ${FONT}`; c.textAlign = 'left';
       c.fillStyle = n ? '#fff' : '#ff8b73';
       // requisition points are only spelled out once the order of battle is opened up (Edit garrison)
@@ -1082,7 +1203,7 @@ function drawOverlay(dtReal) {
     let lx, ly;
     if (mk.x2 != null) {
       const e = S(mk.x2, mk.y2, mk.z), ex = e[0], ey = e[1], b = S(mk.x * 2 - mk.x2, mk.y * 2 - mk.y2, mk.z), bx = b[0], by = b[1];
-      c.setLineDash([10, 6]); c.beginPath(); c.moveTo(bx, by); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+      c.setLineDash([10, 6]); c.beginPath(); clipSeg(c, bx, by, ex, ey); c.stroke(); c.setLineDash([]);
       const an = Math.atan2(ey - by, ex - bx);
       c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - Math.cos(an - 0.4) * 12, ey - Math.sin(an - 0.4) * 12); c.moveTo(ex, ey); c.lineTo(ex - Math.cos(an + 0.4) * 12, ey - Math.sin(an + 0.4) * 12); c.stroke();
       lx = (bx + ex) / 2; ly = (by + ey) / 2 - 12;
@@ -1461,7 +1582,9 @@ function frame(now) {
   renderer.render(rcam, sim, app.mode === 'battle' ? fx : null, alpha, env, app.clock);
   // drop the fallen from the selection (a fresh array only when someone actually fell)
   if (app.selection.length && app.selection.some((i, q) => !sim.alive[i] || sim.team[i] !== DEF || sim.gen[i] !== selGen[q])) app.selection = app.selection.filter((i, q) => sim.alive[i] && sim.team[i] === DEF && sim.gen[i] === selGen[q]);
+  const ot = performance.now();
   drawOverlay(rdt);
+  app.overlayMs = performance.now() - ot; // (the 2D overlay's own cost: the range overlays are measured by it)
   perf.frame(real, simMs);
 
   hudT += rdt;
