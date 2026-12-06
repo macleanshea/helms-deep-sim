@@ -9,9 +9,9 @@ from **Next**.
 **Tutorial mode, scenario picker, suggested garrison (2026-12-06, branch `claude/project-thread-pkq4fq`)**: in
 progress; the record and the full specification are the last entry below ("Tutorial mode and scenario picker"). Four
 pieces, in this order, each committed and pushed as it is finished:
-1. Suggested garrison out of the player's reach (`src/ui/ui.js` the `suggest` button, `src/main.js`
+1. (done, 870d50e) Suggested garrison out of the player's reach (`src/ui/ui.js` the `suggest` button, `src/main.js`
    `app.useSuggested`, `css/style.css` `.suggest`, `src/scenarios.js` `buildPreset`, `README.md`).
-2. Scenario picker as a grouped list (`src/ui/ui.js` `refreshPresetList`/`setPreset`/`showBest`, `index.html`
+2. (done, e07e1fb) Scenario picker as a grouped list (`src/ui/picker.js`, `src/ui/ui.js` `refreshPresetList`/`setPreset`/`showBest`, `index.html`
    `#presetBox`, `css/style.css`).
 3. Tutorial part one: `app.play`, three-card welcome, three-button switch, `src/ui/tutorial.js`, the tutorial
    scenario, lessons 1 to 3, the old picker pointer and camera card removed.
@@ -936,4 +936,20 @@ in each mode.
 plan had four pull requests; the session may push to one branch only). The tutorial lives in its own file to keep
 out of the way of other sessions working in `ui.js` and `main.js`.
 
-**Open:** nothing yet built.
+**Pieces 1 and 2 built (2026-12-06), by two subagents in worktrees, merged at 7d6933e.**
+- Piece 1 (870d50e): the button, `app.useSuggested` and `.suggest` are gone; `buildPreset` starts a Build scenario
+  empty unless a `garrison` is asked for, in the sandbox too; README says so. `npm run golden` all 16 identical,
+  `npm test` 8 of 8. Not looked at in the browser on its own.
+- Piece 2 (e07e1fb): `src/ui/picker.js`, `createPicker(button, { onChoose, label })` returning `{ setSections,
+  setCurrent, close, isOpen }`; sections are `[{ title, note, rows: [{ key, name, tags: [{ text, kind }], facts,
+  right, done }] }]` (kind: easy, medium, hard, build). In `ui.js`, `presetSections()`, `presetRow` and
+  `refreshPresetList` are the only places tied to `PRESETS`: the tutorial's lessons go in through them.
+  `presetFacts(map, key)` in `scenarios.js` gives the row's figures (it saves and restores the group-id counter that
+  `buildPreset` restarts). `ui.pickerOpen()` stops the game's keys while the list is open. `#presetBest` and
+  `ui.showBest` are gone. `npm test` 8 of 8, `npm run uicheck` all pass with two new picker checks, quick golden 6
+  identical. Seen at 1440, 1280 and 1040 px wide.
+- After the merge: `npm test` 8 of 8.
+- Known and left: at 1040 px the Defenders and Attackers labels in the top bar are clipped, as before the change.
+  Closing the list on a mode change or at the battle's start is in the code and not tried by hand.
+
+**Open:** pieces 3 and 4.
