@@ -18,11 +18,8 @@ pieces, in this order, each committed and pushed as it is finished:
 4. (built, see the last entry's "Piece 4 built") Tutorial part two: lessons 4 to 6 in `src/ui/tutorial.js`, the
    practice score on the tutorial's report, the Challenge-beside-Sandbox table in Help, uicheck through the whole
    tutorial, README.
-Next, in order:
-   1. The lead runs `npm run checks` on this tree if the worklog's last entry does not yet record it (before piece 4 it
-      stood at 24 of 25, "catapults" failing, "keep" open).
-   2. The owner looks at a preview of the tutorial (lessons 4 to 6 most of all) and says what to change. Open questions
-      are at the end of "Piece 4 built".
+Left for the owner: play the preview (its URL is in the pull request's description), lessons 4 to 6 most of all, and
+say what to change, then merge. Open questions are at the end of "Piece 4 built".
 After each: `npm run golden` (must be all identical), `npm test`, `npm run uicheck`; `npm run checks` once at the end.
 
 **Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
@@ -1168,4 +1165,8 @@ PASS in 662 s, among them the four new or replaced ones: the tutorial picker's s
 me (27 steps; the ladder step opened by its alert at 216 s, the ram step by its alert at 441 s, the report by `when` at
 481 s; Victory, "Practice score · Not saved" on the report); the last step's buttons (First Night in Challenge, every
 lesson done, lesson 6 from the picker, the sandbox on `garrison`); lessons 4 and 5 from the picker (held at 0 s and
-156 s). `npm run checks`: running.
+156 s). `npm run checks` (the lead, on 22c5362): 24 of 25, "catapults" failing (9%, 53%, 15%, 0%, 46%, 1%, 62% against a limit
+of 50%), as before this work; "keep" passed this run.
+
+*Preview* (22c5362, built and ready): https://helms-deep-5nzpyl86z-macleanshea.vercel.app. The pull request is marked
+ready.
