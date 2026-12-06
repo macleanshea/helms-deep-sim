@@ -6,10 +6,11 @@ from **Next**.
 
 ## Next
 
-**Resupply at 6 CP with 1 more CP a minute (2026-12-06, branch claude/project-thread-voyfdx)**: the price change is
-made; the record is the last entry below. Next: `npm run golden` (expect every challenge hash to move: re-record
-with `node tools/golden.js --update` once the diff is only the hashes), `npm run checks`, then a preview and ready
-for review.
+**Resupply at 6 CP with 1 more CP a minute (2026-12-06, macleanshea/helms-deep-sim#25)**: made and checked
+(golden re-recorded: only the six stand-in commander battles moved; `npm run checks` 24 of 25, the known open
+"keep"). Left for the owner: look at the preview and merge. Open: `tools/autopilot.js` keeps a drop's points in
+reserve only when ammo is below 60%, so it under-buys Resupply at the new price; the challenges' `level` labels
+were judged with it.
 
 **Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
 checked (golden re-recorded, `npm run checks` 24 of 25); the record is the last entry below. Left for the owner: look
@@ -874,3 +875,5 @@ shared files, `support-balance/`; the write-up is the Claude Doc "Support call b
   3. README's key table says 6 CP. Air strike 4, Gunships 6, Reinforce 4 unchanged.
 - Not tested: a garrison without anti-armor gunners or tanks, where the air strike's use on siege engines would count
   for more.
+- Checked: `npm run golden` moved the six stand-in commander battles only (no-order battles and the benchmark
+  unchanged), re-recorded. `npm run checks`: 24 of 25, the known open "keep", as before.
