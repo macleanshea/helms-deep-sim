@@ -589,3 +589,17 @@ export function buildPreset(map, key, sandbox = false, garrison) {
 
 /** Where a sandbox's win conditions start: no relief column, and the horde gives up at 1% of its strength. */
 export const SANDBOX_OPTIONS = { sandbox: true, dawn: 0, rout: 0.01 };
+
+/**
+ * What a scenario holds, read off its challenge build: attackers (counted as the top bar and the Forces panel do),
+ * waves, and a Build scenario's requisition. Building a preset restarts the group ids, so the counter is put back:
+ * groups placed after this call must not take ids that groups already on the map hold.
+ */
+export function presetFacts(map, key) {
+  const saved = nextId;
+  try {
+    const p = PRESETS.find((q) => q.key === key) || PRESETS[0], s = buildPreset(map, key, false);
+    const attackers = s.groups.filter((g) => g.team === ORC).reduce((a, g) => a + g.count * strengthOf(UNITS[U[g.type]]), 0);
+    return { attackers, waves: waveSummary(s.groups).length, budget: p.design ? s.budget : 0 };
+  } finally { nextId = saved; }
+}
