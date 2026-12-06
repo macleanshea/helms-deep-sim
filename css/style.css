@@ -476,6 +476,8 @@ button.mini.open .chev { transform: rotate(90deg); }
 #tutorial.over { z-index: 31; }
 #modal.tut-beside { justify-items: start; padding-left: max(10px, calc((100vw - 1060px) / 2)); }
 #modal.tut-beside .dialog { width: min(680px, calc(100vw - 380px)); }
+#modal.tut-beside.tut-wide { padding-left: max(10px, calc((100vw - 1140px) / 2)); }
+#modal.tut-beside.tut-wide .dialog { width: min(680px, calc(100vw - 460px)); }
 table.modes { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.35; }
 table.modes th, table.modes td { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
 table.modes thead th { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }

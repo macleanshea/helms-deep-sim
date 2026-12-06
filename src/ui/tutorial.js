@@ -567,7 +567,7 @@ export function createTutorial(app, ui) {
   /** The battle is over (or was ended): the battle steps left are passed over, and the last lesson begins. */
   function toAfter() { enterLesson(LESSONS.find((l) => l.phase === 'after'), false); }
   /** The tutorial has run its course: no card, no hold. The mode stays Tutorial; the picker starts a lesson again. */
-  function finish() { active = false; lesson = step = null; waiting = false; hide(); root.classList.remove('over'); modal.classList.remove('tut-beside'); }
+  function finish() { active = false; lesson = step = null; waiting = false; hide(); root.classList.remove('over'); modal.classList.remove('tut-beside', 'tut-wide'); }
   function hide() { root.hidden = true; spot.hidden = ring.hidden = true; }
 
   function back() {
@@ -654,7 +654,7 @@ export function createTutorial(app, ui) {
   function place() {
     // over the battle report (the last lesson), the card is above the dialog and the dialog stands aside for it
     const over = lesson.phase === 'after' && reportOpen();
-    root.classList.toggle('over', over); modal.classList.toggle('tut-beside', over);
+    root.classList.toggle('over', over); modal.classList.toggle('tut-beside', over); modal.classList.toggle('tut-wide', over && !!step.wide);
     const tg = targetRect(), W = innerWidth, H = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
     const top0 = 62; // (below the top bar)
     spot.hidden = !tg || tg.kind !== 'el' || !!step.noSpot;
@@ -673,7 +673,10 @@ export function createTutorial(app, ui) {
       if (cx > W / 2) tries.unshift(tries.splice(2, 1)[0]);
       if (r.bottom < 70) tries.unshift(tries.splice(tries.findIndex((q) => q[0] === 'bottom'), 1)[0]);
       // (clear of the hint bar too, while a tool is armed: it says what the pointer does; and in a battle clear of the command bar)
-      const avoid = [document.querySelector('#hint.show'), app.mode === 'battle' && !over ? $('cmdbar') : null].filter(Boolean).map((e) => e.getBoundingClientRect());
+      const hintEl = document.querySelector('#hint.show'), hr = hintEl && hintEl.getBoundingClientRect();
+      // (above a target low on the screen, the hint bar may stand between: the card can also go above the bar)
+      if (hr && hr.top > r.top - P - ch - 4) tries.push(['top', clampX(cx - cw / 2), hr.top - GAP - ch]);
+      const avoid = [hr, app.mode === 'battle' && !over ? $('cmdbar').getBoundingClientRect() : null].filter(Boolean);
       const clear = (tx, ty) => avoid.every((hr) => tx + cw < hr.left || tx > hr.right || ty + ch < hr.top || ty > hr.bottom);
       for (const pass of [0, 1]) {
         for (const [s, tx, ty] of tries) {

@@ -15,20 +15,14 @@ pieces, in this order, each committed and pushed as it is finished:
    `#presetBox`, `css/style.css`).
 3. (done, see the last entry's "Piece 3 built") Tutorial part one: `app.play`, three-card welcome, three-button
    switch, `src/ui/tutorial.js`, the tutorial scenario, lessons 1 to 3, the old picker pointer and camera card removed.
-4. Tutorial part two, next. Read "Piece 3 built" in the last entry first: it says how the engine works and where to
-   hook in. In order:
-   1. `src/ui/tutorial.js`: add lessons 4 to 6 to `LESSONS` with `phase: 'battle'` after lesson 3 (the closing card
-      `BATTLE` then never shows; delete it and its text). Battle steps use `hold`, `start: { alert, at }`, `target` map
-      points (alert places: `app.alerts[k].x/y`), `done` predicates on `app.sim`/`app.selection`, and `showMe`.
-   2. Lesson 6's report steps: `tut.reportScore(sc)` decides what the tutorial's battle report shows (it returns null
-      now: no score box). The best scores are never written for the tutorial (`src/main.js`, the `end` event).
-   3. Help's Modes block (`HELP` in `src/ui/ui.js`) becomes the Challenge-beside-Sandbox table; README's "Tutorial,
-      challenge and sandbox" names the battle lessons.
-   4. `tools/uicheck.js` check 6 ("the tutorial runs from its first step to the battle on Show me") lists the step
-      ids it expects (`want`): extend it through the battle lessons, and add the picker's tutorial section to the
-      picker checks.
-   5. When the battle lessons need the ram on the field: in the tutorial's battle (seed 1) the second wave steps off
-      at 150 s, "Whole horde attacking" at 241 s, and the ram reaches the causeway at about 438 s of the 480 s night.
+4. (built, see the last entry's "Piece 4 built") Tutorial part two: lessons 4 to 6 in `src/ui/tutorial.js`, the
+   practice score on the tutorial's report, the Challenge-beside-Sandbox table in Help, uicheck through the whole
+   tutorial, README.
+Next, in order:
+   1. The lead runs `npm run checks` on this tree if the worklog's last entry does not yet record it (before piece 4 it
+      stood at 24 of 25, "catapults" failing, "keep" open).
+   2. The owner looks at a preview of the tutorial (lessons 4 to 6 most of all) and says what to change. Open questions
+      are at the end of "Piece 4 built".
 After each: `npm run golden` (must be all identical), `npm test`, `npm run uicheck`; `npm run checks` once at the end.
 
 **Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
