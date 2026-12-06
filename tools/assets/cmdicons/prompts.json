@@ -1,0 +1,40 @@
+{
+  "model": "gpt-image-2.6-sunburst",
+  "ids": [
+    "air",
+    "gunship",
+    "fire",
+    "focus",
+    "supply",
+    "reinforce",
+    "retreat",
+    "zones",
+    "ranges",
+    "losses"
+  ],
+  "things": {
+    "jet": "a single-seat ground-attack jet of original design (straight broad wings set low, two engine pods mounted high on the rear fuselage, twin tail fins, a bubble canopy well forward, a blunt nose, matt grey-green paint, no markings)",
+    "helo": "a two-seat attack helicopter of original design (a narrow fuselage with stepped tandem cockpits, short stub wings carrying rocket pods, a chin gun under the nose, a long tail boom, one four-bladed main rotor, matt olive-drab paint, no markings)",
+    "transport": "a large olive-drab single-rotor transport helicopter with a wide sliding side door",
+    "soldiers": "modern infantry soldiers in muted olive and tan camouflage uniforms, combat helmets with torn camouflage covers and plate carriers"
+  },
+  "refs": [
+    "assets/units/howitzer.webp",
+    "assets/units/cache.webp",
+    "assets/units/mine.webp",
+    "assets/units/ifv.webp"
+  ],
+  "style": "Square painted picture for a command button in a strategy game: {subject} Painted in exactly the same gritty painted realism, brushwork and palette as the reference paintings: a stormy slate-blue night sky, orange firelight and drifting embers, mud and smoke, dusty olive-drab equipment. One bold subject that reads clearly when the picture is shrunk to a thumbnail: a strong silhouette, high contrast, a simple background, the subject large and in the upper two thirds of the frame, the bottom of the frame dark and plain. No text, no letters, no numbers, no insignia, no border, no frame.",
+  "subjects": {
+    "air": "{jet} diving out of the storm clouds from the upper right toward the lower left, seen from ahead and slightly below, with two dark bombs just released and falling beneath it, fire glow on the undersides of the clouds.",
+    "gunship": "{helo} flying low and banking toward the viewer, its chin gun firing a stream of bright tracer down to the left, the rotor a blur, lit from below by fires.",
+    "fire": "three artillery shells plunging steeply out of the night sky from the upper right, each a dark pointed shell at the head of a bright glowing streak, the nearest one large and clear in the upper part of the frame, and a fierce orange shell burst erupting on dark ground at the bottom left.",
+    "focus": "a dozen bright red and orange tracer rounds streaking in from both lower corners and both sides, every one converging on a single brilliant white-hot point of impact in the center of the frame, sparks and smoke bursting from that point, against a dark smoky night.",
+    "supply": "an olive-green wooden ammo crate bound with canvas straps hanging on short cords close under a round olive parachute, descending through the stormy night sky, lit warm from below by fires. The crate is large and hangs in the middle of the picture, its underside no lower than the middle of the frame; the parachute is above it and its top may be cut off by the top edge. The whole lower half of the picture is empty dark sky and smoke.",
+    "reinforce": "three {soldiers}, rifles in hand, running toward the viewer out of the open side door of {transport} that hovers low just behind them in swirling dust, its rotor a blur.",
+    "retreat": "seen from behind, four {soldiers} running away from the viewer up a stone causeway and in through the tall arched gate of a massive ancient stone fortress tower, warm torchlight glowing from inside the gate, dark battlements above against the storm sky.",
+    "zones": "a weathered paper field map of a mountain valley spread on a wooden table, seen from above at an angle, with three bold red concentric range arcs drawn across it in grease pencil from one point, a pair of brass dividers standing on that point, lit by the warm glow of a lantern at the edge of the frame.",
+    "ranges": "the view through a rifle's telescopic sight at night: one large bright circular scope image ringed by black, with a fine crosshair and small range ticks down its vertical line, and through it a distant line of tiny torch-bearing armored figures on a dark plain.",
+    "losses": "a battlefield cross at dusk: a rifle planted muzzle-down in churned mud with a combat helmet resting on its stock and a pair of worn boots at its foot, drifting embers and smoke, a low fire glow on the horizon."
+  }
+}
