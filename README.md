@@ -159,7 +159,7 @@ too, and hand-placed attacker formations take an "advance after" delay.
 | `T` Target Artillery | Free and unlimited. Opens the artillery panel and arms a targeting cursor for your own mortars and howitzers; click to put every battery that can reach on the point. Each battery can also be targeted, held or released on its own |
 | `F` Focus Fire | Drag a circle; every weapon in range concentrates on it, and marksmen pick out any captain inside |
 | **Garrison** | |
-| `3` Resupply (4 CP) | Parachuted crates; troops within 60 m re-arm |
+| `3` Resupply (6 CP) | Parachuted crates; troops within 60 m re-arm |
 | `4` Reinforce (4 CP) | A helicopter lands a fresh platoon |
 | `R` / `Shift+R` | Selected troops fall back to the Hornburg / everyone falls back |
 | **Overlays** | |
