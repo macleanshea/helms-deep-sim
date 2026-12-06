@@ -6,12 +6,14 @@ from **Next**.
 
 ## Next
 
-**The owner's eight notes of 2026-12-05 (pull request macleanshea/helms-deep-sim#20, same branch)**: built, checked
-(`npm run checks` 23 of 25 as on main, `npm run uicheck` 13 of 13) and previewed
-(https://helms-deep-53qhorunq-macleanshea.vercel.app, commit c4409ff); the record is the last entry below. Left for the
-owner: look at the preview and merge. Open from it: whether rear ranks should kneel and stand (more of them are hit
-than when the whole line lay prone: golden moved, same results); men in a court with no sight over the wall still do
-not move on their own to find it (only men blocked by friends do).
+**Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
+checked (golden re-recorded, `npm run checks` 24 of 25); the record is the last entry below. Left for the owner: look
+at the preview and merge. Open from it: a block of hundreds takes a minute or more to walk out into a line, and fires
+less meanwhile; a man finds a place no further than 150 m from his post, so the widest blocks keep some men blocked.
+
+**The owner's eight notes of 2026-12-05**: built, checked and previewed; the record is the entry before the last.
+Open from it: whether rear ranks should kneel and stand; men in a court with no sight over the wall still do not move
+on their own to find it.
 
 **Defender infantry stand where they are placed (2026-12-04 and 12-05)**: fixed and checked; the record is the three
 entries before the last. Open from it: formations clicked down on top of one another stand on top of one another, as
@@ -768,5 +770,6 @@ spread out sideways and forward".
   less in its first minute, as it should be: its rear ranks were firing through their own men.
 - In the browser (screenshots, sandbox, 997 in a block): at 01:30 the block is one thin line across the valley, a few
   ranks deep, with men still walking out at its ends.
-- `npm run checks`: every lanes check passes (no wandering: 26 m at most, limit 31); catapults fails as on main.
+- `npm run checks`: 24 of 25. Every lanes check passes (no wandering: 26 m at most, limit 31); catapults fails as on
+  main; keep, open on main, passed this run (it sits near its limit and has flipped before: not claimed as fixed).
 - Comment in `src/scenarios.js` (the firing line's stagger) corrected: it no longer makes lanes.
