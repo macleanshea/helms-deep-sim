@@ -136,7 +136,7 @@ export function createTutorial(app, ui) {
         {
           id: 'line', title: 'Line the wall',
           body: 'With Rifleman picked, drag along the wall. The riflemen line its parapet from one end of the drag to the other.',
-          target: () => (armed('rifle') ? { ...wallMid(0.5), keep: WALL } : cardOf('rifle')),
+          target: () => (armed('rifle') ? { ...wallMid(0.7), keep: WALL } : cardOf('rifle')), // (ringed clear of the culvert, where men cannot stand)
           enter: snapGroups,
           // (any infantry put on a wall walk: the Deeping Wall or the Hornburg's)
           done: (s) => addedWhere(s, (g, d) => !!g.run && d.cls === C.INF),
