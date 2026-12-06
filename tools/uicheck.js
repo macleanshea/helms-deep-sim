@@ -24,6 +24,11 @@ try {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/?q=low`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__app && window.__ui && window.__renderer, null, { timeout: 120000 });
+  // 0. the welcome dialog offers three ways to play, the tutorial first and taking Enter
+  {
+    const wl = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#modal .wl-mode')].map((b) => b.id), focus: document.activeElement && document.activeElement.id, primary: document.querySelector('#modal .wl-mode.primary-mode')?.id }));
+    verdict('the welcome dialog has three cards, Tutorial first and focused', wl.ids.join() === 'wlTutorial,wlChallenge,wlSandbox' && wl.focus === 'wlTutorial' && wl.primary === 'wlTutorial', `cards ${wl.ids.join(', ')}; focus on ${wl.focus}; highlighted ${wl.primary}`);
+  }
   await page.evaluate(() => { document.getElementById('wlChallenge').click(); });
   const cam = await import(new URL('../src/render/camera.js', import.meta.url));
   // 1. project, then pick: the same ground point comes back (flat ground in front of the wall, and the court)
@@ -167,6 +172,47 @@ try {
     const tags = rows.filter(([n]) => n !== 'Blank Map').every(([, t]) => /(Easy|Medium|Hard)$/.test(t));
     const heads = sb ? r.secs[1].note === 'Replaces both armies on the map.' : r.secs.every((s) => s.note);
     verdict(`the ${sb ? 'sandbox' : 'challenge'} picker lists its sections and rows`, JSON.stringify(got) === JSON.stringify(want(sb)) && facts && tags && heads && r.inside && r.open && r.shut, `${got.join(' | ')}; first row "${rows[sb ? 1 : 0]}"; button "${r.label}"; list ${r.inside ? 'inside' : 'outside'} the window`);
+  }
+  // 5. a Build challenge's setup offers nothing that fills the garrison for the player
+  {
+    const r = await page.evaluate(() => {
+      const app = window.__app; app.enterMode('challenge'); app.loadPreset('escalade', false, true);
+      const fill = [...document.querySelectorAll('button')].filter((b) => /suggest/i.test(b.textContent + ' ' + (b.title || ''))).map((b) => b.textContent.trim());
+      return { key: app.presetKey, design: app.setup.design, defenders: app.setup.groups.filter((g) => g.team === 0).length, fill };
+    });
+    verdict('a Build challenge starts with no garrison and no control that fills it', r.key === 'escalade' && r.design && r.defenders === 0 && !r.fill.length, `${r.key}: ${r.defenders} defender formations; buttons mentioning "suggested": ${r.fill.length ? r.fill.join(', ') : 'none'}`);
+  }
+  // 6. the tutorial runs from its first step to the battle on each step's Show me (the picture is not drawn meanwhile: it
+  //    is logic that is checked here, and software rendering would take minutes)
+  {
+    const r = await page.evaluate(async () => {
+      const app = window.__app, T = window.__tutorial, rd = window.__renderer, draw = rd.render;
+      const frames = (n) => new Promise((ok) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : ok()); f(); });
+      rd.render = () => {};
+      const seen = [], stuck = [];
+      try {
+        app.enterMode('tutorial'); app.tutorial.jump('lesson-1');
+        for (let k = 0; k < 40; k++) {
+          const s = T.step();
+          if (!s) break;
+          seen.push(s.id);
+          if (s.id === 'closing') break;
+          T.showMe();
+          const t0 = performance.now();
+          while (performance.now() - t0 < 6000) { await frames(2); const q = T.step(); if (!q || q.id !== s.id) break; }
+          const q = T.step();
+          if (q && q.id === s.id) { stuck.push(s.id); break; }
+        }
+        const held = app.mode === 'battle' && app.halted;
+        const card = !document.getElementById('tutorial').hidden;
+        document.querySelector('#tutorial .tut-next').click();
+        await frames(3);
+        return { seen, stuck, held, card, after: T.step(), done: T.progress(), halted: app.halted, mode: app.mode, N: seen.length };
+      } finally { rd.render = draw; }
+    });
+    const want = 'place,camera,home,block,line,size,edit,mortar,cache,forces,waves,begin,closing';
+    verdict('the tutorial runs from its first step to the battle on Show me', r.seen.join() === want && !r.stuck.length && r.held && r.card && !r.after && !r.halted && r.mode === 'battle' && ['lesson-1', 'lesson-2', 'lesson-3'].every((k) => r.done[k]),
+      `steps ${r.seen.join(' > ')}${r.stuck.length ? '; did not advance: ' + r.stuck.join(', ') : ''}; battle ${r.held ? 'held' : 'NOT held'} under the closing card, ${r.halted ? 'still held' : 'running'} after Finish; lessons done: ${Object.keys(r.done).join(', ') || 'none'}`);
   }
   verdict('no errors on the page',!errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
 } finally {

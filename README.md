@@ -35,10 +35,15 @@ its rock against the southern cliff (on your right as you look up the valley), i
 climbing in terraces to the great tower, the causeway up to the gate, and the Deeping Wall with
 its culvert.
 
-### Challenge and sandbox
+### Tutorial, challenge and sandbox
 
-The welcome screen offers two ways to play; the **Sandbox / Challenge** switch in the top bar
-changes between them at any time.
+The welcome screen offers three ways to play, the tutorial first; the **Tutorial / Challenge / Sandbox**
+switch in the top bar changes between them at any time.
+
+The **tutorial** walks through the field, placing the garrison and reading the night ahead, one step
+at a time, on a short battle of its own (1,500 attackers in two waves, eight minutes to dawn). It is
+never scored. Its progress is kept per lesson, and the top bar's picker lists the lessons to start any
+of them again. **Skip tutorial** goes to First Night.
 
 A **challenge** plays a scenario as designed (the Hornburg Garrison is loaded first). There are two
 kinds. In the first three the garrison is laid out for you, to learn the siege on; in the three marked

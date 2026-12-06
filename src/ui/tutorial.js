@@ -8,7 +8,8 @@
 //   id       unique name (tools/uicheck.js reports it)
 //   title    the card's heading; body: at most two short sentences (HTML: <kbd>, <b>)
 //   target   what the card points at: a CSS selector, an element, a map point { x, y } (world meters; projected each frame
-//            with app.project and ringed), null (no pointer), or a function returning any of these (read every frame)
+//            with app.project and ringed; `keep: [{ x, y }, ...]` adds map points the card must stay clear of, such as the
+//            length of wall a drag is asked for), null (no pointer), or a function returning any of these (read every frame)
 //   enter()  called as the step opens; returns a snapshot of the game's state that `done` and `watch` compare with
 //   watch(s) called every frame while the step is open, before `done` (to follow something over time, e.g. the camera)
 //   done(s)  a test of the game's state, polled every frame: the step ends when it is true. Without it the step ends on Next.
@@ -57,6 +58,7 @@ export function createTutorial(app, ui) {
   /** A unit's card in the palette; the Defenders tab when the palette shows the attackers. */
   const cardOf = (type) => document.querySelector(`#palette .card[data-unit="${type}"]`) || document.querySelector('#teamTabs .tab.def');
   const wallMid = (u) => { const p = wallPoint(map, 0, u); return { x: p.x, y: p.y }; }; // (projected at the height of what stands there: the walk)
+  const WALL = Array.from({ length: 11 }, (_, k) => wallMid(0.02 + k * 0.096)); // the Deeping Wall end to end: a card asking for it stays off it
   // where Show me puts things, and where the steps ring the map once the unit is picked: open ground in the Deep, behind the wall
   const DEEP = { x: PO.deepRifles[0] + 30, y: PO.deepRifles[1] + 40 }, GUNS = { x: PO.mortarsEasy[0] + 20, y: PO.mortarsEasy[1] - 50 };
   const CACHE = (() => { const p = wallPoint(map, 0, 0.3); return { x: p.x + 30, y: p.y }; })();
@@ -85,7 +87,7 @@ export function createTutorial(app, ui) {
       prepare: (jumped) => { if (jumped || app.presetKey !== 'tutorial') app.loadPreset('tutorial', false, true); putAway(); app.homeView(); },
       steps: [
         {
-          id: 'place', title: 'Helm’s Deep', target: wallMid(0.5),
+          id: 'place', title: 'Helm’s Deep', target: { ...wallMid(0.5), keep: [...WALL, { x: LAYOUT.keep.cx, y: LAYOUT.keep.cy }] },
           body: 'The horde comes up the valley to the Deeping Wall, ringed here. Your garrison holds the wall and the Hornburg behind it.',
         },
         {
@@ -134,7 +136,7 @@ export function createTutorial(app, ui) {
         {
           id: 'line', title: 'Line the wall',
           body: 'With Rifleman picked, drag along the wall. The riflemen line its parapet from one end of the drag to the other.',
-          target: () => (armed('rifle') ? wallMid(0.2) : cardOf('rifle')),
+          target: () => (armed('rifle') ? { ...wallMid(0.5), keep: WALL } : cardOf('rifle')),
           enter: snapGroups,
           // (any infantry put on a wall walk: the Deeping Wall or the Hornburg's)
           done: (s) => addedWhere(s, (g, d) => !!g.run && d.cls === C.INF),
@@ -334,7 +336,10 @@ export function createTutorial(app, ui) {
     if (typeof t.x === 'number') {
       const p = app.project(t.x, t.y, t.z), R = 30;
       if (!(p[0] > 0 && p[1] > 54 && p[0] < innerWidth && p[1] < innerHeight)) return null;
-      return { kind: 'pt', p, r: { left: p[0] - R, top: p[1] - R, right: p[0] + R, bottom: p[1] + R, width: 2 * R, height: 2 * R } };
+      const r = { left: p[0] - R, top: p[1] - R, right: p[0] + R, bottom: p[1] + R };
+      for (const q of t.keep || []) { const s = app.project(q.x, q.y, q.z); r.left = Math.min(r.left, s[0] - 12); r.right = Math.max(r.right, s[0] + 12); r.top = Math.min(r.top, s[1] - 12); r.bottom = Math.max(r.bottom, s[1] + 12); }
+      r.width = r.right - r.left; r.height = r.bottom - r.top;
+      return { kind: 'pt', p, r };
     }
     return null;
   }
