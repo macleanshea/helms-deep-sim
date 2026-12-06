@@ -1104,3 +1104,68 @@ Opus 5.5, as this session's attribution reminder gives it.
 
 *Open.* `start` (steps opened by an alert or the clock) is written but no step uses it yet. The picker's tutorial
 section is not in uicheck's picker checks (piece 4). `npm run checks` not run on this tree.
+
+### Piece 4 built: tutorial part two (2026-12-06)
+
+*Built.* The closing card is gone; lessons 4 to 6 follow lesson 3 in `src/ui/tutorial.js`:
+- Lesson 4, Command the battle (battle held under each card): (13) "Pause and speed", checks Pause, Resume, Speed;
+  (14) "Hold until dawn", the clock and both force bars with the rout mark, Next; (15) "Select and move", ends on a
+  move order (the reserve is ringed if alive); (16) "Fire mode", ends on H, the modes named from `STANCES`
+  (`app.stances`); (17) "Auto or manual", ends on M, worded from the auto-move setting; (18) "Jump to an alert",
+  opened by "Ladders up" or at 300 s, ends on a jump (G or a click in the feed, through a wrapped `app.jumpTo`);
+  (19) "Send the reserve", skipped if the reserve is gone, ends on a move order that includes a reserve man.
+- Lesson 5, Support and artillery: (20) "Call support", opened by "Wave 2" or at 155 s, skipped if no support is
+  affordable, ends on a support call; (21) "Aim the mortars", skipped with no live battery, ends on a fire mission (T);
+  (22) "Focus Fire on the ram", opened by "Battering ram on the causeway" or at 445 s, the ram ringed (else the gate),
+  ends on Focus Fire.
+- Lesson 6, After the battle: (23) "The battle report", opened when the report opens or 5 s after the end, skipped
+  when not in a battle; worded for a win or a loss. (24) "How a challenge is scored": what scores, then rows Gold,
+  Silver, Bronze from `MEDALS` and Best. (25) "Challenge and sandbox": a wide card with the table (`ui.modeTable()`).
+  (26) "Two kinds of challenge". (27) "Where next": "Play First Night" (Challenge, first-night) and "Open the
+  sandbox" (Sandbox); either marks every lesson done (`hd-tutorial-v1`), and the welcome's Tutorial card shows
+  "Completed".
+- Engine: `start {alert, at, when}` (a waiting step opens on a toast of this battle matching `alert`, at sim time `at`,
+  or when `when()`); `skip()`; `hold` (the frame loop's `halted` includes `app.tutorial.holds()`); `alt` (a second
+  button); `wide`; `html()`; body and keys as functions read on opening. Player orders are counted by wrapping
+  orderMove (not the sim's own, `auto` argument), setStance, setAuto, callSupport, setArtyTarget and setFocus on each
+  new sim. The battle ending in any way during a battle step (dawn, a loss, End battle) skips the rest and opens
+  lesson 6. The card avoids the hint bar and the command bar in battle; over the report it goes beside it
+  (`#modal.tut-beside`, `.tut-wide` at narrow widths).
+- The tutorial's report shows "Practice score · Not saved" (`tut.reportScore`); nothing is stored as a best.
+- `src/score.js` exports `POINTS`, `UNSPENT_FULL` and `MEDALS` (the numbers unchanged; `scoreBattle` reads them).
+- Help, Basics: the Modes block is the Challenge-beside-Sandbox table, then the Tutorial row ("... Not scored.");
+  Score row reworded; a Medals row built from `MEDALS`.
+- The picker in Tutorial mode lists six lessons. Lesson 4 from the picker starts the tutorial battle with the `ref`
+  garrison at 0 s; lesson 5 runs it on to 156 s (wave 2 is out); lesson 6 shows over the setup screen, starting at
+  the scoring step.
+- `tools/uicheck.js`: the picker's Lessons section; the whole tutorial on Show me (each waiting step opened by its own
+  trigger while the sim is stepped; the hold and the practice score checked); the last step's two buttons and lesson 6
+  from the picker; lessons 4 and 5 from the picker. README: a paragraph on the tutorial.
+
+*Measured* (seed 1, tutorial scenario): wave 2 at 150.4 s; the whole horde at 240.6 s; ladders up at about 225 s with
+the issued garrison, about 428 s with `ref` or not at all before 300 s in some runs; the ram on the causeway at about
+437 s; dawn 480 s. The scenario is unchanged, so no new headless figures.
+
+*Decided where the brief was silent or wrong.* The brief's order (ladders, then support, then the ram) is not the
+battle's: wave 2 comes first. So the support step opens on "Wave 2" (at once if it has already passed, since lesson 5
+follows lesson 4's ladder step), the ladder step falls back to 300 s, the ram step to 445 s. Steps whose subject is
+gone are skipped (no reserve, no affordable support, no battery) or reworded (no ram: the gate). A loss or End battle
+leads to lesson 6 with the loss wording; the last step then points back to the lesson list. The tutorial's score is
+shown but not saved. The table's cells were checked against the code (`src/scenarios.js`, `src/score.js`,
+`src/main.js`); none needed correcting. "Open the sandbox" lands on the `garrison` scenario, the sandbox's default.
+
+*Seen in the browser* (1440×900 and 1040×800, hand play with keys, clicks and drags, every step advanced; screenshots
+in the project files, `tutorial/lesson4.png` to `lesson6-next.png`). Fixed from what was seen: the card covered the hint
+bar while a support target was armed; the wide card covered the report at 1040 px; the scoring card's Best row wrapped;
+the reserve was named in the select step after it was dead.
+
+*Open.* Mortars spend all their ammo soon after a T fire mission in this scenario (sim behavior, not changed here).
+With a strong garrison the ladders often do not come before 300 s, so the ladder step opens on the clock with the
+general wording. The report's kill-ratio line wraps at 1040 px (before this work).
+
+*Checks* (on 0ed7547's tree). `npm run golden`: all 16 identical (127 s). `npm test`: 8 of 8. `npm run uicheck`: 21 of 21
+PASS in 662 s, among them the four new or replaced ones: the tutorial picker's six lessons; the whole tutorial on Show
+me (27 steps; the ladder step opened by its alert at 216 s, the ram step by its alert at 441 s, the report by `when` at
+481 s; Victory, "Practice score · Not saved" on the report); the last step's buttons (First Night in Challenge, every
+lesson done, lesson 6 from the picker, the sandbox on `garrison`); lessons 4 and 5 from the picker (held at 0 s and
+156 s). `npm run checks`: running.
