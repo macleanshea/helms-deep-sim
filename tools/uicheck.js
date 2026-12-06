@@ -155,7 +155,7 @@ try {
   verdict('a HUD refresh replaces no button text under the pointer', kept.n >= 5 && !kept.gone.length, `${kept.n} text nodes in the top bar and command bar buttons; ${kept.gone.length ? 'replaced: ' + kept.gone.slice(0, 4).join(', ') : 'none replaced'}`);
   // 4. the scenario picker lists the right sections and rows in each mode
   const pick = async (sb) => page.evaluate(async (sb) => {
-    const app = window.__app; app.enterMode(sb ? 'sandbox' : 'challenge');
+    const app = window.__app; app.enterMode(sb === 'tutorial' ? 'tutorial' : sb ? 'sandbox' : 'challenge');
     const btn = document.getElementById('preset'); btn.click();
     const pop = document.getElementById('pickerList'), r = pop.getBoundingClientRect();
     const secs = [...pop.querySelectorAll('[role=group]')].map((g) => ({ title: g.querySelector('.pk-head').textContent, note: g.querySelector('.pk-note')?.textContent, rows: [...g.querySelectorAll('[role=option]')].map((o) => [o.querySelector('.pk-rname').textContent, [...o.querySelectorAll('.pk-tag')].map((t) => t.textContent).join('/'), o.querySelector('.pk-facts')?.firstChild.textContent]) }));
@@ -173,6 +173,14 @@ try {
     const heads = sb ? r.secs[1].note === 'Replaces both armies on the map.' : r.secs.every((s) => s.note);
     verdict(`the ${sb ? 'sandbox' : 'challenge'} picker lists its sections and rows`, JSON.stringify(got) === JSON.stringify(want(sb)) && facts && tags && heads && r.inside && r.open && r.shut, `${got.join(' | ')}; first row "${rows[sb ? 1 : 0]}"; button "${r.label}"; list ${r.inside ? 'inside' : 'outside'} the window`);
   }
+  {
+    // in Tutorial mode the picker is the tutorial's one section, its six lessons
+    const r = await pick('tutorial'), got = r.secs.map((s) => `${s.title}: ${s.rows.map((x) => x[0]).join(', ')}`), rows = r.secs.flatMap((s) => s.rows);
+    const want6 = ['Lessons: The field, Place the garrison, Read the night ahead, Command the battle, Support and artillery, After the battle'];
+    const facts = rows.every(([, , f], i) => new RegExp(`^Lesson ${i + 1} · \\d+ steps$`).test(f));
+    verdict('the tutorial picker lists its six lessons', JSON.stringify(got) === JSON.stringify(want6) && facts && r.secs[0].note && r.inside && r.open && r.shut, `${got.join(' | ')}; facts ${rows.map((x) => x[2]).join(', ')}; button "${r.label}"`);
+    await page.evaluate(() => window.__app.enterMode('challenge'));
+  }
   // 5. a Build challenge's setup offers nothing that fills the garrison for the player
   {
     const r = await page.evaluate(() => {
@@ -182,37 +190,73 @@ try {
     });
     verdict('a Build challenge starts with no garrison and no control that fills it', r.key === 'escalade' && r.design && r.defenders === 0 && !r.fill.length, `${r.key}: ${r.defenders} defender formations; buttons mentioning "suggested": ${r.fill.length ? r.fill.join(', ') : 'none'}`);
   }
-  // 6. the tutorial runs from its first step to the battle on each step's Show me (the picture is not drawn meanwhile: it
-  //    is logic that is checked here, and software rendering would take minutes)
+  // 6. the tutorial runs from its first step to its last card on each step's Show me, through the battle (the picture is
+  //    not drawn meanwhile: it is logic that is checked here, and software rendering would take minutes). Where a step
+  //    waits on the battle (an alert, or the clock), the battle is stepped straight on until the step opens: the step's
+  //    own trigger opens it, not Show me. Then the last step's two choices, and the battle lessons started from the picker.
   {
     const r = await page.evaluate(async () => {
       const app = window.__app, T = window.__tutorial, rd = window.__renderer, draw = rd.render;
       const frames = (n) => new Promise((ok) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : ok()); f(); });
+      const runOn = () => { const sim = app.sim; if (app.mode === 'battle' && sim && !sim.result && !app.halted) for (let n = 0; n < 60 && !sim.result; n++) sim.step(); };
       rd.render = () => {};
-      const seen = [], stuck = [];
+      const seen = [], stuck = [], notHeld = [], waits = [];
+      let heldBegin = null;
       try {
         app.enterMode('tutorial'); app.tutorial.jump('lesson-1');
-        for (let k = 0; k < 40; k++) {
-          const s = T.step();
+        for (let k = 0; k < 60; k++) {
+          let s = T.step();
           if (!s) break;
+          if (s.waiting) {
+            // the card is hidden and the battle runs until the step's trigger comes
+            const t0 = app.sim ? app.sim.time : 0, t1 = performance.now(); let ran = false;
+            while (s && s.waiting && performance.now() - t1 < 120000) { await frames(1); if (app.mode === 'battle' && !app.halted) ran = true; runOn(); await frames(1); s = T.step(); }
+            waits.push({ id: seen.length ? s && s.id : '?', from: Math.round(t0), at: app.sim ? Math.round(app.sim.time) : 0, by: s && s.openedBy, ran, end: app.sim && app.sim.result ? app.sim.result.reason : '' });
+            if (!s || s.waiting) { stuck.push('waiting'); break; }
+          }
           seen.push(s.id);
-          if (s.id === 'closing') break;
+          await frames(2);
+          if (s.hold && !(app.mode === 'battle' && app.halted) && app.mode === 'battle') notHeld.push(s.id);
+          if (s.id === 'speed') heldBegin = app.halted;
+          if (s.id === 'next') break;
           T.showMe();
           const t0 = performance.now();
-          while (performance.now() - t0 < 6000) { await frames(2); const q = T.step(); if (!q || q.id !== s.id) break; }
+          while (performance.now() - t0 < 8000) { await frames(2); const q = T.step(); if (!q || q.id !== s.id || q.n !== s.n) break; }
           const q = T.step();
-          if (q && q.id === s.id) { stuck.push(s.id); break; }
+          if (q && q.id === s.id && q.n === s.n) { stuck.push(s.id); break; }
         }
-        const held = app.mode === 'battle' && app.halted;
-        const card = !document.getElementById('tutorial').hidden;
-        document.querySelector('#tutorial .tut-next').click();
-        await frames(3);
-        return { seen, stuck, held, card, after: T.step(), done: T.progress(), halted: app.halted, mode: app.mode, N: seen.length };
+        const result = app.sim && app.sim.result ? (app.sim.result.win ? 'Victory' : 'Defeat') : 'none';
+        const report = !document.getElementById('modal').hidden && !!document.querySelector('#modal [aria-label="Battle report"]');
+        const practice = report ? document.querySelector('#modal .scorebox .total')?.textContent : '';
+        // the last step's first choice: First Night, in Challenge
+        T.next(); await frames(3);
+        const first = { play: app.play, key: app.presetKey, mode: app.mode, card: !document.getElementById('tutorial').hidden, step: T.step() };
+        const done = T.progress();
+        // the last lesson from the picker: over the setup screen, its report step passed over; the second choice: the sandbox
+        app.enterMode('tutorial'); app.tutorial.jump('lesson-6'); await frames(3);
+        const l6 = [];
+        for (let k = 0; k < 8; k++) { const s = T.step(); if (!s) break; l6.push(s.id); if (s.id === 'next') break; T.showMe(); await frames(2); }
+        T.alt(); await frames(3);
+        const second = { play: app.play, key: app.presetKey, sandbox: app.isSandbox(), mode: app.mode, card: !document.getElementById('tutorial').hidden };
+        // the battle lessons from the picker: lesson 4 begins the battle held at its first step, lesson 5 runs it on to the second wave
+        app.enterMode('tutorial'); app.tutorial.jump('lesson-4'); await frames(3);
+        const j4 = { mode: app.mode, step: T.step() && T.step().id, held: app.halted, t: app.sim.time };
+        app.backToSetup(); app.tutorial.jump('lesson-5'); await frames(3);
+        const j5 = { mode: app.mode, step: T.step() && T.step().id, held: app.halted, t: Math.round(app.sim.time) };
+        app.enterMode('challenge'); await frames(2);
+        return { seen, stuck, notHeld, waits, heldBegin, result, report, practice, first, done, l6, second, j4, j5 };
       } finally { rd.render = draw; }
     });
-    const want = 'place,camera,home,block,line,size,edit,mortar,cache,forces,waves,begin,closing';
-    verdict('the tutorial runs from its first step to the battle on Show me', r.seen.join() === want && !r.stuck.length && r.held && r.card && !r.after && !r.halted && r.mode === 'battle' && ['lesson-1', 'lesson-2', 'lesson-3'].every((k) => r.done[k]),
-      `steps ${r.seen.join(' > ')}${r.stuck.length ? '; did not advance: ' + r.stuck.join(', ') : ''}; battle ${r.held ? 'held' : 'NOT held'} under the closing card, ${r.halted ? 'still held' : 'running'} after Finish; lessons done: ${Object.keys(r.done).join(', ') || 'none'}`);
+    const want = 'place,camera,home,block,line,size,edit,mortar,cache,forces,waves,begin,speed,night,select,stance,auto,alert,reserve,support,artillery,focus,report,score,modes,kinds,next';
+    const w = r.waits.map((q) => `${q.id} opened by ${q.by} at ${q.at} s (from ${q.from} s, battle ${q.ran ? 'running' : 'NOT running'} meanwhile${q.end ? ', ' + q.end : ''})`);
+    const waitsOk = r.waits.length >= 3 && r.waits.every((q) => q.by && q.by !== 'showMe' && (q.ran || q.id === 'report'));
+    verdict('the tutorial runs from its first step to its last card on Show me', r.seen.join() === want && !r.stuck.length && !r.notHeld.length && r.heldBegin && waitsOk && r.report && /Practice score/.test(r.practice),
+      `steps ${r.seen.join(' > ')}${r.stuck.length ? '; did not advance: ' + r.stuck.join(', ') : ''}${r.notHeld.length ? '; NOT held under ' + r.notHeld.join(', ') : ''}; waited: ${w.join('; ')}; result ${r.result}, report ${r.report ? 'open' : 'NOT open'} ("${r.practice}")`);
+    verdict('the last step\'s buttons open First Night in Challenge and the sandbox', r.first.play === 'challenge' && r.first.key === 'first-night' && r.first.mode === 'setup' && !r.first.card && !r.first.step
+      && ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6'].every((k) => r.done[k]) && r.l6.join() === 'score,modes,kinds,next' && r.second.play === 'sandbox' && r.second.sandbox && r.second.key === 'garrison' && !r.second.card,
+      `Play First Night: ${r.first.play} on ${r.first.key} (${r.first.mode}), card ${r.first.card ? 'still up' : 'gone'}; lessons done: ${Object.keys(r.done).join(', ')}; lesson 6 from the picker: ${r.l6.join(' > ')}; Open the sandbox: ${r.second.play} on ${r.second.key}, card ${r.second.card ? 'still up' : 'gone'}`);
+    verdict('a battle lesson chosen from the picker starts the tutorial battle at it', r.j4.mode === 'battle' && r.j4.step === 'speed' && r.j4.held && r.j4.t === 0 && r.j5.mode === 'battle' && r.j5.step === 'support' && r.j5.held && r.j5.t >= 150,
+      `lesson 4: ${r.j4.mode}, step ${r.j4.step}, ${r.j4.held ? 'held' : 'NOT held'} at ${r.j4.t} s; lesson 5: ${r.j5.mode}, step ${r.j5.step}, ${r.j5.held ? 'held' : 'NOT held'} at ${r.j5.t} s`);
   }
   verdict('no errors on the page',!errors.length, errors.length ? errors.slice(0, 4).join(' | ') : 'none');
 } finally {

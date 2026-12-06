@@ -147,6 +147,14 @@ export function createTutorial(app, ui) {
     return best;
   }
   const select = (ids) => { app.selection = ids; ui.updateHud(); };
+  /** Bring these map points into view, close enough to click a man (never further out than the view already is). */
+  function frame(pts) {
+    pts = pts.filter(Boolean);
+    if (!pts.length) return;
+    const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x)), y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
+    jumpTo((x0 + x1) / 2, (y0 + y1) / 2);
+    app.cam.zoom = Math.max(app.cam.zoom, Math.min(5, (0.45 * Math.min(innerWidth, innerHeight)) / Math.max(1, Math.hypot(x1 - x0, y1 - y0))));
+  }
   /** The point of the Deeping Wall's walk nearest x,y (where a platoon sent there lines the parapet). */
   function walkNear(x, y) {
     let best = null, bd = 1e18;
@@ -329,9 +337,9 @@ export function createTutorial(app, ui) {
         },
         {
           id: 'select', title: 'Select and move', hold: true,
-          body: 'Click a soldier to select his platoon, then right-click the ground to send it there. The reserve below the wall is ringed.',
+          body: () => `Click a soldier to select his platoon, then right-click the ground to send it there.${reserveIds().length ? ' The reserve below the wall is ringed.' : ''}`,
           target: () => middle(reserveIds()),
-          enter: counts,
+          enter: () => { frame([middle(reserveIds())]); return counts(); },
           checks: [
             ['Select', kbd('Click'), (s) => app.selection.length > 0 || did.move > s.move],
             ['Move', kbd('Right-click'), (s) => did.move > s.move],
@@ -382,10 +390,12 @@ export function createTutorial(app, ui) {
         },
         {
           id: 'reserve', title: 'Send the reserve', hold: true,
-          body: 'Select the reserve below the wall, ringed, and right-click the wall walk where the ladders are. It lines the parapet there.',
+          body: () => (lastAlert(/^Ladders up/)
+            ? 'Select the reserve below the wall, ringed, and right-click the wall walk where the ladders are. It lines the parapet there.'
+            : 'When ladders go up, send the reserve. Select it, ringed below the wall, and right-click the wall walk: it lines the parapet there.'),
           skip: () => !reserveIds().length,
           target: () => { const m = middle(reserveIds()); return m && { ...m, keep: [ladderWalk()] }; },
-          enter: counts,
+          enter: () => { frame([middle(reserveIds()), ladderWalk()]); return counts(); },
           done: (s) => { if (did.move <= s.move) return false; const r = new Set(reserveIds()); return did.moveIds.some((i) => r.has(i)); },
           showMe: () => {
             const ids = reserveIds(), w = ladderWalk(), c = walkNear(wallMid(0.5).x, wallMid(0.5).y);
@@ -404,7 +414,7 @@ export function createTutorial(app, ui) {
           id: 'support', title: 'Call support', target: '#cmdbar', hold: true, start: { alert: /^Wave 2 /, at: 155 },
           body: `Command points pay for support and build up through the night. Press ${kbd('1')}–${kbd('4')} or click a support button, then click a target.`,
           skip: () => !Object.keys(app.sim.support).some((k) => app.sim.affordSupport(k)),
-          enter: counts,
+          enter: () => { frame([hordeSpot(), walkNear(wallMid(0.5).x, wallMid(0.5).y)]); return counts(); },
           done: (s) => did.support > s.support,
           showMe: () => {
             const sim = app.sim, p = hordeSpot();
@@ -432,7 +442,7 @@ export function createTutorial(app, ui) {
             ? `The ram is ringed. Press ${kbd('F')} and drag a circle over it: every weapon in range fires there for 30 s.`
             : `Press ${kbd('F')} and drag a circle over the attackers at the gate: every weapon in range fires there for 30 s.`),
           target: () => ram() || gate(),
-          enter: counts,
+          enter: () => { frame([ram() || gate()]); return counts(); },
           done: (s) => did.focus > s.focus,
           showMe: () => { const p = ram() || gate(); putAway(); app.sim.setFocus(p.x, p.y, 30); ui.updateHud(); },
         },
@@ -454,8 +464,8 @@ export function createTutorial(app, ui) {
         {
           id: 'score', title: 'How a challenge is scored',
           target: () => (reportOpen() && modal.querySelector('.scorebox') ? '#modal .scorebox' : null),
-          body: 'A win scores for victory, defenders alive, the gate intact, the wall held, requisition unspent and routing the horde before dawn. A loss scores for time held and attackers killed, and earns no medal.',
-          keys: () => [...MEDALS.map((m, i) => [m.name, i < MEDALS.length - 1 ? `${fmt(m.min)} pts or more` : 'Any other win']), ['Best', 'Kept for each challenge, in the scenario list']],
+          body: 'A win scores for victory, defenders alive, the gate intact, the wall held, requisition unspent and a rout before dawn. A loss scores for time held and attackers killed.',
+          keys: () => [...MEDALS.map((m, i) => [m.name, i < MEDALS.length - 1 ? `A win of ${fmt(m.min)} pts or more` : 'Any other win']), ['Best', 'Kept for each challenge, in the scenario list']],
         },
         {
           id: 'modes', title: 'Challenge and sandbox', wide: true, noSpot: true,
@@ -469,7 +479,7 @@ export function createTutorial(app, ui) {
           body: 'Some challenges issue the garrison, placed and ready to command. In a Build challenge, choosing and placing the garrison within the requisition is the challenge.',
         },
         {
-          id: 'next', title: 'Where next', noSpot: true,
+          id: 'next', title: 'Where next', noSpot: true, wide: true,
           target: () => (reportOpen() ? '#modal .dialog' : null),
           body: () => (app.sim && app.sim.result && !won()
             ? 'First Night is the first challenge: a short night, with the garrison issued. To fight this night again, pick Command the battle in the lesson list.'

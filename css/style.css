@@ -458,7 +458,7 @@ button.mini.open .chev { transform: rotate(90deg); }
 .tut-body p { margin: 0 0 10px; color: var(--text); font-size: 12.5px; line-height: 1.45; }
 .tut-body kbd { margin: 0 1px; background: rgba(255, 255, 255, 0.1); border-color: var(--line-strong); font-size: 11px; padding: 1px 5px; }
 .tut-checks { display: grid; gap: 5px; margin: 0 0 11px; font-size: 12.5px; }
-.tut-checks > div { display: grid; grid-template-columns: 18px 58px 1fr; align-items: baseline; }
+.tut-checks > div { display: grid; grid-template-columns: 18px 74px 1fr; align-items: baseline; }
 .tut-checks i { font-style: normal; display: inline-grid; place-items: center; width: 13px; height: 13px; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 9px; color: #1b1407; }
 .tut-checks .done i { background: var(--good, #6fdc9a); border-color: transparent; }
 .tut-checks .done b { color: var(--dim); }
@@ -468,7 +468,7 @@ button.mini.open .chev { transform: rotate(90deg); }
 .tut-keys span { color: var(--text); }
 .tut-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .tut-foot .tut-gap { flex: 1; }
-.tut-foot button:not(.link) { padding: 5px 13px; }
+.tut-foot button:not(.link) { padding: 5px 13px; white-space: nowrap; }
 .tut-foot .tut-skip { color: var(--dim); font-weight: 500; }
 .tut-foot .tut-skip:hover { color: var(--text); }
 .tut-card.wide { width: 420px; }
