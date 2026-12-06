@@ -16,6 +16,7 @@ import { Fx } from './render/fx.js';
 import { FxQueue } from './sim/fxqueue.js';
 import { Audio } from './audio.js';
 import { buildUI, fmt } from './ui/ui.js';
+import { createTutorial } from './ui/tutorial.js';
 import { loadPortraits } from './ui/portraits.js';
 import { loadUnitPacks } from './render/assets.js';
 import { LAYOUT } from './layout.js';
@@ -58,6 +59,8 @@ const app = {
   fxq: new FxQueue(), // what the battle asks of the effects, between its steps and the frame that shows them
   fx,
   mode: 'setup', map, setup: null, sim: null, oobOpen: false, modeChosen: false,
+  play: null, // the way to play: 'tutorial' | 'challenge' | 'sandbox' (null until the welcome dialog is answered). The tutorial plays under challenge rules: isSandbox() is false in it
+  tutorial: null, // src/ui/tutorial.js
   cam: { x: WORLD_W / 2, y: WORLD_H / 2, z: 0, zoom: 0.6, yaw: DEFAULT_YAW, tilt: 0 },
   speed: 1, paused: false, tool: null, brushCount: 50,
   selGroup: null, hoverGroup: null, selection: [], markers: [],
@@ -161,8 +164,8 @@ app.isSandbox = () => !!(app.setup && app.setup.options.sandbox);
  * Load a scenario. In a challenge it is played as designed; in the sandbox it autofills the map with
  * both armies (the whole horde on the field at once) for the player to change as they like.
  */
-app.loadPreset = (key, sandbox = app.isSandbox(), quiet = false) => {
-  app.setup = buildPreset(map, key, sandbox);
+app.loadPreset = (key, sandbox = app.isSandbox(), quiet = false, garrison) => {
+  app.setup = buildPreset(map, key, sandbox, garrison);
   app.presetKey = key;
   if (app.setup.design && !sandbox) app.oobOpen = true; // (a garrison to build: its costs are shown from the start)
   app.selGroup = null; app.tool = null;
@@ -171,15 +174,19 @@ app.loadPreset = (key, sandbox = app.isSandbox(), quiet = false) => {
   const p = PRESETS.find((q) => q.key === key);
   if (p && !quiet && !sandbox) ui.toast(p.blurb);
 };
-/** Switch between the two ways to play. Both open on the Hornburg Garrison (in the sandbox, with the whole horde laid out to change). */
-app.enterMode = (mode) => {
-  const sb = mode === 'sandbox';
+/**
+ * Switch between the three ways to play. Challenge and Sandbox open on `key`, the Hornburg Garrison unless told otherwise
+ * (in the sandbox, with the whole horde laid out to change); the tutorial opens on its own scenario, at its first lesson
+ * not finished.
+ */
+app.enterMode = (mode, key = 'garrison') => {
+  const sb = mode === 'sandbox', was = app.play;
   if (app.mode === 'battle') app.backToSetup();
   const first = !app.modeChosen;
-  app.modeChosen = true;
-  if (first || sb !== app.isSandbox()) app.loadPreset('garrison', sb, true); else ui.refreshPresetList();
-  ui.coach(sb ? 'sandbox' : 'challenge');
-  ui.camCoach();
+  app.modeChosen = true; app.play = mode;
+  if (was === 'tutorial' && mode !== 'tutorial') app.tutorial.stop();
+  if (mode === 'tutorial') { ui.refreshPresetList(); app.tutorial.start(); }
+  else if (first || was === 'tutorial' || sb !== app.isSandbox() || key !== 'garrison') app.loadPreset(key, sb, true); else ui.refreshPresetList();
 };
 app.optionsChanged = () => { app.previewDirty = true; };
 /** Sandbox: replace the generated horde with a fresh one of n, drawn up on the field. Hand-placed attackers stay. */
@@ -1502,7 +1509,7 @@ function frame(now) {
   fx.view.rad = Math.min(520, (Math.hypot(vw / 2, vh / 2) / cam.zoom) * (1 + 1.6 * Math.cos(camState(cam, vw, vh).pitch)) + 40);
 
   let alpha = 1, simMs = 0;
-  const halted = app.halted = app.paused || ui.modalOpen(); // the battle waits while a dialog is up
+  const halted = app.halted = app.paused || ui.modalOpen() || app.tutorial.holds(); // the battle waits while a dialog, or a tutorial card that says so, is up
   if (app.mode === 'battle') {
     // a breath of slow motion when something momentous happens
     let scale = 1;
@@ -1535,8 +1542,9 @@ function frame(now) {
       else if (e.type === 'cp' && e.amt >= 0.15) marker(e.x, e.y, 4, 3.5, '240,179,74', `+${e.amt.toFixed(1)} CP`);
       else if (e.type === 'end') {
         // score a challenge and remember the best result on each scenario
-        const sc = sim.opt.sandbox ? null : scoreBattle(sim, { budget: app.setup.budget, spent: app.battleSpent });
-        if (sc) {
+        let sc = sim.opt.sandbox ? null : scoreBattle(sim, { budget: app.setup.budget, spent: app.battleSpent });
+        if (sc && app.play === 'tutorial') sc = app.tutorial.reportScore(sc); // (the tutorial's battle is never written to the best scores)
+        else if (sc) {
           const best = loadBest(), old = best[app.presetKey];
           sc.best = old ? old.score : null;
           if (!old || sc.total > old.score) { sc.newBest = true; best[app.presetKey] = { score: sc.total, medal: sc.medal ? sc.medal.key : null }; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch { /* private mode */ } ui.refreshPresets(best); }
@@ -1651,6 +1659,7 @@ await loading.set(85);
 // the menus wait a few seconds for the painted portraits; without them they show placeholders, and fill in if the pictures turn up late
 const portraitsLate = await Promise.race([portraitsReady.then(() => false), new Promise((r) => setTimeout(r, 5000, true))]);
 ui = buildUI(app, portraits);
+app.tutorial = createTutorial(app, ui);
 if (portraitsLate) portraitsReady.then(() => { ui.refreshPalette(); ui.refreshRoster(); });
 ui.refreshPresets(loadBest());
 resize();

@@ -535,6 +535,32 @@ export const PRESETS = [
       options: { dawn: 900, cpStart: 8, cpRate: 2 / 60 },
     }),
   },
+  // Not offered as a scenario: the tutorial's own battle (src/ui/tutorial.js), cut down from First Night. Part of the
+  // garrison is issued, so the player adds to it rather than building from nothing, and it holds without orders
+  // whatever is added (measured in docs/worklog.md). Two short waves, the first with ladders and the second with the
+  // ram, and dawn after 5 minutes. A fixed seed: every player fights the same night. `budget` leaves room for what
+  // lesson 2 has the player place; `ref` is a sensible version of that, laid out when a player jumps to lesson 3 (and
+  // stood by tools/maplint.js). Never scored, never in a scenario list, the matrix or the checks (`hidden`).
+  {
+    key: 'tutorial', name: 'Tutorial', hidden: true, tutorial: true, budget: 4000,
+    blurb: 'The tutorial: 1,500 attackers in 2 waves, with ladders and a ram',
+    build: (map, sb) => ({
+      groups: [
+        ...alongWall(map, 'rifle', 36, 0.3, 0.7), ...alongWall(map, 'mg', 4, 0.36, 0.64), ...alongWall(map, 'grenadier', 4, 0.36, 0.64),
+        ...alongRing('rifle', 8, 175, 215), ...alongRing('at', 2, 180, 205),
+        makeGroup('cmd', 1, map.wallAt(0.5).x, map.wallAt(0.5).y), makeGroup('cache', 1, map.wallAt(0.42).x + 26, map.wallAt(0.42).y),
+        // the reserve below the wall, as in First Night
+        makeGroup('rifle', 16, PO.reserve[0], PO.reserve[1], Math.PI / 2, 30),
+        ...alongWall(map, 'wire', 30, 0.34, 0.66, 50),
+        ...horde(1500, { waves: sb ? 1 : 2, kinds: ['escalade', 'siege'], sizes: sb ? null : [0.9, 1.1], ladders: 8, trolls: 0, rams: 1, sappers: 0, catapults: 0, chiefs: 2, towers: 0 }),
+      ],
+      ref: () => [
+        ...alongWall(map, 'rifle', 24, 0.7, 0.84), makeGroup('rifle', 20, PO.courtPlatoon[0], PO.courtPlatoon[1], Math.PI / 2, 24),
+        makeGroup('mortar', 4, PO.mortarsEasy[0], PO.mortarsEasy[1], Math.PI / 2, 16), makeGroup('cache', 1, map.wallAt(0.76).x + 26, map.wallAt(0.76).y),
+      ],
+      options: { dawn: 480, cpStart: 10, cpRate: 3 / 60, seed: 1 },
+    }),
+  },
   // Not offered in the game: the heaviest load there is, for the ?bench run (see render/perf.js).
   {
     key: 'benchmark', name: 'Benchmark: Combined Arms vs. the Host', hidden: true,
@@ -570,11 +596,13 @@ export function forceCost(groups) {
 export function buildPreset(map, key, sandbox = false, garrison) {
   const p = PRESETS.find((q) => q.key === key) || PRESETS[0];
   nextId = 1; // formation jitter is seeded by group id: a preset must lay out the same way every time it is loaded
-  twoDeep = !p.hidden;
+  twoDeep = !p.hidden || !!p.tutorial;
   const s = p.build(map, sandbox);
   // a design challenge: the garrison starts empty, or as its suggested garrison (`ref`), or the whole budget spent on
   // riflemen along the wall. `ref` and `rifles` are for the tools (golden tests, checks, the matrix), not offered to the player.
-  if (p.design) {
+  // (the tutorial starts with its issued garrison; its `ref` adds what lesson 2 has the player place)
+  if (p.tutorial) { if (garrison === 'ref') s.groups = s.groups.concat(s.ref()); }
+  else if (p.design) {
     const g = garrison || 'empty';
     if (g === 'ref') s.groups = s.groups.concat(s.ref());
     else if (g === 'rifles') s.groups = s.groups.concat(alongWall(map, 'rifle', Math.floor(p.budget / UNITS[U.rifle].cost), 0.04, 0.9));
@@ -584,7 +612,7 @@ export function buildPreset(map, key, sandbox = false, garrison) {
   for (const g of s.groups) { const d = UNITS[U[g.type]]; if (d.cls === C.OBST && (d.ob === 'wire' || d.ob === 'av') && g.w > 0) { g.count = 1e4; g.count = groupPositions(map, g).length / 2; } }
   const options = { ...DEFAULT_OPTIONS, ...s.options, support: { ...DEFAULT_OPTIONS.support, ...(s.options.support || {}) } };
   if (sandbox || !s.groups.length) Object.assign(options, SANDBOX_OPTIONS);
-  return { groups: s.groups, options, budget: p.design ? p.budget : forceCost(s.groups), design: !!p.design };
+  return { groups: s.groups, options, budget: p.budget != null ? p.budget : forceCost(s.groups), design: !!p.design };
 }
 
 /** Where a sandbox's win conditions start: no relief column, and the horde gives up at 1% of its strength. */

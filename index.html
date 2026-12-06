@@ -32,8 +32,9 @@
     </div>
 
     <div class="tb-group setup-only modesw" id="modeSw">
-      <button data-mode="sandbox">Sandbox</button>
+      <button data-mode="tutorial">Tutorial</button>
       <button data-mode="challenge">Challenge</button>
+      <button data-mode="sandbox">Sandbox</button>
     </div>
 
     <div class="tb-group setup-only" id="presetBox">
@@ -126,8 +127,15 @@
   <div id="pauseNote"></div>
   <div id="tooltip" hidden></div>
   <div id="settingsMenu" class="panel" hidden></div>
-  <div id="coach" hidden><div class="spot"></div><div class="coach-card"><i class="arrow"></i><div class="coach-body"></div><button class="primary" id="coachOk">Got it</button></div></div>
-  <div id="camCard" class="coach-card setup-only" hidden><div class="coach-body"></div><button class="primary" id="camOk">Got it</button></div>
+  <div id="tutorial" hidden>
+    <div class="spot" hidden></div><div class="tut-ring" hidden></div>
+    <div class="tut-card" role="dialog" aria-label="Tutorial" aria-live="polite">
+      <i class="arrow"></i>
+      <div class="tut-head"><span class="tut-lesson"></span><span class="tut-count"></span></div>
+      <div class="tut-body"><b class="tut-title"></b><p class="tut-text"></p><div class="tut-checks" hidden></div><div class="keys tut-keys" hidden></div></div>
+      <div class="tut-foot"><button class="link tut-skip">Skip tutorial</button><span class="tut-gap"></span><button class="link tut-show" hidden>Show me</button><button class="tut-back">Back</button><button class="primary tut-next">Next</button></div>
+    </div>
+  </div>
   <div id="modal" hidden></div>
   <div id="loading">
     <picture class="ld-art">

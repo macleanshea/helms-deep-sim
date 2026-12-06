@@ -24,8 +24,7 @@ try {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/?q=low`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__app && window.__ui && window.__renderer, null, { timeout: 120000 });
-  // (the camera card is put away as a player would: it lies over a corner of the map, and the pointer is checked there)
-  await page.evaluate(() => { document.getElementById('wlChallenge').click(); document.getElementById('camOk').click(); });
+  await page.evaluate(() => { document.getElementById('wlChallenge').click(); });
   const cam = await import(new URL('../src/render/camera.js', import.meta.url));
   // 1. project, then pick: the same ground point comes back (flat ground in front of the wall, and the court)
   const views = [];
