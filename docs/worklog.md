@@ -6,6 +6,18 @@ from **Next**.
 
 ## Next
 
+**Tutorial mode, scenario picker, suggested garrison (2026-12-06, branch `claude/project-thread-pkq4fq`)**: in
+progress; the record and the full specification are the last entry below ("Tutorial mode and scenario picker"). Four
+pieces, in this order, each committed and pushed as it is finished:
+1. Suggested garrison out of the player's reach (`src/ui/ui.js` the `suggest` button, `src/main.js`
+   `app.useSuggested`, `css/style.css` `.suggest`, `src/scenarios.js` `buildPreset`, `README.md`).
+2. Scenario picker as a grouped list (`src/ui/ui.js` `refreshPresetList`/`setPreset`/`showBest`, `index.html`
+   `#presetBox`, `css/style.css`).
+3. Tutorial part one: `app.play`, three-card welcome, three-button switch, `src/ui/tutorial.js`, the tutorial
+   scenario, lessons 1 to 3, the old picker pointer and camera card removed.
+4. Tutorial part two: lessons 4 to 6, the hold in the frame loop, Help's mode table, README.
+After each: `npm run golden` (must be all identical), `npm test`, `npm run uicheck`; `npm run checks` once at the end.
+
 **Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
 checked (golden re-recorded, `npm run checks` 24 of 25); the record is the last entry below. Left for the owner: look
 at the preview and merge. Open from it: a block of hundreds takes a minute or more to walk out into a line, and fires
@@ -849,3 +861,79 @@ macleanshea/helms-deep-sim#21 (the painted command bar pictures). Two conflicts:
 - `docs/worklog.md`: both sides added a Next item and entries. Kept both, this branch's entries first, then main's.
 After the merge: `npm run golden` all 16 identical, `npm test` 8 of 8 (the merge brings no sim change, so
 `npm run checks` was not rerun).
+
+## Tutorial mode and scenario picker (2026-12-06)
+
+**Owner, 2026-12-06** asked for a tutorial mode beside Challenge and Sandbox (the default and the first of three, in
+the order Tutorial, Challenge, Sandbox), a multi-step walk through the UI, placement and the battle that takes over
+today's opening pop-ups and says how Challenge and Sandbox differ; more structure in the scenario picker in every
+mode (section dividers, clearer difficulty and Build labels); and the suggested garrison taken away from the player
+in Build challenges while the golden tests keep it. The work is done by subagents sized to each piece.
+
+**The owner's decisions (same day):**
+- Build scenarios start with the horde only in every mode (the sandbox no longer lays out the suggested garrison).
+- Tutorial stays the default on the welcome dialog, also after it has been finished.
+- The welcome dialog appears on every load.
+- The tutorial has its own scenario.
+- No lesson on building a garrison to a budget: the tutorial only says that a Build challenge asks for it. It does
+  explain how scoring and medals work.
+
+**What was found before building:**
+- The two modes are told apart by `app.isSandbox()` (`setup.options.sandbox`). That stays; a new `app.play`
+  ('tutorial' | 'challenge' | 'sandbox') sits beside it, and the tutorial plays under challenge rules.
+- First-run guidance today: `ui.showWelcome`, `ui.coach` (the pointer at the picker), `ui.camCoach` (the camera
+  card), all in `src/ui/ui.js`. None remembers being shown.
+- The golden tests, `checks.js`, `maplint.js`, `plot.js`, `matrix.js` and `headless.js` build the suggested garrison
+  with `buildPreset(map, key, sandbox, 'ref')`. None uses the button or `app.useSuggested`, so removing those moves
+  no hash.
+- `tools/uicheck.js:28` and `tools/shots.js:109` click `#wlChallenge` (kept) and `#camOk` (goes with the camera card:
+  the tools change with it).
+
+**Specification.**
+
+*Piece 1, suggested garrison.* Remove the "Load suggested garrison" button and tooltip, `app.useSuggested`, the
+`.suggest` styles and the README's lines on the button. In `buildPreset`, a Build scenario with no `garrison`
+argument starts empty in the sandbox too. Keep `ref`, the `garrison` argument and every tool as they are; a comment on
+`ref` says it is for the tools and is not offered to the player.
+
+*Piece 2, picker.* The native `<select id="preset">` becomes a button that opens a grouped list (a listbox with
+arrows, Enter, Esc, first-letter typing; closes on an outside click). Closed, it shows the name and tags ("The Escalade
+· Build · Medium"). A row: the name; a difficulty tag (Easy green, Medium amber, Hard red, the word always shown);
+a "Build" tag on Build scenarios; a dim line of facts from the data ("7,500 attackers · 3 waves · 2,700 pts"; the
+requisition only for Build); in a challenge the best score and medal on the right (the separate `#presetBest` label
+goes). Sections: Challenge "Garrison issued" (First Night, The Hornburg Garrison, Three Hundred Rifles) with the line
+"The garrison is placed. Command it." and "Build the garrison" (The Escalade, The Siege Train, The Flood) with "The
+garrison is yours to choose and place."; Sandbox "Start empty" (Blank Map) and "Start from a scenario" (the six).
+`ui.setPreset(key)` and `ui.refreshPresetList()` keep their names; the tools set scenarios through `app.loadPreset`.
+
+*Piece 3, tutorial part one.* `app.play`; `app.enterMode('tutorial')`; three buttons in `#modeSw` and three cards on
+the welcome dialog in the order Tutorial, Challenge, Sandbox, Tutorial highlighted and taking Enter and Esc (card
+text: "Learn to place troops and command a battle, step by step." · "Start the tutorial →"). `#wlChallenge` keeps its
+id. A hidden scenario `tutorial` in `src/scenarios.js` (cut down from First Night, a fixed seed, a few minutes long:
+part of the garrison issued, a first wave with ladders, a second with a ram; `hidden: true`, `tutorial: true`), not
+scored and never written to the best scores. `src/ui/tutorial.js`: steps as data (what it points at: a control, a map
+point, or nothing; a title and at most two short sentences; how it ends: Next, or a test of the game's state; whether
+the battle waits), a card with the lesson's name, "Step n of N", Back, "Skip tutorial", and "Show me" after 20 s on a
+step that waits for an action. It reuses `#coach` and `.coach-card`. Progress per lesson under `hd-tutorial-v1`; in
+Tutorial mode the picker lists the lessons with a check on those finished. `ui.coach` and `ui.camCoach` and their
+callers go (the camera keys stay in Help). Lessons: 1 The field (3 steps: the place; zoom, pan, rotate; reset the
+view), 2 Place the garrison (6: pick Rifleman and click a block; drag a line along the wall; formation size; select,
+move, rotate, delete; a Mortar battery and an Ammo Cache with the range ring), 3 Read the night ahead (3: Forces and
+requisition; Waves; Begin battle).
+
+*Piece 4, tutorial part two.* A tutorial hold beside `app.paused` and `ui.modalOpen()` where the frame loop decides
+whether the battle runs. Battle steps start on alerts with a clock fallback. Lessons: 4 Command the battle (8: pause
+and speed; clock, dawn, the force bars and the rout mark; select and move a platoon; fire mode; auto; G to the alert
+when ladders go up; send the reserve to the foothold), 5 Support and artillery (3: command points and one support
+call; Target Artillery; Focus Fire on the ram), 6 After the battle (the report; how a challenge is scored and what the
+medals are, from `src/score.js`; Challenge beside Sandbox as a table, also put in Help in place of the two-row Modes
+block; the two kinds of challenge, saying only that a Build challenge has the player choose and place the garrison on
+a budget; then "Play First Night" and "Open the sandbox"). `tools/uicheck.js` gains: the tutorial runs first step to
+last on each step's "Show me"; a Build challenge's setup has no control that fills the garrison; the picker's sections
+in each mode.
+
+**Decided and why:** one pull request on the session's one branch, with the four pieces as separate commits (the
+plan had four pull requests; the session may push to one branch only). The tutorial lives in its own file to keep
+out of the way of other sessions working in `ui.js` and `main.js`.
+
+**Open:** nothing yet built.
