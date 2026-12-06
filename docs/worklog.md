@@ -773,3 +773,5 @@ spread out sideways and forward".
 - `npm run checks`: 24 of 25. Every lanes check passes (no wandering: 26 m at most, limit 31); catapults fails as on
   main; keep, open on main, passed this run (it sits near its limit and has flipped before: not claimed as fixed).
 - Comment in `src/scenarios.js` (the firing line's stagger) corrected: it no longer makes lanes.
+
+Preview of bc2a506: https://helms-deep-g6httkrue-macleanshea.vercel.app (PR description updated to match).
