@@ -213,13 +213,6 @@ export function buildUI(app, portraits) {
         const spent = forceCost(app.setup.groups), budget = app.setup.budget, over = spent > budget;
         const req = el('div', 'req' + (over ? ' over' : ''), `<div><span>Requisition</span><b>${fmt(spent)} / ${fmt(budget)} pts</b></div><div class="bar"><i style="width:${Math.min(100, (100 * spent) / Math.max(1, budget))}%"></i></div>${over ? `<small>Over by ${fmt(spent - budget)} pts. Remove units to begin.</small>` : `<small>${spent >= budget ? 'All spent' : `${fmt(budget - spent)} pts left. Unspent points add to your score.`}</small>`}`);
         roster.append(req);
-        // a design challenge: the garrison is the player's to build; the one its difficulty was measured with is to hand
-        if (app.setup.design) {
-          const sg = el('button', 'suggest', 'Load suggested garrison');
-          sg.addEventListener('click', () => { app.useSuggested(); sg.blur(); });
-          bindTip(sg, 'Suggested garrison', 'The garrison this challenge was measured with. It replaces yours.');
-          roster.append(sg);
-        }
       }
       if (!byType.size) roster.append(el('div', 'empty', team === DEF ? (app.setup.design && !sandbox ? 'Build the garrison. Pick a unit on the left and place it on the map.' : 'No defenders yet. Pick a unit to place.') : 'No attackers yet. Open the Attackers tab.'));
       for (const d of listed(UNITS)) {

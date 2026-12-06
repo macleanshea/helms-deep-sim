@@ -221,13 +221,6 @@ app.setTypeCount = (type, n) => {
   if (app.selGroup && !app.setup.groups.includes(app.selGroup)) app.selGroup = null;
   groupsChanged();
 };
-/** A design challenge: replace the garrison with the one the challenge was measured with. */
-app.useSuggested = () => {
-  const ref = buildPreset(map, app.presetKey, false, 'ref').groups.filter((g) => g.team === DEF);
-  // (the groups keep the ids the build gave them: an id seeds its formation's scatter, and the challenge was measured with these)
-  app.setup.groups = app.setup.groups.filter((g) => g.team !== DEF).concat(ref);
-  app.selGroup = null; groupsChanged(); ui.refreshPalette();
-};
 app.clearTeam = (team) => { app.setup.groups = app.setup.groups.filter((g) => g.team !== team); app.selGroup = null; groupsChanged(); };
 app.editGroup = (g, patch) => {
   Object.assign(g, patch);

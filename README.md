@@ -44,8 +44,7 @@ A **challenge** plays a scenario as designed (the Hornburg Garrison is loaded fi
 kinds. In the first three the garrison is laid out for you, to learn the siege on; in the three marked
 **Build** the garrison starts empty and choosing it is the game: the horde is known in full (every
 wave and what is in it is listed on the right), the requisition budget is fixed, and what to bring
-and where to put it is yours to work out. **Load suggested garrison** puts down the garrison each
-Build challenge was measured with, to start from or to beat.
+and where to put it is yours to work out.
 
 | | Scenario | The night |
 | --- | --- | --- |
@@ -74,7 +73,7 @@ In a challenge:
   browser.
 
 The **sandbox** lifts every limit. It opens on the Hornburg Garrison with both armies laid out; change anything,
-pick another scenario in the top bar to autofill the map, or choose Blank Map to build from nothing. Every option can be edited, and support has a
+pick another scenario in the top bar to autofill the map, or choose Blank Map to build from nothing. A Build scenario loads with the horde only, so the garrison is yours to build there too. Every option can be edited, and support has a
 fixed number of calls per kind (four of each to start) instead of Command Points; the random
 seed for sandbox battles is in **Settings**. There are no waves and no relief at
 dawn by default: the whole horde is on the field from the start, and the defenders win when the

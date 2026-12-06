@@ -572,10 +572,10 @@ export function buildPreset(map, key, sandbox = false, garrison) {
   nextId = 1; // formation jitter is seeded by group id: a preset must lay out the same way every time it is loaded
   twoDeep = !p.hidden;
   const s = p.build(map, sandbox);
-  // a design challenge: the garrison starts empty (in a challenge), or as its suggested garrison, or (a yardstick for the
-  // tools) the whole budget spent on riflemen along the wall
+  // a design challenge: the garrison starts empty, or as its suggested garrison (`ref`), or the whole budget spent on
+  // riflemen along the wall. `ref` and `rifles` are for the tools (golden tests, checks, the matrix), not offered to the player.
   if (p.design) {
-    const g = garrison || (sandbox ? 'ref' : 'empty');
+    const g = garrison || 'empty';
     if (g === 'ref') s.groups = s.groups.concat(s.ref());
     else if (g === 'rifles') s.groups = s.groups.concat(alongWall(map, 'rifle', Math.floor(p.budget / UNITS[U.rifle].cost), 0.04, 0.9));
   }
