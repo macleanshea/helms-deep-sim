@@ -462,7 +462,7 @@ export const PRESETS = [
         ...alongWall(map, 'wire', 44, 0.28, 0.72, 50), ...alongWall(map, 'claymore', 6, 0.4, 0.6, 26),
         ...horde(4200, { waves: sb ? 1 : 3, kinds: ['escalade', 'assault', 'final'], sizes: sb ? null : [0.8, 1, 1.2], ladders: 14, trolls: 2, rams: 1, sappers: 2, catapults: 1, chiefs: 3, towers: 0 }),
       ],
-      options: { dawn: 600, cpStart: 10, cpRate: 3 / 60 },
+      options: { dawn: 600, cpStart: 10, cpRate: 4 / 60 },
     }),
   },
   {
@@ -471,7 +471,7 @@ export const PRESETS = [
     build: (map, sb) => ({
       groups: [...garrison(map, 0.6), makeGroup('tank', 1, PO.tankDeep[0], PO.tankDeep[1], Math.PI / 2, 30), makeGroup('ifv', 2, PO.ifvDeep[0], PO.ifvDeep[1], Math.PI / 2, 50), ...fieldWorks(map),
         ...horde(18000, { waves: sb ? 1 : 4, kinds: ['escalade', 'siege', 'assault', 'final'], sizes: sb ? null : [0.8, 1, 1, 1.2], catapults: 12, towers: 4 })],
-      options: { dawn: 1200, cpRate: 2 / 60 },
+      options: { dawn: 1200, cpRate: 3 / 60 },
     }),
   },
   {
@@ -486,7 +486,7 @@ export const PRESETS = [
         makeGroup('cmd', 1, map.wallAt(0.45).x, map.wallAt(0.45).y),
         ...fieldWorks(map, 0.6), ...horde(10000, { waves: sb ? 1 : 3, kinds: ['escalade', 'siege', 'final'] }),
       ],
-      options: { dawn: 900, cpStart: 8, cpRate: 2 / 60 },
+      options: { dawn: 900, cpStart: 8, cpRate: 3 / 60 },
     }),
   },
   // The design challenges: the horde is known, the garrison is the player's to choose and place within a budget. Each
@@ -502,7 +502,7 @@ export const PRESETS = [
         ...alongWall(map, 'rifle', 100, 0.12, 0.88), ...alongWall(map, 'mg', 26, 0.14, 0.86), ...alongWall(map, 'grenadier', 10, 0.2, 0.8), ...alongWall(map, 'marksman', 6, 0.3, 0.7),
         makeGroup('mortar', 3, PO.mortarsEasy[0], PO.mortarsEasy[1], Math.PI / 2, 24), makeGroup('cmd', 1, map.wallAt(0.5).x, map.wallAt(0.5).y), makeGroup('cache', 1, map.wallAt(0.5).x + 26, map.wallAt(0.5).y),
       ],
-      options: { dawn: 720, cpStart: 8, cpRate: 2 / 60 },
+      options: { dawn: 720, cpStart: 8, cpRate: 3 / 60 },
     }),
   },
   {
@@ -518,7 +518,7 @@ export const PRESETS = [
         makeGroup('cmd', 1, map.wallAt(0.5).x, map.wallAt(0.5).y), makeGroup('cache', 1, map.wallAt(0.3).x + 26, map.wallAt(0.3).y), makeGroup('cache', 1, map.wallAt(0.7).x + 26, map.wallAt(0.7).y),
         makeGroup('rifle', 20, PO.reserve[0], PO.reserve[1], Math.PI / 2, 30), ...alongWall(map, 'claymore', 6, 0.35, 0.65, 26),
       ],
-      options: { dawn: 900, cpStart: 8, cpRate: 2 / 60 },
+      options: { dawn: 900, cpStart: 8, cpRate: 3 / 60 },
     }),
   },
   {
@@ -532,7 +532,7 @@ export const PRESETS = [
         makeGroup('cache', 1, map.wallAt(0.3).x + 26, map.wallAt(0.3).y), makeGroup('cache', 1, map.wallAt(0.7).x + 26, map.wallAt(0.7).y),
         makeGroup('rifle', 24, PO.reserve[0], PO.reserve[1], Math.PI / 2, 40), ...alongWall(map, 'wire', 100, 0.12, 0.88, 60), ...alongWall(map, 'mine', 60, 0.25, 0.8, 92),
       ],
-      options: { dawn: 900, cpStart: 8, cpRate: 2 / 60 },
+      options: { dawn: 900, cpStart: 8, cpRate: 3 / 60 },
     }),
   },
   // Not offered as a scenario: the tutorial's own battle (src/ui/tutorial.js), cut down from First Night. Part of the
@@ -558,7 +558,7 @@ export const PRESETS = [
         ...alongWall(map, 'rifle', 24, 0.7, 0.84), makeGroup('rifle', 20, PO.courtPlatoon[0], PO.courtPlatoon[1], Math.PI / 2, 24),
         makeGroup('mortar', 4, PO.mortarsEasy[0], PO.mortarsEasy[1], Math.PI / 2, 16), makeGroup('cache', 1, map.wallAt(0.76).x + 26, map.wallAt(0.76).y),
       ],
-      options: { dawn: 480, cpStart: 10, cpRate: 3 / 60, seed: 1 },
+      options: { dawn: 480, cpStart: 10, cpRate: 4 / 60, seed: 1 },
     }),
   },
   // Not offered in the game: the heaviest load there is, for the ?bench run (see render/perf.js).

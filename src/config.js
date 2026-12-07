@@ -177,7 +177,7 @@ export const strengthOf = (d) => (d.crew ? 0 : 1) + (d.carry || 0);
 export const SUPPORT = {
   air:       { name: 'Air Strike',     key: '1', cd: 40, cpCd: 20, cost: 4, desc: 'Two jets bomb a line. Also hits your own troops.' },
   gunship:   { name: 'Gunships',       key: '2', cd: 80, cpCd: 45, cost: 6, desc: 'Three attack helicopters circle the target for 40 s.' },
-  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 4, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
+  supply:    { name: 'Resupply',       key: '3', cd: 35, cpCd: 15, cost: 6, desc: 'Drops two ammo crates. Troops within 60 m re-arm.' },
   reinforce: { name: 'Reinforce',      key: '4', cd: 90, cpCd: 60, cost: 4, desc: 'A helicopter lands a fresh platoon at the target.' },
 };
 // Command Points paid out for destroying what the horde can least afford to lose. The bounty is a
@@ -193,7 +193,7 @@ export const DEFAULT_OPTIONS = {
   ammoMult: 1,
   sandbox: false, // free build: both armies, no budget, no waves, support by uses, win conditions of the player's choosing
   cpStart: 6,     // Command Points in hand when the battle opens (challenge)
-  cpRate: 2 / 60, // Command Points gained per second (a whole number a minute)
+  cpRate: 3 / 60, // Command Points gained per second (a whole number a minute)
   cpCap: 20,      // most that can be banked
   support: { air: 4, gunship: 4, supply: 4, reinforce: 4 },
   dawn: NIGHT, // seconds until relief arrives (0 = never)

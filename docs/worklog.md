@@ -22,6 +22,12 @@ Left for the owner: play the preview (its URL is in the pull request's descripti
 say what to change, then merge. Open questions are at the end of "Piece 4 built".
 After each: `npm run golden` (must be all identical), `npm test`, `npm run uicheck`; `npm run checks` once at the end.
 
+**Resupply at 6 CP with 1 more CP a minute (2026-12-06, macleanshea/helms-deep-sim#25)**: made and checked
+(golden re-recorded: only the six stand-in commander battles moved; `npm run checks` 24 of 25, the known open
+"keep"). Left for the owner: look at the preview and merge. Open: `tools/autopilot.js` keeps a drop's points in
+reserve only when ammo is below 60%, so it under-buys Resupply at the new price; the challenges' `level` labels
+were judged with it.
+
 **Lines of fire on the flat (2026-12-05, same pull request macleanshea/helms-deep-sim#20)**: built, measured and
 checked (golden re-recorded, `npm run checks` 24 of 25); the record is the last entry below. Left for the owner: look
 at the preview and merge. Open from it: a block of hundreds takes a minute or more to walk out into a line, and fires
@@ -1193,3 +1199,31 @@ was not rerun.
 it can run in parallel, and that the model is chosen by a task's difficulty.** Added as the section "Checks in
 proportion, and work handed out by difficulty". It followed the four notes above, where the full UI check was run
 twice (about 20 minutes) for a minute's edits. No code changed, so nothing was run.
+
+## 2026-12-06 · Support call prices: Resupply 6 CP, 1 more CP a minute
+
+Measured in about 900 headless battles off main at ab318cc (harness `suplab.js` and raw results in the project's
+shared files, `support-balance/`; the write-up is the Claude Doc "Support call balance: Helm's Deep").
+
+- Per command point, the net attackers killed over the 4 minutes after one call (threat points): Resupply 234,
+  Reinforce landed behind the line 117, Gunships 115, Air strike 99. A do-nothing perturbation moves it by about
+  +/-40. Crates dropped where no one stands do nothing, so Resupply's worth is the ammo.
+- Whole battles with the stand-in commander: 78% won with every call, 22% without Resupply, 17% with no support.
+  Air strike and gunships replace each other exactly. On a ram, tower or troll near the wall an air strike kills it
+  1.8 s sooner than the reference garrisons would anyway.
+- Resupply at 5 or 6 alone: 61% won. Cheaper air strike and gunships (3 and 5) do not make up for it.
+- With a commander that always keeps one drop's points in reserve: today's prices 16 of 18 won, score 669;
+  Resupply 6 alone 13, 572; Resupply 6 and +4 CP at the start 13, 589; **Resupply 6 and +1 CP a minute 15, 662**.
+- Decision (the owner, 2026-12-06): Resupply 6 with income retuned. Made: `SUPPORT.supply.cost` 4 to 6; `cpRate`
+  First Night 3 to 4 a minute, the other five challenges and `DEFAULT_OPTIONS` 2 to 3; the hidden benchmark left at
+  3. README's key table says 6 CP. Air strike 4, Gunships 6, Reinforce 4 unchanged.
+- Not tested: a garrison without anti-armor gunners or tanks, where the air strike's use on siege engines would count
+  for more.
+- Checked: `npm run golden` moved the six stand-in commander battles only (no-order battles and the benchmark
+  unchanged), re-recorded. `npm run checks`: 24 of 25, the known open "keep", as before.
+
+**Owner, 2026-12-06: "Resolve the merge conflicts."** Main had moved on with macleanshea/helms-deep-sim#25 (Resupply
+costs 6 command points; challenges earn 1 more a minute). One conflict, `docs/worklog.md`: both sides added a Next
+item and entries; both kept, this branch's first. `src/scenarios.js` and `README.md` merged by themselves. The tutorial
+scenario's command points follow main's change (3 to 4 a minute, as First Night, which it was cut from): it is not in
+the golden list. Checks are in the merge commit's message.
