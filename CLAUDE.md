@@ -29,6 +29,23 @@ a new session can pick up exactly where the last one stopped, without asking.
 - **Never push on a timer.** Notes and snapshots are committed with the work they belong to, or
   pushed at most twice an hour.
 
+## Checks in proportion, and work handed out by difficulty
+
+- **Check in proportion to the change.** A change to text, a label or spacing gets a look in the browser and goes to
+  a preview: no full suite. Run the checks that could be moved by what was changed, and no others:
+  - `npm run golden` and `npm run checks`: only when the simulation, the map or a scenario changed (`src/sim`,
+    `src/map.js`, `src/scenarios.js`, `src/config.js`). `npm run checks` takes 20 minutes or more.
+  - `npm run uicheck`: only when a control, the tutorial's steps or logic, or the setup flow changed. It takes about
+    11 minutes in a cloud session: run it in the background with 20 minutes allowed.
+  - `npm test` is quick and is always worth running.
+  Say which checks were run and which were left out, and why.
+- **Hand work to subagents where it can run side by side.** Pieces that do not depend on one another go to separate
+  subagents at the same time (each in its own git worktree when they edit the same files); a single small change is
+  done directly, since a subagent's briefing would cost more than the change.
+- **Choose each subagent's model by the difficulty of its piece:** the smallest model for mechanical edits (a string,
+  a style rule, a removal), a mid model for a contained feature, the strongest for work that needs design or touches
+  many parts. The lead checks what comes back before it is pushed.
+
 ## UI text conventions
 
 These apply to every string a player reads: labels, buttons, tooltips, toasts, alerts, banners, help,

@@ -1188,3 +1188,8 @@ was not rerun.
 - The paused pill and the battle hint sit 8 px higher (`bottom: 138px`, stacked 174px): the gap above the command bar
   is 12 px where it was 4. The tutorial card's untargeted place moved with it (150 to 158).
 `npm test` 8 of 8, `npm run uicheck` 21 of 21 (it took about 11 minutes here; give it a 20 minute limit).
+
+**Owner, 2026-12-06: CLAUDE.md to say that checks are proportional to the change, that work goes to subagents where
+it can run in parallel, and that the model is chosen by a task's difficulty.** Added as the section "Checks in
+proportion, and work handed out by difficulty". It followed the four notes above, where the full UI check was run
+twice (about 20 minutes) for a minute's edits. No code changed, so nothing was run.
