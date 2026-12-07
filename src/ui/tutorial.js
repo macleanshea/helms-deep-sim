@@ -296,7 +296,7 @@ export function createTutorial(app, ui) {
       steps: [
         {
           id: 'forces', title: 'Forces and requisition', target: '#roster',
-          body: 'Forces lists the garrison and the horde. Requisition is what the garrison may cost: a challenge cannot begin over it.',
+          body: 'Forces lists the garrison and the horde. Requisition is the maximum a garrison may cost: a challenge cannot begin exceeding that cost.',
         },
         {
           id: 'waves', title: 'The waves', target: '#attackSec',

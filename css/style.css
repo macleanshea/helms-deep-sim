@@ -229,7 +229,7 @@ button.mini.open .chev { transform: rotate(90deg); }
 #artyPanel { padding: 10px 12px; flex-shrink: 99999; min-height: 96px; overflow-y: auto; }
 .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ap-head b { font-size: 13px; letter-spacing: 0.04em; }
-.ap-head .x { padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
+.ap-head .x { margin-left: auto; padding: 0; width: 22px; height: 22px; color: var(--dim); background: transparent; border-color: transparent; }
 .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .ap-row.all { border-top: 0; }
 .ap-row.dead { opacity: 0.4; }
@@ -290,12 +290,12 @@ button.mini.open .chev { transform: rotate(90deg); }
 #banner .bad { color: #ff8b73; } #banner .good { color: var(--good); } #banner .warn { color: var(--accent); }
 @keyframes banner { 0% { opacity: 0; transform: scale(1.12); letter-spacing: 0.3em; } 10% { opacity: 1; transform: none; letter-spacing: 0.1em; } 82% { opacity: 1; } 100% { opacity: 0; } }
 
-#hint, #pauseNote { position: absolute; left: 50%; transform: translateX(-50%); bottom: 130px; padding: 6px 14px; background: var(--bg); border: 1px solid var(--accent); border-radius: 20px; font-size: 12px; color: var(--accent); pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 4; white-space: nowrap; }
+#hint, #pauseNote { position: absolute; left: 50%; transform: translateX(-50%); bottom: 138px; padding: 6px 14px; background: var(--bg); border: 1px solid var(--accent); border-radius: 20px; font-size: 12px; color: var(--accent); pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 4; white-space: nowrap; }
 .mode-setup #hint { bottom: 22px; }
 #hint.show, #pauseNote.show { opacity: 1; }
 /* the paused note stands above the hint bar while one is up: they never overlap */
-#pauseNote { bottom: 130px; }
-#hint.show ~ #pauseNote { bottom: 166px; }
+#pauseNote { bottom: 138px; }
+#hint.show ~ #pauseNote { bottom: 174px; }
 .mode-setup #pauseNote { display: none; }
 
 #tooltip { position: absolute; max-width: 300px; padding: 8px 11px; background: #0b0f12; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 12px; z-index: 20; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }

@@ -517,7 +517,7 @@ export function buildUI(app, portraits) {
     const st = sim.holdR[sel[0]], mixed = sel.some((i) => sim.holdR[i] !== st);
     html += `<div class="line"><span>Fire mode</span><span class="${st && !mixed ? 'held' : ''}">${mixed ? 'Mixed' : app.stanceName(st)}</span></div>`;
     const au = sim.gAuto[sim.grp[sel[0]]], amix = sel.some((i) => sim.gAuto[sim.grp[i]] !== au);
-    html += `<div class="line"><span>Mode</span><span class="${!au && !amix ? 'held' : ''}">${amix ? 'Mixed' : au ? 'Auto' : 'Manual'}</span></div>`;
+    html += `<div class="line"><span>Movement mode</span><span class="${!au && !amix ? 'held' : ''}">${amix ? 'Mixed' : au ? 'Auto' : 'Manual'}</span></div>`;
     html += '<p class="tip"><b>Right-click</b> move · <b>H</b> fire mode · <b>M</b> auto · <b>R</b> fall back · <b>X</b> halt</p>';
     selinfo.innerHTML = html; selinfo.hidden = false;
   };

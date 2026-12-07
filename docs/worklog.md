@@ -1178,3 +1178,13 @@ is marked `must: true` and is done for the player instead (only "Begin the battl
 20 s. The Home step also names Fn ← for a keyboard without the key. Seen in the browser: Skip step on steps 2 to 9,
 12, 13, 15 and 16, the battle beginning from step 12. `npm run uicheck`: 21 of 21. No simulation change, so golden
 was not rerun.
+
+**Owner, 2026-12-06, four notes** (made by a Haiku subagent, checked by the lead in the browser):
+- The tutorial's Forces step now reads "Requisition is the maximum a garrison may cost: a challenge cannot begin
+  exceeding that cost." (`src/ui/tutorial.js`).
+- The selection panel's "Mode" row is "Movement mode" (`src/ui/ui.js`); it fits on one line in the 250 px panel.
+- The Artillery panel's close button is at the top right of the box (`.ap-head .x { margin-left: auto }`): measured
+  1 px inside the panel's right padding.
+- The paused pill and the battle hint sit 8 px higher (`bottom: 138px`, stacked 174px): the gap above the command bar
+  is 12 px where it was 4. The tutorial card's untargeted place moved with it (150 to 158).
+`npm test` 8 of 8, `npm run uicheck` 21 of 21 (it took about 11 minutes here; give it a 20 minute limit).
