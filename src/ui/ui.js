@@ -6,7 +6,9 @@ import { UNITS, U, DEF, ORC, SUPPORT, WEAPONS, C, R, strengthOf } from '../confi
 const ATTACKER_ORDER = ['uruk', 'archer', 'berserker', 'warg', 'sapper', 'ladder', 'troll', 'chief'];
 const listed = (list) => { const rank = (d) => { const i = ATTACKER_ORDER.indexOf(d.key); return d.team === ORC ? (i < 0 ? ATTACKER_ORDER.length : i) : 0; }; return list.map((d, n) => [d, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]); };
 import { SUPPLY_R } from '../sim/support.js';
-import { PRESETS, waveSummary, forceCost } from '../scenarios.js';
+import { PRESETS, waveSummary, forceCost, presetFacts } from '../scenarios.js';
+import { createPicker } from './picker.js';
+import { MEDALS } from '../score.js';
 
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -69,40 +71,55 @@ export function buildUI(app, portraits) {
   // ------------------------------------------------------------- top bar
   const preset = $('preset'), modeSw = $('modeSw');
   let bestScores = {};
-  /**
-   * The scenario list for the current mode. A challenge offers the scenarios, each with the best medal
-   * and score won on it; the sandbox opens on the same scenario with both armies laid out, and offers the others (and a blank map) to autofill it.
-   */
-  ui.refreshPresetList = () => {
-    const sb = app.isSandbox(), cur = preset.value;
-    preset.innerHTML = '';
-    const blank = PRESETS.find((p) => p.key === 'empty'), rest = PRESETS.filter((p) => p !== blank && !p.hidden);
-    for (const p of sb ? [blank, ...rest] : rest) {
-      const b = !sb && bestScores[p.key];
-      // (the best score won on it is shown beside the list, labeled: tacked onto the name it read as part of the name)
-      const o = el('option', null, p.name + (p.level ? ` (${p.design ? 'Build · ' : ''}${p.level})` : '') + (b && b.medal ? '  ★' : ''));
-      o.value = p.key; preset.append(o);
-    }
-    preset.value = cur;
-    ui.showBest();
-    preset.title = sb ? 'Replaces both armies on the map.' : '';
-    for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && (b.dataset.mode === 'sandbox') === sb);
+  const KIND = { Easy: 'easy', Medium: 'medium', Hard: 'hard' };
+  const factCache = new Map();
+  /** The facts of a scenario, worked out once (building it is not free). */
+  const presetInfo = (p) => { let f = factCache.get(p.key); if (!f) factCache.set(p.key, f = presetFacts(app.map, p.key)); return f; };
+  /** A scenario as a row of the picker. In the sandbox every attacker starts on the map, so there are no waves to count. */
+  const presetRow = (p, sb) => {
+    if (p.key === 'empty') return { key: p.key, name: p.name, tags: [], facts: 'An empty map' };
+    const f = presetInfo(p), b = !sb && bestScores[p.key];
+    const tags = []; if (p.design) tags.push({ text: 'Build', kind: 'build' }); if (p.level) tags.push({ text: p.level, kind: KIND[p.level] });
+    return {
+      key: p.key, name: p.name, tags,
+      facts: [`${fmt(f.attackers)} attackers`, sb ? '' : `${f.waves} ${f.waves === 1 ? 'wave' : 'waves'}`, p.design ? `${fmt(f.budget)} pts` : ''].filter(Boolean).join(' · '),
+      right: b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '',
+    };
   };
-  /** The best score on the chosen challenge, beside the list (nothing in the sandbox, or before one is won). */
-  ui.showBest = () => {
-    const b = !app.isSandbox() && bestScores[preset.value], out = $('presetBest');
-    out.textContent = b ? `Best ${fmt(b.score)}${b.medal ? ' ★' : ''}` : '';
-    out.hidden = !b;
+  /** The sections of the scenario picker for the current mode (in the tutorial, its lessons). */
+  const presetSections = () => {
+    if (app.play === 'tutorial' && app.tutorial) return app.tutorial.sections();
+    const sb = app.isSandbox(), list = PRESETS.filter((p) => !p.hidden && p.key !== 'empty'), blank = PRESETS.find((p) => p.key === 'empty');
+    return sb ? [
+      { title: 'Start empty', rows: [presetRow(blank, true)] },
+      { title: 'Start from a scenario', note: 'Replaces both armies on the map.', rows: list.map((p) => presetRow(p, true)) },
+    ] : [
+      { title: 'Garrison issued', note: 'The garrison is placed. Command it.', rows: list.filter((p) => !p.design).map((p) => presetRow(p, false)) },
+      { title: 'Build the garrison', note: 'The garrison is yours to choose and place.', rows: list.filter((p) => p.design).map((p) => presetRow(p, false)) },
+    ];
+  };
+  const picker = createPicker(preset, { onChoose: (k) => { if (app.play === 'tutorial') app.tutorial.jump(k); else app.loadPreset(k); } });
+  ui.pickerOpen = () => picker.isOpen;
+  const presetLbl = $('presetBox').querySelector('.lbl');
+  /** The scenario list for the current mode (a challenge also shows the best score won on each; the tutorial lists its lessons). */
+  ui.refreshPresetList = () => {
+    const what = app.play === 'tutorial' ? 'Lesson' : 'Scenario';
+    picker.close();
+    picker.setSections(presetSections());
+    presetLbl.textContent = what; preset.setAttribute('aria-label', what);
+    for (const b of modeSw.children) b.classList.toggle('active', app.modeChosen && b.dataset.mode === app.play);
   };
   ui.refreshPresets = (best) => { bestScores = best; ui.refreshPresetList(); };
-  preset.addEventListener('change', () => { ui.hideCoach(); app.loadPreset(preset.value); preset.blur(); ui.showBest(); });
-  ui.setPreset = (k) => { preset.value = k; ui.showBest(); };
+  ui.setPreset = (k) => picker.setCurrent(k);
+  // (the same words as the welcome dialog's cards)
+  const MODE_TIPS = {
+    tutorial: ['Tutorial', 'Learn to place troops and command a battle, step by step.'],
+    challenge: ['Challenge', 'Hold a set scenario until dawn, on a budget. Scored, with medals.'],
+    sandbox: ['Sandbox', 'Build both armies and set the rules. Not scored.'],
+  };
   for (const b of modeSw.children) {
-    const sb = b.dataset.mode === 'sandbox';
-    b.addEventListener('click', () => { if (!app.modeChosen || sb !== app.isSandbox()) app.enterMode(b.dataset.mode); b.blur(); });
-    bindTip(b, sb ? 'Sandbox' : 'Challenge', sb
-      ? 'Build both armies and set the rules. Not scored.'
-      : 'Hold a set scenario until dawn, on a budget. Scored, with medals.');
+    b.addEventListener('click', () => { if (!app.modeChosen || b.dataset.mode !== app.play) app.enterMode(b.dataset.mode); b.blur(); });
+    bindTip(b, ...MODE_TIPS[b.dataset.mode]);
   }
   const btnBegin = $('btnBegin');
   btnBegin.addEventListener('click', () => app.startBattle());
@@ -139,6 +156,7 @@ export function buildUI(app, portraits) {
     const showCost = !sandbox && app.oobOpen; // requisition points only once the order of battle is opened up
     const card = (d) => {
       const b = el('button', 'card ' + (d.team === DEF ? 'def' : 'orc') + (app.tool && app.tool.kind === 'place' && app.tool.type === d.key ? ' active' : ''));
+      b.dataset.unit = d.key; // (the tutorial points at a unit's card)
       const ic = el('div', 'ico'); ic.append(icon(d, 44));
       const r = reachOf(d);
       const meta = (r ? `<i class="rng" title="${r.what}">${RANGE_SVG}${r.text}</i>` : '') + (d.cost && showCost ? `<em title="Requisition cost">${d.cost} pts</em>` : '');
@@ -211,15 +229,8 @@ export function buildUI(app, portraits) {
       if (team === DEF && !sandbox) {
         // what the garrison has cost against what the scenario allows
         const spent = forceCost(app.setup.groups), budget = app.setup.budget, over = spent > budget;
-        const req = el('div', 'req' + (over ? ' over' : ''), `<div><span>Requisition</span><b>${fmt(spent)} / ${fmt(budget)} pts</b></div><div class="bar"><i style="width:${Math.min(100, (100 * spent) / Math.max(1, budget))}%"></i></div>${over ? `<small>Over by ${fmt(spent - budget)} pts. Remove units to begin.</small>` : `<small>${spent >= budget ? 'All spent' : `${fmt(budget - spent)} pts left. Unspent points add to your score.`}</small>`}`);
+        const req = el('div', 'req' + (over ? ' over' : ''), `<div><span>Requisition</span><b>${fmt(spent)} / ${fmt(budget)} pts</b></div><div class="bar"><i style="width:${Math.min(100, (100 * spent) / Math.max(1, budget))}%"></i></div>${over ? `<small>Over by ${fmt(spent - budget)} pts. Remove units to begin.</small>` : `<small>${spent >= budget ? 'All spent' : `${fmt(budget - spent)} pts left.${app.play === 'tutorial' ? '' : ' Unspent points add to your score.'}`}</small>`}`);
         roster.append(req);
-        // a design challenge: the garrison is the player's to build; the one its difficulty was measured with is to hand
-        if (app.setup.design) {
-          const sg = el('button', 'suggest', 'Load suggested garrison');
-          sg.addEventListener('click', () => { app.useSuggested(); sg.blur(); });
-          bindTip(sg, 'Suggested garrison', 'The garrison this challenge was measured with. It replaces yours.');
-          roster.append(sg);
-        }
       }
       if (!byType.size) roster.append(el('div', 'empty', team === DEF ? (app.setup.design && !sandbox ? 'Build the garrison. Pick a unit on the left and place it on the map.' : 'No defenders yet. Pick a unit to place.') : 'No attackers yet. Open the Attackers tab.'));
       for (const d of listed(UNITS)) {
@@ -312,6 +323,7 @@ export function buildUI(app, portraits) {
   const addCmd = (id, name, key, body, fn) => {
     const b = el('button', 'cmd', `<i class="pic" style="--i:${PICS.indexOf(id)}"></i><span class="key">${key}</span><span class="uses"></span><span class="name">${name}</span><i class="cool"></i>`);
     b.addEventListener('click', () => { fn(); b.blur(); });
+    b.dataset.cmd = id; // (the tutorial points at a command by it)
     bindTip(b, `${name} <kbd>${key}</kbd>`, body);
     group.append(b);
     cmds[id] = { b, uses: b.querySelector('.uses'), cool: b.querySelector('.cool') };
@@ -421,6 +433,7 @@ export function buildUI(app, portraits) {
   ui.updateHud = () => {
     const sim = app.sim;
     if (!sim) return;
+    if (app.mode !== 'setup') picker.close();
     if (app.mode === 'setup') {
       defCount.textContent = fmt(sim.defCombat); orcCount.textContent = fmt(sim.count[ORC]);
       defBar.style.width = orcBar.style.width = '100%'; orcRes.style.width = '0'; orcRout.hidden = true; orcLbl.textContent = 'Attackers'; orcForce.title = '';
@@ -504,7 +517,7 @@ export function buildUI(app, portraits) {
     const st = sim.holdR[sel[0]], mixed = sel.some((i) => sim.holdR[i] !== st);
     html += `<div class="line"><span>Fire mode</span><span class="${st && !mixed ? 'held' : ''}">${mixed ? 'Mixed' : app.stanceName(st)}</span></div>`;
     const au = sim.gAuto[sim.grp[sel[0]]], amix = sel.some((i) => sim.gAuto[sim.grp[i]] !== au);
-    html += `<div class="line"><span>Mode</span><span class="${!au && !amix ? 'held' : ''}">${amix ? 'Mixed' : au ? 'Auto' : 'Manual'}</span></div>`;
+    html += `<div class="line"><span>Movement mode</span><span class="${!au && !amix ? 'held' : ''}">${amix ? 'Mixed' : au ? 'Auto' : 'Manual'}</span></div>`;
     html += '<p class="tip"><b>Right-click</b> move · <b>H</b> fire mode · <b>M</b> auto · <b>R</b> fall back · <b>X</b> halt</p>';
     selinfo.innerHTML = html; selinfo.hidden = false;
   };
@@ -526,11 +539,20 @@ export function buildUI(app, portraits) {
     [`${k('PgUp')} ${k('PgDn')}`, 'Tilt'],
     [k('Home'), 'Reset the view'],
   ];
+  /** Challenge beside Sandbox: Help's Basics and the tutorial's last lesson show the same table. */
+  const MODE_TABLE = [
+    ['Attackers', 'Fixed, in waves', 'Yours to edit, all on the map'],
+    ['Garrison', 'Issued, or built on a budget', 'No budget'],
+    ['Support', 'Paid in command points', 'A set number of calls'],
+    ['Rules', 'Fixed by the scenario', 'Yours to set'],
+    ['Result', 'Scored, with medals', 'Not scored'],
+  ];
+  ui.modeTable = () => `<table class="modes"><thead><tr><th></th><th>Challenge</th><th>Sandbox</th></tr></thead><tbody>${MODE_TABLE.map(([a, b, c]) => `<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>`;
+  const medalLine = MEDALS.map((m, i) => (i === MEDALS.length - 1 ? `${m.name.toLowerCase()} for any other win` : `${m.name.toLowerCase()} at ${fmt(m.min)} pts`)).join(', ');
   const HELP = [
     ['basics', 'Basics', `
-      <h4>Modes</h4>${rows([
-        ['Sandbox', 'Build both armies and set the rules. Every attacker starts on the map. Not scored.'],
-        ['Challenge', 'A set scenario. Attackers come in waves, the garrison has a budget, and support costs command points. Scored.'],
+      <h4>Modes</h4>${ui.modeTable()}${rows([
+        ['Tutorial', 'Learn to place troops and command a battle, step by step, on a short night of its own. Not scored.'],
       ])}
       <h4>Winning</h4>${rows([
         ['Victory', 'Hold until dawn, or rout the horde: wear its bar down to the white mark.'],
@@ -539,7 +561,8 @@ export function buildUI(app, portraits) {
       <h4>Challenges</h4>${rows([
         ['Waves', 'The top bar counts down to the next wave. Destroy a wave quickly to earn a pause before the next.'],
         ['Command points', CP_TIP],
-        ['Score', 'Points for winning, surviving defenders, an intact gate, the wall held through the night, and unspent requisition.'],
+        ['Score', 'Points for winning, defenders alive, an intact gate, the wall held, unspent requisition and routing the horde before dawn. A loss scores for time held and attackers killed.'],
+        ['Medals', `${medalLine[0].toUpperCase() + medalLine.slice(1)}; a loss earns none. The best score on each challenge shows in the scenario list.`],
       ])}`],
     ['controls', 'Controls', `
       <h4>Setup</h4>${rows([
@@ -602,7 +625,7 @@ export function buildUI(app, portraits) {
     $('mClose').addEventListener('click', ui.hideModal);
   };
 
-  /** The first thing on screen: what this is, and the two ways to play it. */
+  /** The first thing on screen: what this is, and the three ways to play it. The tutorial is the default, always. */
   ui.showWelcome = () => {
     modal.dataset.dismiss = '0';
     modal.hidden = false;
@@ -610,58 +633,19 @@ export function buildUI(app, portraits) {
       <div class="wl-brand"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path d="M5 26V12l5-4 2 4h8l2-4 5 4v14h-8v-6a3 3 0 0 0-6 0v6z" fill="currentColor"/></svg><div><h1>Helm’s Deep</h1><small>Modern Defense Simulator</small></div></div>
       <p class="lead">A modern garrison defends the Hornburg and the Deeping Wall against a horde of Uruk-hai. Place your troops, then command the defense in real time.</p>
       <div class="wl-modes">
-        <button class="wl-mode primary-mode" id="wlSandbox"><b>Sandbox</b><span>Build both armies and set the rules. Not scored.</span><em>Start building →</em></button>
-        <button class="wl-mode" id="wlChallenge"><b>Challenge</b><span>Hold a set scenario until dawn, on a budget. Scored, with medals.</span><em>Take command →</em></button>
+        <button class="wl-mode primary-mode" id="wlTutorial"><b>Tutorial${app.tutorial && app.tutorial.complete() ? '<i class="wl-done">Completed</i>' : ''}</b><span>${MODE_TIPS.tutorial[1]}</span><em>Start the tutorial →</em></button>
+        <button class="wl-mode" id="wlChallenge"><b>Challenge</b><span>${MODE_TIPS.challenge[1]}</span><em>Take command →</em></button>
+        <button class="wl-mode" id="wlSandbox"><b>Sandbox</b><span>${MODE_TIPS.sandbox[1]}</span><em>Start building →</em></button>
       </div>
       <div class="wl-foot"><button class="link" id="wlHelp">How to play</button><small class="prerel">Pre-release build</small></div></div>`;
     const go = (mode) => { onModalClose = null; ui.hideModal(); app.enterMode(mode); };
-    onModalClose = () => app.enterMode('sandbox'); // Esc: the default, the sandbox
-    $('wlSandbox').addEventListener('click', () => go('sandbox'));
+    onModalClose = () => app.enterMode('tutorial'); // Esc: the default, the tutorial
+    $('wlTutorial').addEventListener('click', () => go('tutorial'));
     $('wlChallenge').addEventListener('click', () => go('challenge'));
-    $('wlSandbox').focus({ preventScroll: true }); // Enter or Space takes the default
+    $('wlSandbox').addEventListener('click', () => go('sandbox'));
+    $('wlTutorial').focus({ preventScroll: true }); // Enter or Space takes the default
     $('wlHelp').addEventListener('click', () => { onModalClose = null; ui.showHelp(); onModalClose = () => ui.showWelcome(); });
   };
-
-  // ------------------------------------------------------------ coach mark
-  // A light, see-through pointer at the scenario picker the first time each mode is entered.
-  const coach = $('coach'), coachSpot = coach.querySelector('.spot'), coachCard = coach.querySelector('.coach-card'), coachBody = coach.querySelector('.coach-body');
-  const coached = new Set();
-  const placeCoach = () => {
-    if (coach.hidden) return;
-    const r = $('presetBox').getBoundingClientRect(), pad = 6;
-    Object.assign(coachSpot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-    const cw = coachCard.offsetWidth, x = Math.max(12, Math.min(innerWidth - cw - 12, r.left + r.width / 2 - 60));
-    coachCard.style.left = x + 'px'; coachCard.style.top = r.bottom + 18 + 'px';
-    coachCard.querySelector('.arrow').style.left = Math.max(14, Math.min(cw - 28, r.left + r.width / 2 - x - 9)) + 'px';
-  };
-  ui.coach = (kind) => {
-    if (coached.has(kind)) return;
-    coached.add(kind);
-    coachBody.innerHTML = kind === 'sandbox'
-      ? '<b>Both armies are yours to edit</b><p>Pick a scenario here to load its armies, or <b>Blank Map</b> to start empty.</p>'
-      : app.setup && app.setup.design ? '<b>Build the garrison</b><p>The horde is listed on the right. Spend the requisition, then press <b>Begin battle</b>.</p>'
-      : '<b>The garrison is ready</b><p>Press <b>Begin battle</b>, or pick another scenario here. The scenarios marked Build start with none.</p>';
-    coach.hidden = false;
-    placeCoach();
-  };
-  ui.hideCoach = () => { coach.hidden = true; };
-  $('coachOk').addEventListener('click', ui.hideCoach);
-  // The camera's controls, in the corner of the open map, the first time a mode is entered. Unlike the pointer above it
-  // stays while the player tries them: only its button (or Esc, or the battle beginning) puts it away.
-  const camCard = $('camCard');
-  let camShown = false;
-  camCard.querySelector('.coach-body').innerHTML = `<b>Camera</b>${rows(CAMERA)}`;
-  const appEl = $('app');
-  ui.camCoach = () => {
-    if (camShown) return;
-    camShown = true; camCard.hidden = false;
-    appEl.style.setProperty('--cam', camCard.offsetHeight + 10 + 'px'); // (the hint bar steps up over it where the two would meet)
-  };
-  ui.hideCamCoach = () => { camCard.hidden = true; appEl.style.removeProperty('--cam'); };
-  $('camOk').addEventListener('click', ui.hideCamCoach);
-  // a click anywhere else also puts the pointer away (and still does whatever it was aimed at)
-  window.addEventListener('pointerdown', (e) => { if (!coach.hidden && !(e.target instanceof Node && (coachCard.contains(e.target) || camCard.contains(e.target)))) ui.hideCoach(); }, true);
-  window.addEventListener('resize', placeCoach);
 
   // --------------------------------------------------------------- settings
   const menu = $('settingsMenu'), btnSettings = $('btnSettings');
@@ -710,7 +694,7 @@ export function buildUI(app, portraits) {
   window.addEventListener('pointerdown', (e) => { const t = e.target instanceof Node ? e.target : null; if (!menu.hidden && !(t && (menu.contains(t) || btnSettings.contains(t)))) ui.toggleSettings(false); }, true);
 
   /** Close any open popover; true if one was open. */
-  ui.closePopups = () => { const was = !menu.hidden || !coach.hidden || !camCard.hidden; ui.toggleSettings(false); ui.hideCoach(); ui.hideCamCoach(); return was; };
+  ui.closePopups = () => { const was = !menu.hidden; ui.toggleSettings(false); return was; };
 
   ui.showEnd = (sim) => {
     app.reportFor = sim; // (seen: the loop's delayed opening of it stands down)
@@ -726,7 +710,7 @@ export function buildUI(app, portraits) {
     const wname = (k) => (WEAPONS[k] ? WEAPONS[k].name : k);
     const sc = app.lastScore;
     const scoreHtml = !sc ? (sim.opt.sandbox ? '<p class="unscored">Sandbox battles are not scored.</p>' : '') : `<div class="scorebox${sc.medal ? ' ' + sc.medal.key : ''}">
-        <div class="total"><small>Score</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
+        <div class="total"><small>${sc.practice ? 'Practice score' : 'Score'}</small><b>${fmt(sc.total)}</b>${sc.medal ? `<span class="medal">★ ${sc.medal.name}</span>` : ''}<em>${sc.practice ? 'Not saved' : sc.newBest ? 'New best' : sc.best != null ? `Best ${fmt(sc.best)}` : ''}</em></div>
         <div class="lines">${sc.lines.map(([l, p, dt]) => `<div class="${p ? '' : 'zero'}"><span>${l}${dt ? ` <i>${dt}</i>` : ''}</span><b>${p ? '+' + fmt(p) : '—'}</b></div>`).join('')}</div></div>`;
     modal.hidden = false;
     modal.innerHTML = `<div class="dialog" role="dialog" aria-label="Battle report">
@@ -753,8 +737,6 @@ export function buildUI(app, portraits) {
   ui.setMode = (mode) => {
     document.getElementById('app').className = mode === 'setup' ? 'mode-setup' : 'mode-battle';
     tip.hidden = true;
-    ui.hideCoach(); // it points at the scenario picker, which a battle hides
-    if (mode !== 'setup') ui.hideCamCoach(); // (its corner belongs to the selection panel in a battle)
   };
 
   renderPalette(); setBrush(50);

@@ -6,6 +6,22 @@ from **Next**.
 
 ## Next
 
+**Tutorial mode, scenario picker, suggested garrison (2026-12-06, branch `claude/project-thread-pkq4fq`)**: in
+progress; the record and the full specification are the last entry below ("Tutorial mode and scenario picker"). Four
+pieces, in this order, each committed and pushed as it is finished:
+1. (done, 870d50e) Suggested garrison out of the player's reach (`src/ui/ui.js` the `suggest` button, `src/main.js`
+   `app.useSuggested`, `css/style.css` `.suggest`, `src/scenarios.js` `buildPreset`, `README.md`).
+2. (done, e07e1fb) Scenario picker as a grouped list (`src/ui/picker.js`, `src/ui/ui.js` `refreshPresetList`/`setPreset`/`showBest`, `index.html`
+   `#presetBox`, `css/style.css`).
+3. (done, see the last entry's "Piece 3 built") Tutorial part one: `app.play`, three-card welcome, three-button
+   switch, `src/ui/tutorial.js`, the tutorial scenario, lessons 1 to 3, the old picker pointer and camera card removed.
+4. (built, see the last entry's "Piece 4 built") Tutorial part two: lessons 4 to 6 in `src/ui/tutorial.js`, the
+   practice score on the tutorial's report, the Challenge-beside-Sandbox table in Help, uicheck through the whole
+   tutorial, README.
+Left for the owner: play the preview (its URL is in the pull request's description), lessons 4 to 6 most of all, and
+say what to change, then merge. Open questions are at the end of "Piece 4 built".
+After each: `npm run golden` (must be all identical), `npm test`, `npm run uicheck`; `npm run checks` once at the end.
+
 **Resupply at 6 CP with 1 more CP a minute (2026-12-06, macleanshea/helms-deep-sim#25)**: made and checked
 (golden re-recorded: only the six stand-in commander battles moved; `npm run checks` 24 of 25, the known open
 "keep"). Left for the owner: look at the preview and merge. Open: `tools/autopilot.js` keeps a drop's points in
@@ -856,6 +872,334 @@ macleanshea/helms-deep-sim#21 (the painted command bar pictures). Two conflicts:
 After the merge: `npm run golden` all 16 identical, `npm test` 8 of 8 (the merge brings no sim change, so
 `npm run checks` was not rerun).
 
+## Tutorial mode and scenario picker (2026-12-06)
+
+**Owner, 2026-12-06** asked for a tutorial mode beside Challenge and Sandbox (the default and the first of three, in
+the order Tutorial, Challenge, Sandbox), a multi-step walk through the UI, placement and the battle that takes over
+today's opening pop-ups and says how Challenge and Sandbox differ; more structure in the scenario picker in every
+mode (section dividers, clearer difficulty and Build labels); and the suggested garrison taken away from the player
+in Build challenges while the golden tests keep it. The work is done by subagents sized to each piece.
+
+**The owner's decisions (same day):**
+- Build scenarios start with the horde only in every mode (the sandbox no longer lays out the suggested garrison).
+- Tutorial stays the default on the welcome dialog, also after it has been finished.
+- The welcome dialog appears on every load.
+- The tutorial has its own scenario.
+- No lesson on building a garrison to a budget: the tutorial only says that a Build challenge asks for it. It does
+  explain how scoring and medals work.
+
+**What was found before building:**
+- The two modes are told apart by `app.isSandbox()` (`setup.options.sandbox`). That stays; a new `app.play`
+  ('tutorial' | 'challenge' | 'sandbox') sits beside it, and the tutorial plays under challenge rules.
+- First-run guidance today: `ui.showWelcome`, `ui.coach` (the pointer at the picker), `ui.camCoach` (the camera
+  card), all in `src/ui/ui.js`. None remembers being shown.
+- The golden tests, `checks.js`, `maplint.js`, `plot.js`, `matrix.js` and `headless.js` build the suggested garrison
+  with `buildPreset(map, key, sandbox, 'ref')`. None uses the button or `app.useSuggested`, so removing those moves
+  no hash.
+- `tools/uicheck.js:28` and `tools/shots.js:109` click `#wlChallenge` (kept) and `#camOk` (goes with the camera card:
+  the tools change with it).
+
+**Specification.**
+
+*Piece 1, suggested garrison.* Remove the "Load suggested garrison" button and tooltip, `app.useSuggested`, the
+`.suggest` styles and the README's lines on the button. In `buildPreset`, a Build scenario with no `garrison`
+argument starts empty in the sandbox too. Keep `ref`, the `garrison` argument and every tool as they are; a comment on
+`ref` says it is for the tools and is not offered to the player.
+
+*Piece 2, picker.* The native `<select id="preset">` becomes a button that opens a grouped list (a listbox with
+arrows, Enter, Esc, first-letter typing; closes on an outside click). Closed, it shows the name and tags ("The Escalade
+· Build · Medium"). A row: the name; a difficulty tag (Easy green, Medium amber, Hard red, the word always shown);
+a "Build" tag on Build scenarios; a dim line of facts from the data ("7,500 attackers · 3 waves · 2,700 pts"; the
+requisition only for Build); in a challenge the best score and medal on the right (the separate `#presetBest` label
+goes). Sections: Challenge "Garrison issued" (First Night, The Hornburg Garrison, Three Hundred Rifles) with the line
+"The garrison is placed. Command it." and "Build the garrison" (The Escalade, The Siege Train, The Flood) with "The
+garrison is yours to choose and place."; Sandbox "Start empty" (Blank Map) and "Start from a scenario" (the six).
+`ui.setPreset(key)` and `ui.refreshPresetList()` keep their names; the tools set scenarios through `app.loadPreset`.
+
+*Piece 3, tutorial part one.* `app.play`; `app.enterMode('tutorial')`; three buttons in `#modeSw` and three cards on
+the welcome dialog in the order Tutorial, Challenge, Sandbox, Tutorial highlighted and taking Enter and Esc (card
+text: "Learn to place troops and command a battle, step by step." · "Start the tutorial →"). `#wlChallenge` keeps its
+id. A hidden scenario `tutorial` in `src/scenarios.js` (cut down from First Night, a fixed seed, a few minutes long:
+part of the garrison issued, a first wave with ladders, a second with a ram; `hidden: true`, `tutorial: true`), not
+scored and never written to the best scores. `src/ui/tutorial.js`: steps as data (what it points at: a control, a map
+point, or nothing; a title and at most two short sentences; how it ends: Next, or a test of the game's state; whether
+the battle waits), a card with the lesson's name, "Step n of N", Back, "Skip tutorial", and "Show me" after 20 s on a
+step that waits for an action. It reuses `#coach` and `.coach-card`. Progress per lesson under `hd-tutorial-v1`; in
+Tutorial mode the picker lists the lessons with a check on those finished. `ui.coach` and `ui.camCoach` and their
+callers go (the camera keys stay in Help). Lessons: 1 The field (3 steps: the place; zoom, pan, rotate; reset the
+view), 2 Place the garrison (6: pick Rifleman and click a block; drag a line along the wall; formation size; select,
+move, rotate, delete; a Mortar battery and an Ammo Cache with the range ring), 3 Read the night ahead (3: Forces and
+requisition; Waves; Begin battle).
+
+*Piece 4, tutorial part two.* A tutorial hold beside `app.paused` and `ui.modalOpen()` where the frame loop decides
+whether the battle runs. Battle steps start on alerts with a clock fallback. Lessons: 4 Command the battle (8: pause
+and speed; clock, dawn, the force bars and the rout mark; select and move a platoon; fire mode; auto; G to the alert
+when ladders go up; send the reserve to the foothold), 5 Support and artillery (3: command points and one support
+call; Target Artillery; Focus Fire on the ram), 6 After the battle (the report; how a challenge is scored and what the
+medals are, from `src/score.js`; Challenge beside Sandbox as a table, also put in Help in place of the two-row Modes
+block; the two kinds of challenge, saying only that a Build challenge has the player choose and place the garrison on
+a budget; then "Play First Night" and "Open the sandbox"). `tools/uicheck.js` gains: the tutorial runs first step to
+last on each step's "Show me"; a Build challenge's setup has no control that fills the garrison; the picker's sections
+in each mode.
+
+**Decided and why:** one pull request on the session's one branch, with the four pieces as separate commits (the
+plan had four pull requests; the session may push to one branch only). The tutorial lives in its own file to keep
+out of the way of other sessions working in `ui.js` and `main.js`.
+
+**Pieces 1 and 2 built (2026-12-06), by two subagents in worktrees, merged at 7d6933e.**
+- Piece 1 (870d50e): the button, `app.useSuggested` and `.suggest` are gone; `buildPreset` starts a Build scenario
+  empty unless a `garrison` is asked for, in the sandbox too; README says so. `npm run golden` all 16 identical,
+  `npm test` 8 of 8. Not looked at in the browser on its own.
+- Piece 2 (e07e1fb): `src/ui/picker.js`, `createPicker(button, { onChoose, label })` returning `{ setSections,
+  setCurrent, close, isOpen }`; sections are `[{ title, note, rows: [{ key, name, tags: [{ text, kind }], facts,
+  right, done }] }]` (kind: easy, medium, hard, build). In `ui.js`, `presetSections()`, `presetRow` and
+  `refreshPresetList` are the only places tied to `PRESETS`: the tutorial's lessons go in through them.
+  `presetFacts(map, key)` in `scenarios.js` gives the row's figures (it saves and restores the group-id counter that
+  `buildPreset` restarts). `ui.pickerOpen()` stops the game's keys while the list is open. `#presetBest` and
+  `ui.showBest` are gone. `npm test` 8 of 8, `npm run uicheck` all pass with two new picker checks, quick golden 6
+  identical. Seen at 1440, 1280 and 1040 px wide.
+- After the merge: `npm test` 8 of 8.
+- Known and left: at 1040 px the Defenders and Attackers labels in the top bar are clipped, as before the change.
+  Closing the list on a mode change or at the battle's start is in the code and not tried by hand.
+
+**Piece 3 built (2026-12-06), tutorial part one.** Commits a9d69ae (the whole of it), then the fixes and checks after.
+
+*What there is now.*
+- `app.play` ('tutorial' | 'challenge' | 'sandbox'; null until the welcome dialog is answered) beside `app.isSandbox()`,
+  which is unchanged: the tutorial plays under challenge rules (`isSandbox()` false). `app.enterMode(mode, key =
+  'garrison')`: Challenge and Sandbox open on `key` (Skip tutorial passes 'first-night'); Tutorial calls
+  `app.tutorial.start()`. Leaving the tutorial by the mode switch calls `app.tutorial.stop()`.
+- `#modeSw`: Tutorial, Challenge, Sandbox, the active one marked by `app.play`; each has a tooltip, the same words as
+  its welcome card (`MODE_TIPS` in `ui.js`).
+- The welcome dialog: three cards, Tutorial highlighted, focused, and taken by Enter and Esc (`wlTutorial`,
+  `wlChallenge`, `wlSandbox`). `.wl-modes` is three columns, one under 700 px wide. Seen at 1440, 1280, 1040 and 390.
+- `ui.coach`, `ui.camCoach`, `ui.hideCoach`, `ui.hideCamCoach`, `#coach`, `#camCard`, `#camOk`, `#coachOk` and their
+  css are gone; `ui.closePopups` closes the settings menu only. The camera keys stay in Help (`CAMERA`). `grep -rn
+  "coach\|camCard\|camOk" src tools css index.html` finds nothing. `tools/uicheck.js` no longer clicks `#camOk`;
+  `tools/shots.js` hides `#tutorial` in place of `#coach,#camCard`.
+- The scenario `tutorial` (`src/scenarios.js`, `hidden: true`, `tutorial: true`, `budget: 4000`): issued garrison of 71
+  (36 riflemen, 4 machine gunners, 4 grenadiers along the middle of the wall; 8 riflemen and 2 anti-armor gunners on the
+  Hornburg; a commander; an ammo cache; the reserve platoon of 16 below the wall; a belt of wire), 1,487 attackers in two
+  waves (Ladder assault, 703 on the field with 6 ladder crews; Siege assault, 784 with the ram and 2 ladder crews), dawn
+  after 480 s, seed 1. Its `ref` (a version of what lesson 2 has the player place: a rifle line on the wall, a court platoon,
+  4 mortars, a second cache) is laid out when a player jumps to lesson 3, and `tools/maplint.js` stands it
+  (`buildPreset(map, 'tutorial', false, 'ref')`). `buildPreset` now takes the budget from `p.budget` whenever a preset
+  has one (only the Build challenges did, and they still do), and sets `twoDeep` for the tutorial too. `app.loadPreset`
+  takes a fourth argument, the garrison, passed to `buildPreset`.
+- Not in any list: the picker's sections filter on `hidden` (`presetSections`), as do `tools/checks.js` (both places) and
+  `tools/matrix.js`; `tools/golden.js` names its battles. Never scored into the best scores: `src/main.js`, the `end`
+  event, asks `app.tutorial.reportScore(sc)` instead (null now: the report shows no score box and no "not scored" line).
+  The roster's requisition line leaves off "Unspent points add to your score" in the tutorial.
+
+*The engine (`src/ui/tutorial.js`, `createTutorial(app, ui)`, made in `main.js` right after `buildUI`).*
+- A lesson: `{ key, name, phase: 'setup' | 'battle', prepare(jumped), steps }`. `prepare` puts the map in the state the
+  lesson needs: with `jumped` true when the player picks the lesson, or the tutorial resumes there; false when it
+  follows on from the lesson before. Lessons 1 and 2 reload the tutorial scenario when jumped to; lesson 3 loads it with
+  `ref` and opens the order of battle.
+- A step (all fields but `id` and `title` optional): `id`; `title`; `body` (HTML, at most two short sentences);
+  `target` (a CSS selector, an element, a map point `{ x, y, z?, keep: [{ x, y }] }` projected each frame with
+  `app.project` and ringed, `keep` being map points the card must stay off, or null; or a function returning any of
+  these, read every frame); `enter()` returns a snapshot of the state; `watch(s)` runs every frame before `done`;
+  `done(s)` is the predicate polled every frame (no `done`: the step ends on Next); `checks: [[label, keys, (s) =>
+  bool]]` rows ticked off as the player does each part; `keys: [[keys, what]]` rows under the body; `showMe(s)` does
+  the step (offered as "Show me" after 20 s on a step with `done`); `hold` (the battle waits while the card is up);
+  `start: { alert: RegExp, at: seconds }` (the step waits, card hidden, until a toast's text matches or the battle clock
+  reaches `at`: for the battle lessons; untested until a step uses it); `next` (the Next button's label).
+- Hold: `app.tutorial.holds()` is read in the frame loop beside `app.paused || ui.modalOpen()` (one line in
+  `main.js`). It is true while a step with `hold` shows its card.
+- How alerts are seen: the engine wraps `ui.toast` (every alert and banner of the battle is toasted) and keeps the last
+  40 texts with the battle clock. It also wraps `app.homeView` to count presses of Home.
+- Where the battle lessons hook in: when the battle begins (Begin battle, Enter, or Show me on the last step), the engine
+  goes to the first lesson with `phase: 'battle'`; with none, it shows `BATTLE`, the closing card ("Hold until dawn":
+  the battle lessons are coming, and four key rows; it holds the battle until Finish). If the battle begins during any
+  setup step, the same happens (lessons not finished stay unfinished). If the player ends the battle during a battle
+  step, the tutorial ends.
+- Progress: `localStorage['hd-tutorial-v1'] = { done: { 'lesson-1': true, ... } }`, read and written in try/catch.
+  Entering Tutorial resumes at the first lesson not done; with all done, at lesson 1. The picker in Tutorial mode is
+  one section, "Lessons", from `app.tutorial.sections()`, rows with `done`; the label before it reads "Lesson".
+  Choosing a row calls `app.tutorial.jump(key)`.
+- The card: lesson name, "Step n of N" (n over the whole tutorial as built: 12 now; the closing card is not counted),
+  title, body, checklist or key rows, Skip tutorial, Show me, Back (to the previous step, also across lessons of the
+  same phase; a step already done shows Next when gone back to), Next. Buttons blur after a click (Enter is a hotkey).
+  It is placed beside its target (right, below, left, above, the side nearest the middle of the screen first; below
+  first for the top bar), clear of the target and of the hint bar, inside the window; docked at the bottom (or top)
+  when nothing fits. With no target it sits low in the middle of the map. The spotlight (`.spot`) dims the rest of the
+  screen and takes no pointer, so the control under it is clicked as usual; it is refreshed every frame, so it follows
+  resizes and the side panels' scrolling (a control in a scrolled panel is scrolled into view on entering the step,
+  and the spotlight is clipped to the panel). Map points get a pulsing ring (`.tut-ring`), no dimming.
+- Esc, decided: it keeps its game meaning (put away the placing tool, then clear the selection) and never closes the
+  tutorial. Lesson 2 is placing, where Esc is how a tool is put away; closing the tutorial on it would lose the player
+  their place with no way back but the picker. Skip tutorial and the mode switch are the ways out.
+- Leaving: the mode switch to Challenge or Sandbox, Switch to Sandbox on the Attackers tab, and Skip tutorial (to
+  Challenge on First Night) call `stop()`: no card, spotlight, ring or hold stays, and an armed placing tool is put
+  away. Nothing else in the UI is locked.
+- `window.__tutorial`: `step()` ({ lesson, id, n, N, waiting, action, showMe } or null), `showMe()` (also advances a
+  Next step), `next()`, `progress()`.
+
+*The steps (text as shipped).*
+- Lesson 1, The field: (1) "Helm’s Deep": "The horde comes up the valley to the Deeping Wall, ringed here. Your
+  garrison holds the wall and the Hornburg behind it." Next. (2) "Look around": "Move the view each of these three
+  ways." with rows Zoom (Scroll), Pan (Right-drag or W A S D), Rotate (Middle-drag or Q E), each ticked as done (zoom
+  0.25 in log terms; a pan of 90 px counted only on frames that neither zoom nor turn, since a zoom at the pointer slides
+  the view; a turn of 0.35 rad). (3) "Reset the view": "Press Home to bring the whole field back into view."
+- Lesson 2, Place the garrison: (4) "Place a block": "Pick Rifleman, then click open ground behind the wall. A block of
+  riflemen stands where you click." (any new rifle formation). (5) "Line the wall": "With Rifleman picked, drag along
+  the wall. The riflemen line its parapet from one end of the drag to the other." (any new infantry formation on a wall
+  walk, the Deeping Wall or the Hornburg's). (6) "Formation size": "Each click places this many. Pick a size, or type
+  one." (7) "Move a formation": "Click a formation to select it, then drag it. [ ] turn it and Del deletes it." (any
+  formation moved, turned or deleted). (8) "Add a mortar battery": "Pick Mortar Gunner and click open ground behind the
+  wall. Before you click, the dashed ring shows how far the battery reaches." (on entry a formation size over 8 is set
+  to 4: fifty mortars would spend the whole requisition). (9) "Add an ammo cache": "Pick Ammo Cache and click the
+  ground behind the wall. Troops near it re-arm when their ammo runs low."
+- Lesson 3, Read the night ahead: (10) "Forces and requisition": "Forces lists the garrison and the horde. Requisition
+  is what the garrison may cost: a challenge cannot begin over it." Next. (11) "The waves": "The horde comes in waves:
+  the first is on the field and the rest wait out of sight. Tonight the second brings a ram." Next. (12) "Begin the
+  battle": "Press Begin battle when the garrison is ready. Hold the wall until dawn to win." (Show me removes what was
+  added last while over the requisition, then begins.)
+- Closing card: "Hold until dawn": "Lessons on commanding the battle are coming soon. Until then, these are the
+  basics." Rows: Space, Pause or resume; Click, Select a platoon; Right-click, Move the selected platoon; ?, All the
+  controls. Button Finish.
+- Help's Modes block has Tutorial first: "Learn to place troops and command a battle, step by step, on a short night of
+  its own." README's section is "Tutorial, challenge and sandbox".
+
+*Measured.* The tutorial's battle, `node tools/headless.js --preset tutorial --seed N --policy P --garrison G --json`
+(headless defaults to `ref`; `--garrison empty` is the issued garrison alone), seeds 1 to 5:
+- issued garrison, no orders: 5 wins of 5 (all at dawn, 480 s), defenders left 68, 70, 46, 67, 63 of 71; attackers left
+  about 400 to 443 of 1,487; ammo never under 43%.
+- issued garrison, stand-in commander: 5 of 5, 63 to 71 of 71 left, the horde down to 44 to 194.
+- with `ref`, no orders: 5 of 5, 100 to 118 of 119 left; stand-in commander: 5 of 5, 111 to 117 of 119 left.
+- Tried and dropped: dawn after 300 s with no cache issued. The director releases the last wave at least 330 s before
+  dawn and the whole horde attacks 240 s before it (`TAIL`, `ALLIN` in `src/sim/director.js`, `src/sim/warlord.js`):
+  with 300 s both waves came on at once, in the first second, and the garrison without a cache ran out of ammo (two
+  issued-garrison runs ended with 9 and 10 of 64 left; at 480 s without the cache it lost 4 of 5). So: dawn after 480 s
+  (the nearest setting the Victory options list, "8 min", where the second wave comes 150 s in, after the first),
+  and a cache issued (all 10 issued-garrison runs then win with most of the garrison left). The brief's "about 5
+  minutes" is the one figure not met; at 2× or 4× the night is four or two minutes.
+
+*Checks.* `npm run golden`: all 16 identical. `npm test`: 8 of 8 (maplint stands the tutorial's 864 of 864 and its ram).
+`npm run uicheck` (`node tools/uicheck.js --port 5202`): 18 of 18 PASS, three new: the welcome dialog's three cards
+in order with Tutorial focused and highlighted; a Build challenge (The Escalade) starts with no defenders and no button
+mentioning "suggested"; the tutorial from step 1 to the closing card on Show me (it stubs `renderer.render` while it
+runs, as the picture is not what it checks and software rendering takes about 3 s a frame at that size), checking the
+battle is held under the closing card and runs after Finish. The whole of uicheck takes about 10 minutes here. `npm run
+checks` not run (the lead runs it).
+
+*Looked at* (Playwright, 1440×900 every step; 1040×800 the welcome, steps 1 and 2, the picker, lesson 3 and the
+closing card; 1280 and 390 the welcome), and played as a player: wheel, right-drag, Q held, Home, clicks on the
+palette cards, a click in the Deep, a drag along the wall, a chip, a formation dragged, the mortar ring hovered, a cache,
+Begin battle: every step advanced. Fixed from what was seen: the card covered the wall while asking for a drag along it
+(map targets now take `keep` points: the whole wall for that step and step 1, which also keeps the Hornburg clear);
+the line step's ring sat on the culvert, where men cannot stand ("Can't place here"), now at 70% along the wall; the card
+covered the hint bar (now avoided where another place fits); "Unspent points add to your score" in the tutorial; the
+camera demonstration was paced by frames (slow machines took minutes), now by the clock. Seen and left: at 1040 px the
+step 1 card stands over the right panel's Options (the panel is not the target); the top bar's Defenders and Attackers
+labels are clipped at 1040 px as before; the default view shows the wall small (about 210 px long at 1440 px), enough
+to drag along but a zoom first is easier.
+
+*Decided where the brief was silent or wrong.* Dawn 480 s, not 300 (above). A cache in the issued garrison (lesson 2
+still has the player place a second). The budget is 4,000 pts against 1,142 issued (1,902 with `ref`), so lesson 2's placements fit with
+room to spare. The closing card holds the battle until Finish, says the battle lessons are coming, and gives the basic
+keys as rows rather than the brief's two sentences run on. The mortar step sets the formation size to 4 when it is over
+8. Back goes to the previous step even across lessons, but not from a battle step to a setup step. Ending the battle
+during a battle step ends the tutorial (the mode stays Tutorial; the picker starts a lesson again). The markup is in
+`index.html` (`#tutorial`, `.tut-*`; the old `.coach-*` classes were renamed with it). The commit trailer names Claude
+Opus 5.5, as this session's attribution reminder gives it.
+
+*Open.* `start` (steps opened by an alert or the clock) is written but no step uses it yet. The picker's tutorial
+section is not in uicheck's picker checks (piece 4). `npm run checks` not run on this tree.
+
+### Piece 4 built: tutorial part two (2026-12-06)
+
+*Built.* The closing card is gone; lessons 4 to 6 follow lesson 3 in `src/ui/tutorial.js`:
+- Lesson 4, Command the battle (battle held under each card): (13) "Pause and speed", checks Pause, Resume, Speed;
+  (14) "Hold until dawn", the clock and both force bars with the rout mark, Next; (15) "Select and move", ends on a
+  move order (the reserve is ringed if alive); (16) "Fire mode", ends on H, the modes named from `STANCES`
+  (`app.stances`); (17) "Auto or manual", ends on M, worded from the auto-move setting; (18) "Jump to an alert",
+  opened by "Ladders up" or at 300 s, ends on a jump (G or a click in the feed, through a wrapped `app.jumpTo`);
+  (19) "Send the reserve", skipped if the reserve is gone, ends on a move order that includes a reserve man.
+- Lesson 5, Support and artillery: (20) "Call support", opened by "Wave 2" or at 155 s, skipped if no support is
+  affordable, ends on a support call; (21) "Aim the mortars", skipped with no live battery, ends on a fire mission (T);
+  (22) "Focus Fire on the ram", opened by "Battering ram on the causeway" or at 445 s, the ram ringed (else the gate),
+  ends on Focus Fire.
+- Lesson 6, After the battle: (23) "The battle report", opened when the report opens or 5 s after the end, skipped
+  when not in a battle; worded for a win or a loss. (24) "How a challenge is scored": what scores, then rows Gold,
+  Silver, Bronze from `MEDALS` and Best. (25) "Challenge and sandbox": a wide card with the table (`ui.modeTable()`).
+  (26) "Two kinds of challenge". (27) "Where next": "Play First Night" (Challenge, first-night) and "Open the
+  sandbox" (Sandbox); either marks every lesson done (`hd-tutorial-v1`), and the welcome's Tutorial card shows
+  "Completed".
+- Engine: `start {alert, at, when}` (a waiting step opens on a toast of this battle matching `alert`, at sim time `at`,
+  or when `when()`); `skip()`; `hold` (the frame loop's `halted` includes `app.tutorial.holds()`); `alt` (a second
+  button); `wide`; `html()`; body and keys as functions read on opening. Player orders are counted by wrapping
+  orderMove (not the sim's own, `auto` argument), setStance, setAuto, callSupport, setArtyTarget and setFocus on each
+  new sim. The battle ending in any way during a battle step (dawn, a loss, End battle) skips the rest and opens
+  lesson 6. The card avoids the hint bar and the command bar in battle; over the report it goes beside it
+  (`#modal.tut-beside`, `.tut-wide` at narrow widths).
+- The tutorial's report shows "Practice score · Not saved" (`tut.reportScore`); nothing is stored as a best.
+- `src/score.js` exports `POINTS`, `UNSPENT_FULL` and `MEDALS` (the numbers unchanged; `scoreBattle` reads them).
+- Help, Basics: the Modes block is the Challenge-beside-Sandbox table, then the Tutorial row ("... Not scored.");
+  Score row reworded; a Medals row built from `MEDALS`.
+- The picker in Tutorial mode lists six lessons. Lesson 4 from the picker starts the tutorial battle with the `ref`
+  garrison at 0 s; lesson 5 runs it on to 156 s (wave 2 is out); lesson 6 shows over the setup screen, starting at
+  the scoring step.
+- `tools/uicheck.js`: the picker's Lessons section; the whole tutorial on Show me (each waiting step opened by its own
+  trigger while the sim is stepped; the hold and the practice score checked); the last step's two buttons and lesson 6
+  from the picker; lessons 4 and 5 from the picker. README: a paragraph on the tutorial.
+
+*Measured* (seed 1, tutorial scenario): wave 2 at 150.4 s; the whole horde at 240.6 s; ladders up at about 225 s with
+the issued garrison, about 428 s with `ref` or not at all before 300 s in some runs; the ram on the causeway at about
+437 s; dawn 480 s. The scenario is unchanged, so no new headless figures.
+
+*Decided where the brief was silent or wrong.* The brief's order (ladders, then support, then the ram) is not the
+battle's: wave 2 comes first. So the support step opens on "Wave 2" (at once if it has already passed, since lesson 5
+follows lesson 4's ladder step), the ladder step falls back to 300 s, the ram step to 445 s. Steps whose subject is
+gone are skipped (no reserve, no affordable support, no battery) or reworded (no ram: the gate). A loss or End battle
+leads to lesson 6 with the loss wording; the last step then points back to the lesson list. The tutorial's score is
+shown but not saved. The table's cells were checked against the code (`src/scenarios.js`, `src/score.js`,
+`src/main.js`); none needed correcting. "Open the sandbox" lands on the `garrison` scenario, the sandbox's default.
+
+*Seen in the browser* (1440×900 and 1040×800, hand play with keys, clicks and drags, every step advanced; screenshots
+in the project files, `tutorial/lesson4.png` to `lesson6-next.png`). Fixed from what was seen: the card covered the hint
+bar while a support target was armed; the wide card covered the report at 1040 px; the scoring card's Best row wrapped;
+the reserve was named in the select step after it was dead.
+
+*Open.* Mortars spend all their ammo soon after a T fire mission in this scenario (sim behavior, not changed here).
+With a strong garrison the ladders often do not come before 300 s, so the ladder step opens on the clock with the
+general wording. The report's kill-ratio line wraps at 1040 px (before this work).
+
+*Checks* (on 0ed7547's tree). `npm run golden`: all 16 identical (127 s). `npm test`: 8 of 8. `npm run uicheck`: 21 of 21
+PASS in 662 s, among them the four new or replaced ones: the tutorial picker's six lessons; the whole tutorial on Show
+me (27 steps; the ladder step opened by its alert at 216 s, the ram step by its alert at 441 s, the report by `when` at
+481 s; Victory, "Practice score · Not saved" on the report); the last step's buttons (First Night in Challenge, every
+lesson done, lesson 6 from the picker, the sandbox on `garrison`); lessons 4 and 5 from the picker (held at 0 s and
+156 s). `npm run checks` (the lead, on 22c5362): 24 of 25, "catapults" failing (9%, 53%, 15%, 0%, 46%, 1%, 62% against a limit
+of 50%), as before this work; "keep" passed this run.
+
+*Preview* (22c5362, built and ready): https://helms-deep-5nzpyl86z-macleanshea.vercel.app. The pull request is marked
+ready.
+
+**Owner, 2026-12-06: "My keyboard doesn't have a 'home' button so I get stuck in the tutorial ... allow steps to be
+skipped where this may happen."** Every step that waits for an action now shows "Skip step" where a Next step shows
+Next (`render` and `next` in `src/ui/tutorial.js`): it puts away an armed tool and moves on. A step the rest depends on
+is marked `must: true` and is done for the player instead (only "Begin the battle"). "Show me" still appears after
+20 s. The Home step also names Fn ← for a keyboard without the key. Seen in the browser: Skip step on steps 2 to 9,
+12, 13, 15 and 16, the battle beginning from step 12. `npm run uicheck`: 21 of 21. No simulation change, so golden
+was not rerun.
+
+**Owner, 2026-12-06, four notes** (made by a Haiku subagent, checked by the lead in the browser):
+- The tutorial's Forces step now reads "Requisition is the maximum a garrison may cost: a challenge cannot begin
+  exceeding that cost." (`src/ui/tutorial.js`).
+- The selection panel's "Mode" row is "Movement mode" (`src/ui/ui.js`); it fits on one line in the 250 px panel.
+- The Artillery panel's close button is at the top right of the box (`.ap-head .x { margin-left: auto }`): measured
+  1 px inside the panel's right padding.
+- The paused pill and the battle hint sit 8 px higher (`bottom: 138px`, stacked 174px): the gap above the command bar
+  is 12 px where it was 4. The tutorial card's untargeted place moved with it (150 to 158).
+`npm test` 8 of 8, `npm run uicheck` 21 of 21 (it took about 11 minutes here; give it a 20 minute limit).
+
+**Owner, 2026-12-06: CLAUDE.md to say that checks are proportional to the change, that work goes to subagents where
+it can run in parallel, and that the model is chosen by a task's difficulty.** Added as the section "Checks in
+proportion, and work handed out by difficulty". It followed the four notes above, where the full UI check was run
+twice (about 20 minutes) for a minute's edits. No code changed, so nothing was run.
+
 ## 2026-12-06 · Support call prices: Resupply 6 CP, 1 more CP a minute
 
 Measured in about 900 headless battles off main at ab318cc (harness `suplab.js` and raw results in the project's
@@ -877,3 +1221,9 @@ shared files, `support-balance/`; the write-up is the Claude Doc "Support call b
   for more.
 - Checked: `npm run golden` moved the six stand-in commander battles only (no-order battles and the benchmark
   unchanged), re-recorded. `npm run checks`: 24 of 25, the known open "keep", as before.
+
+**Owner, 2026-12-06: "Resolve the merge conflicts."** Main had moved on with macleanshea/helms-deep-sim#25 (Resupply
+costs 6 command points; challenges earn 1 more a minute). One conflict, `docs/worklog.md`: both sides added a Next
+item and entries; both kept, this branch's first. `src/scenarios.js` and `README.md` merged by themselves. The tutorial
+scenario's command points follow main's change (3 to 4 a minute, as First Night, which it was cut from): it is not in
+the golden list. Checks are in the merge commit's message.

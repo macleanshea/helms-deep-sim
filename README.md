@@ -35,17 +35,23 @@ its rock against the southern cliff (on your right as you look up the valley), i
 climbing in terraces to the great tower, the causeway up to the gate, and the Deeping Wall with
 its culvert.
 
-### Challenge and sandbox
+### Tutorial, challenge and sandbox
 
-The welcome screen offers two ways to play; the **Sandbox / Challenge** switch in the top bar
-changes between them at any time.
+The welcome screen offers three ways to play, the tutorial first; the **Tutorial / Challenge / Sandbox**
+switch in the top bar changes between them at any time.
+
+The **tutorial** is six lessons, one step at a time, on a short battle of its own (1,500 attackers in
+two waves, eight minutes to dawn): the field, placing the garrison, reading the night ahead, commanding
+the battle, support and artillery, and after the battle: the report, how a challenge is scored and its
+medals, and how Challenge and Sandbox differ. It is never scored; its report shows a practice score
+that is not saved. Progress is kept per lesson, and the top bar's picker lists the lessons to start
+any of them again. **Skip tutorial** goes to First Night.
 
 A **challenge** plays a scenario as designed (the Hornburg Garrison is loaded first). There are two
 kinds. In the first three the garrison is laid out for you, to learn the siege on; in the three marked
 **Build** the garrison starts empty and choosing it is the game: the horde is known in full (every
 wave and what is in it is listed on the right), the requisition budget is fixed, and what to bring
-and where to put it is yours to work out. **Load suggested garrison** puts down the garrison each
-Build challenge was measured with, to start from or to beat.
+and where to put it is yours to work out.
 
 | | Scenario | The night |
 | --- | --- | --- |
@@ -74,7 +80,7 @@ In a challenge:
   browser.
 
 The **sandbox** lifts every limit. It opens on the Hornburg Garrison with both armies laid out; change anything,
-pick another scenario in the top bar to autofill the map, or choose Blank Map to build from nothing. Every option can be edited, and support has a
+pick another scenario in the top bar to autofill the map, or choose Blank Map to build from nothing. A Build scenario loads with the horde only, so the garrison is yours to build there too. Every option can be edited, and support has a
 fixed number of calls per kind (four of each to start) instead of Command Points; the random
 seed for sandbox battles is in **Settings**. There are no waves and no relief at
 dawn by default: the whole horde is on the field from the start, and the defenders win when the
